@@ -1,0 +1,407 @@
+[
+  {
+    "id": "pb_pfd_admins_001",
+    "name": "admins",
+    "type": "auth",
+    "system": false,
+    "listRule": "@request.auth.id != \"\" && (@request.auth.id = id || @request.auth.role = \"Super Admin\")",
+    "viewRule": "@request.auth.id != \"\" && (@request.auth.id = id || @request.auth.role = \"Super Admin\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.role = \"Super Admin\"",
+    "updateRule": "@request.auth.id != \"\" && (@request.auth.id = id || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.role = \"Super Admin\" && @request.auth.id != id",
+    "authRule": "isActive = true",
+    "manageRule": null,
+    "authAlert": {
+      "enabled": true
+    },
+    "oauth2": {
+      "enabled": false
+    },
+    "passwordAuth": {
+      "enabled": true,
+      "identityFields": ["email", "username"]
+    },
+    "fields": [
+      {
+        "name": "username",
+        "type": "text",
+        "required": false,
+        "presentable": false,
+        "min": 2,
+        "max": 64,
+        "pattern": "^[a-zA-Z0-9._-]+$"
+      },
+      {
+        "name": "displayName",
+        "type": "text",
+        "required": true,
+        "presentable": true,
+        "min": 1,
+        "max": 120
+      },
+      {
+        "name": "role",
+        "type": "select",
+        "required": true,
+        "presentable": false,
+        "maxSelect": 1,
+        "values": ["Editor", "Admin", "Super Admin"]
+      },
+      {
+        "name": "avatar",
+        "type": "file",
+        "required": false,
+        "maxSelect": 1,
+        "maxSize": 5242880,
+        "mimeTypes": ["image/webp", "image/png", "image/jpeg"],
+        "thumbs": ["160x160"]
+      },
+      {
+        "name": "isActive",
+        "type": "bool",
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_admins_username ON admins (username) WHERE username != ''"
+    ]
+  },
+  {
+    "id": "pb_pfd_homepage_sections_002",
+    "name": "homepage_sections",
+    "type": "base",
+    "system": false,
+    "listRule": "visible = true || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "visible = true || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "sectionId", "type": "text", "required": true, "min": 1, "max": 80 },
+      { "name": "title", "type": "text", "required": true, "min": 1, "max": 200 },
+      { "name": "description", "type": "text", "required": false, "max": 1000 },
+      { "name": "visible", "type": "bool", "required": false },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 999 },
+      { "name": "payload", "type": "json", "required": false, "maxSize": 1048576 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_homepage_sections_sectionId ON homepage_sections (sectionId)"
+    ]
+  },
+  {
+    "id": "pb_pfd_news_003",
+    "name": "news",
+    "type": "base",
+    "system": false,
+    "listRule": "status = \"published\" || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "status = \"published\" || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "articleId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "slug", "type": "text", "required": true, "min": 1, "max": 180 },
+      { "name": "title", "type": "text", "required": true, "min": 1, "max": 400 },
+      { "name": "description", "type": "text", "required": false, "max": 2000 },
+      { "name": "content", "type": "json", "required": false, "maxSize": 2097152 },
+      { "name": "category", "type": "text", "required": false, "max": 100 },
+      { "name": "status", "type": "select", "required": true, "maxSelect": 1, "values": ["published", "draft", "hidden"] },
+      { "name": "placement", "type": "text", "required": false, "max": 60 },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 99999 },
+      { "name": "coverImage", "type": "text", "required": false, "max": 600 },
+      { "name": "author", "type": "text", "required": false, "max": 120 },
+      { "name": "publishedAt", "type": "text", "required": false, "max": 40 },
+      { "name": "displayDate", "type": "text", "required": false, "max": 80 },
+      { "name": "sourceUrl", "type": "text", "required": false, "max": 600 },
+      { "name": "seoTitle", "type": "text", "required": false, "max": 200 },
+      { "name": "seoDescription", "type": "text", "required": false, "max": 500 },
+      { "name": "likesCount", "type": "number", "required": false, "min": 0 },
+      { "name": "viewsCount", "type": "number", "required": false, "min": 0 },
+      { "name": "extraJson", "type": "json", "required": false, "maxSize": 2097152 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_news_articleId ON news (articleId)",
+      "CREATE INDEX idx_news_status_order ON news (status, `order`)"
+    ]
+  },
+  {
+    "id": "pb_pfd_announcements_004",
+    "name": "announcements",
+    "type": "base",
+    "system": false,
+    "listRule": "(status = \"published\" && isVisible = true) || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "(status = \"published\" && isVisible = true) || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "itemId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "kind", "type": "select", "required": true, "maxSelect": 1, "values": ["today_update", "system_notice", "changelog"] },
+      { "name": "noticeType", "type": "text", "required": false, "max": 60 },
+      { "name": "severity", "type": "text", "required": false, "max": 40 },
+      { "name": "title", "type": "text", "required": true, "min": 1, "max": 400 },
+      { "name": "titleEn", "type": "text", "required": false, "max": 400 },
+      { "name": "summary", "type": "text", "required": false, "max": 2000 },
+      { "name": "summaryEn", "type": "text", "required": false, "max": 2000 },
+      { "name": "tags", "type": "json", "required": false, "maxSize": 65536 },
+      { "name": "publishedDate", "type": "text", "required": false, "max": 60 },
+      { "name": "image", "type": "text", "required": false, "max": 600 },
+      { "name": "linkUrl", "type": "text", "required": false, "max": 600 },
+      { "name": "isPinned", "type": "bool", "required": false },
+      { "name": "isVisible", "type": "bool", "required": false },
+      { "name": "status", "type": "select", "required": true, "maxSelect": 1, "values": ["published", "draft", "hidden"] },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 9999 },
+      { "name": "extraJson", "type": "json", "required": false, "maxSize": 1048576 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_announcements_itemId ON announcements (itemId)"
+    ]
+  },
+  {
+    "id": "pb_pfd_schedules_005",
+    "name": "schedules",
+    "type": "base",
+    "system": false,
+    "listRule": "status = \"published\" || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "status = \"published\" || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "scheduleId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "title", "type": "text", "required": true, "min": 1, "max": 400 },
+      { "name": "date", "type": "text", "required": true, "max": 40 },
+      { "name": "endDate", "type": "text", "required": false, "max": 40 },
+      { "name": "startTime", "type": "text", "required": false, "max": 40 },
+      { "name": "endTime", "type": "text", "required": false, "max": 40 },
+      { "name": "timeDisplay", "type": "text", "required": false, "max": 120 },
+      { "name": "location", "type": "text", "required": false, "max": 300 },
+      { "name": "eventType", "type": "text", "required": false, "max": 100 },
+      { "name": "accessType", "type": "text", "required": false, "max": 100 },
+      { "name": "description", "type": "text", "required": false, "max": 4000 },
+      { "name": "relatedArtist", "type": "text", "required": false, "max": 200 },
+      { "name": "posterImage", "type": "text", "required": false, "max": 600 },
+      { "name": "status", "type": "select", "required": true, "maxSelect": 1, "values": ["published", "draft", "hidden"] },
+      { "name": "extraJson", "type": "json", "required": false, "maxSize": 1048576 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_schedules_scheduleId ON schedules (scheduleId)",
+      "CREATE INDEX idx_schedules_date ON schedules (`date`)"
+    ]
+  },
+  {
+    "id": "pb_pfd_banners_006",
+    "name": "banners",
+    "type": "base",
+    "system": false,
+    "listRule": "(status = \"published\" && isActive = true) || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "(status = \"published\" && isActive = true) || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "bannerId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "image", "type": "text", "required": true, "max": 600 },
+      { "name": "imageAlt", "type": "text", "required": false, "max": 300 },
+      { "name": "linkUrl", "type": "text", "required": false, "max": 600 },
+      { "name": "platformName", "type": "text", "required": false, "max": 120 },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 999 },
+      { "name": "isActive", "type": "bool", "required": false },
+      { "name": "status", "type": "select", "required": true, "maxSelect": 1, "values": ["published", "draft", "hidden"] }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_banners_bannerId ON banners (bannerId)"
+    ]
+  },
+  {
+    "id": "pb_pfd_campaigns_007",
+    "name": "campaigns",
+    "type": "base",
+    "system": false,
+    "listRule": "(status = \"published\" && isVisible = true) || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "(status = \"published\" && isVisible = true) || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "campaignId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "kind", "type": "select", "required": true, "maxSelect": 1, "values": ["dice_pick", "work", "work_block", "artist", "artist_fact", "dice_block", "faq", "prize_guide", "chart", "live_counter"] },
+      { "name": "title", "type": "text", "required": true, "min": 1, "max": 400 },
+      { "name": "subtitle", "type": "text", "required": false, "max": 400 },
+      { "name": "category", "type": "text", "required": false, "max": 120 },
+      { "name": "targetPath", "type": "text", "required": false, "max": 600 },
+      { "name": "accentImage", "type": "text", "required": false, "max": 600 },
+      { "name": "isVisible", "type": "bool", "required": false },
+      { "name": "status", "type": "select", "required": true, "maxSelect": 1, "values": ["published", "draft", "hidden"] },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 9999 },
+      { "name": "extraJson", "type": "json", "required": false, "maxSize": 2097152 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_campaigns_campaignId ON campaigns (campaignId)",
+      "CREATE INDEX idx_campaigns_kind ON campaigns (kind, `order`)"
+    ]
+  },
+  {
+    "id": "pb_pfd_media_assets_008",
+    "name": "media_assets",
+    "type": "base",
+    "system": false,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "assetKey", "type": "text", "required": true, "min": 1, "max": 200 },
+      { "name": "title", "type": "text", "required": true, "min": 1, "max": 240 },
+      { "name": "alt", "type": "text", "required": false, "max": 300 },
+      { "name": "category", "type": "select", "required": true, "maxSelect": 1, "values": ["admin", "banner", "schedule", "news", "artist", "work", "site"] },
+      { "name": "sha256", "type": "text", "required": true, "min": 32, "max": 128 },
+      { "name": "originalBytes", "type": "number", "required": false, "min": 0 },
+      { "name": "optimizedBytes", "type": "number", "required": false, "min": 0 },
+      { "name": "width", "type": "number", "required": false, "min": 0 },
+      { "name": "height", "type": "number", "required": false, "min": 0 },
+      { "name": "mimeType", "type": "text", "required": true, "max": 80 },
+      { "name": "qualityMode", "type": "select", "required": false, "maxSelect": 1, "values": ["standard", "typography"] },
+      {
+        "name": "file",
+        "type": "file",
+        "required": true,
+        "maxSelect": 1,
+        "maxSize": 10485760,
+        "mimeTypes": [
+          "image/webp",
+          "image/png",
+          "image/jpeg",
+          "image/gif",
+          "image/avif",
+          "image/svg+xml"
+        ],
+        "thumbs": ["480x0", "800x0"]
+      },
+      { "name": "legacyUrl", "type": "text", "required": false, "max": 600 },
+      { "name": "uploadedBy", "type": "text", "required": false, "max": 160 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_media_assets_sha256 ON media_assets (sha256)",
+      "CREATE UNIQUE INDEX idx_media_assets_assetKey ON media_assets (assetKey)"
+    ]
+  },
+  {
+    "id": "pb_pfd_site_settings_009",
+    "name": "site_settings",
+    "type": "base",
+    "system": false,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && @request.auth.role = \"Super Admin\"",
+    "fields": [
+      { "name": "settingKey", "type": "text", "required": true, "min": 1, "max": 80 },
+      { "name": "websiteName", "type": "text", "required": false, "max": 200 },
+      { "name": "websiteLogo", "type": "text", "required": false, "max": 600 },
+      { "name": "artistLogo", "type": "text", "required": false, "max": 600 },
+      { "name": "tagline", "type": "text", "required": false, "max": 400 },
+      { "name": "description", "type": "text", "required": false, "max": 2000 },
+      { "name": "contactEmail", "type": "text", "required": false, "max": 160 },
+      { "name": "maintenanceMode", "type": "json", "required": false, "maxSize": 65536 },
+      { "name": "notificationCenter", "type": "json", "required": false, "maxSize": 262144 },
+      { "name": "translations", "type": "json", "required": false, "maxSize": 4194304 },
+      { "name": "metaTimestamps", "type": "json", "required": false, "maxSize": 65536 },
+      { "name": "payload", "type": "json", "required": false, "maxSize": 4194304 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_site_settings_settingKey ON site_settings (settingKey)"
+    ]
+  },
+  {
+    "id": "pb_pfd_navigation_010",
+    "name": "navigation",
+    "type": "base",
+    "system": false,
+    "listRule": "isVisible = true || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "isVisible = true || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "navId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "kind", "type": "select", "required": true, "maxSelect": 1, "values": ["menu", "spotlight"] },
+      { "name": "label", "type": "text", "required": true, "min": 1, "max": 200 },
+      { "name": "href", "type": "text", "required": false, "max": 600 },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 999 },
+      { "name": "isVisible", "type": "bool", "required": false },
+      { "name": "hasMegaMenu", "type": "bool", "required": false },
+      { "name": "extraJson", "type": "json", "required": false, "maxSize": 1048576 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_navigation_navId ON navigation (navId)"
+    ]
+  },
+  {
+    "id": "pb_pfd_social_links_011",
+    "name": "social_links",
+    "type": "base",
+    "system": false,
+    "listRule": "isVisible = true || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "viewRule": "isVisible = true || (@request.auth.id != \"\" && @request.auth.isActive = true)",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "fields": [
+      { "name": "linkId", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "label", "type": "text", "required": true, "min": 1, "max": 120 },
+      { "name": "handle", "type": "text", "required": false, "max": 120 },
+      { "name": "url", "type": "url", "required": true },
+      { "name": "category", "type": "text", "required": false, "max": 80 },
+      { "name": "order", "type": "number", "required": false, "min": 0, "max": 999 },
+      { "name": "isVisible", "type": "bool", "required": false }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_social_links_linkId ON social_links (linkId)"
+    ]
+  },
+  {
+    "id": "pb_pfd_seo_settings_012",
+    "name": "seo_settings",
+    "type": "base",
+    "system": false,
+    "listRule": "",
+    "viewRule": "",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "deleteRule": "@request.auth.id != \"\" && @request.auth.isActive = true && @request.auth.role = \"Super Admin\"",
+    "fields": [
+      { "name": "routePath", "type": "text", "required": true, "min": 1, "max": 200 },
+      { "name": "title", "type": "text", "required": false, "max": 240 },
+      { "name": "description", "type": "text", "required": false, "max": 500 },
+      { "name": "ogImage", "type": "text", "required": false, "max": 600 },
+      { "name": "noindex", "type": "bool", "required": false },
+      { "name": "extraJson", "type": "json", "required": false, "maxSize": 524288 }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_seo_settings_routePath ON seo_settings (routePath)"
+    ]
+  },
+  {
+    "id": "pb_pfd_audit_logs_013",
+    "name": "audit_logs",
+    "type": "base",
+    "system": false,
+    "listRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "viewRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "createRule": "@request.auth.id != \"\" && @request.auth.isActive = true && (@request.auth.role = \"Editor\" || @request.auth.role = \"Admin\" || @request.auth.role = \"Super Admin\")",
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "actorId", "type": "text", "required": false, "max": 120 },
+      { "name": "actorEmail", "type": "text", "required": true, "max": 160 },
+      { "name": "actorRole", "type": "text", "required": false, "max": 40 },
+      { "name": "action", "type": "text", "required": true, "max": 120 },
+      { "name": "target", "type": "text", "required": false, "max": 240 },
+      { "name": "summary", "type": "text", "required": false, "max": 1000 },
+      { "name": "metadata", "type": "json", "required": false, "maxSize": 131072 }
+    ]
+  }
+]

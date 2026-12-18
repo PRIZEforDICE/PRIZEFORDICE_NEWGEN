@@ -1,0 +1,423 @@
+import {
+  ChangelogEntry,
+  DiceRollPick,
+  HeroBannerItem,
+  HomepageSectionConfig,
+  LOCKED_COPYRIGHT,
+  NotificationCenterConfig,
+  PrizeGuideConfig,
+  SiteSettings,
+  SystemNoticeItem,
+  TodayUpdateItem,
+} from '../types/cms';
+import {
+  OFFICIAL_DICE_SOCIAL_LINKS,
+  OFFICIAL_DICE_STREAMING_LINKS,
+  OFFICIAL_DICE_YOUTUBE_CHANNELS,
+  OFFICIAL_SONRAY_EMAILS,
+} from './artists';
+
+export const siteSettings: SiteSettings = {
+  websiteName: 'PRIZE FOR DICE',
+  websiteLogo: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  artistLogo: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  artistGroupName: 'DICE',
+  labelName: 'SONRAY MUSIC',
+  tagline: 'Every Roll Has a Story. Every Story Has a Beginning.',
+  subtitle: 'DICE (SONRAY MUSIC) Fan Information & Content Platform',
+  description:
+    '#DICEFORPRIZE เว็บไซต์ที่จัดขึ้นเพื่อประชาสัมพันธ์ข่าวสาร ตารางงาน #DICESCHEDULE ผลงาน และข้อมูลสมาชิกวง DICE (SONRAY MUSIC) เพื่อให้แฟนคลับรู้จัก DICE มากขึ้น',
+  copyright: LOCKED_COPYRIGHT,
+  contactEmail: 'contact@prizefordice.com',
+  socialLinks: [
+    { label: 'TikTok', handle: 'PRIZEFORDICE', url: 'https://www.tiktok.com/@PRIZEFORDICE' },
+    { label: 'Facebook', handle: 'PRIZEFORDICE', url: 'https://www.facebook.com/PRIZEFORDICE' },
+    { label: 'X', handle: 'PRIZEFORDICE', url: 'https://x.com/PRIZEFORDICE' },
+    { label: 'Instagram', handle: 'prizefordice_th', url: 'https://www.instagram.com/prizefordice_th/' },
+  ],
+  aboutWebsite: {
+    eyebrow: 'ABOUT WEBSITE',
+    heading: 'ABOUT WEBSITE',
+    lead: 'PRIZEFORDICE.COM เว็บไซต์ที่จัดทำขึ้นเพื่อประชาสัมพันธ์ข่าวสาร ตารางงาน และผลงานของวง DICE เพื่อให้แฟนคลับและผู้ที่สนใจรู้จัก DICE มากขึ้น',
+    story:
+      'เว็บไซต์แฟนคลับแห่งนี้สร้างขึ้นด้วยความตั้งใจเพื่อเปิดโอกาสให้กับแฟนคลับและผู้ที่สนใจได้รู้จัก DICE มากขึ้น',
+    highlights: [],
+  },
+  contactPage: {
+    eyebrow: 'CONTACT',
+    heading: 'CONTACT',
+    subtitle: 'สอบถาม แจ้งปัญหา ติดต่อเรื่องการใช้งานเว็บไซต์ได้ที่นี่',
+    note: '',
+    channels: [
+      {
+        id: 'ct-email',
+        label: 'Email',
+        value: 'contact@prizefordice.com',
+        href: 'mailto:contact@prizefordice.com',
+      },
+    ],
+  },
+  maintenanceMode: {
+    enabled: true,
+    title: 'ขณะนี้เว็บไซต์ปิดปรับปรุงชั่วคราว',
+    message:
+      'สวัสดีพี่ไพรซ์ทุกคนค้าบ ตอนนี้น้องเว็บไพรซ์ขอแวะปิดปรับปรุงเว็บไซต์ชั่วคราวก่อนนะค้าบ ตอนนี้ยังไม่มีกำหนดกลับมาเปิดให้บริการที่แน่นอน ถ้าพร้อมเปิดให้พี่ ๆ ใช้งานเมื่อไหร่จะรีบแจ้งให้ทราบเลยค้าบ',
+    completionTimeText: 'ยังไม่มีกำหนดเปิดให้บริการอย่างเป็นทางการ',
+  },
+  pageOverrides: {},
+  customBlocks: [],
+};
+
+export const defaultHeroBanners: HeroBannerItem[] = [
+  {
+    id: 'banner-1',
+    image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    imageAlt: 'PRIZE FOR DICE Showcase Banner',
+    linkUrl: 'https://www.youtube.com/@DICE.SONRAY',
+    platformName: 'YouTube @DICE.SONRAY',
+    order: 1,
+    isActive: true,
+  },
+  {
+    id: 'banner-2',
+    image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    imageAlt: 'PRIZE FOR DICE Official Community Banner',
+    linkUrl: 'https://twitter.com/DICE_SONRAY',
+    platformName: 'X @DICE_SONRAY',
+    order: 2,
+    isActive: true,
+  },
+  {
+    id: 'banner-3',
+    image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    imageAlt: 'PRIZE FOR DICE Archive & Discography Banner',
+    linkUrl: 'https://www.instagram.com/dice.sonray/',
+    platformName: 'Instagram @dice.sonray',
+    order: 3,
+    isActive: true,
+  },
+];
+
+export const defaultTodayUpdates: TodayUpdateItem[] = [
+  {
+    id: 'tu-1',
+    tags: ['TODAY UPDATE', 'Birthday'],
+    title: 'Happy Birthday MADDOC (28 พฤศจิกายน) รวมโมเมนต์และผลงานเด่นประจำเดือนพฤศจิกายน',
+    summary:
+      'ร่วมส่งกำลังใจให้แมดดอคและติดตามตารางงาน DICE ช่วงปลายเดือน ทั้งงาน ELLE MEN Style Awards และรายการทาง Workpoint 23',
+    authorName: 'PRIZE FOR DICE',
+    authorAvatar: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    publishedDate: 'Nov 28, 2026',
+    readTime: '2 min read',
+    likesCount: 128,
+    viewsCount: 940,
+    image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    imageAlt: 'TODAY UPDATE DICE Showcase',
+    linkUrl: 'https://blog.prizefordice.com',
+  },
+  {
+    id: 'tu-2',
+    tags: ['TODAY UPDATE', '#DICESCHEDULE'],
+    title: 'อัปเดตตารางงาน DICE ประจำเดือนพฤศจิกายน 2569 ครบทั้ง 13 รายการในปฏิทินเดียว',
+    summary:
+      'เช็กพิกัดงานเปิด งานปิด และรายการออกอากาศทาง Workpoint 23 พร้อมกดดูโปสเตอร์และรายชื่อสมาชิกที่เข้าร่วมแต่ละงานได้ทันที',
+    authorName: 'SONRAY ARCHIVE',
+    authorAvatar: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    publishedDate: 'Nov 27, 2026',
+    readTime: '3 min read',
+    likesCount: 215,
+    viewsCount: 1420,
+    image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    imageAlt: 'DICE Schedule November 2026',
+    linkUrl: '/schedule',
+  },
+  {
+    id: 'tu-3',
+    tags: ['TODAY UPDATE', 'Fancon'],
+    title: 'ประมวลภาพบรรยากาศ DICE FANCON: The DICEcovery in Taipei ณ HANA SPACE',
+    summary:
+      'เก็บตกความประทับใจของสมาชิก DICE ทั้ง 10 คนบนเวทีแฟนคอนเสิร์ตต่างประเทศ พร้อมอ่านข่าวสรุปกิจกรรมและผลงานที่ผ่านมา',
+    authorName: 'PRIZE FOR DICE',
+    authorAvatar: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    publishedDate: 'Nov 21, 2026',
+    readTime: '3 min read',
+    likesCount: 312,
+    viewsCount: 2180,
+    image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+    imageAlt: 'DICE FANCON The DICEcovery in Taipei',
+    linkUrl: 'https://blog.prizefordice.com',
+  },
+];
+
+export const defaultDicePicks: DiceRollPick[] = [
+  {
+    id: 'pick-1',
+    face: 1,
+    category: 'แนะนำเพลงประจำวัน',
+    title: 'Mona Lisa — Debut Digital Single',
+    note: 'จุดเริ่มต้นของ DICE ทั้ง 10 คนเมื่อวันที่ 19 มีนาคม 2567 จากค่าย SONRAY MUSIC พร้อมท่าเต้นและวิชวลสุดประทับใจ',
+    targetPath: '/works/music',
+    ctaLabel: 'ฟังและดูรายละเอียดเพลง',
+    accentImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  },
+  {
+    id: 'pick-2',
+    face: 2,
+    category: 'ไฮไลต์ตารางงาน พ.ย. 2569',
+    title: 'Gravity Randomdance ณ สถานีรถไฟหัวลำโพง',
+    note: 'พบกับสมาชิก 9 คนในงานเปิด วันที่ 15 พฤศจิกายน เวลา 06:35 PM – 07:30 PM พร้อมโมเมนต์ใกล้ชิดกับ PRIZE',
+    targetPath: '/schedule',
+    ctaLabel: 'เปิดปฏิทินตารางงาน',
+    accentImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  },
+  {
+    id: 'pick-3',
+    face: 3,
+    category: 'อัลบั้มเต็มชุดแรก',
+    title: 'Possibilities — 1st Studio Album',
+    note: 'รวมซิงเกิลสำคัญอย่าง Trap U, Bang!, Yes Man, พูดไม่ฟัง และ ยิ่งคบยิ่งไม่รัก (Why?) ครบในอัลบั้มเดียว',
+    targetPath: '/works/albums',
+    ctaLabel: 'สำรวจหน้าอัลบั้ม',
+    accentImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  },
+  {
+    id: 'pick-4',
+    face: 4,
+    category: 'ความหมายของชื่อวง',
+    title: 'Every Roll Moves Forward',
+    note: 'ลูกเต๋าที่เมื่อถูกทอยแล้ว จะหมุนไปข้างหน้าสู่เส้นทางใหม่ ๆ ที่เต็มไปด้วยความตื่นเต้นเสมอ',
+    targetPath: '/dice/about',
+    ctaLabel: 'อ่านความหมายของ DICE',
+    accentImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  },
+  {
+    id: 'pick-5',
+    face: 5,
+    category: 'คลังวิดีโอ DICE',
+    title: 'DICETUBE',
+    note: 'รวม Vlog, BTS, Documentary, REACTION และรายการ DICE TO MEET YOU บน dicetube.prizefordice.com',
+    targetPath: 'https://dicetube.prizefordice.com',
+    ctaLabel: 'เปิด DICETUBE',
+    accentImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  },
+  {
+    id: 'pick-6',
+    face: 6,
+    category: 'เครื่องมือ Extension',
+    title: 'Extension สำหรับ PRIZE',
+    note: 'DICE CHART และ DICE LIVE COUNT พร้อมใช้งานแล้วสำหรับติดตามชาร์ตเพลงและยอดวิว MV วง DICE',
+    targetPath: '/extension',
+    ctaLabel: 'เปิดหน้า Extension',
+    accentImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  },
+];
+
+export const homepageSections: HomepageSectionConfig[] = [
+  {
+    id: 'hero',
+    title: 'แบรนเนอร์หลัก',
+    description: 'แบรนเนอร์ภาพพร้อมลิงก์ปลายทางที่จัดการได้จาก Admin',
+    visible: true,
+    order: 1,
+  },
+  {
+    id: 'today-update',
+    title: 'TODAY UPDATE',
+    description: 'บล็อกอัปเดตประจำวันแบบภาพและข้อความ',
+    visible: true,
+    order: 2,
+  },
+  {
+    id: 'dice-roll',
+    title: 'DICE ROLL STAGE 3D',
+    description: 'บล็อกลูกเต๋า 3 มิติเต็มหน้าจอสุ่มไฮไลต์ประจำวัน',
+    visible: true,
+    order: 3,
+  },
+  {
+    id: 'schedule',
+    title: 'ปฏิทินตารางงาน DICE',
+    description: 'กำหนดการประจำเดือนพฤศจิกายน – ธันวาคม 2569 (#DICESCHEDULE)',
+    visible: true,
+    order: 4,
+  },
+  {
+    id: 'works',
+    title: 'ผลงานของ DICE',
+    description: 'ผลงานเพลง All Song และ Album ของวง DICE พร้อมทางเข้า DICETUBE',
+    visible: true,
+    order: 5,
+  },
+  {
+    id: 'information',
+    title: 'DICE · SONRAY MUSIC',
+    description: 'ข้อมูลสมาชิก ประวัติ และความหมายของ DICE',
+    visible: true,
+    order: 6,
+  },
+];
+
+export const defaultPrizeGuideConfig: PrizeGuideConfig = {
+  heroBannerImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  heroBannerAlt: 'แบนเนอร์คู่มือพี่ไพรซ์',
+  banners: [
+    {
+      id: 'pg-dice',
+      title: '1. ทำความรู้จักวงไดซ์กันดีกว่า!',
+      titleEn: '1. Get to know DICE!',
+      cta: 'ไปหน้า DICE',
+      ctaEn: 'Explore DICE',
+      href: '/dice',
+      image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+      accentTheme: 'purple',
+      isVisible: true,
+    },
+    {
+      id: 'pg-works',
+      title: '2. สนับสนุนน้องไดซ์โดยการฟังผลงานของน้องๆ!',
+      titleEn: '2. Support DICE by listening to their music!',
+      cta: 'ไปหน้าผลงาน',
+      ctaEn: 'Explore Works',
+      href: '/works',
+      image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+      accentTheme: 'blue',
+      isVisible: true,
+    },
+    {
+      id: 'pg-schedule',
+      title: '3. เช็กตารางงานของน้อง!',
+      titleEn: "3. Check DICE's schedule!",
+      cta: 'ไปหน้าตารางงาน',
+      ctaEn: 'View Schedule',
+      href: '/schedule',
+      image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+      accentTheme: 'rose',
+      isVisible: true,
+    },
+  ],
+  showDocumentary: true,
+  documentaryButtonLabel: 'DOCUMENTARY OF DICE',
+  documentaryUrl: 'https://documentary.prizefordice.com',
+  documentaryMembersImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  directory: {
+    showDirectory: true,
+    groupSocials: OFFICIAL_DICE_SOCIAL_LINKS.map((s, idx) => ({
+      id: `grp-soc-${idx + 1}`,
+      label: s.label,
+      handle: s.handle,
+      url: s.url,
+    })),
+    youtubeChannels: OFFICIAL_DICE_YOUTUBE_CHANNELS,
+    streamingPlatforms: OFFICIAL_DICE_STREAMING_LINKS,
+    sonrayEmails: OFFICIAL_SONRAY_EMAILS,
+  },
+};
+
+export const defaultSystemNotices: SystemNoticeItem[] = [
+  {
+    id: 'notice-launch-upgrade',
+    type: 'update',
+    severity: 'success',
+    title: 'ยกระดับระบบเว็บไซต์ PRIZEFORDICE.COM เตรียมความพร้อมเปิดให้บริการเต็มรูปแบบ',
+    titleEn: 'PRIZEFORDICE.COM Platform Upgrade & Official Launch Readiness',
+    summary:
+      'อัปเกรดโครงสร้างความปลอดภัย API ระบบบันทึกประวัติการแก้ไขสำหรับผู้ดูแล ระบบสำรองข้อมูล นโยบายลิขสิทธิ์ (Copyright Policy) และศูนย์ประกาศ/รายงานปัญหาในหน้าสถานะเว็บไซต์',
+    summaryEn:
+      'Upgraded API security headers, admin audit log tracking, backup snapshot export, dedicated Copyright Policy page, and the unified System Status & Feedback Center.',
+    date: '2026-12-10',
+    isPinned: true,
+    isVisible: true,
+  },
+  {
+    id: 'notice-galaxy-scale',
+    type: 'announcement',
+    severity: 'info',
+    title: 'A Little Galaxy for DICE รองรับการโหลดดวงดาวแบบแบ่งหน้าและค้นหาที่รวดเร็วขึ้น',
+    titleEn: 'A Little Galaxy for DICE Incremental Loading & Search Optimization',
+    summary:
+      'ปรับปรุงระบบจัดเก็บข้อความดวงดาวบนเซิร์ฟเวอร์แบบแบ่งหน้า (Pagination) พร้อมตัวกรองคำไม่เหมาะสมและการป้องกันข้อมูลซ้ำซ้อน เพื่อให้รองรับพี่ไพรซ์ได้อย่างราบรื่น',
+    summaryEn:
+      'Enhanced paginated star loading, server-side search, duplicate prevention, and orbital rendering performance for smooth 3D galaxy exploration.',
+    date: '2026-12-07',
+    isPinned: false,
+    isVisible: true,
+  },
+  {
+    id: 'notice-maintenance-window',
+    type: 'maintenance',
+    severity: 'warning',
+    title: 'โหมดปิดปรับปรุงเว็บไซต์อัตโนมัติ (Pre-Launch Review)',
+    titleEn: 'Scheduled Pre-Launch Review & Maintenance Window',
+    summary:
+      'ทีมงานกำลังตรวจสอบความครบถ้วนของข้อมูลศิลปิน DICE ทั้ง 10 คน ตารางงาน #DICESCHEDULE และคลังภาพ Gallery ก่อนเปิดใช้งานจริง สามารถติดตามประกาศเปิดให้บริการได้ที่หน้านี้',
+    summaryEn:
+      'Team members are finalizing DICE member profiles, #DICESCHEDULE events, and gallery archives ahead of public reopening. Status updates will appear here.',
+    date: '2026-12-01',
+    isPinned: false,
+    isVisible: true,
+  },
+];
+
+export const defaultChangelogEntries: ChangelogEntry[] = [
+  {
+    id: 'chg-v2-4-0',
+    version: 'v2.4.0',
+    date: '2026-12-10',
+    title: 'Official Launch Readiness, Audit Log & Copyright Policy',
+    titleEn: 'Official Launch Readiness, Audit Log & Copyright Policy',
+    category: 'release',
+    items: [
+      'เพิ่มหน้านโยบายลิขสิทธิ์ฉบับสมบูรณ์ (/copyright) ชี้แจงสถานะเว็บไซต์แฟนคลับไม่แสวงหากำไรและแนวทางติดต่อเจ้าของสิทธิ์',
+      'ยกระดับหน้า /status รวมสถานะ 4 ระบบหลัก (Website, Auth, Database, Little Galaxy), ศูนย์ประกาศ, Changelog และฟอร์มแจ้งปัญหา/เสนอแนะ',
+      'เพิ่มระบบบันทึกประวัติการแก้ไขข้อมูลแอดมิน (Audit Log), ระบบติดตาม Error จากผู้ใช้ และเครื่องมือสำรอง/กู้คืนข้อมูล CMS สำหรับ Super Admin',
+      'เพิ่มช่องค้นหาและตัวกรองยูนิต (All / DICEBLUE / DICERED) ในหน้าสมาชิก DICE ทั้ง 10 คน',
+      'เสริมความปลอดภัยการแสดงผลข้อความ (HTML Escaping) และ HTTP Security Headers บนเซิร์ฟเวอร์',
+    ],
+    itemsEn: [
+      'Added standalone Copyright Policy page (/copyright) clarifying independent non-profit fan site status and takedown contact workflow.',
+      'Upgraded /status with 4-pillar system checks, Announcement Center, Changelog timeline, and integrated Feedback Center form.',
+      'Added Admin Edit Audit Log, client error monitoring, and Super Admin JSON backup/restore capabilities.',
+      'Added quick unit filter and search bar (All / DICEBLUE / DICERED) on the DICE Members page.',
+      'Hardened server HTML escaping and defensive HTTP security response headers.',
+    ],
+    isVisible: true,
+  },
+  {
+    id: 'chg-v2-3-0',
+    version: 'v2.3.0',
+    date: '2026-12-07',
+    title: 'A Little Galaxy Scale, Auth RBAC & Fanbase Directory',
+    titleEn: 'A Little Galaxy Scale, Auth RBAC & Fanbase Directory',
+    category: 'feature',
+    items: [
+      'รองรับการจัดการสิทธิ์ Member / Admin / Super Admin จากตาราง profiles อย่างปลอดภัยผ่านเซิร์ฟเวอร์',
+      'เพิ่มศูนย์รวมข้อมูลบ้านแฟนเบสสมาชิกทั้ง 10 คน ทีมซัพพอร์ตในไทย และบ้านแฟนเบสต่างประเทศ (/fanbase)',
+      'ปรับปรุงระบบ A Little Galaxy 3D รองรับการโหลดเพิ่มแบบแบ่งหน้าและการค้นหาดาวจากเซิร์ฟเวอร์',
+    ],
+    itemsEn: [
+      'Added server-verified RBAC management for Member / Admin / Super Admin roles.',
+      'Launched the DICE Fanbase Directory (/fanbase) covering member fanclubs, TH support teams, and international fanbases.',
+      'Improved A Little Galaxy 3D with paginated incremental loading and server-backed star search.',
+    ],
+    isVisible: true,
+  },
+];
+
+export const defaultNotificationCenterConfig: NotificationCenterConfig = {
+  enabled: true,
+  headerTitle: 'แจ้งเตือนและอัปเดตล่าสุด',
+  headerTitleEn: 'Updates & Reminders',
+  showTodayUpdates: true,
+  maxTodayUpdates: 2,
+  showSchedules: true,
+  maxSchedules: 3,
+  showNews: true,
+  maxNews: 3,
+  showSystemNotices: true,
+  maxSystemNotices: 2,
+  excludedAutoIds: [],
+  customItems: [],
+  autoOverrides: {},
+  lastUpdatedOverride: '',
+};
+
