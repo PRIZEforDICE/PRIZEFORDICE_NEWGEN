@@ -23,7 +23,6 @@ import { AdminSaveBar, useAdminDirtySync, useAdminDraft } from './AdminSaveContr
 
 type TranslationCategoryId =
   | 'all'
-  | 'letter-to-sonray'
   | 'menus'
   | 'page-blocks'
   | 'today-dice'
@@ -43,7 +42,6 @@ interface TranslationSourceEntry {
 
 const CATEGORY_TABS: { id: TranslationCategoryId; label: string }[] = [
   { id: 'all', label: 'ทั้งหมด' },
-  { id: 'letter-to-sonray', label: 'จดหมายถึงซันเรย์' },
   { id: 'menus', label: 'เมนู & ไฮไลท์' },
   { id: 'page-blocks', label: 'หัวข้อ & บล็อกทุกหน้า' },
   { id: 'today-dice', label: 'Today Update & Dice' },
@@ -102,26 +100,7 @@ export function AdminTranslationsManager() {
 
     const settings = cmsStore.getSiteSettings();
 
-    // 1. Letter to Sonray (defaults + override + custom blocks)
-    push('LETTER TO SONRAY', 'letter-to-sonray', 'Eyebrow มาตรฐานหน้าจดหมายถึงซันเรย์');
-    push('จดหมายถึงซันเรย์', 'letter-to-sonray', 'หัวข้อหลักหน้าจดหมายถึงซันเรย์');
-    const letterOverride = settings.pageOverrides?.['letter-to-sonray'];
-    if (letterOverride) {
-      push(letterOverride.eyebrow, 'letter-to-sonray', 'Eyebrow (Override)');
-      push(letterOverride.heading, 'letter-to-sonray', 'หัวข้อหลัก (Override)');
-      push(letterOverride.subtitle, 'letter-to-sonray', 'หัวข้อรอง (Override)');
-      push(letterOverride.description, 'letter-to-sonray', 'คำอธิบาย (Override)');
-    }
-    for (const blk of settings.customBlocks ?? []) {
-      if (blk.pageKey === 'letter-to-sonray') {
-        push(blk.badge, 'letter-to-sonray', `ป้ายกำกับบล็อก: ${blk.title || blk.id}`);
-        push(blk.title, 'letter-to-sonray', 'หัวข้อบล็อกจดหมายถึงซันเรย์');
-        push(blk.body, 'letter-to-sonray', `เนื้อหาบล็อก: ${blk.title || blk.id}`);
-        push(blk.ctaLabel, 'letter-to-sonray', `ปุ่ม CTA: ${blk.title || blk.id}`);
-      }
-    }
-
-    // 2. Menus & Spotlights
+    // 1. Menus & Spotlights
     for (const m of cmsStore.getMenus()) {
       push(m.label, 'menus', `เมนูหลัก (${m.href})`);
     }
@@ -474,7 +453,7 @@ export function AdminTranslationsManager() {
               จัดการคำแปลและคีย์ทุกภาษาทั้งเว็บไซต์ (8 ภาษา)
             </h2>
             <p className="text-xs sm:text-sm text-[#5D5870] dark:text-[#B0AAC4] mt-0.5 leading-relaxed">
-              กำหนดคำแปลเฉพาะของทุกหน้า (รวมถึงจดหมายถึงซันเรย์, เมนู, ข่าว, ตารางงาน, ผลงาน) ด้วยตนเองครบ 7 ภาษาปลายทาง
+              กำหนดคำแปลเฉพาะของทุกหน้า (เมนู, ข่าว, ตารางงาน, ผลงาน) ด้วยตนเองครบ 7 ภาษาปลายทาง
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

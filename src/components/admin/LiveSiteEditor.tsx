@@ -221,7 +221,6 @@ function resolveEditablePageKeyForRoute(pathname: string): EditablePageKey {
   if (pathname === '/contact') return 'contact';
   if (pathname === '/help') return 'help';
   if (pathname === '/roadmap') return 'roadmap';
-  if (pathname === '/letter-to-sonray') return 'letter-to-sonray';
   if (pathname === '/status') return 'status';
   if (pathname === '/disclaimer') return 'disclaimer';
   return 'today-update';

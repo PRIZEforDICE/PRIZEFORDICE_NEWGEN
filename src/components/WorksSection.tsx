@@ -11,9 +11,10 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
+import { cmsStore } from '../services/cmsStore';
 import { WorkCategoryBlock, WorkItem, WorkSectionSlug } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import { DiceMark } from './DiceMark';
@@ -22,8 +23,7 @@ import { ModalPortal } from './ModalPortal';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { SmartMedia } from './SmartMedia';
 
-const DICETUBE_LOGO_WHITE = '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
-const DICETUBE_LOGO_BLACK = '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
+const DEFAULT_DICETUBE_LOGO = '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
 const DICETUBE_URL = 'https://dicetube.prizefordice.com';
 
 interface WorksSectionProps {
@@ -51,6 +51,28 @@ export function WorksSection({
   isFullPage = false,
 }: WorksSectionProps) {
   const { isEn } = useLanguage();
+  const [siteBrand, setSiteBrand] = useState(() => {
+    const s = cmsStore.getSiteSettings();
+    return {
+      dicetubeLight: s.dicetubeLogo?.trim() || DEFAULT_DICETUBE_LOGO,
+      dicetubeDark: s.dicetubeLogoDark?.trim() || s.dicetubeLogo?.trim() || DEFAULT_DICETUBE_LOGO,
+      dicetubeScale: Math.max(0.6, Math.min(2, (s.mediaSizing?.dicetubeLogoScale ?? 100) / 100)),
+    };
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      const s = cmsStore.getSiteSettings();
+      setSiteBrand({
+        dicetubeLight: s.dicetubeLogo?.trim() || DEFAULT_DICETUBE_LOGO,
+        dicetubeDark: s.dicetubeLogoDark?.trim() || s.dicetubeLogo?.trim() || DEFAULT_DICETUBE_LOGO,
+        dicetubeScale: Math.max(0.6, Math.min(2, (s.mediaSizing?.dicetubeLogoScale ?? 100) / 100)),
+      });
+    };
+    window.addEventListener('pfd-cms-updated', sync);
+    return () => window.removeEventListener('pfd-cms-updated', sync);
+  }, []);
+
   const [activeModalMedia, setActiveModalMedia] = useState<string | null>(null);
   const { isArmed, handleBlockAction, handleExternalLinkAction } = useTouchBlockPreview(activeSlug ?? 'hub');
   const activeBlock = useMemo(
@@ -141,21 +163,40 @@ export function WorksSection({
                 <span className="w-5 h-5 rounded-full bg-rose-500/15 text-rose-500 inline-flex items-center justify-center shrink-0">
                   <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                 </span>
-                <span className="relative block w-[88px] h-[22px] overflow-hidden shrink-0">
+                <span className="relative block w-[96px] h-[26px] shrink-0">
                   <img
-                    src={resolveOptimizedImageUrl(DICETUBE_LOGO_BLACK, 800)}
+                    src={resolveOptimizedImageUrl(siteBrand.dicetubeLight, 800)}
                     alt="DICETUBE — PRIZE FOR DICE"
                     loading="lazy"
                     decoding="async"
+                    style={siteBrand.dicetubeScale !== 1 ? { transform: `scale(${siteBrand.dicetubeScale})` } : undefined}
                     onError={(e) => {
                       const el = e.currentTarget;
-                      const direct = resolveAppAssetUrl(DICETUBE_LOGO_BLACK);
+                      const direct = resolveAppAssetUrl(siteBrand.dicetubeLight);
                       if (el.dataset.fb !== '1' && direct && el.src !== direct) {
                         el.dataset.fb = '1';
                         el.src = direct;
                       }
                     }}
-                    className="w-full h-full object-contain object-center dark:invert"
+                    className="w-full h-full object-contain object-center dark:hidden"
+                  />
+                  <img
+                    src={resolveOptimizedImageUrl(siteBrand.dicetubeDark, 800)}
+                    alt="DICETUBE — PRIZE FOR DICE"
+                    loading="lazy"
+                    decoding="async"
+                    style={siteBrand.dicetubeScale !== 1 ? { transform: `scale(${siteBrand.dicetubeScale})` } : undefined}
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      const direct = resolveAppAssetUrl(siteBrand.dicetubeDark);
+                      if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                        el.dataset.fb = '1';
+                        el.src = direct;
+                      }
+                    }}
+                    className={`w-full h-full object-contain object-center hidden dark:block ${
+                      siteBrand.dicetubeDark.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') ? 'dark:invert' : ''
+                    }`}
                   />
                 </span>
                 <ExternalLink className="w-3 h-3 text-[#6D4AFF] dark:text-[#C5B6FF] group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -312,21 +353,24 @@ export function WorksSection({
                   </div>
 
                   {/* Crisp White DICETUBE Wordmark */}
-                  <div className="relative w-[220px] sm:w-[270px] h-[60px] sm:h-[74px] overflow-hidden">
+                  <div className="relative w-[220px] sm:w-[270px] h-[60px] sm:h-[74px]">
                     <img
-                      src={resolveOptimizedImageUrl(DICETUBE_LOGO_WHITE, 480)}
+                      src={resolveOptimizedImageUrl(siteBrand.dicetubeDark, 480)}
                       alt="DICETUBE"
                       loading="lazy"
                       decoding="async"
+                      style={siteBrand.dicetubeScale !== 1 ? { transform: `scale(${siteBrand.dicetubeScale})`, transformOrigin: 'left center' } : undefined}
                       onError={(e) => {
                         const el = e.currentTarget;
-                        const direct = resolveAppAssetUrl(DICETUBE_LOGO_WHITE);
+                        const direct = resolveAppAssetUrl(siteBrand.dicetubeDark);
                         if (el.dataset.fb !== '1' && direct && el.src !== direct) {
                           el.dataset.fb = '1';
                           el.src = direct;
                         }
                       }}
-                      className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
+                      className={`w-full h-full object-contain object-left group-hover:scale-[1.03] transition-transform duration-300 ${
+                        siteBrand.dicetubeDark.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') ? 'invert' : ''
+                      }`}
                     />
                   </div>
 
@@ -390,36 +434,40 @@ export function WorksSection({
                 className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn hover:border-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
               >
                 <Play className="w-3 h-3 fill-rose-500 text-rose-500 shrink-0" />
-                <span className="relative block w-[74px] h-[20px] overflow-hidden shrink-0">
+                <span className="relative block w-[82px] h-[24px] shrink-0">
                   <img
-                    src={resolveOptimizedImageUrl(DICETUBE_LOGO_BLACK, 480)}
+                    src={resolveOptimizedImageUrl(siteBrand.dicetubeLight, 480)}
                     alt="DICETUBE"
                     loading="lazy"
                     decoding="async"
+                    style={siteBrand.dicetubeScale !== 1 ? { transform: `scale(${siteBrand.dicetubeScale})` } : undefined}
                     onError={(e) => {
                       const el = e.currentTarget;
-                      const direct = resolveAppAssetUrl(DICETUBE_LOGO_BLACK);
+                      const direct = resolveAppAssetUrl(siteBrand.dicetubeLight);
                       if (el.dataset.fb !== '1' && direct && el.src !== direct) {
                         el.dataset.fb = '1';
                         el.src = direct;
                       }
                     }}
-                    className="w-full h-full object-cover object-center dark:hidden"
+                    className="w-full h-full object-contain object-center dark:hidden"
                   />
                   <img
-                    src={resolveOptimizedImageUrl(DICETUBE_LOGO_WHITE, 480)}
+                    src={resolveOptimizedImageUrl(siteBrand.dicetubeDark, 480)}
                     alt="DICETUBE"
                     loading="lazy"
                     decoding="async"
+                    style={siteBrand.dicetubeScale !== 1 ? { transform: `scale(${siteBrand.dicetubeScale})` } : undefined}
                     onError={(e) => {
                       const el = e.currentTarget;
-                      const direct = resolveAppAssetUrl(DICETUBE_LOGO_WHITE);
+                      const direct = resolveAppAssetUrl(siteBrand.dicetubeDark);
                       if (el.dataset.fb !== '1' && direct && el.src !== direct) {
                         el.dataset.fb = '1';
                         el.src = direct;
                       }
                     }}
-                    className="w-full h-full object-cover object-center hidden dark:block"
+                    className={`w-full h-full object-contain object-center hidden dark:block ${
+                      siteBrand.dicetubeDark.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') ? 'dark:invert' : ''
+                    }`}
                   />
                 </span>
                 <ExternalLink className="w-3 h-3 text-[#6D4AFF] dark:text-[#C5B6FF]" />
@@ -545,21 +593,24 @@ export function WorksSection({
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <div className="relative w-[135px] sm:w-[155px] h-[36px] sm:h-[42px] overflow-hidden shrink-0">
+                        <div className="relative w-[135px] sm:w-[155px] h-[38px] sm:h-[46px] shrink-0">
                           <img
-                            src={resolveOptimizedImageUrl(DICETUBE_LOGO_WHITE, 480)}
+                            src={resolveOptimizedImageUrl(siteBrand.dicetubeDark, 480)}
                             alt="DICETUBE"
                             loading="lazy"
                             decoding="async"
+                            style={siteBrand.dicetubeScale !== 1 ? { transform: `scale(${siteBrand.dicetubeScale})`, transformOrigin: 'left center' } : undefined}
                             onError={(e) => {
                               const el = e.currentTarget;
-                              const direct = resolveAppAssetUrl(DICETUBE_LOGO_WHITE);
+                              const direct = resolveAppAssetUrl(siteBrand.dicetubeDark);
                               if (el.dataset.fb !== '1' && direct && el.src !== direct) {
                                 el.dataset.fb = '1';
                                 el.src = direct;
                               }
                             }}
-                            className="w-full h-full object-cover object-center"
+                            className={`w-full h-full object-contain object-left ${
+                              siteBrand.dicetubeDark.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') ? 'invert' : ''
+                            }`}
                           />
                         </div>
                         <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold tracking-wider uppercase text-rose-200">

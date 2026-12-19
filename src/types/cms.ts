@@ -489,10 +489,60 @@ export interface MaintenanceModeConfig {
   targetMinuteBkk?: number;
 }
 
+export interface ImageSizingSettings {
+  websiteLogoScale?: number; // percentage, default 100 (range 60-200)
+  artistLogoScale?: number; // percentage, default 100 (range 60-200)
+  headerLogoHeight?: number; // px, default 44 (range 28-76)
+  footerLogoHeight?: number; // px, default 44 (range 28-88)
+  dicetubeLogoScale?: number; // percentage, default 100 (range 60-200)
+  heroBannerMaxHeight?: number; // px, 0 = auto (range 0-900)
+  heroBannerObjectFit?: 'cover' | 'contain';
+  posterScale?: number; // percentage, default 100 (range 60-140)
+  posterObjectFit?: 'cover' | 'contain';
+}
+
+export type FanbaseChannelKind =
+  | 'x'
+  | 'line'
+  | 'instagram'
+  | 'tiktok'
+  | 'facebook'
+  | 'youtube'
+  | 'hub';
+
+export type FanbaseGroupKey = 'member' | 'support_th' | 'international';
+
+export interface FanbaseLink {
+  kind: FanbaseChannelKind;
+  label: string;
+  handle: string;
+  url: string;
+}
+
+export interface FanbaseEntry {
+  id: string;
+  group: FanbaseGroupKey;
+  subtitleTh: string;
+  subtitleEn: string;
+  unit?: 'DICERED' | 'DICEBLUE';
+  fanbaseImage: string;
+  memberFallbackPhoto?: string;
+  imageScale?: number; // percentage, default 100 (range 60-180)
+  fanbaseName: string;
+  xLink: FanbaseLink;
+  lineLink?: FanbaseLink;
+  extraLinks: FanbaseLink[];
+  order?: number;
+  isVisible?: boolean;
+}
+
 export interface SiteSettings {
   websiteName: string;
   websiteLogo: string;
   artistLogo: string;
+  dicetubeLogo?: string;
+  dicetubeLogoDark?: string;
+  mediaSizing?: ImageSizingSettings;
   artistGroupName: string;
   labelName: string;
   tagline: string;

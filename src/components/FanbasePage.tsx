@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -9,483 +9,15 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { cmsStore } from '../services/cmsStore';
+import { FanbaseChannelKind, FanbaseEntry } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 
 interface FanbasePageProps {
   onNavigate: (path: string) => void;
 }
 
-type ChannelKind = 'x' | 'line' | 'instagram' | 'tiktok' | 'facebook' | 'youtube' | 'hub';
-
-interface FanbaseLink {
-  kind: ChannelKind;
-  label: string;
-  handle: string;
-  url: string;
-}
-
-interface FanbaseEntry {
-  id: string;
-  subtitleTh: string;
-  subtitleEn: string;
-  unit?: 'DICERED' | 'DICEBLUE';
-  fanbaseImage: string;
-  memberFallbackPhoto?: string;
-  fanbaseName: string;
-  xLink: FanbaseLink;
-  lineLink?: FanbaseLink;
-  extraLinks: FanbaseLink[];
-}
-
-const MEMBER_FANBASES: FanbaseEntry[] = [
-  {
-    id: 'fb-min',
-    subtitleTh: 'MIN (มิน)',
-    subtitleEn: 'MIN',
-    unit: 'DICERED',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'MINAREA FANCLUB 🙀💙',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@MIN2AREA_FC',
-      url: 'https://x.com/MIN2AREA_FC',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/mTI9iDWY3sSQCCMWsxKsIhn9vPoPEjJEoJm64A?utm_source=invitation&utm_medium=link_c',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'fb-alex',
-    subtitleTh: 'ALEX (อเล็กซ์)',
-    subtitleEn: 'ALEX',
-    unit: 'DICEBLUE',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'ALWAYS ALEX 🦊',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@Alexbuckland_th',
-      url: 'https://x.com/Alexbuckland_th',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/6JFczo_8E_NTim6OxgUXoEiIYM5r-Pmv7c6qcQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'fb-jay',
-    subtitleTh: 'JAY (เจย์)',
-    subtitleEn: 'JAY',
-    unit: 'DICEBLUE',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'JAYtopia 🦁',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@JAYtopia_th',
-      url: 'https://x.com/JAYtopia_th',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/x9FJo5iIgXpVDVdlQTrwg0FoUtUPVhmJI13qHA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [
-      {
-        kind: 'hub',
-        label: 'Linktree',
-        handle: 'linktr.ee/jay.topia2307',
-        url: 'https://linktr.ee/jay.topia2307',
-      },
-      {
-        kind: 'instagram',
-        label: 'Instagram',
-        handle: '@jaytopia_th',
-        url: 'https://www.instagram.com/jaytopia_th',
-      },
-    ],
-  },
-  {
-    id: 'fb-apo',
-    subtitleTh: 'APO (อาโป)',
-    subtitleEn: 'APO',
-    unit: 'DICERED',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: '𝐀𝐏𝐎𝐰𝐜𝐫𝐤_𝐅𝐂',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@APOwcrk_fc',
-      url: 'https://x.com/APOwcrk_fc',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/hcw0pFt5Hn3LTOmyI4TF1WaMx_z35DE2wxe4Pw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'fb-jisang',
-    subtitleTh: 'JISANG (จีซัง)',
-    subtitleEn: 'JISANG',
-    unit: 'DICEBLUE',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'Jisang family 🦭',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@JISANG_FAMILY',
-      url: 'https://x.com/JISANG_FAMILY',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/s6OnTi-5zW2sHfKMiDm_6K99KH0dec8ib2MCgA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [
-      {
-        kind: 'hub',
-        label: 'OPL Link',
-        handle: 'opl.to/jisang.akira',
-        url: 'https://www.opl.to/jisang.akira',
-      },
-    ],
-  },
-  {
-    id: 'fb-obo',
-    subtitleTh: 'OBO (โอโบ)',
-    subtitleEn: 'OBO',
-    unit: 'DICEBLUE',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'OBO Aphinat Family',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@Oboaphinatfam',
-      url: 'https://x.com/Oboaphinatfam',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/FVxMw-z1XEImtgUNAO2zHbleBoceJDB36g3amg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [
-      {
-        kind: 'hub',
-        label: 'Linktree',
-        handle: 'linktr.ee/oboaphinatfam',
-        url: 'https://linktr.ee/oboaphinatfam',
-      },
-      {
-        kind: 'instagram',
-        label: 'Instagram',
-        handle: '@oboaphinatfam',
-        url: 'https://www.instagram.com/oboaphinatfam/',
-      },
-      {
-        kind: 'facebook',
-        label: 'Facebook',
-        handle: 'OBO Aphinat Family',
-        url: 'https://www.facebook.com/profile.php?id=61550565267776&mibextid=ZbWKwL',
-      },
-      {
-        kind: 'tiktok',
-        label: 'TikTok',
-        handle: '@oboaphinatfam',
-        url: 'https://www.tiktok.com/@oboaphinatfam',
-      },
-    ],
-  },
-  {
-    id: 'fb-cheese',
-    subtitleTh: 'CHEESE (ชีส)',
-    subtitleEn: 'CHEESE',
-    unit: 'DICEBLUE',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'Say Cheese For CHEESE 🧀🎲💙🐶',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@say4CHEESE',
-      url: 'https://x.com/say4CHEESE',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/EPQmBF1RgW3gPD-NORqMu0d74Iau_pTn4wRBjg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'fb-maddoc',
-    subtitleTh: 'MADDOC (แมดดอค)',
-    subtitleEn: 'MADDOC',
-    unit: 'DICERED',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'i(maddoc)you',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@imaddocyou',
-      url: 'https://x.com/imaddocyou',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/w2riRK_K-jschS_XltxAIo9ruwCNiTtRp5no5w?utm_source=invitation&utm_medium=link_c',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'fb-otto',
-    subtitleTh: 'OTTO (อ๊อตโต้)',
-    subtitleEn: 'OTTO',
-    unit: 'DICERED',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'forOTTOsunshine ☀️',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@forottosunshine',
-      url: 'https://x.com/forottosunshine',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/DgU-UmxfqCHujcFpH-V73lTrKNhvaJn499gxAw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [
-      {
-        kind: 'hub',
-        label: 'Carrd',
-        handle: 'ottodice.carrd.co',
-        url: 'https://ottodice.carrd.co/',
-      },
-      {
-        kind: 'instagram',
-        label: 'Instagram',
-        handle: '@forottosunshine',
-        url: 'https://www.instagram.com/forottosunshine',
-      },
-      {
-        kind: 'tiktok',
-        label: 'TikTok',
-        handle: '@forottosunshine',
-        url: 'https://www.tiktok.com/@forottosunshine',
-      },
-      {
-        kind: 'facebook',
-        label: 'Facebook',
-        handle: 'forOTTOsunshine',
-        url: 'https://www.facebook.com/profile.php?id=61579706956419',
-      },
-    ],
-  },
-  {
-    id: 'fb-frame',
-    subtitleTh: 'FRAME (เฟรม)',
-    subtitleEn: 'FRAME',
-    unit: 'DICERED',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    memberFallbackPhoto: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'Crush on FRAME',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@Crush_onFrameTH',
-      url: 'https://x.com/Crush_onFrameTH',
-    },
-    lineLink: {
-      kind: 'line',
-      label: 'LINE OpenChat',
-      handle: 'OpenChat',
-      url: 'https://line.me/ti/g2/ovpDfD7dlVgelFXDIfpRXE0gRHY6YaP22M0vgQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default',
-    },
-    extraLinks: [
-      {
-        kind: 'hub',
-        label: 'Openlink',
-        handle: 'openlink.co/crushonframe',
-        url: 'https://www.openlink.co/crushonframe',
-      },
-      {
-        kind: 'instagram',
-        label: 'Instagram',
-        handle: '@crush_onframeth',
-        url: 'https://www.instagram.com/crush_onframeth/',
-      },
-      {
-        kind: 'tiktok',
-        label: 'TikTok',
-        handle: '@crush_onframeth',
-        url: 'https://www.tiktok.com/@crush_onframeth',
-      },
-      {
-        kind: 'youtube',
-        label: 'YouTube',
-        handle: '@CrushOnFRAME',
-        url: 'https://www.youtube.com/@CrushOnFRAME',
-      },
-    ],
-  },
-];
-
-const SUPPORT_TH_FANBASES: FanbaseEntry[] = [
-  {
-    id: 'sup-dice-chart',
-    subtitleTh: 'ชาร์ตเพลง & สถิติ',
-    subtitleEn: 'Charts & Statistics',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'DICE Chart',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@DICEcharts',
-      url: 'https://x.com/DICEcharts',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'sup-prize-project',
-    subtitleTh: 'โปรเจกต์ซัพพอร์ตวง',
-    subtitleEn: 'Fan Projects',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'PRIZE PROJECT',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@PRIZE_Project',
-      url: 'https://x.com/PRIZE_Project',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'sup-vote-stream',
-    subtitleTh: 'โหวต & สตรีมมิง',
-    subtitleEn: 'Vote & Stream',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'VOTE & STREAM for DICE',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@VOTEFORDICETH',
-      url: 'https://x.com/VOTEFORDICETH',
-    },
-    extraLinks: [],
-  },
-];
-
-const INTERNATIONAL_FANBASES: FanbaseEntry[] = [
-  {
-    id: 'intl-mexico',
-    subtitleTh: 'เม็กซิโก (Mexico)',
-    subtitleEn: 'Mexico',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'Prize Mexico',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@PrizeMexico',
-      url: 'https://x.com/PrizeMexico',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'intl-argentina',
-    subtitleTh: 'อาร์เจนตินา (Argentina)',
-    subtitleEn: 'Argentina',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: '🎲Dice Argentina🎲',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@Dice_Argentina_',
-      url: 'https://x.com/Dice_Argentina_',
-    },
-    extraLinks: [],
-  },
-  {
-    id: 'intl-indonesia',
-    subtitleTh: 'อินโดนีเซีย (Indonesia)',
-    subtitleEn: 'Indonesia',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'PRIZE Indonesia',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@ROLLINADICE',
-      url: 'https://x.com/ROLLINADICE',
-    },
-    extraLinks: [
-      {
-        kind: 'hub',
-        label: 'Linktree',
-        handle: 'linktr.ee/rollinadice',
-        url: 'https://linktr.ee/rollinadice',
-      },
-      {
-        kind: 'instagram',
-        label: 'Instagram',
-        handle: '@rollinadice',
-        url: 'https://www.instagram.com/rollinadice',
-      },
-      {
-        kind: 'tiktok',
-        label: 'TikTok',
-        handle: '@rollinadice19',
-        url: 'https://www.tiktok.com/@rollinadice19',
-      },
-    ],
-  },
-  {
-    id: 'intl-philippines',
-    subtitleTh: 'ฟิลิปปินส์ (Philippines)',
-    subtitleEn: 'Philippines',
-    fanbaseImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    fanbaseName: 'DICE Philippines',
-    xLink: {
-      kind: 'x',
-      label: 'X',
-      handle: '@PRIZEforDICEPH',
-      url: 'https://x.com/PRIZEforDICEPH',
-    },
-    extraLinks: [
-      {
-        kind: 'instagram',
-        label: 'Instagram',
-        handle: '@PRIZEforDICEPH',
-        url: 'https://www.instagram.com/PRIZEforDICEPH',
-      },
-    ],
-  },
-];
-
-function ChannelIcon({ kind }: { kind: ChannelKind }) {
+function ChannelIcon({ kind }: { kind: FanbaseChannelKind }) {
   if (kind === 'line') return <MessageCircle className="w-4 h-4 shrink-0" />;
   if (kind === 'hub') return <Globe className="w-3.5 h-3.5 shrink-0" />;
   return <ExternalLink className="w-3.5 h-3.5 shrink-0" />;
@@ -493,7 +25,14 @@ function ChannelIcon({ kind }: { kind: ChannelKind }) {
 
 export function FanbasePage({ onNavigate }: FanbasePageProps) {
   const { isEn } = useLanguage();
+  const [fanbases, setFanbases] = useState<FanbaseEntry[]>(() => cmsStore.getFanbases());
   const [selectedEntry, setSelectedEntry] = useState<FanbaseEntry | null>(null);
+
+  useEffect(() => {
+    const sync = () => setFanbases(cmsStore.getFanbases());
+    window.addEventListener('pfd-cms-updated', sync);
+    return () => window.removeEventListener('pfd-cms-updated', sync);
+  }, []);
 
   useEffect(() => {
     if (!selectedEntry) return;
@@ -504,17 +43,29 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedEntry]);
 
+  const { memberFanbases, supportThFanbases, internationalFanbases } = useMemo(() => {
+    const visible = fanbases
+      .filter((entry) => entry.isVisible !== false)
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    return {
+      memberFanbases: visible.filter((e) => e.group === 'member'),
+      supportThFanbases: visible.filter((e) => e.group === 'support_th'),
+      internationalFanbases: visible.filter((e) => e.group === 'international'),
+    };
+  }, [fanbases]);
+
   const renderCard = (entry: FanbaseEntry) => {
     const optimizedLogo = resolveOptimizedImageUrl(entry.fanbaseImage, 400);
     const directLogo = resolveAppAssetUrl(entry.fanbaseImage);
     const fallbackMember = entry.memberFallbackPhoto
       ? resolveAppAssetUrl(entry.memberFallbackPhoto)
       : '';
+    const imgScale = Math.max(0.6, Math.min(1.8, (entry.imageScale ?? 100) / 100));
 
     return (
       <article
         key={entry.id}
-        className="rounded-2xl bg-white/72 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_16px_38px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-4 sm:p-5 flex flex-col gap-3.5"
+        className="rounded-2xl bg-white/72 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_16px_38px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-4 sm:p-5 flex flex-col gap-3.5 transition-[transform,border-color,box-shadow] duration-300 ease-[var(--pfd-ease)] hover:-translate-y-0.5 hover:border-[#6D4AFF]/35"
       >
         {/* Photo + Name */}
         <div className="flex items-center gap-3.5">
@@ -530,6 +81,7 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
+              style={imgScale !== 1 ? { transform: `scale(${imgScale})` } : undefined}
               onError={(e) => {
                 const img = e.currentTarget;
                 if (img.dataset.step === undefined && directLogo && img.src !== directLogo) {
@@ -540,7 +92,11 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
                   img.src = fallbackMember;
                 }
               }}
-              className="w-full h-full object-contain p-1.5 dark:invert"
+              className={`w-full h-full transition-transform duration-300 ${
+                entry.fanbaseImage.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png')
+                  ? 'object-contain p-1.5 dark:invert'
+                  : 'object-cover'
+              }`}
             />
           </button>
 
@@ -600,11 +156,11 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
         </div>
 
         {/* Extra Links (only shown when present) */}
-        {entry.extraLinks.length > 0 && (
+        {entry.extraLinks && entry.extraLinks.length > 0 && (
           <div className="pt-2.5 border-t border-[#F0EDF6] dark:border-[#242034] flex flex-wrap gap-x-4 gap-y-1.5">
-            {entry.extraLinks.map((link) => (
+            {entry.extraLinks.map((link, idx) => (
               <a
-                key={link.url}
+                key={`${link.url}-${idx}`}
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -637,37 +193,40 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
         </div>
       </header>
 
-      {/* Clean Single-Flow Directory (No filters / No toggles) */}
+      {/* Clean Single-Flow Directory */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-11 space-y-12">
-        {/* Section 1: 10 Member Fanbases */}
-        <section className="space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#181620] dark:text-[#F4F3F8] pb-2 border-b border-[#ECE8F4] dark:border-[#241F36]">
-            {isEn ? 'DICE Member Fanbases' : 'บ้านแฟนเบสสมาชิกทั้ง 10 คน'}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {MEMBER_FANBASES.map(renderCard)}
-          </div>
-        </section>
+        {memberFanbases.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-lg sm:text-xl font-bold text-[#181620] dark:text-[#F4F3F8] pb-2 border-b border-[#ECE8F4] dark:border-[#241F36]">
+              {isEn ? 'DICE Member Fanbases' : 'บ้านแฟนเบสสมาชิกทั้ง 10 คน'}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {memberFanbases.map(renderCard)}
+            </div>
+          </section>
+        )}
 
-        {/* Section 2: Other DICE FAN SUPPORT TH */}
-        <section className="space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#181620] dark:text-[#F4F3F8] pb-2 border-b border-[#ECE8F4] dark:border-[#241F36]">
-            Other DICE FAN SUPPORT TH
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SUPPORT_TH_FANBASES.map(renderCard)}
-          </div>
-        </section>
+        {supportThFanbases.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-lg sm:text-xl font-bold text-[#181620] dark:text-[#F4F3F8] pb-2 border-b border-[#ECE8F4] dark:border-[#241F36]">
+              Other DICE FAN SUPPORT TH
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {supportThFanbases.map(renderCard)}
+            </div>
+          </section>
+        )}
 
-        {/* Section 3: DICE FANBASE INTERNATIONAL */}
-        <section className="space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#181620] dark:text-[#F4F3F8] pb-2 border-b border-[#ECE8F4] dark:border-[#241F36]">
-            DICE FANBASE INTERNATIONAL
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {INTERNATIONAL_FANBASES.map(renderCard)}
-          </div>
-        </section>
+        {internationalFanbases.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-lg sm:text-xl font-bold text-[#181620] dark:text-[#F4F3F8] pb-2 border-b border-[#ECE8F4] dark:border-[#241F36]">
+              DICE FANBASE INTERNATIONAL
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {internationalFanbases.map(renderCard)}
+            </div>
+          </section>
+        )}
 
         {/* Simple Footer Actions */}
         <section className="pt-4 border-t border-[#ECE8F4] dark:border-[#241F36] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -737,6 +296,11 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
                 src={resolveOptimizedImageUrl(selectedEntry.fanbaseImage, 800)}
                 alt={selectedEntry.fanbaseName}
                 referrerPolicy="no-referrer"
+                style={
+                  selectedEntry.imageScale && selectedEntry.imageScale !== 100
+                    ? { transform: `scale(${Math.max(0.6, Math.min(1.8, selectedEntry.imageScale / 100))})` }
+                    : undefined
+                }
                 className="w-full h-full object-contain dark:invert"
               />
             </div>

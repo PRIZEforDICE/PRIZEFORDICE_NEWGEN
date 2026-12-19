@@ -1,28 +1,64 @@
 import { Check, Globe } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { getLanguageOption, LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
-import { cmsStore } from '../services/cmsStore';
+import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { LOCKED_COPYRIGHT, MegaMenuColumn, SiteSettings } from '../types/cms';
 import { resolveOptimizedImageUrl } from '../utils/assetUrl';
-import { formatFooterLastUpdated } from '../utils/notifications';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PWAInstallButton } from './PWAInstallControls';
 
 interface FooterProps {
   settings: SiteSettings;
   columns: MegaMenuColumn[];
-  lastUpdatedOverride?: string;
   onNavigate: (href: string) => void;
   onOpenAdmin: () => void;
 }
 
-const DEFAULT_LAST_UPDATED_TS = new Date(2026, 10, 30, 12, 0, 0).getTime();
+function SocialGlyph({ label }: { label: string }) {
+  const key = label.trim().toLowerCase();
+  if (key.includes('tiktok')) {
+    return (
+      <svg viewBox="0 0 24 24" className="w-[17px] h-[17px] fill-current" aria-hidden="true">
+        <path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" />
+      </svg>
+    );
+  }
+  if (key.includes('facebook')) {
+    return (
+      <svg viewBox="0 0 24 24" className="w-[17px] h-[17px] fill-current" aria-hidden="true">
+        <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
+      </svg>
+    );
+  }
+  if (key === 'x' || key.includes('twitter')) {
+    return (
+      <svg viewBox="0 0 24 24" className="w-[15px] h-[15px] fill-current" aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z" />
+      </svg>
+    );
+  }
+  if (key.includes('instagram') || key === 'ig') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-[17px] h-[17px] fill-none stroke-current stroke-[1.9]" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="0.9" className="fill-current stroke-none" />
+      </svg>
+    );
+  }
+  if (key.includes('youtube') || key === 'yt') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-current" aria-hidden="true">
+        <path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.2 26.2 26.2 0 0 0 2 12a26.2 26.2 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26.2 26.2 0 0 0 22 12a26.2 26.2 0 0 0-.42-4.81ZM10 15V9l5.2 3L10 15Z" />
+      </svg>
+    );
+  }
+  return <Globe className="w-4 h-4" aria-hidden="true" />;
+}
 
 export function Footer({
   settings,
   columns,
-  lastUpdatedOverride,
   onNavigate,
   onOpenAdmin,
 }: FooterProps) {
@@ -30,6 +66,13 @@ export function Footer({
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
   const adminTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
+
+  const sizing = settings.mediaSizing;
+  const footerBaseH = Math.max(28, Math.min(88, sizing?.footerLogoHeight ?? 44));
+  const websiteLogoScale = Math.max(0.6, Math.min(2, (sizing?.websiteLogoScale ?? 100) / 100));
+  const artistLogoScale = Math.max(0.6, Math.min(2, (sizing?.artistLogoScale ?? 100) / 100));
+  const websiteLogoH = Math.round(footerBaseH * websiteLogoScale);
+  const artistLogoH = Math.round(Math.max(24, footerBaseH * 0.86) * artistLogoScale);
 
   const handleSecretCopyrightTap = () => {
     const now = Date.now();
@@ -64,14 +107,16 @@ export function Footer({
     };
   }, []);
 
-  const latestTs = cmsStore.getLastUpdatedTimestamp() || DEFAULT_LAST_UPDATED_TS;
-  const resolvedOverride =
-    lastUpdatedOverride ?? cmsStore.getNotificationCenterConfig().lastUpdatedOverride;
-  const formattedUpdatedAt = formatFooterLastUpdated({
-    override: resolvedOverride,
-    fallbackTs: latestTs,
-    locale: getLanguageOption(lang).locale,
-  });
+  const utilityLinks = [
+    { href: '/about', label: isEn ? 'About' : 'เกี่ยวกับเว็บ' },
+    { href: '/contact', label: isEn ? 'Contact' : 'ติดต่อเรา' },
+    { href: '/terms', label: isEn ? 'Terms' : 'ข้อกำหนดการใช้งาน' },
+    { href: '/privacy', label: isEn ? 'Privacy' : 'นโยบายความเป็นส่วนตัว' },
+    { href: '/disclaimer', label: isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิดชอบ' },
+    { href: '/copyright', label: isEn ? 'Copyright' : 'นโยบายลิขสิทธิ์' },
+    { href: '/help', label: isEn ? 'Help' : 'ช่วยเหลือ' },
+    { href: '/status', label: isEn ? 'Status' : 'สถานะเว็บ' },
+  ];
 
   return (
     <footer
@@ -106,7 +151,7 @@ export function Footer({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Responsive Brand & Artist Logos + Black Dice Strip */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3.5">
               <img
                 src={resolveOptimizedImageUrl(
                   settings.websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
@@ -115,9 +160,10 @@ export function Footer({
                 alt={settings.websiteName}
                 loading="lazy"
                 decoding="async"
-                className="h-7 sm:h-9 w-auto max-w-[126px] object-contain dark:invert"
+                style={{ height: `${websiteLogoH}px`, maxWidth: '220px' }}
+                className="w-auto object-contain dark:invert transition-[height] duration-300"
               />
-              <span className="text-[#E6E3EF] dark:text-[#282438] text-sm font-light">|</span>
+              <span className="text-[#E6E3EF] dark:text-[#282438] text-base font-light">|</span>
               <img
                 src={resolveOptimizedImageUrl(
                   settings.artistLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
@@ -126,7 +172,8 @@ export function Footer({
                 alt={settings.artistGroupName}
                 loading="lazy"
                 decoding="async"
-                className="h-6 sm:h-7 w-auto max-w-[84px] object-contain dark:invert"
+                style={{ height: `${artistLogoH}px`, maxWidth: '170px' }}
+                className="w-auto object-contain dark:invert transition-[height] duration-300"
               />
             </div>
             <DicePrismStrip
@@ -156,65 +203,60 @@ export function Footer({
 
           {/* Sitemap Columns */}
           <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-            {columns.map((col) => {
-              return (
-                <div
-                  key={col.id}
-                  className="space-y-3 min-w-0"
-                >
-                  {col.href.startsWith('http') ? (
-                    <a
-                      href={col.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-block text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors text-left"
-                    >
-                      {col.heading}
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(col.href)}
-                      className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer text-left"
-                    >
-                      {col.heading}
-                    </button>
-                  )}
-                  <ul className="space-y-2">
-                      {col.links
-                        .filter((l) => l.isVisible && l.id !== 'mm-all-correspondence')
-                        .map((link) => {
-                          const isExternal = link.href.startsWith('http');
-                          return (
-                            <li key={link.id} className="min-w-0">
-                              <a
-                                href={link.href}
-                                target={isExternal ? '_blank' : undefined}
-                                rel={isExternal ? 'noreferrer' : undefined}
-                                onClick={(e) => {
-                                  if (!isExternal) {
-                                    e.preventDefault();
-                                    onNavigate(link.href);
-                                  }
-                                }}
-                                className="block truncate text-xs leading-[1.6] text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors"
-                              >
-                                {link.label}
-                              </a>
-                            </li>
-                          );
-                        })}
-                  </ul>
-                </div>
-              );
-            })}
+            {columns.map((col) => (
+              <div key={col.id} className="space-y-3 min-w-0">
+                {col.href.startsWith('http') ? (
+                  <a
+                    href={col.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors text-left"
+                  >
+                    {col.heading}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(col.href)}
+                    className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer text-left"
+                  >
+                    {col.heading}
+                  </button>
+                )}
+                <ul className="space-y-2">
+                  {(col.links || [])
+                    .filter((l) => l.isVisible !== false && l.id !== 'mm-all-correspondence')
+                    .map((link) => {
+                      const isExternal = link.href.startsWith('http');
+                      return (
+                        <li key={link.id} className="min-w-0">
+                          <a
+                            href={link.href}
+                            target={isExternal ? '_blank' : undefined}
+                            rel={isExternal ? 'noreferrer' : undefined}
+                            onClick={(e) => {
+                              if (!isExternal) {
+                                e.preventDefault();
+                                onNavigate(link.href);
+                              }
+                            }}
+                            className="block truncate text-xs leading-[1.6] text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors"
+                          >
+                            {link.label}
+                          </a>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Locked Copyright, Socials, Legal Links, Disclaimer & Last Updated */}
+        {/* Bottom Bar: Copyright, Icon-Only Socials, Compact Legal Links & Disclaimer */}
         <div className="pt-6 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
-          {/* Row 1: Copyright + Official Socials & Language Switcher */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+          {/* Row 1: Copyright + Icon-only Socials & Language Switcher */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
             <p
               onClick={handleSecretCopyrightTap}
               className="font-medium text-[#5E5A6E] dark:text-[#B8B3CA] select-none"
@@ -222,22 +264,23 @@ export function Footer({
               {LOCKED_COPYRIGHT}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               {settings.socialLinks.map((social) => (
                 <a
                   key={social.label}
                   href={social.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center min-h-[34px] px-3 py-1 rounded-full pfd-glass-btn text-[11px] text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]/55 transition-colors whitespace-nowrap"
+                  aria-label={`${social.label}${social.handle ? ` (${social.handle})` : ''}`}
+                  title={`${social.label}${social.handle ? ` · ${social.handle}` : ''}`}
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full pfd-glass-btn text-[#4930A8] dark:text-[#DFD5FF] hover:text-white hover:bg-[#6D4AFF] hover:border-[#6D4AFF] transition-all duration-200 ease-[var(--pfd-ease)]"
                 >
-                  <span>{social.label}:&nbsp;</span>
-                  <span className="font-semibold">{social.handle}</span>
+                  <SocialGlyph label={social.label} />
                 </a>
               ))}
 
-              {/* Language Switcher Matching Top Menu Dropdown */}
-              <div ref={langMenuRef} className="relative">
+              {/* Language Switcher */}
+              <div ref={langMenuRef} className="relative ml-1">
                 <button
                   type="button"
                   onClick={() => setIsLangMenuOpen((prev) => !prev)}
@@ -294,73 +337,58 @@ export function Footer({
             </div>
           </div>
 
-          {/* Row 2: Full-width Legal & Utility Links */}
-          <nav
-            aria-label={isEn ? 'Footer legal links' : 'ลิงก์ข้อมูลเว็บไซต์และนโยบาย'}
-            className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2 py-1"
-          >
-            {[
-              { href: '/about', label: isEn ? 'About' : 'เกี่ยวกับเว็บ' },
-              { href: '/contact', label: isEn ? 'Contact' : 'ติดต่อเรา' },
-              { href: '/terms', label: isEn ? 'Terms of Service' : 'ข้อกำหนดการใช้งาน' },
-              { href: '/privacy', label: isEn ? 'Privacy Policy' : 'นโยบายความเป็นส่วนตัว' },
-              { href: '/disclaimer', label: isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิดชอบ' },
-              { href: '/copyright', label: isEn ? 'Copyright Policy' : 'นโยบายลิขสิทธิ์' },
-              { href: '/help', label: isEn ? 'Help' : 'ช่วยเหลือ' },
-              { href: '/status', label: isEn ? 'System Status' : 'สถานะเว็บ' },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(item.href);
-                }}
-                className="inline-flex items-center min-h-[28px] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] hover:underline transition-colors whitespace-nowrap shrink-0"
-              >
-                {item.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event('pfd-open-cookie-settings'))}
-              className="inline-flex items-center min-h-[28px] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] hover:underline transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          {/* Row 2: Consolidated Uncluttered Legal, Utility & Cookie Row + Disclaimer */}
+          <div className="pt-3.5 border-t border-[#ECE8F4] dark:border-[#211D30] space-y-2.5">
+            <nav
+              aria-label={isEn ? 'Footer legal links' : 'ลิงก์ข้อมูลเว็บไซต์และนโยบาย'}
+              className="flex flex-wrap items-center gap-y-1 text-[11.5px] leading-relaxed text-[#6B6680] dark:text-[#A9A3BF]"
             >
-              {isEn ? 'Cookie Settings' : 'จัดการคุกกี้'}
-            </button>
-          </nav>
+              {utilityLinks.map((item, idx) => (
+                <span key={item.href} className="inline-flex items-center">
+                  {idx > 0 && (
+                    <span aria-hidden="true" className="mx-2 text-[#C8C2D8] dark:text-[#3A3452]">
+                      ·
+                    </span>
+                  )}
+                  <a
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(item.href);
+                    }}
+                    className="hover:text-[#6D4AFF] dark:hover:text-[#C5B6FF] transition-colors whitespace-nowrap"
+                  >
+                    {item.label}
+                  </a>
+                </span>
+              ))}
+              <span aria-hidden="true" className="mx-2 text-[#C8C2D8] dark:text-[#3A3452]">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('pfd-open-cookie-settings'))}
+                className="hover:text-[#6D4AFF] dark:hover:text-[#C5B6FF] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {isEn ? 'Cookie Settings' : 'จัดการคุกกี้'}
+              </button>
+              <span aria-hidden="true" className="mx-2 text-[#C8C2D8] dark:text-[#3A3452]">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="text-[11px] font-medium text-[#777584]/70 dark:text-[#9691A8]/70 hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Admin
+              </button>
+            </nav>
 
-          {/* Row 3: Disclaimer + Last Updated & Admin Portal */}
-          <div className="pt-3.5 border-t border-[#ECE8F4] dark:border-[#211D30] flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-            <p className="text-xs leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9] max-w-4xl">
+            <p className="text-[11px] leading-[1.65] text-[#7A758E] dark:text-[#958FA8] max-w-4xl">
               {isEn
                 ? 'PRIZEFORDICE.COM is an independent fan-made website and is not affiliated with, endorsed by, or officially associated with DICE or their management. All rights to third-party content belong to their respective owners.'
                 : 'PRIZEFORDICE.COM เป็นเว็บไซต์แฟนคลับอิสระที่จัดทำขึ้นเพื่อสนับสนุนและเผยแพร่ข้อมูลเกี่ยวกับ DICE โดยไม่ได้มีความเกี่ยวข้องอย่างเป็นทางการกับศิลปิน ค่ายเพลง หรือต้นสังกัดแต่อย่างใด ลิขสิทธิ์ของเนื้อหาและผลงานที่เป็นของบุคคลที่สามเป็นของเจ้าของสิทธิ์นั้น ๆ'}
             </p>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap shrink-0 lg:justify-end">
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
-                {isEn
-                  ? `Last updated: ${formattedUpdatedAt}`
-                  : `อัปเดตเว็บไซต์ล่าสุด: ${formattedUpdatedAt}`}
-              </p>
-              <a
-                href="/letter-to-sonray"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/letter-to-sonray');
-                }}
-                className="text-[10px] font-normal text-[#777584]/55 dark:text-[#9691A8]/50 hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors"
-              >
-                · จดหมายถึงซันเรย์
-              </a>
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="text-[10px] font-medium text-[#777584]/65 dark:text-[#9691A8]/65 hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer"
-              >
-                · Admin
-              </button>
-            </div>
           </div>
         </div>
       </div>

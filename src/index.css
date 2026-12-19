@@ -17,6 +17,7 @@
   --pfd-text-primary: #22212A;
   --pfd-text-secondary: #5B576C;
   --pfd-border: #E6E3EF;
+  --pfd-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -45,15 +46,41 @@
   li {
     line-height: 1.72;
   }
+
+  a,
+  button {
+    transition-timing-function: var(--pfd-ease);
+  }
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-anchor: auto;
   background-color: var(--pfd-bg);
   color: var(--pfd-text-primary);
   font-family: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(109, 74, 255, 0.28) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: rgba(109, 74, 255, 0.26);
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(109, 74, 255, 0.48);
 }
 
 body {
@@ -62,11 +89,12 @@ body {
   font-family: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 240ms var(--pfd-ease),
+    color 240ms var(--pfd-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

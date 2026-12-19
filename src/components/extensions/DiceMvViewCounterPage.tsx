@@ -59,7 +59,7 @@ function formatCompactNumber(n: number): string {
 }
 
 function formatDateTimeTh(iso: string | null | undefined): string {
-  if (!iso) return 'ยังไม่มีข้อมูล';
+  if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString('th-TH', {
@@ -542,72 +542,57 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
   const apiStatus = data?.apiStatus;
   const summary = data?.summary;
 
+  const updatedLabel = formatDateTimeTh(summary?.lastUpdatedAt);
+
   return (
-    <section className="pt-20 sm:pt-28 pb-14 sm:pb-20">
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-6 sm:space-y-8">
-        {/* =================================================================
-            1. Header: DICE LIVE COUNT
-        ================================================================== */}
-        <header className="space-y-4">
-          <ExtensionHeaderBar activeSlug="dice-live-count" onNavigate={onNavigate} />
+    <section className="pt-20 sm:pt-24 pb-14 sm:pb-20">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 space-y-5">
+        <ExtensionHeaderBar activeSlug="dice-live-count" onNavigate={onNavigate} />
 
-          <div className="rounded-3xl border border-[#E4DDF7] dark:border-[#2C2545] bg-white dark:bg-[#15131E] p-5 sm:p-7 shadow-xs">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#6D4AFF] dark:text-[#C4B5FF]">
-                  <Youtube className="w-4 h-4" />
-                  <span>PRIZE FOR DICE · YOUTUBE REAL-TIME VIEW COUNTER</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
-                  DICE LIVE COUNT
-                </h1>
-                <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] leading-[1.75]">
-                  ระบบติดตามยอดวิว Music Video อย่างเป็นทางการของวง DICE จาก YouTube Data API v3
-                  อัปเดตอัตโนมัติทุก 60 วินาทีด้วยข้อมูลจริง
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <div
-                  className={`inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-xl border text-xs font-semibold ${
-                    apiStatus?.connected
-                      ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
-                      : apiStatus?.status === 'missing_key'
-                        ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
-                        : 'bg-rose-50/90 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
-                  }`}
-                >
-                  {apiStatus?.connected ? (
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  ) : (
-                    <WifiOff className="w-4 h-4 shrink-0" />
-                  )}
-                  <span>
-                    {apiStatus?.connected
-                      ? 'YouTube API เชื่อมต่อปกติ'
-                      : apiStatus?.status === 'missing_key'
-                        ? 'รอตั้งค่า YouTube API Key'
-                        : 'API ขัดข้อง (แสดงข้อมูลล่าสุด)'}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleManualRefresh}
-                  disabled={refreshing || cooldownSec > 0}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 min-h-[44px] rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-                  <span>
-                    {refreshing
-                      ? 'กำลังตรวจสอบ...'
-                      : cooldownSec > 0
-                        ? `Refresh Now (${cooldownSec}s)`
-                        : 'Refresh Now'}
-                  </span>
-                </button>
-              </div>
+        {/* Compact Clean Header */}
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6D4AFF] dark:text-[#C4B5FF]">
+              <Youtube className="w-3.5 h-3.5" />
+              <span>YouTube MV View Counter</span>
             </div>
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+                DICE LIVE COUNT
+              </h1>
+              {updatedLabel && (
+                <span className="text-xs text-[#6B6680] dark:text-[#A9A3BF] tabular-nums">
+                  อัปเดต {updatedLabel}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {apiStatus && !apiStatus.connected && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl border text-[11px] font-semibold ${
+                  apiStatus.status === 'missing_key'
+                    ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+                    : 'bg-rose-50/90 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
+                }`}
+              >
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                <span>{apiStatus.status === 'missing_key' ? 'รอตั้งค่า API Key' : 'แสดงข้อมูลล่าสุด'}</span>
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              disabled={refreshing || cooldownSec > 0}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <span>
+                {refreshing ? 'กำลังตรวจ...' : cooldownSec > 0 ? `รีเฟรช (${cooldownSec}s)` : 'รีเฟรช'}
+              </span>
+            </button>
           </div>
         </header>
 
@@ -626,106 +611,47 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
           </div>
         )}
 
-        {/* =================================================================
-            2. ภาพรวมยอดวิวทั้งหมด (Overview Stats)
-        ================================================================== */}
-        <section aria-labelledby="mv-overview-heading" className="space-y-3">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <h2
-              id="mv-overview-heading"
-              className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2"
-            >
-              <Eye className="w-4 h-4 text-[#6D4AFF]" />
-              <span>ภาพรวมยอดวิวทั้งหมด</span>
-            </h2>
-            <span className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
-              อัปเดตอัตโนมัติทุก {apiStatus?.syncIntervalSeconds ?? 60} วินาที
-            </span>
+        {/* Compact Overview Metrics */}
+        <section aria-labelledby="mv-overview-heading" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <h2 id="mv-overview-heading" className="sr-only">ภาพรวมยอดวิวทั้งหมด</h2>
+          <div className="rounded-2xl bg-gradient-to-br from-[#6D4AFF] to-[#4A2CD6] text-white p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-white/85">
+              <span>ยอดวิวรวมทุก MV</span>
+              <Sparkles className="w-3.5 h-3.5 text-white/90" />
+            </div>
+            <p className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums leading-tight">
+              {loading && !data ? '—' : <AnimatedViewCounter value={summary?.totalViews ?? 0} />}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Primary Total Views Highlight Card */}
-            <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#6D4AFF] via-[#5E3BF2] to-[#4A2CD6] text-white p-5 sm:p-6 shadow-md flex flex-col justify-between gap-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-white/85 uppercase tracking-wider">
-                  ยอดวิวรวมทุก MV ที่กำลังติดตาม
-                </span>
-                <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-white" />
-                </div>
-              </div>
-
-              <div>
-                <p className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-none">
-                  {loading && !data ? (
-                    '—'
-                  ) : (
-                    <AnimatedViewCounter value={summary?.totalViews ?? 0} />
-                  )}
-                </p>
-                <p className="text-xs text-white/80 mt-2">
-                  ยอดรวมการรับชมจริงบน YouTube ของ MV ที่เปิดติดตามทั้งหมด
-                </p>
-              </div>
+          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
+              <span>MV ที่กำลังติดตาม</span>
+              <Film className="w-3.5 h-3.5 text-[#6D4AFF]" />
             </div>
+            <p className="text-2xl sm:text-3xl font-bold tabular-nums text-[#22212A] dark:text-[#F4F3F8] leading-tight">
+              {loading && !data ? '—' : formatNumber(summary?.totalTrackedMvs ?? 0)}
+            </p>
+          </div>
 
-            {/* Secondary Metrics Grid */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
-              <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
-                  <span>จำนวน MV ที่ติดตาม</span>
-                  <Film className="w-4 h-4 text-[#6D4AFF]" />
-                </div>
-                <div>
-                  <p className="text-2xl sm:text-3xl font-bold tabular-nums text-[#22212A] dark:text-[#F4F3F8]">
-                    {loading && !data ? '—' : formatNumber(summary?.totalTrackedMvs ?? 0)}
-                  </p>
-                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-1">
-                    รายการที่เปิดใช้งาน
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
-                  <span>เพิ่มขึ้นจากรอบก่อน</span>
-                  <TrendingUp className="w-4 h-4 text-emerald-500" />
-                </div>
-                <div>
-                  <p
-                    className={`text-2xl sm:text-3xl font-bold tabular-nums ${
-                      (summary?.totalViewsGain ?? 0) > 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-[#22212A] dark:text-[#F4F3F8]'
-                    }`}
-                  >
-                    {loading && !data
-                      ? '—'
-                      : `${(summary?.totalViewsGain ?? 0) > 0 ? '+' : ''}${formatNumber(
-                          summary?.totalViewsGain ?? 0
-                        )}`}
-                  </p>
-                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-1">
-                    เทียบกับการตรวจรอบก่อนหน้า
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
-                  <span>อัปเดตข้อมูลล่าสุด</span>
-                  <Clock className="w-4 h-4 text-[#6D4AFF]" />
-                </div>
-                <div>
-                  <p className="text-sm sm:text-base font-bold tabular-nums text-[#22212A] dark:text-[#F4F3F8] leading-snug">
-                    {formatDateTimeTh(summary?.lastUpdatedAt)}
-                  </p>
-                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-1">
-                    {apiStatus?.connected ? 'ซิงก์ตรงจาก YouTube' : 'ข้อมูลล่าสุดที่บันทึก'}
-                  </p>
-                </div>
-              </div>
+          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
+              <span>เพิ่มขึ้นจากรอบก่อน</span>
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
             </div>
+            <p
+              className={`text-2xl sm:text-3xl font-bold tabular-nums leading-tight ${
+                (summary?.totalViewsGain ?? 0) > 0
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-[#22212A] dark:text-[#F4F3F8]'
+              }`}
+            >
+              {loading && !data
+                ? '—'
+                : `${(summary?.totalViewsGain ?? 0) > 0 ? '+' : ''}${formatNumber(
+                    summary?.totalViewsGain ?? 0
+                  )}`}
+            </p>
           </div>
         </section>
 

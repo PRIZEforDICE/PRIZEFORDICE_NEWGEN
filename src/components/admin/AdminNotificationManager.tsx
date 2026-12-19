@@ -3,7 +3,6 @@ import {
   ArrowUp,
   Bell,
   BellOff,
-  CalendarClock,
   Edit3,
   ExternalLink,
   Eye,
@@ -25,7 +24,6 @@ import {
 } from '../../types/cms';
 import {
   buildNotificationFeed,
-  formatFooterLastUpdated,
   getBangkokTodayIso,
   ResolvedNotificationItem,
 } from '../../utils/notifications';
@@ -90,17 +88,6 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
   const activeLiveCount = useMemo(
     () => previewFeed.filter((item) => !item.isExcluded).length,
     [previewFeed]
-  );
-
-  const autoTimestampFallback = cmsStore.getLastUpdatedTimestamp() || Date.now();
-  const effectiveFooterPreview = useMemo(
-    () =>
-      formatFooterLastUpdated({
-        override: draft.lastUpdatedOverride,
-        fallbackTs: autoTimestampFallback,
-        locale: previewLang === 'en' ? 'en-US' : 'th-TH',
-      }),
-    [draft.lastUpdatedOverride, autoTimestampFallback, previewLang]
   );
 
   const handleSave = async () => {
@@ -243,14 +230,10 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
     return null;
   };
 
-  const isIsoDateOverride = /^\d{4}-\d{2}-\d{2}$/.test(
-    (draft.lastUpdatedOverride || '').trim()
-  );
-
   return (
     <div className="space-y-6">
-      {/* Section 1: Global Bell Settings & Footer Last Updated Override */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Section 1: Global Bell Settings */}
+      <div className="grid grid-cols-1 gap-4">
         <div className="rounded-2xl bg-white dark:bg-[#14121C] border border-[#E6E3EF] dark:border-[#282438] p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -310,96 +293,6 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
                 className="w-full min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-[#FAF9FC] dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#2C2640] text-base sm:text-xs text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
               />
             </label>
-          </div>
-        </div>
-
-        {/* Footer Last Updated Override */}
-        <div className="rounded-2xl bg-white dark:bg-[#14121C] border border-[#E6E3EF] dark:border-[#282438] p-4 sm:p-5 space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#EFEAFF] dark:bg-[#241D3D] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
-                <CalendarClock className="w-4 h-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
-                  วันที่ “อัปเดตเว็บไซต์ล่าสุด” (ท้ายเว็บ Footer)
-                </h2>
-                <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] mt-0.5">
-                  ค่าเริ่มต้นจะใช้วันที่บันทึก CMS ล่าสุดอัตโนมัติ หรือกำหนดวันที่/ข้อความเองได้
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label className="space-y-1">
-                <span className="block text-xs sm:text-[11px] font-medium text-[#5C586C] dark:text-[#B5AED0]">
-                  เลือกจากปฏิทิน (จัดรูปแบบตามภาษาให้อัตโนมัติ)
-                </span>
-                <input
-                  type="date"
-                  value={isIsoDateOverride ? (draft.lastUpdatedOverride || '').trim() : ''}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, lastUpdatedOverride: e.target.value }))
-                  }
-                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-[#FAF9FC] dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#2C2640] text-base sm:text-xs text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
-                />
-              </label>
-
-              <label className="space-y-1">
-                <span className="block text-xs sm:text-[11px] font-medium text-[#5C586C] dark:text-[#B5AED0]">
-                  หรือพิมพ์ข้อความกำหนดเอง (เว้นว่าง = อัตโนมัติ)
-                </span>
-                <input
-                  type="text"
-                  value={draft.lastUpdatedOverride || ''}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, lastUpdatedOverride: e.target.value }))
-                  }
-                  placeholder="เช่น 2026-12-10 หรือ 10 ธ.ค. 2569 (อัปเดตใหญ่)"
-                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-[#FAF9FC] dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#2C2640] text-base sm:text-xs text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
-                />
-              </label>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <p className="text-[11px] text-[#665F80] dark:text-[#B5AED0]">
-                ผลลัพธ์บน Footer:{' '}
-                <strong className="text-[#4930A8] dark:text-[#DFD5FF]">
-                  {previewLang === 'en'
-                    ? `Last updated: ${effectiveFooterPreview}`
-                    : `อัปเดตเว็บไซต์ล่าสุด: ${effectiveFooterPreview}`}
-                </strong>
-              </p>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      lastUpdatedOverride: getBangkokTodayIso(),
-                    }))
-                  }
-                  className="min-h-[36px] sm:min-h-[30px] px-3 sm:px-2.5 rounded-lg bg-[#EFEAFF] dark:bg-[#241D3D] text-xs sm:text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E2D8FF] cursor-pointer"
-                >
-                  ตั้งเป็นวันนี้
-                </button>
-                {(draft.lastUpdatedOverride || '').trim() !== '' && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraft((prev) => ({ ...prev, lastUpdatedOverride: '' }))
-                    }
-                    className="min-h-[36px] sm:min-h-[30px] px-3 sm:px-2.5 rounded-lg border border-[#E6E3EF] dark:border-[#2C2640] text-xs sm:text-[11px] text-[#777584] dark:text-[#A19DB2] hover:text-[#22212A] dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>ใช้อัตโนมัติ</span>
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -1129,7 +1022,7 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
         lastSavedAt={lastSavedAt}
         onSave={handleSave}
         onDiscard={discard}
-        summaryText="บันทึกการตั้งค่ากระดิ่งแจ้งเตือน รายการประกาศ และวันที่อัปเดตล่าสุดลงเว็บไซต์"
+        summaryText="บันทึกการตั้งค่ากระดิ่งแจ้งเตือนและรายการประกาศลงเว็บไซต์"
       />
     </div>
   );

@@ -4,8 +4,9 @@ import {
   diceLiveCounters,
 } from '../data/extensions';
 import { defaultFaqs } from '../data/faqs';
+import { defaultFanbases } from '../data/fanbases';
 import { galleryAlbums, galleryItems } from '../data/gallery';
-import { megaMenuSpotlights, navMenuItems } from '../data/navigation';
+import { megaMenuColumns, megaMenuSpotlights, navMenuItems } from '../data/navigation';
 import { newsItems } from '../data/news';
 import { scheduleEvents } from '../data/schedules';
 import {
@@ -36,6 +37,7 @@ import {
   DiceChartEntry,
   DiceLiveCounterItem,
   DiceRollPick,
+  FanbaseEntry,
   FaqItem,
   GalleryAlbum,
   GalleryItem,
@@ -43,6 +45,7 @@ import {
   HeroBannerItem,
   HomepageSectionConfig,
   LOCKED_COPYRIGHT,
+  MegaMenuColumn,
   MegaMenuSpotlight,
   NavMenuItem,
   NewsItem,
@@ -74,7 +77,9 @@ const KEYS = {
   charts: 'pfd_ext_charts_v1',
   liveCounters: 'pfd_ext_live_counters_v1',
   menus: 'pfd_nav_menus_v6',
+  megaColumns: 'pfd_mega_columns_v1',
   spotlights: 'pfd_mega_spotlights_v2',
+  fanbases: 'pfd_fanbases_v1',
   siteSettings: 'pfd_site_settings_v3',
   homepageSections: 'pfd_homepage_sections_v2',
   prizeGuide: 'pfd_prize_guide_v1',
@@ -248,74 +253,15 @@ function isAdminRouteActive(): boolean {
 const LEGACY_DEFAULT_GALLERY_IDS = new Set(['gal-1', 'gal-2', 'gal-3', 'gal-4', 'gal-5', 'gal-6']);
 
 function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
-  const filtered = rawMenus.filter(
-    (m) =>
-      m.id !== 'nav-news' &&
-      m.href !== '/news' &&
-      m.id !== 'nav-dicetube' &&
-      m.id !== 'nav-contact' &&
-      m.href !== '/contact' &&
-      m.id !== 'nav-social-update' &&
-      m.href !== '/social-update' &&
-      m.id !== 'nav-gallery' &&
-      m.href !== '/gallery' &&
-      m.id !== 'nav-little-galaxy' &&
-      m.href !== '/little-galaxy' &&
-      m.id !== 'nav-memory-chain' &&
-      m.href !== '/memory-chain'
-  );
-  const normalizedMenus = filtered.map((m) =>
-    m.id === 'nav-blog' || m.href === '/blog'
-      ? { ...m, label: m.label || 'BLOG', href: 'https://blog.prizefordice.com' }
-      : m
-  );
-  const hasBlog = normalizedMenus.some(
-    (m) => m.id === 'nav-blog' || m.href === 'https://blog.prizefordice.com'
-  );
-  if (!hasBlog) {
-    normalizedMenus.push({
-      id: 'nav-blog',
-      label: 'BLOG',
-      href: 'https://blog.prizefordice.com',
-      order: 2,
-      isVisible: true,
-      hasMegaMenu: false,
-    });
-  }
-  const hasPrizeGuide = normalizedMenus.some(
-    (m) => m.id === 'nav-prize-guide' || m.href === '/prize-guide'
-  );
-  if (!hasPrizeGuide) {
-    normalizedMenus.push({
-      id: 'nav-prize-guide',
-      label: 'คู่มือพี่ไพรซ์',
-      href: '/prize-guide',
-      order: 5,
-      isVisible: true,
-      hasMegaMenu: false,
-    });
-  }
-  const hasExtension = normalizedMenus.some(
-    (m) => m.id === 'nav-extension' || m.href === '/extension'
-  );
-  const ensured = hasExtension
-    ? filtered.map((m) =>
-        m.id === 'nav-extension' || m.href === '/extension'
-          ? { ...m, isVisible: true }
-          : m
-      )
-    : [
-        ...filtered,
-        {
-          id: 'nav-extension',
-          label: 'Extension',
-          href: '/extension',
-          order: 8,
-          isVisible: true,
-          hasMegaMenu: false,
-        },
-      ];
-  return ensured.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  if (!Array.isArray(rawMenus)) return [];
+  return [...rawMenus]
+    .filter((m): m is NavMenuItem => Boolean(m && typeof m === 'object' && m.id))
+    .map((m, idx) => ({
+      ...m,
+      order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
+      isVisible: m.isVisible !== false,
+    }))
+    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 }
 
 interface EngagementMetricEntry {
@@ -1129,10 +1075,10 @@ export const cmsStore = {
           const serverTs = typeof serverMeta[logicalKey] === 'number' ? serverMeta[logicalKey] : 0;
           const localTs = typeof localMeta[logicalKey] === 'number' ? localMeta[logicalKey] : 0;
 
-          // Converge to authoritative server state whenever local is missing or server timestamp differs
+          // Never overwrite newer local edits with an older stale server snapshot
           const shouldHydrate =
             !hasLocal ||
-            (serverTs > 0 && serverTs !== localTs);
+            (serverTs > 0 && (localTs === 0 || serverTs > localTs));
 
           if (shouldHydrate) {
             if (logicalKey === 'fanGalleryItems' && Array.isArray(serverData[logicalKey])) {
@@ -1700,10 +1646,30 @@ export const cmsStore = {
   saveLiveCounters: (items: DiceLiveCounterItem[]) => writeValue('liveCounters', items),
   resetLiveCounters: () => removeKey(KEYS.liveCounters, diceLiveCounters),
 
-  // 10. Menus, Mega Menu Spotlights, Site Settings & Homepage Sections Visibility/Order
+  // 10. Menus, Mega Menu Columns & Spotlights, Fanbases, Site Settings & Homepage Sections Visibility/Order
   getMenus: () => normalizeTopMenus(readArray<NavMenuItem>(KEYS.menus, navMenuItems)),
   saveMenus: (items: NavMenuItem[]) => writeValue('menus', normalizeTopMenus(items)),
   resetMenus: () => removeKey(KEYS.menus, navMenuItems),
+
+  getMegaMenuColumns: (): MegaMenuColumn[] => {
+    const saved = readArray<MegaMenuColumn>(KEYS.megaColumns, megaMenuColumns);
+    return Array.isArray(saved)
+      ? saved.filter((col): col is MegaMenuColumn => Boolean(col && typeof col === 'object' && col.id))
+      : megaMenuColumns;
+  },
+  saveMegaMenuColumns: (cols: MegaMenuColumn[]) => writeValue('megaColumns', cols),
+  resetMegaMenuColumns: () => removeKey(KEYS.megaColumns, megaMenuColumns),
+
+  getFanbases: (): FanbaseEntry[] => {
+    const saved = readArray<FanbaseEntry>(KEYS.fanbases, defaultFanbases);
+    return Array.isArray(saved)
+      ? saved
+          .filter((item): item is FanbaseEntry => Boolean(item && typeof item === 'object' && item.id))
+          .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+      : defaultFanbases;
+  },
+  saveFanbases: (items: FanbaseEntry[]) => writeValue('fanbases', items),
+  resetFanbases: () => removeKey(KEYS.fanbases, defaultFanbases),
 
   getSpotlights: () =>
     readArray<MegaMenuSpotlight>(KEYS.spotlights, megaMenuSpotlights).map((sp) =>

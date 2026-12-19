@@ -1,11 +1,14 @@
 import {
   ArrowUp,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Disc3,
   ExternalLink,
   RefreshCw,
   Search,
+  Share2,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,7 +29,7 @@ interface DiceChartPageProps {
 }
 
 function formatDateTime(iso: string | null | undefined, isEn: boolean): string {
-  if (!iso) return isEn ? 'Not synced yet' : 'ยังไม่มีการอัปเดต';
+  if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString(isEn ? 'en-US' : 'th-TH', {
@@ -293,6 +296,8 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [diceOnly, setDiceOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const pageSize = 20;
 
   const loadOverview = useCallback(async (fresh = false) => {
@@ -399,49 +404,121 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
     leaderboardTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const lastUpdatedLabel = activeFeed?.chartDate
+    ? activeFeed.chartDate
+    : formatDateTime(overview?.lastUpdated, isEn);
+
+  const shareSnapshotText = useMemo(() => {
+    const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://prizefordice.com/extension/dice-chart';
+    const lines: string[] = [];
+    if (activeFeed) {
+      lines.push(`📊 ${activeFeed.title}`);
+      if (activeFeed.chartDate) {
+        lines.push(`${isEn ? 'Chart Date' : 'วันที่ชาร์ต'}: ${activeFeed.chartDate}`);
+      }
+      const diceRows = activeFeed.entries.filter((e) => e.isDiceArtist);
+      if (diceRows.length > 0) {
+        lines.push('');
+        lines.push(isEn ? '🎲 DICE on Chart:' : '🎲 เพลง DICE ที่ติดชาร์ต:');
+        diceRows.forEach((e) => {
+          const metric = e.metricValue !== null ? ` (${formatCompactCount(e.metricValue)})` : '';
+          lines.push(`#${e.rank} ${e.title} — ${e.artist}${metric}`);
+        });
+      }
+      const topRows = activeFeed.entries.slice(0, 5);
+      if (topRows.length > 0) {
+        lines.push('');
+        lines.push(isEn ? '🏆 Top 5:' : '🏆 5 อันดับแรก:');
+        topRows.forEach((e) => {
+          lines.push(`#${e.rank} ${e.title} — ${e.artist}`);
+        });
+      }
+    } else {
+      lines.push('📊 DICE CHART — PRIZE FOR DICE');
+    }
+    lines.push('');
+    lines.push(`#PRIZEFORDICE #DICE`);
+    lines.push(shareUrl);
+    return lines.join('\n');
+  }, [activeFeed, isEn]);
+
+  const handleCopyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareSnapshotText);
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2000);
+    } catch {
+      // Fallback via textarea selection
+      const ta = document.createElement('textarea');
+      ta.value = shareSnapshotText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2000);
+    }
+  };
+
+  const handleShareChart = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: activeFeed ? `${activeFeed.title} · DICE CHART` : 'DICE CHART · PRIZE FOR DICE',
+          text: shareSnapshotText,
+        });
+        return;
+      } catch {
+        // User cancelled or unsupported — open clean preview modal
+      }
+    }
+    setShareOpen(true);
+  };
+
   return (
-    <section className="pt-20 sm:pt-28 pb-16 sm:pb-24">
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-5 sm:space-y-6">
+    <section className="pt-20 sm:pt-24 pb-14 sm:pb-20">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 space-y-4 sm:space-y-5">
         <ExtensionHeaderBar activeSlug="dice-chart" onNavigate={onNavigate} />
 
-        {/* ================================================================ */}
-        {/* OPEN EDITORIAL HEADER (NO EXTRA BOX WRAPPERS)                    */}
-        {/* ================================================================ */}
-        <header className="space-y-3 pb-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
-                <DiceMark className="w-4 h-4 shrink-0" pips={1} colorful />
-                <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                  PRIZE FOR DICE
-                </span>
-                <span aria-hidden="true">·</span>
+        {/* Compact Open Header */}
+        <header className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                <DiceMark className="w-3.5 h-3.5 shrink-0" pips={1} colorful />
                 <span>{isEn ? 'Thailand Real-Time Charts' : 'ชาร์ตเพลงจริงประเทศไทย'}</span>
               </div>
-
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] [text-wrap:balance]">
-                DICE CHART
-              </h1>
-
-              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
-                {isEn
-                  ? 'Real chart rankings in Thailand · Updated '
-                  : 'อันดับชาร์ตเพลงจริงในไทย · อัปเดตล่าสุด '}
-                <span className="tabular-nums font-medium text-[#22212A] dark:text-[#F4F3F8]">
-                  {formatDateTime(overview?.lastUpdated, isEn)}
-                </span>
-              </p>
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+                  DICE CHART
+                </h1>
+                {lastUpdatedLabel && (
+                  <span className="text-xs text-[#6B6680] dark:text-[#A9A3BF] tabular-nums">
+                    {isEn ? `Updated ${lastUpdatedLabel}` : `อัปเดต ${lastUpdatedLabel}`}
+                  </span>
+                )}
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => void loadOverview(true)}
-              disabled={refreshing}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 sm:px-4 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin' : ''}`} />
-              <span>{isEn ? 'Refresh' : 'รีเฟรช'}</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleShareChart()}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-[#E2DCF2] dark:border-[#2F2847] bg-white dark:bg-[#15131E] hover:border-[#6D4AFF] text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{isEn ? 'Share' : 'แชร์ชาร์ต'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void loadOverview(true)}
+                disabled={refreshing}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] active:scale-[0.98] text-white text-xs font-semibold transition-all whitespace-nowrap cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>{isEn ? 'Refresh' : 'รีเฟรช'}</span>
+              </button>
+            </div>
           </div>
 
           {/* Unboxed Inline DICE Highlights */}
@@ -987,6 +1064,55 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
           </div>
         )}
       </div>
+
+      {/* Share Snapshot Modal */}
+      {shareOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? 'Share DICE CHART' : 'แชร์ข้อมูล DICE CHART'}
+          onClick={() => setShareOpen(false)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#2C2640] shadow-2xl p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                {isEn ? 'Share current chart snapshot' : 'แชร์ข้อมูล DICE CHART ณ ขณะนี้'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShareOpen(false)}
+                aria-label={isEn ? 'Close' : 'ปิด'}
+                className="p-1.5 rounded-lg text-[#6B6680] hover:text-[#22212A] dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <pre className="whitespace-pre-wrap rounded-xl bg-[#FAF9FC] dark:bg-[#0F0E15] border border-[#ECE8F4] dark:border-[#262236] p-3.5 text-xs leading-relaxed text-[#2F2B3D] dark:text-[#DBD6EA] max-h-72 overflow-y-auto font-sans">
+              {shareSnapshotText}
+            </pre>
+            <button
+              type="button"
+              onClick={() => void handleCopyShare()}
+              className="w-full h-10 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {copiedShare ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              <span>
+                {copiedShare
+                  ? isEn
+                    ? 'Copied!'
+                    : 'คัดลอกเรียบร้อยแล้ว'
+                  : isEn
+                    ? 'Copy summary'
+                    : 'คัดลอกข้อความสำหรับแชร์'}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

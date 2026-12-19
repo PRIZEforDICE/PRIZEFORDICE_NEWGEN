@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PointerEvent, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { cmsStore } from '../services/cmsStore';
 import { HeroBannerItem } from '../types/cms';
 import {
   resolveAppAssetUrl,
@@ -19,6 +20,26 @@ const AUTO_SLIDE_INTERVAL_MS = 5500;
 
 export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
   const { isEn } = useLanguage();
+  const [bannerSizing, setBannerSizing] = useState(() => {
+    const s = cmsStore.getSiteSettings().mediaSizing;
+    return {
+      maxHeight: s?.heroBannerMaxHeight ?? 0,
+      objectFit: (s?.heroBannerObjectFit ?? 'cover') as 'cover' | 'contain',
+    };
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      const s = cmsStore.getSiteSettings().mediaSizing;
+      setBannerSizing({
+        maxHeight: s?.heroBannerMaxHeight ?? 0,
+        objectFit: s?.heroBannerObjectFit === 'contain' ? 'contain' : 'cover',
+      });
+    };
+    window.addEventListener('pfd-cms-updated', sync);
+    return () => window.removeEventListener('pfd-cms-updated', sync);
+  }, []);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const pointerStartX = useRef<number | null>(null);
@@ -108,7 +129,8 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
-      className="relative w-full h-[100svh] min-h-[520px] max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
+      style={bannerSizing.maxHeight > 0 ? { maxHeight: `${bannerSizing.maxHeight}px` } : undefined}
+      className="relative w-full h-[100svh] min-h-[420px] max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
     >
       <h1 className="sr-only">
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
@@ -242,7 +264,9 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                         img.src = fallbackBannerUrl;
                       }
                     }}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]"
+                    className={`w-full h-full ${
+                      bannerSizing.objectFit === 'contain' ? 'object-contain' : 'object-cover'
+                    } object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]`}
                   />
                 )}
               </a>

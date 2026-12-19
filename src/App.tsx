@@ -128,9 +128,6 @@ const HelpPage = lazyWithRetry(() =>
 const LegalDocumentPage = lazyWithRetry(() =>
   import('./components/LegalDocumentPage').then((m) => ({ default: m.LegalDocumentPage }))
 );
-const LetterToSonrayPage = lazyWithRetry(() =>
-  import('./components/LetterToSonrayPage').then((m) => ({ default: m.LetterToSonrayPage }))
-);
 const MemberDashboardPage = lazyWithRetry(() =>
   import('./components/MemberDashboardPage').then((m) => ({ default: m.MemberDashboardPage }))
 );
@@ -690,7 +687,6 @@ function AppContent() {
       pathname === '/dice' ||
       pathname.startsWith('/dice/') ||
       pathname === '/information' ||
-      pathname === '/letter-to-sonray' ||
       pathname === '/dicetube' ||
       isLittleGalaxyRoutePath(pathname) ||
       isGalleryRoutePath(pathname) ||
@@ -1046,7 +1042,10 @@ function AppContent() {
     }
 
     if (pathname === '/letter-to-sonray') {
-      return <LetterToSonrayPage onNavigate={(path) => navigateTo(path)} />;
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({}, '', '/');
+      }
+      return null;
     }
 
     if (pathname === '/extension') {
@@ -1315,6 +1314,7 @@ function AppContent() {
           <FloatingHeader
             currentPath={pathname}
             websiteLogo={siteSettings.websiteLogo}
+            mediaSizing={siteSettings.mediaSizing}
             menuItems={navigation.menuItems}
             megaColumns={navigation.megaMenuColumns}
             spotlights={navigation.megaMenuSpotlights}
@@ -1351,7 +1351,6 @@ function AppContent() {
               <Footer
                 settings={siteSettings}
                 columns={navigation.megaMenuColumns}
-                lastUpdatedOverride={notificationConfig.lastUpdatedOverride}
                 onNavigate={(href) => navigateTo(href)}
                 onOpenAdmin={handleOpenInlineAdminWindow}
               />

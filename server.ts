@@ -1497,78 +1497,15 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
   }
 
   if (Array.isArray(nextState.menus)) {
-    const filteredMenus = (nextState.menus as Array<Record<string, unknown>>).filter(
-      (m) =>
-        m &&
-        m.id !== 'nav-dicetube' &&
-        m.id !== 'nav-contact' &&
-        m.href !== '/contact' &&
-        m.id !== 'nav-social-update' &&
-        m.href !== '/social-update' &&
-        m.id !== 'nav-universe' &&
-        m.href !== '/universe' &&
-        m.id !== 'nav-memory-chain' &&
-        m.href !== '/memory-chain' &&
-        m.id !== 'nav-gallery' &&
-        m.href !== '/gallery' &&
-        m.id !== 'nav-little-galaxy' &&
-        m.href !== '/little-galaxy' &&
-        m.id !== 'nav-news' &&
-        m.href !== '/news'
-    );
-    for (const m of filteredMenus) {
-      if (m.id === 'nav-blog' || m.href === '/blog') {
-        m.label = m.label || 'BLOG';
-        m.href = 'https://blog.prizefordice.com';
-      }
-    }
-    const hasBlog = filteredMenus.some(
-      (m) => m.id === 'nav-blog' || m.href === 'https://blog.prizefordice.com'
-    );
-    if (!hasBlog) {
-      filteredMenus.push({
-        id: 'nav-blog',
-        label: 'BLOG',
-        href: 'https://blog.prizefordice.com',
-        order: 2,
-        isVisible: true,
-        hasMegaMenu: false,
-      });
-    }
-    const hasPrizeGuide = filteredMenus.some(
-      (m) => m.id === 'nav-prize-guide' || m.href === '/prize-guide'
-    );
-    if (!hasPrizeGuide) {
-      filteredMenus.push({
-        id: 'nav-prize-guide',
-        label: 'คู่มือพี่ไพรซ์',
-        href: '/prize-guide',
-        order: 4,
-        isVisible: true,
-        hasMegaMenu: false,
-      });
-    }
-    const hasExtensionNav = filteredMenus.some(
-      (m) => m.id === 'nav-extension' || m.href === '/extension'
-    );
-    if (!hasExtensionNav) {
-      filteredMenus.push({
-        id: 'nav-extension',
-        label: 'Extension',
-        href: '/extension',
-        order: 7,
-        isVisible: true,
-        hasMegaMenu: false,
-      });
-    } else {
-      for (const m of filteredMenus) {
-        if (m.id === 'nav-extension' || m.href === '/extension') {
-          m.isVisible = true;
-        }
-      }
-    }
-    filteredMenus.sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99));
-    nextState = { ...nextState, menus: filteredMenus };
+    const cleanedMenus = (nextState.menus as Array<Record<string, unknown>>)
+      .filter((m) => m && typeof m === 'object' && m.id)
+      .map((m, idx) => ({
+        ...m,
+        order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
+        isVisible: m.isVisible !== false,
+      }))
+      .sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99));
+    nextState = { ...nextState, menus: cleanedMenus };
   }
 
   if (Array.isArray(nextState.spotlights)) {
@@ -2126,7 +2063,9 @@ const ALLOWED_CMS_KEYS = new Set([
   'liveCounters',
   'trends',
   'menus',
+  'megaColumns',
   'spotlights',
+  'fanbases',
   'siteSettings',
   'homepageSections',
   'prizeGuide',
@@ -2521,13 +2460,50 @@ async function startServer() {
         readLocalJsonFallback<Record<string, unknown>>(cmsStateFile, {}),
         readLocalJsonFallback<Record<string, unknown>>(repoCmsStateFile, {}),
       ]);
-      const liveTs = Number(liveState._updatedAt || 0);
-      const repoTs = Number(repoState._updatedAt || 0);
-      if (repoTs > liveTs && Object.keys(repoState).length > 0) {
-        await writeLocalJsonOnly(cmsStateFile, repoState);
-        cloudJsonCache.delete('cms-state.json');
-      } else if (liveTs > repoTs && Object.keys(liveState).length > 0) {
-        await writeLocalJsonOnly(repoCmsStateFile, liveState);
+      const hasLive = Object.keys(liveState).length > 0;
+      const hasRepo = Object.keys(repoState).length > 0;
+      if (hasLive || hasRepo) {
+        const liveMeta =
+          liveState._meta && typeof liveState._meta === 'object' && !Array.isArray(liveState._meta)
+            ? (liveState._meta as Record<string, number>)
+            : {};
+        const repoMeta =
+          repoState._meta && typeof repoState._meta === 'object' && !Array.isArray(repoState._meta)
+            ? (repoState._meta as Record<string, number>)
+            : {};
+        const liveTs = Number(liveState._updatedAt || 0);
+        const repoTs = Number(repoState._updatedAt || 0);
+        const merged: Record<string, unknown> = { ...(hasLive ? liveState : repoState) };
+        const mergedMeta: Record<string, number> = { ...(hasLive ? liveMeta : repoMeta) };
+        let liveChanged = false;
+        let repoChanged = false;
+        const allKeys = new Set([...Object.keys(liveState), ...Object.keys(repoState)]);
+        for (const k of allKeys) {
+          if (k === '_meta' || k === '_updatedAt' || k === '_updatedBy') continue;
+          const inLive = k in liveState;
+          const inRepo = k in repoState;
+          const lKeyTs = typeof liveMeta[k] === 'number' ? liveMeta[k] : liveTs;
+          const rKeyTs = typeof repoMeta[k] === 'number' ? repoMeta[k] : repoTs;
+          if (inRepo && (!inLive || rKeyTs > lKeyTs)) {
+            merged[k] = repoState[k];
+            if (typeof repoMeta[k] === 'number') mergedMeta[k] = repoMeta[k];
+            liveChanged = true;
+          } else if (inLive && (!inRepo || lKeyTs > rKeyTs)) {
+            merged[k] = liveState[k];
+            if (typeof liveMeta[k] === 'number') mergedMeta[k] = liveMeta[k];
+            repoChanged = true;
+          }
+        }
+        merged._meta = mergedMeta;
+        merged._updatedAt = Math.max(liveTs, repoTs);
+        merged._updatedBy = repoTs > liveTs ? repoState._updatedBy : liveState._updatedBy;
+        if (liveChanged) {
+          await writeLocalJsonOnly(cmsStateFile, merged);
+          cloudJsonCache.delete('cms-state.json');
+        }
+        if (repoChanged) {
+          await writeLocalJsonOnly(repoCmsStateFile, merged);
+        }
       }
     } catch {
       // Ignore non-fatal initial CMS reconciliation

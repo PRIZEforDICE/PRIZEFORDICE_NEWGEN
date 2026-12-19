@@ -37,6 +37,7 @@ import { useMemberAuth } from '../context/MemberAuthContext';
 import { cmsStore } from '../services/cmsStore';
 import { loadEnTranslationsModule } from '../services/contentRepository';
 import {
+  ImageSizingSettings,
   MegaMenuColumn,
   MegaMenuSpotlight,
   NavMenuItem,
@@ -109,6 +110,7 @@ function NavInstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
 interface FloatingHeaderProps {
   currentPath: string;
   websiteLogo: string;
+  mediaSizing?: ImageSizingSettings;
   menuItems: NavMenuItem[];
   megaColumns: MegaMenuColumn[];
   spotlights: MegaMenuSpotlight[];
@@ -171,6 +173,7 @@ function prefetchRouteChunk(href: string) {
 export function FloatingHeader({
   currentPath,
   websiteLogo,
+  mediaSizing,
   menuItems,
   megaColumns,
   spotlights,
@@ -468,7 +471,14 @@ export function FloatingHeader({
                 alt="PRIZE FOR DICE"
                 decoding="async"
                 fetchPriority="high"
-                className="h-7 sm:h-9 w-auto max-w-[118px] sm:max-w-[138px] object-contain dark:invert"
+                style={{
+                  height: `${Math.round(
+                    Math.max(28, Math.min(76, mediaSizing?.headerLogoHeight ?? 44)) *
+                      Math.max(0.6, Math.min(2, (mediaSizing?.websiteLogoScale ?? 100) / 100))
+                  )}px`,
+                  maxWidth: '210px',
+                }}
+                className="w-auto object-contain dark:invert transition-[height] duration-300"
               />
             </a>
 

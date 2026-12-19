@@ -569,10 +569,14 @@
     "news": 1796271274388,
     "schedules": 1796223258194,
     "prizeGuide": 1796223594795,
-    "menus": 1796272161885
+    "menus": 1796272161885,
+    "systemNotices": 1797702500586,
+    "changelogEntries": 1797702500586,
+    "notificationCenter": 1797702500586,
+    "cmsTranslations": 1797702500586
   },
-  "_updatedBy": "prizeofdice@gmail.com",
-  "_updatedAt": 1797591478950,
+  "_updatedBy": "superadmin@prizefordice.com",
+  "_updatedAt": 1797702500586,
   "banners": [
     {
       "id": "banner-1795944072847",
@@ -669,7 +673,7 @@
       "viewsCount": 2,
       "image": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "imageAlt": "NEXT CHAPTER 2026-2027",
-      "linkUrl": "/news"
+      "linkUrl": "https://blog.prizefordice.com"
     }
   ],
   "dicePicks": [
@@ -798,25 +802,18 @@
       "order": 4
     },
     {
-      "id": "news",
-      "title": "ข่าวสารล่าสุด",
-      "description": "ข่าวสาร ประกาศ และอัปเดตล่าสุดของ DICE",
-      "visible": true,
-      "order": 5
-    },
-    {
       "id": "works",
       "title": "ผลงานของ DICE",
       "description": "หมวดหมู่ผลงานเพลง อัลบั้ม Vlog BTS Documentary และรางวัล",
       "visible": true,
-      "order": 6
+      "order": 5
     },
     {
       "id": "information",
       "title": "DICE · SONRAY MUSIC",
       "description": "ข้อมูลสมาชิก ประวัติ ความหมาย และคลังภาพของ DICE",
       "visible": true,
-      "order": 7
+      "order": 6
     }
   ],
   "siteSettings": {
@@ -825,7 +822,7 @@
     "artistLogo": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
     "artistGroupName": "DICE",
     "labelName": "SONRAY MUSIC",
-    "tagline": "#PRIZE FOR DICE",
+    "tagline": "#PRIZEFORDICE",
     "subtitle": "DICE (SONRAY MUSIC) Fan Information & Content Platform",
     "description": "PRIZEFORDICE.COM เว็บไซต์ที่จัดทำขึ้นเพื่อประชาสัมพันธ์ข่าวสาร ตารางงาน และผลงานของวง DICE เพื่อให้แฟนคลับและผู้ที่สนใจรู้จัก DICE มากขึ้น",
     "copyright": "Copyright © 2026 prizefordice.com. All Rights Reserved.",
@@ -873,9 +870,6 @@
         }
       ]
     },
-    "preLaunchEnabled": true,
-    "countdownTargetIso": "2026-12-05T18:00:00+07:00",
-    "countdownDashMode": false,
     "maintenanceMode": {
       "enabled": true,
       "title": "ขณะนี้เว็บไซต์ปิดปรับปรุงชั่วคราว",
@@ -1907,7 +1901,7 @@
       }
     ],
     "showDocumentary": true,
-    "documentaryButtonLabel": "สารคดีน้องไดซ์",
+    "documentaryButtonLabel": "DOCUMENTARY OF DICE",
     "documentaryUrl": "https://documentary.prizefordice.com",
     "documentaryMembersImage": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png"
   },
@@ -1935,11 +1929,11 @@
       "hasMegaMenu": false
     },
     {
-      "id": "nav-news",
-      "label": "ข่าวสาร",
-      "href": "/news",
+      "id": "nav-blog",
+      "label": "BLOG",
+      "href": "https://blog.prizefordice.com",
       "order": 2,
-      "isVisible": false,
+      "isVisible": true,
       "hasMegaMenu": false
     },
     {
@@ -1982,5 +1976,81 @@
       "isVisible": true,
       "hasMegaMenu": false
     }
-  ]
+  ],
+  "systemNotices": [
+    {
+      "date": "2026-12-10",
+      "id": "notice-launch-upgrade",
+      "isPinned": true,
+      "isVisible": true,
+      "severity": "success",
+      "summary": "PRIZE FOR DICE เปิดให้บริการเว็บไซต์อย่างเต็มรูปแบบแล้ว! แฟนคลับสามารถติดตามข่าวสาร ตารางงาน ข้อมูลศิลปิน และใช้งานฟีเจอร์ต่าง ๆ ภายในเว็บไซต์ได้แล้ววันนี้ ขอบคุณทุกคนที่ร่วมเดินทางและสนับสนุนเรามาโดยตลอด",
+      "summaryEn": "PRIZE FOR DICE is officially open! Explore DICE news, schedules, artist information, and all available website features. Thank you for being part of our journey!",
+      "title": "เว็บไซต์ PRIZEFORDICE.COM เปิดให้บริการอย่างเต็มรูปแบบอย่างเป็นทางการแล้ว!",
+      "titleEn": "PRIZEFORDICE.COM — Official Full Website Launch",
+      "type": "update"
+    }
+  ],
+  "changelogEntries": [
+    {
+      "category": "release",
+      "date": "2026-12-10",
+      "id": "chg-v2-4-0",
+      "isVisible": true,
+      "items": [
+        "เพิ่มหน้านโยบายลิขสิทธิ์ฉบับสมบูรณ์ (/copyright) ชี้แจงสถานะเว็บไซต์แฟนคลับไม่แสวงหากำไรและแนวทางติดต่อเจ้าของสิทธิ์",
+        "ยกระดับหน้า /status รวมสถานะ 4 ระบบหลัก (Website, Auth, Database, Little Galaxy), ศูนย์ประกาศ, Changelog และฟอร์มแจ้งปัญหา/เสนอแนะ",
+        "เพิ่มระบบบันทึกประวัติการแก้ไขข้อมูลแอดมิน (Audit Log), ระบบติดตาม Error จากผู้ใช้ และเครื่องมือสำรอง/กู้คืนข้อมูล CMS สำหรับ Super Admin",
+        "เพิ่มช่องค้นหาและตัวกรองยูนิต (All / DICEBLUE / DICERED) ในหน้าสมาชิก DICE ทั้ง 10 คน",
+        "เสริมความปลอดภัยการแสดงผลข้อความ (HTML Escaping) และ HTTP Security Headers บนเซิร์ฟเวอร์"
+      ],
+      "itemsEn": [
+        "Added standalone Copyright Policy page (/copyright) clarifying independent non-profit fan site status and takedown contact workflow.",
+        "Upgraded /status with 4-pillar system checks, Announcement Center, Changelog timeline, and integrated Feedback Center form.",
+        "Added Admin Edit Audit Log, client error monitoring, and Super Admin JSON backup/restore capabilities.",
+        "Added quick unit filter and search bar (All / DICEBLUE / DICERED) on the DICE Members page.",
+        "Hardened server HTML escaping and defensive HTTP security response headers."
+      ],
+      "title": "Official Launch Readiness, Audit Log & Copyright Policy",
+      "titleEn": "Official Launch Readiness, Audit Log & Copyright Policy",
+      "version": "v2.4.0"
+    },
+    {
+      "category": "feature",
+      "date": "2026-12-07",
+      "id": "chg-v2-3-0",
+      "isVisible": true,
+      "items": [
+        "รองรับการจัดการสิทธิ์ Member / Admin / Super Admin จากตาราง profiles อย่างปลอดภัยผ่านเซิร์ฟเวอร์",
+        "เพิ่มศูนย์รวมข้อมูลบ้านแฟนเบสสมาชิกทั้ง 10 คน ทีมซัพพอร์ตในไทย และบ้านแฟนเบสต่างประเทศ (/fanbase)",
+        "ปรับปรุงระบบ A Little Galaxy 3D รองรับการโหลดเพิ่มแบบแบ่งหน้าและการค้นหาดาวจากเซิร์ฟเวอร์"
+      ],
+      "itemsEn": [
+        "Added server-verified RBAC management for Member / Admin / Super Admin roles.",
+        "Launched the DICE Fanbase Directory (/fanbase) covering member fanclubs, TH support teams, and international fanbases.",
+        "Improved A Little Galaxy 3D with paginated incremental loading and server-backed star search."
+      ],
+      "title": "A Little Galaxy Scale, Auth RBAC & Fanbase Directory",
+      "titleEn": "A Little Galaxy Scale, Auth RBAC & Fanbase Directory",
+      "version": "v2.3.0"
+    }
+  ],
+  "notificationCenter": {
+    "autoOverrides": {},
+    "customItems": [],
+    "enabled": true,
+    "excludedAutoIds": [],
+    "headerTitle": "แจ้งเตือนและอัปเดตล่าสุด",
+    "headerTitleEn": "Updates & Reminders",
+    "lastUpdatedOverride": "2026-12-10",
+    "maxNews": 3,
+    "maxSchedules": 1,
+    "maxSystemNotices": 1,
+    "maxTodayUpdates": 1,
+    "showNews": false,
+    "showSchedules": true,
+    "showSystemNotices": true,
+    "showTodayUpdates": true
+  },
+  "cmsTranslations": {}
 }

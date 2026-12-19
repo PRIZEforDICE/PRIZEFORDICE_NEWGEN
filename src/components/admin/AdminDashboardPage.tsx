@@ -114,6 +114,11 @@ const AdminMvCounterManager = lazy(() =>
     default: m.AdminMvCounterManager,
   }))
 );
+const AdminFanbaseManager = lazy(() =>
+  import('./AdminFanbaseManager').then((m) => ({
+    default: m.AdminFanbaseManager,
+  }))
+);
 
 interface AdminDashboardPageProps {
   isDark: boolean;
@@ -131,9 +136,9 @@ type AdminSectionId =
   | 'schedule'
   | 'works'
   | 'artists'
+  | 'fanbase'
   | 'faqs'
   | 'contact-inbox'
-  | 'letter-to-sonray'
   | 'page-blocks'
   | 'ext-chart'
   | 'ext-live'
@@ -235,6 +240,12 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
         icon: Users,
       },
       {
+        id: 'fanbase',
+        label: 'ทำเนียบบ้านแฟนเบส DICE',
+        hint: 'จัดการบ้านแฟนเบสสมาชิก ทีมซัพพอร์ตไทย และแฟนเบสต่างประเทศ (/fanbase)',
+        icon: Globe,
+      },
+      {
         id: 'faqs',
         label: 'คำถามที่พบบ่อย (FAQ)',
         hint: 'จัดการคำถาม-คำตอบช่วยเหลือแฟนคลับในหน้า /help และผลการค้นหา',
@@ -264,12 +275,6 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
         label: 'ไฮไลท์เมนู (Spotlights)',
         hint: 'ตั้งค่าการ์ดแนะนำพิเศษในเมนูนำทาง',
         icon: Sparkles,
-      },
-      {
-        id: 'letter-to-sonray',
-        label: 'จดหมายถึงซันเรย์',
-        hint: 'ปรับหัวข้อ คำอธิบาย และบล็อกเนื้อหาของหน้าจดหมายถึงซันเรย์',
-        icon: Mail,
       },
       {
         id: 'translations',
@@ -1763,14 +1768,16 @@ function AdminDashboardShell({
             {activeSection === 'schedule' && <AdminScheduleManager />}
             {activeSection === 'works' && <AdminWorksManager />}
             {activeSection === 'artists' && <AdminArtistsManager />}
+            {activeSection === 'fanbase' && (
+              <Suspense fallback={<SectionLoadingFallback text="กำลังโหลดหน้าจัดการทำเนียบบ้านแฟนเบส DICE..." />}>
+                <AdminFanbaseManager />
+              </Suspense>
+            )}
             {activeSection === 'faqs' && <AdminFaqsManager />}
             {activeSection === 'contact-inbox' && (
               <Suspense fallback={<SectionLoadingFallback text="กำลังโหลดกล่องข้อความติดต่อ..." />}>
                 <AdminContactInbox />
               </Suspense>
-            )}
-            {activeSection === 'letter-to-sonray' && (
-              <AdminPageBlocksManager fixedPageKey="letter-to-sonray" />
             )}
             {activeSection === 'page-blocks' && <AdminPageBlocksManager />}
             {activeSection === 'ext-chart' && (

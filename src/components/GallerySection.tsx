@@ -3472,20 +3472,6 @@ export function GallerySection({
                 type="button"
                 onClick={() => {
                   setMobileSidebarOpen(false);
-                  onNavigate?.('/letter-to-sonray');
-                }}
-                title={isEn ? 'Letter to Sonray' : 'จดหมายถึงซันเรย์'}
-                aria-label={isEn ? 'Letter to Sonray' : 'จดหมายถึงซันเรย์'}
-                className={utilityButtonClass}
-              >
-                <Mail className="w-4 h-4 shrink-0" />
-                {!compact && <span className="truncate">{isEn ? 'Letter to Sonray' : 'จดหมายถึงซันเรย์'}</span>}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileSidebarOpen(false);
                   onNavigate?.('/');
                 }}
                 title={isEn ? 'Back to Main Site' : 'กลับสู่เว็บไซต์หลัก'}

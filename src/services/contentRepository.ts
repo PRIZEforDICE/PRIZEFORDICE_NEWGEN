@@ -1,6 +1,5 @@
 import { Language } from '../context/LanguageContext';
 import { FEATURE_FLAGS } from '../config/features';
-import { megaMenuColumns } from '../data/navigation';
 
 type EnTranslationsModule = typeof import('../data/enTranslations');
 let enTranslationsCache: EnTranslationsModule | null = null;
@@ -49,13 +48,13 @@ export const contentRepository = {
   },
 
   getNavigation() {
-    const filteredMegaColumns = megaMenuColumns.map((col) => ({
+    const filteredMegaColumns = cmsStore.getMegaMenuColumns().map((col) => ({
       ...col,
-      links: col.links.filter((l) => l.isVisible),
+      links: (col.links || []).filter((l) => l.isVisible !== false),
     }));
     return {
       menuItems: [...cmsStore.getMenus()]
-        .filter((item) => item.isVisible)
+        .filter((item) => item.isVisible !== false)
         .sort((a, b) => a.order - b.order),
       megaMenuColumns: filteredMegaColumns,
       megaMenuSpotlights: cmsStore.getSpotlights(),

@@ -25,6 +25,7 @@ import { Reorder, useDragControls } from 'motion/react';
 import { FormEvent, ReactNode, useState } from 'react';
 import { getLanguageOption, Language } from '../../context/LanguageContext';
 import { defaultFaqs } from '../../data/faqs';
+import { megaMenuColumns as defaultMegaMenuColumns } from '../../data/navigation';
 import { workCategoryBlocks as defaultWorkCategoryBlocks } from '../../data/works';
 import { cmsStore } from '../../services/cmsStore';
 import {
@@ -43,9 +44,12 @@ import {
   GalleryItem,
   HeroBannerItem,
   HomepageSectionConfig,
+  ImageSizingSettings,
   LOCKED_COPYRIGHT,
+  MegaMenuColumn,
   MegaMenuSpotlight,
   NavMenuItem,
+  NavSubLink,
   normalizeScheduleMode,
   PageOverrideConfig,
   ScheduleEvent,
@@ -4597,24 +4601,42 @@ export function AdminMenusManager() {
     markSaved,
     discard,
     isDirty,
-  } = useAdminDraft<{ menus: NavMenuItem[]; translations: CmsTranslationsMap }>(
+  } = useAdminDraft<{
+    menus: NavMenuItem[];
+    megaColumns: MegaMenuColumn[];
+    translations: CmsTranslationsMap;
+  }>(
     () => ({
       menus: cmsStore.getMenus(),
+      megaColumns: cmsStore.getMegaMenuColumns(),
       translations: cmsStore.getCmsTranslations(),
     }),
     {
-      keys: ['menus', 'cmsTranslations'],
-      extract: (v) => ({ menus: v.menus, cmsTranslations: v.translations }),
+      keys: ['menus', 'megaColumns', 'cmsTranslations'],
+      extract: (v) => ({
+        menus: v.menus,
+        megaColumns: v.megaColumns,
+        cmsTranslations: v.translations,
+      }),
     }
   );
   useAdminDirtySync(isDirty);
 
   const menus = draft.menus;
+  const megaColumns = draft.megaColumns;
   const translations = draft.translations;
   const setMenus = (updater: NavMenuItem[] | ((prev: NavMenuItem[]) => NavMenuItem[])) => {
     setDraft((prev) => ({
       ...prev,
       menus: typeof updater === 'function' ? updater(prev.menus) : updater,
+    }));
+  };
+  const setMegaColumns = (
+    updater: MegaMenuColumn[] | ((prev: MegaMenuColumn[]) => MegaMenuColumn[])
+  ) => {
+    setDraft((prev) => ({
+      ...prev,
+      megaColumns: typeof updater === 'function' ? updater(prev.megaColumns) : updater,
     }));
   };
 
@@ -4624,25 +4646,40 @@ export function AdminMenusManager() {
   const [showAdd, setShowAdd] = useState(false);
   const [newLabel, setNewLabel] = useState('');
   const [newHref, setNewHref] = useState('');
+  const [showAddCol, setShowAddCol] = useState(false);
+  const [newColHeading, setNewColHeading] = useState('');
+  const [newColEnglish, setNewColEnglish] = useState('');
+  const [newColHref, setNewColHref] = useState('/');
+  const [expandedColId, setExpandedColId] = useState<string | null>(() => megaColumns[0]?.id ?? null);
   const [isSaving, setIsSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmAction | null>(null);
 
-  const persistMenus = async (list: NavMenuItem[], nextTranslations: CmsTranslationsMap = translations) => {
+  const persistMenus = async (
+    list: NavMenuItem[],
+    nextMega: MegaMenuColumn[] = megaColumns,
+    nextTranslations: CmsTranslationsMap = translations
+  ) => {
     setIsSaving(true);
     try {
       const normalized = list.map((m, i) => ({ ...m, order: i + 1 }));
       const savedMenus = cmsStore.saveMenus(normalized);
+      const savedMega = cmsStore.saveMegaMenuColumns(nextMega);
       const savedTranslations = cmsStore.saveCmsTranslations(nextTranslations);
-      await cmsStore.flushServerSync();
-      markSaved({ menus: savedMenus, translations: savedTranslations });
-      setLastSavedAt(Date.now());
+      const ok = await cmsStore.flushServerSync();
+      if (ok) {
+        markSaved({ menus: savedMenus, megaColumns: savedMega, translations: savedTranslations });
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
   };
 
-  const menuSourceTexts = menus.map((m) => m.label.trim()).filter(Boolean);
+  const menuSourceTexts = [
+    ...menus.map((m) => m.label.trim()),
+    ...megaColumns.flatMap((c) => [c.heading.trim(), ...(c.links || []).map((l) => l.label.trim())]),
+  ].filter(Boolean);
 
   const handleAutoTranslateMenus = async () => {
     if (editLang === 'th') return;
@@ -4717,7 +4754,7 @@ export function AdminMenusManager() {
         resetForm();
       },
       saveNow: async () => {
-        await persistMenus(nextList);
+        await persistMenus(nextList, megaColumns, translations);
         resetForm();
       },
     });
@@ -4735,19 +4772,129 @@ export function AdminMenusManager() {
         setPendingConfirm(null);
       },
       saveNow: async () => {
-        await persistMenus(nextList);
+        await persistMenus(nextList, megaColumns, translations);
         setPendingConfirm(null);
       },
     });
   };
 
+  const handleAddColumn = (e: FormEvent) => {
+    e.preventDefault();
+    if (!newColHeading.trim()) return;
+    const nextCol: MegaMenuColumn = {
+      id: `col-${Date.now()}`,
+      heading: newColHeading.trim(),
+      englishHeading: newColEnglish.trim() || newColHeading.trim(),
+      href: newColHref.trim() || '/',
+      hasSubLinks: true,
+      links: [],
+    };
+    setMegaColumns((prev) => [...prev, nextCol]);
+    setExpandedColId(nextCol.id);
+    setNewColHeading('');
+    setNewColEnglish('');
+    setNewColHref('/');
+    setShowAddCol(false);
+  };
+
+  const moveColumn = (colId: string, dir: -1 | 1) => {
+    setMegaColumns((prev) => {
+      const idx = prev.findIndex((c) => c.id === colId);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const tmp = copy[idx];
+      copy[idx] = copy[target];
+      copy[target] = tmp;
+      return copy;
+    });
+  };
+
+  const deleteColumn = (col: MegaMenuColumn) => {
+    const nextMega = megaColumns.filter((c) => c.id !== col.id);
+    setPendingConfirm({
+      mode: 'delete',
+      itemLabel: `หมวดเมนู "${col.heading}" พร้อมลิงก์ย่อยทั้งหมด`,
+      applyDraft: () => {
+        setMegaColumns(nextMega);
+        setPendingConfirm(null);
+      },
+      saveNow: async () => {
+        await persistMenus(menus, nextMega, translations);
+        setPendingConfirm(null);
+      },
+    });
+  };
+
+  const updateColumn = (colId: string, patch: Partial<MegaMenuColumn>) => {
+    setMegaColumns((prev) => prev.map((c) => (c.id === colId ? { ...c, ...patch } : c)));
+  };
+
+  const addSubLink = (colId: string) => {
+    const nextLink: NavSubLink = {
+      id: `mm-${Date.now()}`,
+      label: 'เมนูย่อยใหม่',
+      href: '/',
+      isVisible: true,
+    };
+    setMegaColumns((prev) =>
+      prev.map((c) =>
+        c.id === colId ? { ...c, hasSubLinks: true, links: [...(c.links || []), nextLink] } : c
+      )
+    );
+  };
+
+  const updateSubLink = (colId: string, linkId: string, patch: Partial<NavSubLink>) => {
+    setMegaColumns((prev) =>
+      prev.map((c) =>
+        c.id === colId
+          ? {
+              ...c,
+              links: (c.links || []).map((l) => (l.id === linkId ? { ...l, ...patch } : l)),
+            }
+          : c
+      )
+    );
+  };
+
+  const moveSubLink = (colId: string, linkId: string, dir: -1 | 1) => {
+    setMegaColumns((prev) =>
+      prev.map((c) => {
+        if (c.id !== colId) return c;
+        const list = [...(c.links || [])];
+        const idx = list.findIndex((l) => l.id === linkId);
+        const target = idx + dir;
+        if (idx < 0 || target < 0 || target >= list.length) return c;
+        const tmp = list[idx];
+        list[idx] = list[target];
+        list[target] = tmp;
+        return { ...c, links: list };
+      })
+    );
+  };
+
+  const removeSubLink = (colId: string, linkId: string) => {
+    setMegaColumns((prev) =>
+      prev.map((c) =>
+        c.id === colId
+          ? { ...c, links: (c.links || []).filter((l) => l.id !== linkId) }
+          : c
+      )
+    );
+  };
+
+  const resetMegaToDefault = () => {
+    setMegaColumns(defaultMegaMenuColumns);
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {/* Top Bar Menus */}
       <div className="rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-5 sm:p-6 space-y-4">
         <ManagerHeader
           title="แถบเมนูหลักด้านบน"
-          subtitle="กดค้างที่แถบจุดด้านซ้ายแล้วลากสลับลำดับเมนู แก้ชื่อ ลิงก์ คีย์คำแปลได้ครบทั้ง 8 ภาษา และกดเซฟยืนยันบันทึกลงเว็บไซต์"
-          action={<AddToggleButton open={showAdd} onToggle={() => setShowAdd((v) => !v)} label="เพิ่มเมนู" />}
+          subtitle="เพิ่ม ลบ ซ่อน/แสดง และลากสลับลำดับเมนูหลักด้านบนได้อย่างอิสระ พร้อมจัดการคำแปลครบทั้ง 8 ภาษา"
+          action={<AddToggleButton open={showAdd} onToggle={() => setShowAdd((v) => !v)} label="เพิ่มเมนูหลัก" />}
         />
 
         <AdminMultiLangBar
@@ -4770,20 +4917,20 @@ export function AdminMenusManager() {
               className={inputCls}
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="ตัวอย่าง: BLOG"
+              placeholder="ตัวอย่าง: BLOG หรือ แฟนเบส"
             />
             <input
               className={inputCls}
               value={newHref}
               onChange={(e) => setNewHref(e.target.value)}
-              placeholder="ตัวอย่าง: https://blog.prizefordice.com"
+              placeholder="ตัวอย่าง: /fanbase หรือ https://..."
             />
             <button
               type="submit"
               disabled={!newLabel.trim()}
               className="h-9 px-4 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
             >
-              เพิ่มเมนู
+              เพิ่มเมนูหลัก
             </button>
           </form>
         )}
@@ -4875,11 +5022,234 @@ export function AdminMenusManager() {
         </Reorder.Group>
       </div>
 
+      {/* Mega / All Menu Columns Editor */}
+      <div className="rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-5 sm:p-6 space-y-4">
+        <ManagerHeader
+          title="เมนูทั้งหมด (Mega Menu & เมนูมือถือ ☰)"
+          subtitle="เพิ่ม ลบ จัดลำดับหมวดเมนูและลิงก์ย่อยทั้งหมดได้ตามต้องการ — จะซิงก์ทั้งหน้าต่างเมนูรวมและเมนูมือถือ"
+          action={
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={resetMegaToDefault}
+                className="h-8 px-3 rounded-lg border border-[#E6E3EF] dark:border-[#2E2942] text-xs font-medium text-[#6A6778] dark:text-[#B8B3CA] hover:border-amber-400 hover:text-amber-600 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>คืนค่าหมวดเริ่มต้น</span>
+              </button>
+              <AddToggleButton
+                open={showAddCol}
+                onToggle={() => setShowAddCol((v) => !v)}
+                label="เพิ่มหมวดเมนู"
+              />
+            </div>
+          }
+        />
+
+        {showAddCol && (
+          <form
+            onSubmit={handleAddColumn}
+            className="grid grid-cols-1 sm:grid-cols-4 gap-2 rounded-xl bg-[#FAF9FC] dark:bg-[#110F18] p-4 border border-[#E6E3EF] dark:border-[#282438]"
+          >
+            <input
+              className={inputCls}
+              value={newColHeading}
+              onChange={(e) => setNewColHeading(e.target.value)}
+              placeholder="ชื่อหมวด (ภาษาไทย)"
+            />
+            <input
+              className={inputCls}
+              value={newColEnglish}
+              onChange={(e) => setNewColEnglish(e.target.value)}
+              placeholder="English Heading"
+            />
+            <input
+              className={inputCls}
+              value={newColHref}
+              onChange={(e) => setNewColHref(e.target.value)}
+              placeholder="ลิงก์หลัก เช่น /works"
+            />
+            <button
+              type="submit"
+              disabled={!newColHeading.trim()}
+              className="h-9 px-4 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
+            >
+              เพิ่มหมวด
+            </button>
+          </form>
+        )}
+
+        <div className="space-y-3">
+          {megaColumns.map((col, colIdx) => {
+            const isExpanded = expandedColId === col.id;
+            return (
+              <div
+                key={col.id}
+                className="rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#FAF9FC]/60 dark:bg-[#110F18]/80 overflow-hidden"
+              >
+                <div className="p-3 sm:p-3.5 flex flex-wrap items-center gap-2 justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedColId(isExpanded ? null : col.id)}
+                    className="flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#6D4AFF] shrink-0 transition-transform ${
+                        isExpanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                    <span className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8] truncate">
+                      {col.heading}
+                    </span>
+                    <span className="text-[11px] text-[#7E7894] dark:text-[#9892AC]">
+                      ({col.links?.length || 0} ลิงก์)
+                    </span>
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={colIdx === 0}
+                      onClick={() => moveColumn(col.id, -1)}
+                      aria-label="เลื่อนหมวดขึ้น"
+                      className="p-1.5 rounded-lg border border-[#E6E3EF] dark:border-[#282438] text-[#6A6778] hover:text-[#6D4AFF] disabled:opacity-30 cursor-pointer"
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={colIdx === megaColumns.length - 1}
+                      onClick={() => moveColumn(col.id, 1)}
+                      aria-label="เลื่อนหมวดลง"
+                      className="p-1.5 rounded-lg border border-[#E6E3EF] dark:border-[#282438] text-[#6A6778] hover:text-[#6D4AFF] disabled:opacity-30 cursor-pointer"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteColumn(col)}
+                      aria-label="ลบหมวดเมนู"
+                      className="p-1.5 rounded-lg border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div className="px-3.5 pb-4 pt-2 border-t border-[#ECE8F4] dark:border-[#242034] space-y-3 bg-white dark:bg-[#14121C]">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        className={inputCls}
+                        value={col.heading}
+                        onChange={(e) => updateColumn(col.id, { heading: e.target.value })}
+                        placeholder="ชื่อหมวด (TH)"
+                      />
+                      <input
+                        className={inputCls}
+                        value={col.englishHeading}
+                        onChange={(e) => updateColumn(col.id, { englishHeading: e.target.value })}
+                        placeholder="Heading (EN)"
+                      />
+                      <input
+                        className={inputCls}
+                        value={col.href}
+                        onChange={(e) => updateColumn(col.id, { href: e.target.value })}
+                        placeholder="ลิงก์หัวหมวด"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      {(col.links || []).map((link, lIdx) => (
+                        <div
+                          key={link.id}
+                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                        >
+                          <div className="sm:col-span-4">
+                            <input
+                              className={inputCls}
+                              value={link.label}
+                              onChange={(e) =>
+                                updateSubLink(col.id, link.id, { label: e.target.value })
+                              }
+                              placeholder="ชื่อลิงก์"
+                            />
+                          </div>
+                          <div className="sm:col-span-4">
+                            <input
+                              className={inputCls}
+                              value={link.href}
+                              onChange={(e) =>
+                                updateSubLink(col.id, link.id, { href: e.target.value })
+                              }
+                              placeholder="/path หรือ https://..."
+                            />
+                          </div>
+                          <div className="sm:col-span-4 flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={lIdx === 0}
+                              onClick={() => moveSubLink(col.id, link.id, -1)}
+                              aria-label="เลื่อนขึ้น"
+                              className="h-9 px-2 rounded-lg border border-[#E6E3EF] dark:border-[#282438] text-[#6A6778] disabled:opacity-30 cursor-pointer"
+                            >
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={lIdx === (col.links?.length || 1) - 1}
+                              onClick={() => moveSubLink(col.id, link.id, 1)}
+                              aria-label="เลื่อนลง"
+                              className="h-9 px-2 rounded-lg border border-[#E6E3EF] dark:border-[#282438] text-[#6A6778] disabled:opacity-30 cursor-pointer"
+                            >
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSubLink(col.id, link.id, { isVisible: link.isVisible === false })
+                              }
+                              className={`flex-1 h-9 px-2 rounded-lg text-xs font-medium cursor-pointer ${
+                                link.isVisible !== false
+                                  ? 'bg-[#F1ECFF] dark:bg-[#221B3A] text-[#5B3CE8] dark:text-[#D5C9FF]'
+                                  : 'bg-[#F4F3F7] dark:bg-[#1E1B29] text-[#777584]'
+                              }`}
+                            >
+                              {link.isVisible !== false ? 'แสดง' : 'ซ่อน'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeSubLink(col.id, link.id)}
+                              aria-label="ลบลิงก์"
+                              className="h-9 px-2 rounded-lg border border-red-200 dark:border-red-900/50 text-red-500 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+
+                      <button
+                        type="button"
+                        onClick={() => addSubLink(col.id)}
+                        className="h-8 px-3 rounded-lg border border-dashed border-[#C9C2E0] dark:border-[#3A3257] text-xs font-medium text-[#6D4AFF] dark:text-[#C5B6FF] hover:bg-[#F3EEFF] dark:hover:bg-[#221A3B] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>เพิ่มลิงก์ย่อยในหมวดนี้</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <AdminSaveBar
         isDirty={isDirty}
         isSaving={isSaving}
         lastSavedAt={lastSavedAt}
-        onSave={() => persistMenus(menus, translations)}
+        onSave={() => persistMenus(menus, megaColumns, translations)}
         onDiscard={discard}
       />
 
@@ -5383,13 +5753,215 @@ export function AdminSiteSettingsManager() {
           <AdminMediaUploader
             label="โลโก้เว็บไซต์ (Website Logo)"
             value={settings.websiteLogo}
+            preserveOriginal
             onChange={(url) => setSettings((prev) => ({ ...prev, websiteLogo: url }))}
           />
           <AdminMediaUploader
             label="โลโก้วงศิลปิน (Artist Logo)"
             value={settings.artistLogo}
+            preserveOriginal
             onChange={(url) => setSettings((prev) => ({ ...prev, artistLogo: url }))}
           />
+          <AdminMediaUploader
+            label="โลโก้ DICETUBE (โหมดสว่าง / Light Mode)"
+            value={settings.dicetubeLogo ?? ''}
+            preserveOriginal
+            helperText="เว้นว่างเพื่อใช้โลโก้ DICETUBE เริ่มต้น"
+            onChange={(url) => setSettings((prev) => ({ ...prev, dicetubeLogo: url }))}
+          />
+          <AdminMediaUploader
+            label="โลโก้ DICETUBE (โหมดมืด / Dark Mode)"
+            value={settings.dicetubeLogoDark ?? ''}
+            preserveOriginal
+            helperText="เว้นว่างเพื่อใช้โลโก้ DICETUBE เริ่มต้น"
+            onChange={(url) => setSettings((prev) => ({ ...prev, dicetubeLogoDark: url }))}
+          />
+
+          {/* Media Sizing Controls */}
+          <div className="md:col-span-2 rounded-xl border border-[#E6E3EF] dark:border-[#2A253D] bg-[#FAF9FC] dark:bg-[#100E18] p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                  ปรับขนาดโลโก้และรูปภาพทั่วเว็บไซต์
+                </h3>
+                <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                  ปรับสเกลและสัดส่วนการแสดงผลของโลโก้ทุกจุด แบนเนอร์ และโปสเตอร์ได้ทันที
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettings((prev) => ({ ...prev, mediaSizing: undefined }))}
+                className="h-8 px-3 rounded-lg border border-[#DCD7EA] dark:border-[#312B48] text-[11px] text-[#6A6778] dark:text-[#B8B3CA] hover:border-[#6D4AFF] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>คืนค่าขนาดเริ่มต้น</span>
+              </button>
+            </div>
+
+            {(() => {
+              const sizing: ImageSizingSettings = settings.mediaSizing ?? {};
+              const updateSizing = (patch: Partial<ImageSizingSettings>) =>
+                setSettings((prev) => ({
+                  ...prev,
+                  mediaSizing: { ...(prev.mediaSizing ?? {}), ...patch },
+                }));
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>ความสูงโลโก้ Header</span>
+                      <span className="font-semibold tabular-nums">{sizing.headerLogoHeight ?? 44}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={28}
+                      max={76}
+                      step={2}
+                      value={sizing.headerLogoHeight ?? 44}
+                      onChange={(e) => updateSizing({ headerLogoHeight: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>ความสูงโลโก้ Footer</span>
+                      <span className="font-semibold tabular-nums">{sizing.footerLogoHeight ?? 44}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={28}
+                      max={88}
+                      step={2}
+                      value={sizing.footerLogoHeight ?? 44}
+                      onChange={(e) => updateSizing({ footerLogoHeight: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>สเกลโลโก้เว็บไซต์</span>
+                      <span className="font-semibold tabular-nums">{sizing.websiteLogoScale ?? 100}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={200}
+                      step={5}
+                      value={sizing.websiteLogoScale ?? 100}
+                      onChange={(e) => updateSizing({ websiteLogoScale: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>สเกลโลโก้ศิลปิน DICE</span>
+                      <span className="font-semibold tabular-nums">{sizing.artistLogoScale ?? 100}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={200}
+                      step={5}
+                      value={sizing.artistLogoScale ?? 100}
+                      onChange={(e) => updateSizing({ artistLogoScale: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>สเกลโลโก้ DICETUBE</span>
+                      <span className="font-semibold tabular-nums">{sizing.dicetubeLogoScale ?? 100}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={200}
+                      step={5}
+                      value={sizing.dicetubeLogoScale ?? 100}
+                      onChange={(e) => updateSizing({ dicetubeLogoScale: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>ความสูงสูงสุด Banner</span>
+                      <span className="font-semibold tabular-nums">
+                        {(sizing.heroBannerMaxHeight ?? 0) === 0
+                          ? 'อัตโนมัติ'
+                          : `${sizing.heroBannerMaxHeight}px`}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={900}
+                      step={20}
+                      value={sizing.heroBannerMaxHeight ?? 0}
+                      onChange={(e) => updateSizing({ heroBannerMaxHeight: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="block text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      การจัดวางภาพ Banner
+                    </span>
+                    <select
+                      className={inputCls}
+                      value={sizing.heroBannerObjectFit ?? 'cover'}
+                      onChange={(e) =>
+                        updateSizing({
+                          heroBannerObjectFit: e.target.value === 'contain' ? 'contain' : 'cover',
+                        })
+                      }
+                    >
+                      <option value="cover">เต็มกรอบ (Cover)</option>
+                      <option value="contain">แสดงภาพเต็มใบไม่ตัด (Contain)</option>
+                    </select>
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      <span>สเกลรูปโปสเตอร์ตารางงาน</span>
+                      <span className="font-semibold tabular-nums">{sizing.posterScale ?? 100}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={140}
+                      step={5}
+                      value={sizing.posterScale ?? 100}
+                      onChange={(e) => updateSizing({ posterScale: Number(e.target.value) })}
+                      className="w-full accent-[#6D4AFF]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <span className="block text-xs text-[#4D485E] dark:text-[#CEC9DE]">
+                      การจัดวางรูปโปสเตอร์
+                    </span>
+                    <select
+                      className={inputCls}
+                      value={sizing.posterObjectFit ?? 'contain'}
+                      onChange={(e) =>
+                        updateSizing({
+                          posterObjectFit: e.target.value === 'cover' ? 'cover' : 'contain',
+                        })
+                      }
+                    >
+                      <option value="contain">แสดงภาพเต็มใบไม่ตัด (Contain)</option>
+                      <option value="cover">เต็มกรอบ (Cover)</option>
+                    </select>
+                  </label>
+                </div>
+              );
+            })()}
+          </div>
           <div>
             <label className={labelCls}>ชื่อเว็บไซต์</label>
             <input
@@ -5730,7 +6302,6 @@ const EDITABLE_PAGE_OPTIONS: { key: EditablePageKey; label: string; route: strin
   { key: 'contact', label: 'ติดต่อเรา (Contact)', route: '/contact' },
   { key: 'help', label: 'ศูนย์ช่วยเหลือ (Help)', route: '/help' },
   { key: 'roadmap', label: 'DICE Roadmap', route: '/roadmap' },
-  { key: 'letter-to-sonray', label: 'จดหมายถึงซันเรย์', route: '/letter-to-sonray' },
   { key: 'status', label: 'สถานะเว็บไซต์ (System Status)', route: '/status' },
   { key: 'disclaimer', label: 'ข้อจำกัดความรับผิดชอบ (Disclaimer)', route: '/disclaimer' },
 ];
@@ -5793,10 +6364,8 @@ export function AdminPageBlocksManager({
     .filter((b) => b.pageKey === selectedPage)
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 
-  const effectiveEyebrowSource =
-    currentOverride.eyebrow?.trim() || (selectedPage === 'letter-to-sonray' ? 'LETTER TO SONRAY' : '');
-  const effectiveHeadingSource =
-    currentOverride.heading?.trim() || (selectedPage === 'letter-to-sonray' ? 'จดหมายถึงซันเรย์' : '');
+  const effectiveEyebrowSource = currentOverride.eyebrow?.trim() || '';
+  const effectiveHeadingSource = currentOverride.heading?.trim() || '';
   const effectiveSubtitleSource = currentOverride.subtitle?.trim() || '';
   const effectiveDescriptionSource = currentOverride.description?.trim() || '';
 
@@ -6062,7 +6631,7 @@ export function AdminPageBlocksManager({
                   className={inputCls}
                   value={currentOverride.heading ?? ''}
                   onChange={(e) => updateOverride({ heading: e.target.value })}
-                  placeholder={selectedPage === 'letter-to-sonray' ? 'จดหมายถึงซันเรย์' : 'หัวข้อหลักของหน้า'}
+                  placeholder="หัวข้อหลักของหน้า"
                 />
               ) : (
                 <div className="space-y-1">

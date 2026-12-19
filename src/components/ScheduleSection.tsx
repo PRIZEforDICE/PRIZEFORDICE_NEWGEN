@@ -25,6 +25,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLanguageOption, useLanguage } from '../context/LanguageContext';
 import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
+import { cmsStore } from '../services/cmsStore';
 import { normalizeScheduleMode, ScheduleEvent } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import {
@@ -1657,8 +1658,14 @@ export function ScheduleSection({
                                             el.src = fallback;
                                           }
                                         }}
+                                        style={(() => {
+                                          const ps = cmsStore.getSiteSettings().mediaSizing?.posterScale ?? 100;
+                                          return ps !== 100 ? { transform: `scale(${Math.max(0.6, Math.min(1.4, ps / 100))})` } : undefined;
+                                        })()}
                                         className={`w-full h-full block transition-transform duration-300 group-hover:scale-[1.02] ${
-                                          isLogo ? 'object-contain dark:invert' : 'object-cover'
+                                          isLogo || cmsStore.getSiteSettings().mediaSizing?.posterObjectFit === 'contain'
+                                            ? `object-contain ${isLogo ? 'dark:invert' : ''}`
+                                            : 'object-cover'
                                         }`}
                                       />
                                     </div>

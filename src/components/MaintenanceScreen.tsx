@@ -172,7 +172,14 @@ export function MaintenanceScreen({
             800
           )}
           alt={settings.websiteName}
-          className="h-6 sm:h-7 w-auto max-w-[120px] object-contain opacity-85 dark:invert"
+          style={{
+            height: `${Math.round(
+              Math.max(32, Math.min(76, settings.mediaSizing?.headerLogoHeight ?? 44)) *
+                Math.max(0.6, Math.min(2, (settings.mediaSizing?.websiteLogoScale ?? 100) / 100))
+            )}px`,
+            maxWidth: '220px',
+          }}
+          className="w-auto object-contain opacity-95 dark:invert transition-[height] duration-300"
         />
 
         <div className="flex items-center gap-2 shrink-0">
