@@ -169,7 +169,10 @@ export async function uploadOptimizedImageToPocketBase(
   formData.append('width', String(optimized.width));
   formData.append('height', String(optimized.height));
   formData.append('mimeType', optimized.mimeType);
-  formData.append('qualityMode', optimized.qualityMode);
+  formData.append(
+    'qualityMode',
+    optimized.qualityMode === 'original' ? 'typography' : optimized.qualityMode
+  );
   formData.append('uploadedBy', sanitizePlainText(options?.uploadedBy || 'admin', 120));
   formData.append('file', optimized.file);
 
@@ -182,7 +185,10 @@ export async function uploadOptimizedImageToPocketBase(
     actorEmail: options?.uploadedBy || 'admin',
     action: 'media.upload',
     target: assetKey,
-    summary: `Uploaded optimized image ${safeTitle} (${optimized.optimizedBytes} bytes)`,
+    summary:
+      optimized.qualityMode === 'original'
+        ? `Uploaded original image ${safeTitle} (${optimized.optimizedBytes} bytes, uncompressed)`
+        : `Uploaded optimized image ${safeTitle} (${optimized.optimizedBytes} bytes)`,
   });
 
   return {

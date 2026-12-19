@@ -4,7 +4,7 @@
  * and sanitized SVGs. Videos and executables are explicitly rejected.
  */
 
-export type ImageQualityMode = 'standard' | 'typography';
+export type ImageQualityMode = 'standard' | 'typography' | 'original';
 
 export interface OptimizedImageResult {
   file: File;
@@ -233,6 +233,32 @@ export async function optimizeImageBeforeUpload(
         wasConverted: false,
       };
     }
+  }
+
+  // Keep original file untouched without resizing or re-encoding (used for Banners)
+  if (qualityMode === 'original') {
+    let width = 0;
+    let height = 0;
+    try {
+      const dims = await loadBitmapOrImage(file);
+      width = dims.width;
+      height = dims.height;
+      dims.cleanup();
+    } catch {
+      // Allow storing valid image even if browser cannot decode dimensions
+    }
+    const sha256 = await computeFileSha256Hex(file);
+    return {
+      file,
+      originalBytes,
+      optimizedBytes: file.size,
+      width,
+      height,
+      sha256,
+      mimeType: file.type || 'image/png',
+      qualityMode: 'original',
+      wasConverted: false,
+    };
   }
 
   const loaded = await loadBitmapOrImage(file);

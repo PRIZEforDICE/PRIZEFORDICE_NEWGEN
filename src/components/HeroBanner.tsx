@@ -217,23 +217,13 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                   </div>
                 ) : (
                   <img
-                    src={fastBannerUrl}
-                    srcSet={bannerSrcSet}
-                    sizes={bannerSrcSet ? '100vw' : undefined}
+                    src={directUrl}
                     alt={banner.imageAlt}
                     referrerPolicy="no-referrer"
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     fetchPriority={idx === 0 ? 'high' : 'low'}
                     decoding="async"
                     draggable={false}
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (img.dataset.fallbackApplied !== '1' && directUrl && img.src !== directUrl) {
-                        img.dataset.fallbackApplied = '1';
-                        img.removeAttribute('srcset');
-                        img.src = directUrl;
-                      }
-                    }}
                     className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]"
                   />
                 )}

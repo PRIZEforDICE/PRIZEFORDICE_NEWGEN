@@ -27,6 +27,8 @@ interface AdminMediaUploaderProps {
   accept?: string;
   compact?: boolean;
   helperText?: string;
+  preserveOriginal?: boolean;
+  category?: 'admin' | 'banner' | 'schedule' | 'news' | 'artist' | 'work' | 'site';
 }
 
 interface UploadedAssetItem {
@@ -111,15 +113,26 @@ export function AdminMediaUploader({
   onChange,
   accept = 'image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml',
   compact = false,
-  helperText = 'รองรับเฉพาะไฟล์รูปภาพ (PNG, JPG, WebP, GIF, AVIF, SVG) บีบอัด WebP อัตโนมัติ ไม่รองรับวิดีโอ',
+  preserveOriginal = false,
+  category,
+  helperText,
 }: AdminMediaUploaderProps) {
   const { accessToken, adminUser } = useAdminAuth();
   const inputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const effectiveHelperText =
+    helperText ||
+    (preserveOriginal
+      ? 'รองรับเฉพาะไฟล์รูปภาพ (PNG, JPG, WebP, GIF, AVIF, SVG) — อัปโหลดไฟล์ต้นฉบับไม่ลดขนาด (สูงสุด 10 MB)'
+      : 'รองรับเฉพาะไฟล์รูปภาพ (PNG, JPG, WebP, GIF, AVIF, SVG) บีบอัด WebP อัตโนมัติ ไม่รองรับวิดีโอ');
+  const effectiveCategory = category || (preserveOriginal ? 'banner' : 'admin');
+
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
-  const [qualityMode, setQualityMode] = useState<ImageQualityMode>('standard');
+  const [qualityMode, setQualityMode] = useState<ImageQualityMode>(
+    preserveOriginal ? 'original' : 'standard'
+  );
   const [optimizationNote, setOptimizationNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
@@ -263,6 +276,11 @@ export function AdminMediaUploader({
       return;
     }
 
+    if (qualityMode === 'original' && file.size > 10 * 1024 * 1024) {
+      setError('ไฟล์รูปต้นฉบับต้องไม่เกิน 10 MB (ข้อจำกัดเซิร์ฟเวอร์และ PocketBase)');
+      return;
+    }
+
     if (!accessToken && !isPocketBaseAdminAuthenticated()) {
       setError('ไม่พบสิทธิ์ Admin สำหรับอัปโหลด กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
       return;
@@ -280,7 +298,7 @@ export function AdminMediaUploader({
         try {
           const pbUpload = await uploadOptimizedImageToPocketBase(optimized, {
             title: optimized.file.name,
-            category: 'admin',
+            category: effectiveCategory,
             uploadedBy: adminUser?.email || adminUser?.displayName || 'admin',
           });
           if (pbUpload.ok && pbUpload.record?.url) {
@@ -289,7 +307,9 @@ export function AdminMediaUploader({
             setOptimizationNote(
               pbUpload.deduplicated
                 ? `พบรูปภาพซ้ำใน PocketBase (SHA-256) ใช้ไฟล์เดิมเพื่อประหยัดพื้นที่: ${formatByteSize(pbUpload.record.optimizedBytes)}`
-                : `อัปโหลดลง PocketBase สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
+                : optimized.qualityMode === 'original'
+                  ? `อัปโหลดไฟล์ต้นฉบับลง PocketBase สำเร็จ (ไม่ลดขนาด): ${formatByteSize(optimized.originalBytes)}`
+                  : `อัปโหลดลง PocketBase สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
             );
             if (showLibrary) void loadLibraryAssets();
             return;
@@ -335,7 +355,9 @@ export function AdminMediaUploader({
       setUploadProgress(100);
       onChange(payload.url);
       setOptimizationNote(
-        `บีบอัด WebP สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
+        optimized.qualityMode === 'original'
+          ? `อัปโหลดไฟล์ต้นฉบับสำเร็จ (ไม่ลดขนาด): ${formatByteSize(optimized.originalBytes)}`
+          : `บีบอัด WebP สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
       );
       if (showLibrary) void loadLibraryAssets();
     } catch (err) {
@@ -420,25 +442,41 @@ export function AdminMediaUploader({
                 )}
                 <span>
                   {uploading
-                    ? `กำลังบีบอัด / อัปโหลด${uploadProgress > 0 ? ` ${uploadProgress}%` : '...'}`
-                    : 'อัปโหลดรูปภาพ (WebP)'}
+                    ? qualityMode === 'original'
+                      ? `กำลังอัปโหลดต้นฉบับ${uploadProgress > 0 ? ` ${uploadProgress}%` : '...'}`
+                      : `กำลังบีบอัด / อัปโหลด${uploadProgress > 0 ? ` ${uploadProgress}%` : '...'}`
+                    : qualityMode === 'original'
+                      ? 'อัปโหลดรูปต้นฉบับ'
+                      : 'อัปโหลดรูปภาพ (WebP)'}
                 </span>
               </label>
 
               <button
                 type="button"
                 onClick={() =>
-                  setQualityMode((prev) => (prev === 'standard' ? 'typography' : 'standard'))
+                  setQualityMode((prev) =>
+                    prev === 'original'
+                      ? 'standard'
+                      : prev === 'standard'
+                        ? 'typography'
+                        : 'original'
+                  )
                 }
-                title="สลับโหมดความละเอียดภาพก่อนบีบอัด"
+                title="สลับโหมดไฟล์: ต้นฉบับไม่ลดขนาด / ประหยัดพื้นที่ / คมชัดสูง"
                 className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
-                  qualityMode === 'typography'
+                  qualityMode === 'original' || qualityMode === 'typography'
                     ? 'border-[#6D4AFF] bg-[#EFEAFF] dark:bg-[#2A214B] text-[#4930A8] dark:text-[#D5C9FF]'
                     : 'border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] text-[#5B576C] dark:text-[#B4AFC9]'
                 }`}
               >
                 <Sparkles className="w-3 h-3 text-[#6D4AFF]" />
-                <span>{qualityMode === 'typography' ? 'คมชัดสูง (ข้อความ)' : 'ประหยัดพื้นที่ (WebP)'}</span>
+                <span>
+                  {qualityMode === 'original'
+                    ? 'ต้นฉบับ (ไม่ลดขนาด)'
+                    : qualityMode === 'typography'
+                      ? 'คมชัดสูง (ข้อความ)'
+                      : 'ประหยัดพื้นที่ (WebP)'}
+                </span>
               </button>
 
               <button
@@ -488,7 +526,7 @@ export function AdminMediaUploader({
             )}
 
             {!compact && (
-              <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">{helperText}</p>
+              <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">{effectiveHelperText}</p>
             )}
             {isManagedMediaUrl(value) && !optimizationNote && (
               <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">

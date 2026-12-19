@@ -375,7 +375,9 @@ export function AdminHeroBannersManager() {
             className="space-y-3 rounded-xl bg-[#FAF9FC] dark:bg-[#110F18] p-4 border border-[#E6E3EF] dark:border-[#282438]"
           >
             <AdminMediaUploader
-              label="อัปโหลดภาพหรือวิดีโอ (สัดส่วน 16:9)"
+              label="อัปโหลดภาพแบนเนอร์ (ต้นฉบับไม่ลดขนาด · สัดส่วน 16:9)"
+              preserveOriginal
+              category="banner"
               value={newBanner.image}
               onChange={(url) => setNewBanner({ ...newBanner, image: url })}
             />
@@ -481,8 +483,10 @@ export function AdminHeroBannersManager() {
                   {isExpanded && (
                     <div className="pt-3 border-t border-[#ECE9F4] dark:border-[#262236] space-y-3">
                       <AdminMediaUploader
-                        label="เปลี่ยนภาพหรือวิดีโอ"
+                        label="เปลี่ยนภาพแบนเนอร์ (ต้นฉบับไม่ลดขนาด)"
                         compact
+                        preserveOriginal
+                        category="banner"
                         value={b.image}
                         onChange={(url) =>
                           setBanners((prev) =>
