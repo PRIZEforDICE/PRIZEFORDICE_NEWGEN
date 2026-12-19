@@ -435,7 +435,7 @@ export function AdminHeroBannersManager() {
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="w-28 aspect-[16/9] rounded-lg overflow-hidden bg-[#171326] shrink-0 border border-[#E6E3EF] dark:border-[#282438]">
-                      <SmartMedia src={b.image} alt={b.imageAlt} className="w-full h-full object-cover" />
+                      <SmartMedia key={b.image} src={b.image} alt={b.imageAlt} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-[180px]">
                       <p className="text-xs font-medium truncate">
@@ -2202,7 +2202,9 @@ export function AdminScheduleManager() {
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
                 <div className="md:col-span-8">
                   <AdminMediaUploader
-                    label="โปสเตอร์ตารางงาน (ถ้ามี)"
+                    label="โปสเตอร์ตารางงาน (ถ้ามี · ต้นฉบับไม่ลดขนาด)"
+                    preserveOriginal
+                    category="schedule"
                     value={posterImage}
                     onChange={setPosterImage}
                   />
@@ -2311,6 +2313,11 @@ export function AdminScheduleManager() {
                       {ev.dayNumber}
                       <span className="text-[9px] font-normal">{ev.monthShort}</span>
                     </span>
+                    {ev.posterImage && !ev.posterImage.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') && (
+                      <div className="w-9 h-11 rounded-md overflow-hidden bg-[#171326] border border-[#E6E3EF] dark:border-[#282438] shrink-0">
+                        <SmartMedia key={ev.posterImage} src={ev.posterImage} alt={ev.title} className="w-full h-full object-cover" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-[180px]">
                       <div className="flex items-center gap-1.5">
                         <p className="text-xs font-semibold line-clamp-1">{ev.title}</p>
@@ -2669,8 +2676,10 @@ export function AdminScheduleManager() {
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                           <div className="sm:col-span-8">
                             <AdminMediaUploader
-                              label="โปสเตอร์ประจำงาน"
+                              label="โปสเตอร์ประจำงาน (ต้นฉบับไม่ลดขนาด)"
                               compact
+                              preserveOriginal
+                              category="schedule"
                               value={ev.posterImage ?? ''}
                               onChange={(url) => patchEvent({ posterImage: url || undefined })}
                             />

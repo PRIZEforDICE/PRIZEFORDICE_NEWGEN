@@ -325,6 +325,27 @@ async function upsertByKey(
   }
 }
 
+async function pruneStaleRecords(
+  collection: string,
+  uniqueField: string,
+  keepKeys: Set<string>
+): Promise<void> {
+  const pb = getPocketBaseClient();
+  if (!pb || keepKeys.size === 0) return;
+  try {
+    const list = await pb.collection(collection).getList(1, 250);
+    for (const rec of list.items) {
+      const raw = rec as unknown as Record<string, unknown>;
+      const val = String(raw[uniqueField] || '');
+      if (val && !keepKeys.has(val)) {
+        await pb.collection(collection).delete(rec.id).catch(() => {});
+      }
+    }
+  } catch {
+    // Non-blocking stale cleanup
+  }
+}
+
 export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, unknown> | null> {
   const pb = getPocketBaseClient();
   if (!pb) return null;
@@ -488,7 +509,10 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
           description: raw.description || '',
           relatedArtist: raw.relatedArtist || 'DICE',
           posterImage: raw.posterImage || undefined,
-          status: raw.status || 'published',
+          status:
+            typeof extra.status === 'string' && extra.status
+              ? extra.status
+              : raw.status || 'Confirmed',
         };
       });
     }
@@ -694,9 +718,12 @@ export async function syncCmsKeysToPocketBase(
     }
 
     if (keys.includes('banners') && Array.isArray(payloadByKey.banners)) {
+      const keepBannerIds = new Set<string>();
       for (const item of payloadByKey.banners as Array<Record<string, unknown>>) {
         if (!item?.id) continue;
-        await upsertByKey('banners', 'bannerId', String(item.id), {
+        const bannerId = String(item.id);
+        keepBannerIds.add(bannerId);
+        await upsertByKey('banners', 'bannerId', bannerId, {
           image: String(item.image || ''),
           imageAlt: sanitizePlainText(item.imageAlt || '', 260),
           linkUrl: sanitizeSafeUrl(item.linkUrl) || String(item.linkUrl || ''),
@@ -706,12 +733,16 @@ export async function syncCmsKeysToPocketBase(
           status: item.isActive === false ? 'hidden' : 'published',
         });
       }
+      await pruneStaleRecords('banners', 'bannerId', keepBannerIds);
     }
 
     if (keys.includes('schedules') && Array.isArray(payloadByKey.schedules)) {
+      const keepScheduleIds = new Set<string>();
       for (const item of payloadByKey.schedules as Array<Record<string, unknown>>) {
         if (!item?.id) continue;
-        await upsertByKey('schedules', 'scheduleId', String(item.id), {
+        const scheduleId = String(item.id);
+        keepScheduleIds.add(scheduleId);
+        await upsertByKey('schedules', 'scheduleId', scheduleId, {
           title: sanitizePlainText(item.title || 'Schedule', 360),
           date: sanitizePlainText(item.date || '', 40),
           endDate: sanitizePlainText(item.endDate || '', 40),
@@ -728,6 +759,7 @@ export async function syncCmsKeysToPocketBase(
           extraJson: item,
         });
       }
+      await pruneStaleRecords('schedules', 'scheduleId', keepScheduleIds);
     }
 
     if (keys.includes('todayUpdates') && Array.isArray(payloadByKey.todayUpdates)) {

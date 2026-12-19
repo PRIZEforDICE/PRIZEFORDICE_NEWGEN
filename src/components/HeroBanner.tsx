@@ -146,13 +146,16 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
           className="flex w-full h-full"
         >
           {banners.map((banner, idx) => {
-            const isExternal = banner.linkUrl.startsWith('http');
-            const safeHref = isSafeHttpOrRelativeUrl(banner.linkUrl) ? banner.linkUrl : '/';
+            const rawLink = (banner.linkUrl || '').trim();
+            const normalizedLink = /^www\./i.test(rawLink) ? `https://${rawLink}` : rawLink;
+            const isExternal = normalizedLink.startsWith('http');
+            const safeHref = isSafeHttpOrRelativeUrl(normalizedLink) ? normalizedLink : '/';
             const isVideo = isVideoMediaUrl(banner.image);
             const isCurrent = idx === safeIndex;
             const shouldAttachVideo = isCurrent;
             const directUrl = resolveAppAssetUrl(banner.image);
             const fastBannerUrl = resolveOptimizedImageUrl(banner.image, 800);
+            const fallbackBannerUrl = resolveOptimizedImageUrl(banner.image, 1600);
             const bannerSrcSet = resolveOptimizedImageSrcSet(banner.image, 800);
             const isUnifiedLogo = directUrl.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png');
 
@@ -176,7 +179,9 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     onNavigateInternal(safeHref);
                   }
                 }}
-                className="relative w-full h-full shrink-0 flex items-center justify-center group px-4 sm:px-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF]"
+                className={`relative w-full h-full shrink-0 flex items-center justify-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF] ${
+                  isUnifiedLogo ? 'px-4 sm:px-8' : ''
+                }`}
               >
                 {isVideo ? (
                   <video
@@ -195,6 +200,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                 ) : isUnifiedLogo ? (
                   <div className="pfd-glass-surface rounded-[28px] sm:rounded-[36px] px-8 py-7 sm:px-14 sm:py-11 flex items-center justify-center transition-transform duration-500 group-hover:scale-[1.015]">
                     <img
+                      key={fastBannerUrl}
                       src={fastBannerUrl}
                       srcSet={bannerSrcSet}
                       sizes={bannerSrcSet ? '100vw' : undefined}
@@ -217,6 +223,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                   </div>
                 ) : (
                   <img
+                    key={directUrl}
                     src={directUrl}
                     alt={banner.imageAlt}
                     referrerPolicy="no-referrer"
@@ -224,6 +231,17 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     fetchPriority={idx === 0 ? 'high' : 'low'}
                     decoding="async"
                     draggable={false}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (
+                        img.dataset.fallbackApplied !== '1' &&
+                        fallbackBannerUrl &&
+                        img.src !== fallbackBannerUrl
+                      ) {
+                        img.dataset.fallbackApplied = '1';
+                        img.src = fallbackBannerUrl;
+                      }
+                    }}
                     className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]"
                   />
                 )}

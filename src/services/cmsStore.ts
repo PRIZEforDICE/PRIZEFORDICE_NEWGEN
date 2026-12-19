@@ -475,7 +475,13 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
     });
     if (res.ok) {
       backendSynced = true;
-      const serverResult = (await res.json().catch(() => null)) as { _meta?: Record<string, number> } | null;
+      const serverResult = (await res.json().catch(() => null)) as {
+        _updatedAt?: number;
+        _meta?: Record<string, number>;
+      } | null;
+      if (typeof serverResult?._updatedAt === 'number' && serverResult._updatedAt > 0) {
+        writeSavedServerUpdatedAt(serverResult._updatedAt);
+      }
       if (serverResult?._meta && typeof serverResult._meta === 'object') {
         writeLocalMeta({ ...readLocalMeta(), ...serverResult._meta });
       }
@@ -485,6 +491,7 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
   }
 
   if (pbSynced || backendSynced) {
+    getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
     window.dispatchEvent(new Event('pfd-cms-sync-ok'));
     return true;
   }

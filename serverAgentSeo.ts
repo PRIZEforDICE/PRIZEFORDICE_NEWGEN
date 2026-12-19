@@ -1322,21 +1322,17 @@ function resolveHeroPreloadHref(cmsState?: Record<string, unknown>): string | nu
   ) {
     return null;
   }
+  const direct = raw.split('#')[0];
+  const isUnifiedLogo = direct.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png');
   if (
-    clean.startsWith('/assets/aistudio/') ||
-    clean.startsWith('/uploads/') ||
-    clean.startsWith('/src/assets/images/')
+    isUnifiedLogo &&
+    (clean.startsWith('/assets/aistudio/') ||
+      clean.startsWith('/uploads/') ||
+      clean.startsWith('/src/assets/images/'))
   ) {
-    if (
-      clean.endsWith('.png') ||
-      clean.endsWith('.jpg') ||
-      clean.endsWith('.jpeg') ||
-      clean.endsWith('.webp')
-    ) {
-      return `/backend/media/opt?src=${encodeURIComponent(raw.split('#')[0])}&w=1280`;
-    }
+    return `/backend/media/opt?src=${encodeURIComponent(direct)}&w=800`;
   }
-  return raw;
+  return direct;
 }
 
 export function injectSeoAndSsrIntoHtml(

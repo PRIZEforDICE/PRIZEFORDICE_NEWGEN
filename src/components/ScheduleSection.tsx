@@ -1585,56 +1585,94 @@ export function ScheduleSection({
                         </div>
                       )}
 
-                      {activeMonth.ymKey === '2026-12' && (
-                        <div className="rounded-3xl pfd-glass-surface p-4 space-y-2.5">
-                          <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
-                            {isEn ? 'December Official Schedule Posters' : 'โปสเตอร์ตารางงานรวมเดือนธันวาคม (1/2 · 2/2)'}
-                          </p>
-                          <div className="grid grid-cols-2 gap-2.5">
-                            {[
-                              {
-                                id: 'dec-1',
-                                src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-                                label: isEn ? 'Schedule 1/2 (04–06 DEC)' : 'ตารางรวม 1/2 (04–06 ธ.ค.)',
-                              },
-                              {
-                                id: 'dec-2',
-                                src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-                                label: isEn ? 'Schedule 2/2 (12, 30–31 DEC)' : 'ตารางรวม 2/2 (12, 30–31 ธ.ค.)',
-                              },
-                            ].map((poster) => (
-                              <button
-                                key={poster.id}
-                                type="button"
-                                onClick={() => setOverviewPosterUrl(poster.src)}
-                                className="group flex flex-col rounded-2xl overflow-hidden pfd-glass-card cursor-pointer text-left"
-                              >
-                                <div className="w-full aspect-[4/3] overflow-hidden bg-white/55 dark:bg-white/[0.04] flex items-center justify-center p-3">
-                                  <img
-                                    src={resolveOptimizedImageUrl(poster.src, 800)}
-                                    alt={poster.label}
-                                    loading="lazy"
-                                    decoding="async"
-                                    onError={(e) => {
-                                      const el = e.currentTarget;
-                                      const direct = resolveAppAssetUrl(poster.src);
-                                      if (el.dataset.fb !== '1' && direct && el.src !== direct) {
-                                        el.dataset.fb = '1';
-                                        el.src = direct;
-                                      }
-                                    }}
-                                    className="w-full h-full block object-contain dark:invert group-hover:scale-[1.02] transition-transform duration-300"
-                                  />
-                                </div>
-                                <span className="w-full min-h-[34px] px-2.5 py-1.5 bg-white/45 dark:bg-white/[0.04] border-t border-white/60 dark:border-white/10 text-[#4930A8] dark:text-[#D5C9FF] text-[10px] font-semibold inline-flex items-center justify-center gap-1">
-                                  <Maximize2 className="w-3 h-3 shrink-0" />
-                                  <span className="truncate">{poster.label}</span>
-                                </span>
-                              </button>
-                            ))}
+                      {activeMonth.ymKey === '2026-12' && (() => {
+                        const logoFallback = '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
+                        const customDecPosters: Array<{ id: string; src: string; label: string }> = [];
+                        const seenSrc = new Set<string>();
+                        for (const ev of monthEvents) {
+                          const src = (ev.posterImage || '').trim();
+                          if (!src || src.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') || seenSrc.has(src)) {
+                            continue;
+                          }
+                          seenSrc.add(src);
+                          customDecPosters.push({
+                            id: ev.id,
+                            src,
+                            label: ev.title,
+                          });
+                          if (customDecPosters.length >= 2) break;
+                        }
+                        const decPosters =
+                          customDecPosters.length > 0
+                            ? customDecPosters
+                            : [
+                                {
+                                  id: 'dec-1',
+                                  src: logoFallback,
+                                  label: isEn ? 'Schedule 1/2 (04–06 DEC)' : 'ตารางรวม 1/2 (04–06 ธ.ค.)',
+                                },
+                                {
+                                  id: 'dec-2',
+                                  src: logoFallback,
+                                  label: isEn ? 'Schedule 2/2 (12, 30–31 DEC)' : 'ตารางรวม 2/2 (12, 30–31 ธ.ค.)',
+                                },
+                              ];
+                        return (
+                          <div className="rounded-3xl pfd-glass-surface p-4 space-y-2.5">
+                            <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                              {isEn ? 'December Official Schedule Posters' : 'โปสเตอร์ตารางงานรวมเดือนธันวาคม (1/2 · 2/2)'}
+                            </p>
+                            <div className="grid grid-cols-2 gap-2.5">
+                              {decPosters.map((poster) => {
+                                const isLogo = poster.src.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png');
+                                return (
+                                  <button
+                                    key={poster.id}
+                                    type="button"
+                                    onClick={() => setOverviewPosterUrl(poster.src)}
+                                    className="group flex flex-col rounded-2xl overflow-hidden pfd-glass-card cursor-pointer text-left"
+                                  >
+                                    <div
+                                      className={`w-full aspect-[4/3] overflow-hidden bg-white/55 dark:bg-white/[0.04] flex items-center justify-center ${
+                                        isLogo ? 'p-3' : ''
+                                      }`}
+                                    >
+                                      <img
+                                        key={poster.src}
+                                        src={
+                                          isLogo
+                                            ? resolveOptimizedImageUrl(poster.src, 800)
+                                            : resolveAppAssetUrl(poster.src)
+                                        }
+                                        alt={poster.label}
+                                        loading="lazy"
+                                        decoding="async"
+                                        onError={(e) => {
+                                          const el = e.currentTarget;
+                                          const fallback = isLogo
+                                            ? resolveAppAssetUrl(poster.src)
+                                            : resolveOptimizedImageUrl(poster.src, 800);
+                                          if (el.dataset.fb !== '1' && fallback && el.src !== fallback) {
+                                            el.dataset.fb = '1';
+                                            el.src = fallback;
+                                          }
+                                        }}
+                                        className={`w-full h-full block transition-transform duration-300 group-hover:scale-[1.02] ${
+                                          isLogo ? 'object-contain dark:invert' : 'object-cover'
+                                        }`}
+                                      />
+                                    </div>
+                                    <span className="w-full min-h-[34px] px-2.5 py-1.5 bg-white/45 dark:bg-white/[0.04] border-t border-white/60 dark:border-white/10 text-[#4930A8] dark:text-[#D5C9FF] text-[10px] font-semibold inline-flex items-center justify-center gap-1">
+                                      <Maximize2 className="w-3 h-3 shrink-0" />
+                                      <span className="truncate">{poster.label}</span>
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
@@ -2107,20 +2145,21 @@ export function ScheduleSection({
                 <X className="w-5 h-5" />
               </button>
               <motion.img
+                key={overviewPosterUrl}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.18 }}
                 onClick={(e) => e.stopPropagation()}
-                src={resolveOptimizedImageUrl(overviewPosterUrl, 1280)}
+                src={resolveAppAssetUrl(overviewPosterUrl)}
                 alt="Official DICE Schedule Poster"
                 decoding="async"
                 onError={(e) => {
                   const el = e.currentTarget;
-                  const direct = resolveAppAssetUrl(overviewPosterUrl);
-                  if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                  const opt = resolveOptimizedImageUrl(overviewPosterUrl, 1600);
+                  if (el.dataset.fb !== '1' && opt && el.src !== opt) {
                     el.dataset.fb = '1';
-                    el.src = direct;
+                    el.src = opt;
                   }
                 }}
                 className="max-h-[88dvh] max-w-[92vw] w-auto h-auto rounded-2xl object-contain shadow-2xl"

@@ -67,7 +67,9 @@ export const contentRepository = {
       sections: [...cmsStore.getHomepageSections()]
         .filter((section) => section.visible)
         .sort((a, b) => a.order - b.order),
-      heroBanners: cmsStore.getHeroBanners().filter((b) => b.isActive),
+      heroBanners: [...cmsStore.getHeroBanners()]
+        .filter((b) => b.isActive)
+        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999)),
       todayUpdates: cmsStore.getTodayUpdates(),
       dicePicks: cmsStore.getDicePicks(),
     };
