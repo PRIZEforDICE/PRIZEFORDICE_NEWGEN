@@ -424,6 +424,8 @@ function AdminDashboardShell({
   const desktopSearchRef = useRef<HTMLInputElement>(null);
   const [justSaved, setJustSaved] = useState(false);
   const [syncWarning, setSyncWarning] = useState(false);
+  const [syncingAll, setSyncingAll] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [livePreviewOpen, setLivePreviewOpen] = useState(false);
   const [previewRoute, setPreviewRoute] = useState('/');
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
@@ -635,6 +637,28 @@ function AdminDashboardShell({
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     };
   }, []);
+
+  const handleSyncAllWebsite = async () => {
+    if (syncingAll) return;
+    setSyncingAll(true);
+    setSyncNotice(null);
+    try {
+      const result = await cmsStore.syncAllWebsiteData();
+      setPreviewRefreshKey((k) => k + 1);
+      if (result.ok) {
+        setSyncWarning(false);
+        setSyncNotice(`ซิงก์ข้อมูลทุกหน้าเรียบร้อย (${result.syncedKeys} หมวด)`);
+      } else {
+        setSyncWarning(true);
+        setSyncNotice('ดึงข้อมูลล่าสุดแล้ว แต่บางส่วนยังไม่สามารถส่งขึ้นเซิร์ฟเวอร์ได้');
+      }
+      window.setTimeout(() => setSyncNotice(null), 3500);
+    } catch {
+      setSyncWarning(true);
+    } finally {
+      setSyncingAll(false);
+    }
+  };
 
   const visibleSidebarGroups = useMemo(() => {
     if (!isEditorOnly) return SIDEBAR_GROUPS;
@@ -1597,6 +1621,16 @@ function AdminDashboardShell({
             </button>
             <button
               type="button"
+              disabled={syncingAll}
+              onClick={() => void handleSyncAllWebsite()}
+              title="ซิงก์ข้อมูลและรูปภาพทุกหน้าเว็บให้ตรงกันทั้งหมด"
+              className="h-9 px-3 rounded-lg border border-[#E6E3EF] dark:border-[#242033] hover:border-[#6D4AFF] text-xs font-semibold text-[#4C485C] dark:text-[#CEC9DE] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-[#6D4AFF] ${syncingAll ? 'animate-spin' : ''}`} />
+              <span className="hidden lg:inline">{syncingAll ? 'กำลังซิงก์...' : 'ซิงก์ทั้งเว็บ'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setLivePreviewOpen((v) => !v)}
               className={`h-9 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 livePreviewOpen
@@ -1627,6 +1661,24 @@ function AdminDashboardShell({
             </button>
           </div>
         </header>
+
+        {syncNotice && (
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            <div className="rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-2.5 text-xs text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                {syncNotice}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSyncNotice(null)}
+                className="shrink-0 font-semibold hover:underline cursor-pointer"
+              >
+                ปิด
+              </button>
+            </div>
+          </div>
+        )}
 
         {syncWarning && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">

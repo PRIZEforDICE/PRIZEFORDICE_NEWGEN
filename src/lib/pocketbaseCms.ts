@@ -360,7 +360,19 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
       ).catch(() => null),
     ]);
 
+    const maxRecordUpdatedMs = (items: Array<unknown> | undefined): number => {
+      if (!items || items.length === 0) return 0;
+      let max = 0;
+      for (const item of items) {
+        const raw = item as Record<string, unknown>;
+        const ts = typeof raw.updated === 'string' ? Date.parse(raw.updated) : 0;
+        if (Number.isFinite(ts) && ts > max) max = ts;
+      }
+      return max;
+    };
+
     const snapshot: Record<string, unknown> = {};
+    const pbMeta: Record<string, number> = {};
     let hasAny = false;
 
     const mainSettings = settingsRes?.items.find((r) => (r as Record<string, unknown>).settingKey === 'main');
@@ -377,7 +389,19 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
         snapshot.notificationCenter = raw.notificationCenter;
       }
       if (raw.metaTimestamps && typeof raw.metaTimestamps === 'object') {
-        snapshot._meta = raw.metaTimestamps;
+        for (const [k, v] of Object.entries(raw.metaTimestamps as Record<string, unknown>)) {
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+            pbMeta[k] = v;
+          }
+        }
+      }
+      const settingsUpdated = maxRecordUpdatedMs([mainSettings]);
+      if (settingsUpdated > (pbMeta.siteSettings || 0)) pbMeta.siteSettings = settingsUpdated;
+      if (settingsUpdated > (pbMeta.cmsTranslations || 0) && snapshot.cmsTranslations) {
+        pbMeta.cmsTranslations = settingsUpdated;
+      }
+      if (settingsUpdated > (pbMeta.notificationCenter || 0) && snapshot.notificationCenter) {
+        pbMeta.notificationCenter = settingsUpdated;
       }
     }
 
@@ -562,6 +586,39 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
       }
       if (menus.length > 0) snapshot.menus = menus;
       if (spotlights.length > 0) snapshot.spotlights = spotlights;
+    }
+
+    if (hasAny) {
+      const bump = (key: string, items: Array<unknown> | undefined) => {
+        const ts = maxRecordUpdatedMs(items);
+        if (ts > (pbMeta[key] || 0)) pbMeta[key] = ts;
+      };
+      if (snapshot.homepageSections) bump('homepageSections', sectionsRes?.items);
+      if (snapshot.banners) bump('banners', bannersRes?.items);
+      if (snapshot.todayUpdates) bump('todayUpdates', announcementsRes?.items);
+      if (snapshot.systemNotices) bump('systemNotices', announcementsRes?.items);
+      if (snapshot.changelogEntries) bump('changelogEntries', announcementsRes?.items);
+      if (snapshot.schedules) bump('schedules', schedulesRes?.items);
+      if (snapshot.news) bump('news', newsRes?.items);
+      if (snapshot.menus) bump('menus', navRes?.items);
+      if (snapshot.spotlights) bump('spotlights', navRes?.items);
+      for (const ck of [
+        'dicePicks',
+        'works',
+        'workCategoryBlocks',
+        'artists',
+        'artistFacts',
+        'diceCategoryBlocks',
+        'faqs',
+        'prizeGuide',
+        'charts',
+        'liveCounters',
+      ]) {
+        if (ck in snapshot) bump(ck, campaignsRes?.items);
+      }
+      snapshot._meta = pbMeta;
+      const maxTs = Object.values(pbMeta).reduce((acc, v) => Math.max(acc, v), 0);
+      if (maxTs > 0) snapshot._updatedAt = maxTs;
     }
 
     return hasAny ? snapshot : null;

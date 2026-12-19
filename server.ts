@@ -1310,13 +1310,8 @@ function isLegacyLocalImageAsset(raw: string): boolean {
   const clean = raw.trim().split('?')[0].split('#')[0];
   if (!clean) return false;
   if (clean === DEFAULT_MAIN_WEBSITE_LOGO) return false;
+  if (LEGACY_WEBSITE_BANNER_LOGOS.has(clean)) return true;
   if (clean.startsWith('/src/assets/images/')) return true;
-  if (clean.startsWith('/assets/aistudio/')) {
-    return !/\.(mp4|webm|mov|m4v|mp3|wav|ogg)$/i.test(clean);
-  }
-  if (clean.startsWith('/uploads/') && !/\.(mp4|webm|mov|m4v|mp3|wav|ogg)$/i.test(clean)) {
-    return true;
-  }
   return false;
 }
 
@@ -2491,6 +2486,7 @@ async function startServer() {
       };
     });
   };
+  const repoCmsStateFile = path.resolve(__dirname, 'data', 'cms-state.json');
   await Promise.all([
     fs.mkdir(uploadsDir, { recursive: true }),
     fs.mkdir(fanUploadsDir, { recursive: true }),
@@ -2500,6 +2496,24 @@ async function startServer() {
     fs.mkdir(dataFanUploadsDir, { recursive: true }),
     fs.mkdir(dataFanAvatarsDir, { recursive: true }),
   ]);
+  if (cmsStateFile !== repoCmsStateFile) {
+    try {
+      const [liveState, repoState] = await Promise.all([
+        readLocalJsonFallback<Record<string, unknown>>(cmsStateFile, {}),
+        readLocalJsonFallback<Record<string, unknown>>(repoCmsStateFile, {}),
+      ]);
+      const liveTs = Number(liveState._updatedAt || 0);
+      const repoTs = Number(repoState._updatedAt || 0);
+      if (repoTs > liveTs && Object.keys(repoState).length > 0) {
+        await writeLocalJsonOnly(cmsStateFile, repoState);
+        cloudJsonCache.delete('cms-state.json');
+      } else if (liveTs > repoTs && Object.keys(liveState).length > 0) {
+        await writeLocalJsonOnly(repoCmsStateFile, liveState);
+      }
+    } catch {
+      // Ignore non-fatal initial CMS reconciliation
+    }
+  }
   setTimeout(() => {
     void syncUploadSubdirBidirectional(uploadsDir, dataUploadsDir).catch(() => {});
   }, 15_000).unref();
@@ -5940,6 +5954,9 @@ async function startServer() {
         nextState._updatedAt = now;
 
         const cloudSynced = await writeJsonAtomic(cmsStateFile, nextState);
+        if (cmsStateFile !== repoCmsStateFile) {
+          void writeLocalJsonOnly(repoCmsStateFile, nextState).catch(() => {});
+        }
         if ('fanGalleryItems' in nextState && Array.isArray(nextState.fanGalleryItems)) {
           await writeJsonAtomic(fanGalleryBackupFile, nextState.fanGalleryItems);
         }

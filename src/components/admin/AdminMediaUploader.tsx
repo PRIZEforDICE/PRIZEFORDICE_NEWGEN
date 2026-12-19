@@ -275,27 +275,37 @@ export function AdminMediaUploader({
       setUploadProgress(32);
 
       // Prefer Hostinger Managed PocketBase File Storage when authenticated with PocketBase
+      let pbUploadError: string | null = null;
       if (isPocketBaseEnvConfigured() && isPocketBaseAdminAuthenticated()) {
-        const pbUpload = await uploadOptimizedImageToPocketBase(optimized, {
-          title: optimized.file.name,
-          category: 'admin',
-          uploadedBy: adminUser?.email || adminUser?.displayName || 'admin',
-        });
-        if (pbUpload.ok && pbUpload.record?.url) {
-          setUploadProgress(100);
-          onChange(pbUpload.record.url);
-          setOptimizationNote(
-            pbUpload.deduplicated
-              ? `พบรูปภาพซ้ำใน PocketBase (SHA-256) ใช้ไฟล์เดิมเพื่อประหยัดพื้นที่: ${formatByteSize(pbUpload.record.optimizedBytes)}`
-              : `อัปโหลดลง PocketBase สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
-          );
-          if (showLibrary) void loadLibraryAssets();
-          return;
+        try {
+          const pbUpload = await uploadOptimizedImageToPocketBase(optimized, {
+            title: optimized.file.name,
+            category: 'admin',
+            uploadedBy: adminUser?.email || adminUser?.displayName || 'admin',
+          });
+          if (pbUpload.ok && pbUpload.record?.url) {
+            setUploadProgress(100);
+            onChange(pbUpload.record.url);
+            setOptimizationNote(
+              pbUpload.deduplicated
+                ? `พบรูปภาพซ้ำใน PocketBase (SHA-256) ใช้ไฟล์เดิมเพื่อประหยัดพื้นที่: ${formatByteSize(pbUpload.record.optimizedBytes)}`
+                : `อัปโหลดลง PocketBase สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
+            );
+            if (showLibrary) void loadLibraryAssets();
+            return;
+          }
+          pbUploadError = pbUpload.error || 'POCKETBASE_UPLOAD_FAILED';
+        } catch (pbErr) {
+          pbUploadError = pbErr instanceof Error ? pbErr.message : 'POCKETBASE_UPLOAD_FAILED';
         }
       }
 
       if (!accessToken) {
-        setError('กรุณาเข้าสู่ระบบแอดมินก่อนอัปโหลดรูปภาพ');
+        setError(
+          pbUploadError
+            ? `อัปโหลดลง PocketBase ไม่สำเร็จ (${pbUploadError}) กรุณาตรวจสอบคอลเลกชัน media_assets บน PocketBase`
+            : 'กรุณาเข้าสู่ระบบแอดมินก่อนอัปโหลดรูปภาพ'
+        );
         return;
       }
 

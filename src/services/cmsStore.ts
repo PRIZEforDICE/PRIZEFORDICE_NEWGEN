@@ -108,13 +108,8 @@ const STORAGE_KEY_TO_LOGICAL = Object.fromEntries(
 function isLegacyLocalImageAsset(raw: string): boolean {
   const clean = raw.trim().split('?')[0].split('#')[0];
   if (!clean || clean === UNIFIED_BRAND_IMAGE) return false;
+  if (clean === LEGACY_BANNER_LOGO_BK || clean === LEGACY_BANNER_LOGO_WT) return true;
   if (clean.startsWith('/src/assets/images/')) return true;
-  if (clean.startsWith('/assets/aistudio/')) {
-    return !/\.(mp4|webm|mov|m4v|mp3|wav|ogg)$/i.test(clean);
-  }
-  if (clean.startsWith('/uploads/') && !/\.(mp4|webm|mov|m4v|mp3|wav|ogg)$/i.test(clean)) {
-    return true;
-  }
   return false;
 }
 
@@ -219,6 +214,15 @@ function getLiveBroadcastChannel(): BroadcastChannel | null {
 
 if (typeof window !== 'undefined') {
   getLiveBroadcastChannel();
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (!event.key) return;
+    if (event.key === KEYS.cmsTranslations) {
+      invalidateTranslationsCache();
+    }
+    if (event.key in STORAGE_KEY_TO_LOGICAL || event.key === LOCAL_META_KEY) {
+      window.dispatchEvent(new Event('pfd-cms-updated'));
+    }
+  });
 }
 
 function isThaiLanguageActive(): boolean {
@@ -931,7 +935,36 @@ export const cmsStore = {
         if (isPocketBaseEnvConfigured()) {
           const pbSnapshot = await fetchCmsSnapshotFromPocketBase().catch(() => null);
           if (pbSnapshot && typeof pbSnapshot === 'object') {
-            serverData = serverData ? { ...serverData, ...pbSnapshot } : pbSnapshot;
+            if (!serverData) {
+              serverData = pbSnapshot;
+            } else {
+              const srvMeta =
+                serverData._meta && typeof serverData._meta === 'object' && !Array.isArray(serverData._meta)
+                  ? { ...(serverData._meta as Record<string, number>) }
+                  : {};
+              const pbMeta =
+                pbSnapshot._meta && typeof pbSnapshot._meta === 'object' && !Array.isArray(pbSnapshot._meta)
+                  ? (pbSnapshot._meta as Record<string, number>)
+                  : {};
+              const mergedData: Record<string, unknown> = { ...serverData };
+              for (const logicalKey of Object.keys(KEYS) as LogicalCmsKey[]) {
+                if (!(logicalKey in pbSnapshot)) continue;
+                const sTs = typeof srvMeta[logicalKey] === 'number' ? srvMeta[logicalKey] : 0;
+                const pTs = typeof pbMeta[logicalKey] === 'number' ? pbMeta[logicalKey] : 0;
+                if (!(logicalKey in mergedData) || pTs > sTs) {
+                  mergedData[logicalKey] = pbSnapshot[logicalKey];
+                  if (pTs > 0) srvMeta[logicalKey] = pTs;
+                }
+              }
+              mergedData._meta = srvMeta;
+              if (typeof pbSnapshot._updatedAt === 'number') {
+                mergedData._updatedAt = Math.max(
+                  Number(mergedData._updatedAt || 0),
+                  pbSnapshot._updatedAt
+                );
+              }
+              serverData = mergedData;
+            }
           }
         }
 
@@ -1089,6 +1122,31 @@ export const cmsStore = {
     pendingSyncKeys.clear();
     if (batch.length === 0) return true;
     return await pushKeysToServer(batch);
+  },
+
+  async syncAllWebsiteData(): Promise<{ ok: boolean; syncedKeys: number }> {
+    let pushed = true;
+    let pushedCount = 0;
+    if (adminAuthToken || (isPocketBaseEnvConfigured() && isPocketBaseAdminAuthenticated())) {
+      const localKeys = (Object.keys(KEYS) as LogicalCmsKey[]).filter((k) => {
+        try {
+          return window.localStorage.getItem(KEYS[k]) !== null;
+        } catch {
+          return false;
+        }
+      });
+      if (localKeys.length > 0) {
+        pushed = await pushKeysToServer(localKeys);
+        pushedCount = localKeys.length;
+      }
+    }
+    await Promise.all([
+      cmsStore.hydrateFromServer({ force: true }),
+      cmsStore.hydrateTranslations({ force: true }),
+    ]);
+    getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
+    window.dispatchEvent(new Event('pfd-cms-updated'));
+    return { ok: pushed, syncedKeys: pushedCount };
   },
 
   // 1. Hero Banners
