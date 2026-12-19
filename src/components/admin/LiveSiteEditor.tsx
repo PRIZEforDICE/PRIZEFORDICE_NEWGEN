@@ -244,6 +244,19 @@ interface LiveSiteEditorProps {
 
 export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEditorProps) {
   const { adminUser, signOut } = useAdminAuth();
+  const isEditorOnly = adminUser?.role === 'Editor';
+  const availableTargets = useMemo(
+    () =>
+      isEditorOnly
+        ? LIVE_TARGETS.filter(
+            (item) =>
+              item.id === 'today-update' ||
+              item.id === 'schedule' ||
+              item.id === 'works'
+          )
+        : LIVE_TARGETS,
+    [isEditorOnly]
+  );
   const [editMode, setEditMode] = useState<boolean>(() => {
     try {
       const sp = new URLSearchParams(window.location.search);
@@ -260,6 +273,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
   const [draftCount, setDraftCount] = useState(() => cmsStore.getLiveDraftStatus().count);
   const [isCommitting, setIsCommitting] = useState(false);
   const [commitNotice, setCommitNotice] = useState<string>('');
+  const [commitError, setCommitError] = useState<string>('');
 
   const toggleEditMode = useCallback(() => {
     setEditMode((prev) => {
@@ -281,9 +295,27 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
     const syncDraftState = () => {
       setDraftCount(cmsStore.getLiveDraftStatus().count);
     };
+    const onSyncError = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      setCommitNotice('');
+      setCommitError(
+        detail?.message ||
+          cmsStore.getLastSyncError()?.message ||
+          'ไม่สามารถบันทึกลงเซิร์ฟเวอร์ได้ กรุณาเข้าสู่ระบบแอดมินใหม่แล้วลองอีกครั้ง'
+      );
+    };
+    const onSyncOk = () => {
+      setCommitError('');
+    };
     syncDraftState();
     window.addEventListener('pfd-cms-updated', syncDraftState);
-    return () => window.removeEventListener('pfd-cms-updated', syncDraftState);
+    window.addEventListener('pfd-cms-sync-error', onSyncError);
+    window.addEventListener('pfd-cms-sync-ok', onSyncOk);
+    return () => {
+      window.removeEventListener('pfd-cms-updated', syncDraftState);
+      window.removeEventListener('pfd-cms-sync-error', onSyncError);
+      window.removeEventListener('pfd-cms-sync-ok', onSyncOk);
+    };
   }, []);
 
   useEffect(() => {
@@ -297,14 +329,19 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
       }
       setDrawerMinimized(false);
       setSectionPickerOpen(false);
-      const nextTarget =
+      const requested =
         detail?.target ||
         (pathname === '/' ? 'hero' : resolveTargetForSectionAttr('page-content', pathname));
-      setActiveTarget(nextTarget);
+      const allowed =
+        !isEditorOnly ||
+        requested === 'today-update' ||
+        requested === 'schedule' ||
+        requested === 'works';
+      setActiveTarget(allowed ? requested : 'today-update');
     };
     window.addEventListener('pfd-open-live-admin', onOpenLiveAdmin);
     return () => window.removeEventListener('pfd-open-live-admin', onOpenLiveAdmin);
-  }, [pathname]);
+  }, [pathname, isEditorOnly]);
 
   const measureSections = useCallback(() => {
     if (!editMode) {
@@ -320,7 +357,8 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
       if (rect.width < 40 || rect.height < 24) continue;
       if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
       const target = resolveTargetForSectionAttr(key, pathname);
-      const meta = LIVE_TARGETS.find((t) => t.id === target);
+      if (isEditorOnly && !availableTargets.some((t) => t.id === target)) continue;
+      const meta = availableTargets.find((t) => t.id === target);
       nextBoxes.push({
         sectionKey: key,
         target,
@@ -332,7 +370,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
       });
     }
     setOverlays(nextBoxes);
-  }, [editMode, pathname]);
+  }, [editMode, pathname, isEditorOnly, availableTargets]);
 
   useEffect(() => {
     if (!editMode) {
@@ -359,6 +397,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
   const handleCommitAll = async () => {
     setIsCommitting(true);
     setCommitNotice('');
+    setCommitError('');
     try {
       const countToSave = draftCount;
       const ok = await cmsStore.commitAllLiveDrafts();
@@ -371,12 +410,16 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
           summary: `เผยแพร่แก้ไขหน้าเว็บสด (${countToSave} รายการ)`,
         });
       }
-      setCommitNotice(
-        ok
-          ? 'บันทึกการเปลี่ยนแปลงทั้งหมดลงเว็บไซต์จริงเรียบร้อยแล้ว'
-          : 'บันทึกในเครื่องแล้ว (โปรดตรวจสอบการเชื่อมต่อเซิร์ฟเวอร์)'
-      );
-      window.setTimeout(() => setCommitNotice(''), 4200);
+      if (ok) {
+        setCommitError('');
+        setCommitNotice('บันทึกการเปลี่ยนแปลงทั้งหมดลงเว็บไซต์จริงเรียบร้อยแล้ว');
+        window.setTimeout(() => setCommitNotice(''), 4200);
+      } else {
+        setCommitError(
+          cmsStore.getLastSyncError()?.message ||
+            'บันทึกลงเซิร์ฟเวอร์ไม่สำเร็จ (ข้อมูลยังอยู่ในเครื่องชั่วคราว) — กรุณาเข้าสู่ระบบแอดมินใหม่แล้วกดบันทึกอีกครั้ง'
+        );
+      }
     } finally {
       setIsCommitting(false);
     }
@@ -384,6 +427,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
 
   const handleDiscardAll = () => {
     cmsStore.discardAllLiveDrafts();
+    setCommitError('');
     setCommitNotice('ยกเลิกฉบับร่างและคืนค่าหน้าเว็บปัจจุบันแล้ว');
     window.setTimeout(() => setCommitNotice(''), 3200);
   };
@@ -428,7 +472,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
               }}
             >
               <div className="pointer-events-auto absolute top-2 right-2 flex items-center gap-1.5">
-                {pathname === '/' && box.sectionKey !== 'header' && box.sectionKey !== 'footer' && (
+                {!isEditorOnly && pathname === '/' && box.sectionKey !== 'header' && box.sectionKey !== 'footer' && (
                   <button
                     type="button"
                     onClick={() => openTargetInspector('sections')}
@@ -506,7 +550,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
                   onChange={(e) => setActiveTarget(e.target.value as LiveInspectorTarget)}
                   className="h-8 flex-1 rounded-lg pfd-glass-input px-2.5 text-xs font-medium text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
                 >
-                  {LIVE_TARGETS.map((item) => (
+                  {availableTargets.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}
                     </option>
@@ -575,7 +619,20 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
 
       {/* Floating Frosted Bottom Admin Dock */}
       <div className="fixed bottom-4 right-4 z-[88] flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]">
-        {commitNotice && (
+        {commitError && (
+          <div className="px-3.5 py-2.5 rounded-xl bg-rose-600/95 text-white text-xs font-medium shadow-xl backdrop-blur-xl flex items-center gap-2 max-w-sm">
+            <span className="leading-snug">{commitError}</span>
+            <button
+              type="button"
+              onClick={() => setCommitError('')}
+              aria-label="ปิดข้อความแจ้งเตือน"
+              className="p-0.5 opacity-80 hover:opacity-100 shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+        {commitNotice && !commitError && (
           <div className="px-3.5 py-2 rounded-xl bg-emerald-600/95 text-white text-xs font-medium shadow-xl backdrop-blur-xl inline-flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>{commitNotice}</span>
@@ -586,7 +643,9 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
           <div className="w-72 sm:w-80 max-h-[60vh] overflow-y-auto rounded-2xl pfd-glass-modal p-2 space-y-1">
             <div className="px-2.5 py-1.5 flex items-center justify-between border-b border-white/60 dark:border-white/10">
               <span className="text-[11px] font-bold text-[#6D4AFF] dark:text-[#C5B6FF]">
-                เลือกส่วนที่ต้องการแก้ไข (พรีวิวสด)
+                {isEditorOnly
+                  ? 'เลือกส่วนที่แก้ไขได้ (สิทธิ์ Editor)'
+                  : 'เลือกส่วนที่ต้องการแก้ไข (พรีวิวสด)'}
               </span>
               <button
                 type="button"
@@ -596,7 +655,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            {LIVE_TARGETS.map((item) => {
+            {availableTargets.map((item) => {
               const Icon = item.icon;
               const selected = activeTarget === item.id;
               return (

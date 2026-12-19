@@ -3,7 +3,7 @@ import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { execFile, spawn } from 'child_process';
 import crypto from 'crypto';
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import fs from 'fs/promises';
 import http from 'http';
 import path from 'path';
@@ -694,9 +694,28 @@ interface StoredAdminKeyAuth {
   updatedAt: number;
 }
 
-const RUNTIME_ADMIN_KEY_SECRET =
-  (process.env.ADMIN_SESSION_SECRET || process.env.MEMBER_SESSION_SECRET || '').trim() ||
-  crypto.randomBytes(32).toString('hex');
+function resolvePersistentAdminSessionSecret(): string {
+  const fromEnv = (process.env.ADMIN_SESSION_SECRET || process.env.MEMBER_SESSION_SECRET || '').trim();
+  if (fromEnv) return fromEnv;
+  const fallbackDataDir = process.env.DATA_DIR
+    ? path.resolve(process.env.DATA_DIR)
+    : path.resolve(__dirname, 'data');
+  const secretFile = path.resolve(fallbackDataDir, '.admin-session-secret');
+  try {
+    if (existsSync(secretFile)) {
+      const existing = readFileSync(secretFile, 'utf8').trim();
+      if (existing.length >= 32) return existing;
+    }
+    mkdirSync(fallbackDataDir, { recursive: true });
+    const generated = crypto.randomBytes(32).toString('hex');
+    writeFileSync(secretFile, generated, { encoding: 'utf8', mode: 0o600 });
+    return generated;
+  } catch {
+    return crypto.randomBytes(32).toString('hex');
+  }
+}
+
+const RUNTIME_ADMIN_KEY_SECRET = resolvePersistentAdminSessionSecret();
 const ADMIN_KEY_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 const revokedAdminKeyTokens = new Map<string, number>();
 

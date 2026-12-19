@@ -93,6 +93,7 @@ const LOCAL_META_KEY = 'pfd_cms_local_meta_v1';
 const ENGAGEMENT_OVERLAY_KEY = 'pfd_engagement_metrics_v1';
 const LIKED_LOCAL_KEY = 'pfd_liked_items_v1';
 const LIVE_DRAFT_STORAGE_KEY = 'pfd_cms_live_drafts_v1';
+const PENDING_SYNC_KEYS_STORAGE_KEY = 'pfd_cms_pending_sync_v1';
 const UNIFIED_BRAND_IMAGE = '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
 const LEGACY_BANNER_LOGO_BK = '/assets/aistudio/WEBSITEBK-Photoroom_f41ea50a.png';
 const LEGACY_BANNER_LOGO_WT = '/assets/aistudio/WEBSITEWT-Photoroom_3e750556.png';
@@ -399,9 +400,64 @@ export function resolveGalleryMediaAssets(item: GalleryItem): GalleryMediaAsset[
   return [];
 }
 
+export interface CmsSyncErrorInfo {
+  status: number;
+  code: string;
+  message: string;
+  keys: LogicalCmsKey[];
+  timestamp: number;
+}
+
 let adminAuthToken: string | null = null;
 const pendingSyncKeys = new Set<LogicalCmsKey>();
+let lastSyncError: CmsSyncErrorInfo | null = null;
 let syncTimer: number | null = null;
+
+function hydratePendingSyncKeysFromStorage(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = window.localStorage.getItem(PENDING_SYNC_KEYS_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (typeof item === 'string' && item in KEYS) {
+          pendingSyncKeys.add(item as LogicalCmsKey);
+        }
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function persistPendingSyncKeys(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (pendingSyncKeys.size === 0) {
+      window.localStorage.removeItem(PENDING_SYNC_KEYS_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(
+        PENDING_SYNC_KEYS_STORAGE_KEY,
+        JSON.stringify(Array.from(pendingSyncKeys))
+      );
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function addPendingSyncKeys(keys: LogicalCmsKey[]): void {
+  for (const k of keys) pendingSyncKeys.add(k);
+  persistPendingSyncKeys();
+}
+
+function removePendingSyncKeys(keys: LogicalCmsKey[]): void {
+  for (const k of keys) pendingSyncKeys.delete(k);
+  persistPendingSyncKeys();
+}
+
+hydratePendingSyncKeysFromStorage();
 let cachedCmsTranslations: CmsTranslationsMap | null = null;
 let translationsSyncedThisSession = false;
 
@@ -433,7 +489,19 @@ function writeLocalMeta(meta: Record<string, number>) {
 }
 
 async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
-  if (!adminAuthToken || keysToPush.length === 0) return false;
+  if (keysToPush.length === 0) return true;
+  if (!adminAuthToken) {
+    lastSyncError = {
+      status: 401,
+      code: 'AUTH_REQUIRED',
+      message: 'เซสชันแอดมินหมดอายุหรือยังไม่ได้เข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่อีกครั้งก่อนกดบันทึก',
+      keys: [...keysToPush],
+      timestamp: Date.now(),
+    };
+    addPendingSyncKeys(keysToPush);
+    window.dispatchEvent(new CustomEvent('pfd-cms-sync-error', { detail: lastSyncError }));
+    return false;
+  }
 
   const payload: Record<string, unknown> = {};
   const meta: Record<string, number> = {};
@@ -464,6 +532,9 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
   }
 
   let backendSynced = false;
+  let errorStatus = 0;
+  let errorCode = 'SYNC_FAILED';
+  let errorMessage = 'ไม่สามารถบันทึกข้อมูลขึ้นเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่อ';
   try {
     const res = await fetch('/backend/admin/cms', {
       method: 'PUT',
@@ -485,25 +556,57 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
       if (serverResult?._meta && typeof serverResult._meta === 'object') {
         writeLocalMeta({ ...readLocalMeta(), ...serverResult._meta });
       }
+    } else {
+      errorStatus = res.status;
+      const errBody = (await res.json().catch(() => null)) as {
+        error?: string;
+        message?: string;
+      } | null;
+      errorCode = errBody?.error || `HTTP_${res.status}`;
+      if (res.status === 401) {
+        errorMessage = 'เซสชันแอดมินหมดอายุ — กรุณาเข้าสู่ระบบใหม่อีกครั้ง (ข้อมูลยังเก็บไว้ในเครื่องชั่วคราว)';
+      } else if (res.status === 403) {
+        errorMessage =
+          errBody?.message ||
+          'บัญชีนี้ไม่มีสิทธิ์แก้ไขส่วนนี้ (สิทธิ์ Editor แก้ไขได้เฉพาะอัปเดต ตารางงาน และผลงาน)';
+      } else if (errBody?.message) {
+        errorMessage = errBody.message;
+      }
     }
   } catch {
     backendSynced = false;
+    errorStatus = 0;
+    errorCode = 'NETWORK_ERROR';
+    errorMessage = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองบันทึกใหม่อีกครั้ง';
   }
 
   if (pbSynced || backendSynced) {
+    lastSyncError = null;
+    removePendingSyncKeys(keysToPush);
     getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
     window.dispatchEvent(new Event('pfd-cms-sync-ok'));
     return true;
   }
 
-  for (const k of keysToPush) pendingSyncKeys.add(k);
-  window.dispatchEvent(new Event('pfd-cms-sync-error'));
+  lastSyncError = {
+    status: errorStatus,
+    code: errorCode,
+    message: errorMessage,
+    keys: [...keysToPush],
+    timestamp: Date.now(),
+  };
+  if (errorStatus === 403) {
+    removePendingSyncKeys(keysToPush);
+  } else {
+    addPendingSyncKeys(keysToPush);
+  }
+  window.dispatchEvent(new CustomEvent('pfd-cms-sync-error', { detail: lastSyncError }));
   // Local changes stay preserved in localStorage
   return false;
 }
 
 function scheduleServerSync(logicalKey: LogicalCmsKey) {
-  pendingSyncKeys.add(logicalKey);
+  addPendingSyncKeys([logicalKey]);
   if (!adminAuthToken) return;
 
   if (syncTimer) {
@@ -511,7 +614,7 @@ function scheduleServerSync(logicalKey: LogicalCmsKey) {
   }
   syncTimer = window.setTimeout(() => {
     const batch = Array.from(pendingSyncKeys);
-    pendingSyncKeys.clear();
+    removePendingSyncKeys(batch);
     syncTimer = null;
     void pushKeysToServer(batch);
   }, 350);
@@ -762,11 +865,36 @@ export const cmsStore = {
     return { count: keys.length, keys };
   },
 
+  getLastSyncError(): CmsSyncErrorInfo | null {
+    return lastSyncError;
+  },
+
+  clearLastSyncError(): void {
+    lastSyncError = null;
+  },
+
+  getPendingSyncKeys(): LogicalCmsKey[] {
+    return Array.from(pendingSyncKeys);
+  },
+
   async commitAllLiveDrafts(): Promise<boolean> {
     const drafts = { ...readLiveDraftMap() };
     const entries = Object.entries(drafts) as [LogicalCmsKey, unknown][];
     if (entries.length === 0) return true;
+    if (!adminAuthToken) {
+      lastSyncError = {
+        status: 401,
+        code: 'AUTH_REQUIRED',
+        message: 'เซสชันแอดมินหมดอายุหรือยังไม่ได้เข้าสู่ระบบ — กรุณาเข้าสู่ระบบใหม่อีกครั้งแล้วค่อยกดบันทึก',
+        keys: entries.map(([k]) => k),
+        timestamp: Date.now(),
+      };
+      window.dispatchEvent(new CustomEvent('pfd-cms-sync-error', { detail: lastSyncError }));
+      return false;
+    }
+    const touchedKeys: LogicalCmsKey[] = [];
     for (const [k, v] of entries) {
+      touchedKeys.push(k);
       if (k === 'menus' && Array.isArray(v)) {
         writeValue('menus', normalizeTopMenus(v as NavMenuItem[]));
       } else if (k === 'siteSettings' && v && typeof v === 'object') {
@@ -780,10 +908,16 @@ export const cmsStore = {
         writeValue(k, v);
       }
     }
-    persistLiveDraftMap({});
-    getLiveBroadcastChannel()?.postMessage({ type: 'sync-drafts', drafts: {} });
     const synced = await cmsStore.flushServerSync();
-    return synced || !adminAuthToken;
+    if (synced) {
+      persistLiveDraftMap({});
+      getLiveBroadcastChannel()?.postMessage({ type: 'sync-drafts', drafts: {} });
+      return true;
+    }
+    if (lastSyncError?.status !== 403) {
+      addPendingSyncKeys(touchedKeys);
+    }
+    return false;
   },
 
   setAuthToken(token: string | null) {
@@ -1110,7 +1244,7 @@ export const cmsStore = {
         window.dispatchEvent(new Event('pfd-cms-updated'));
       }
 
-      pendingSyncKeys.clear();
+      removePendingSyncKeys(Array.from(pendingSyncKeys));
       if (keysToUpload.length > 0) {
         await pushKeysToServer(keysToUpload);
       }
@@ -1120,13 +1254,11 @@ export const cmsStore = {
   },
 
   async flushServerSync(): Promise<boolean> {
-    if (!adminAuthToken) return false;
     if (syncTimer) {
       window.clearTimeout(syncTimer);
       syncTimer = null;
     }
     const batch = Array.from(pendingSyncKeys);
-    pendingSyncKeys.clear();
     if (batch.length === 0) return true;
     return await pushKeysToServer(batch);
   },

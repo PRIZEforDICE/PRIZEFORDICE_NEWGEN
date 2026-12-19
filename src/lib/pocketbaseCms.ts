@@ -672,20 +672,28 @@ export async function syncCmsKeysToPocketBase(
       keys.includes('cmsTranslations') ||
       keys.includes('notificationCenter')
     ) {
-      const settingsObj = (payloadByKey.siteSettings || {}) as Record<string, unknown>;
-      await upsertByKey('site_settings', 'settingKey', 'main', {
-        websiteName: sanitizePlainText(settingsObj.websiteName || 'PRIZE FOR DICE', 180),
-        websiteLogo: String(settingsObj.websiteLogo || ''),
-        artistLogo: String(settingsObj.artistLogo || ''),
-        tagline: sanitizePlainText(settingsObj.tagline || '', 360),
-        description: sanitizePlainText(settingsObj.description || '', 1800),
-        contactEmail: sanitizePlainText(settingsObj.contactEmail || '', 150),
-        maintenanceMode: settingsObj.maintenanceMode || {},
-        notificationCenter: payloadByKey.notificationCenter || {},
-        translations: payloadByKey.cmsTranslations || {},
+      const settingsPatch: Record<string, unknown> = {
         metaTimestamps: meta,
-        payload: { siteSettings: settingsObj },
-      });
+      };
+      if (keys.includes('siteSettings') && payloadByKey.siteSettings) {
+        const settingsObj = payloadByKey.siteSettings as Record<string, unknown>;
+        settingsPatch.websiteName = sanitizePlainText(settingsObj.websiteName || 'PRIZE FOR DICE', 180);
+        settingsPatch.websiteLogo = String(settingsObj.websiteLogo || '');
+        settingsPatch.artistLogo = String(settingsObj.artistLogo || '');
+        settingsPatch.tagline = sanitizePlainText(settingsObj.tagline || '', 360);
+        settingsPatch.description = sanitizePlainText(settingsObj.description || '', 1800);
+        settingsPatch.contactEmail = sanitizePlainText(settingsObj.contactEmail || '', 150);
+        settingsPatch.maintenanceMode = settingsObj.maintenanceMode || {};
+        settingsPatch.payload = { siteSettings: settingsObj };
+      }
+      if (keys.includes('notificationCenter') && payloadByKey.notificationCenter) {
+        settingsPatch.notificationCenter = payloadByKey.notificationCenter;
+      }
+      if (keys.includes('cmsTranslations') && payloadByKey.cmsTranslations) {
+        settingsPatch.translations = payloadByKey.cmsTranslations;
+      }
+      await upsertByKey('site_settings', 'settingKey', 'main', settingsPatch);
+      const settingsObj = (payloadByKey.siteSettings || {}) as Record<string, unknown>;
 
       const socials = Array.isArray(settingsObj.socialLinks)
         ? (settingsObj.socialLinks as Array<Record<string, unknown>>)

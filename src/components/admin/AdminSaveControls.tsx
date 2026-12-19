@@ -202,6 +202,29 @@ export function AdminSaveBar({
   onDiscard,
   summaryText,
 }: AdminSaveBarProps) {
+  const [syncErrorMsg, setSyncErrorMsg] = useState<string | null>(() => {
+    const err = cmsStore.getLastSyncError();
+    return err ? err.message : null;
+  });
+
+  useEffect(() => {
+    const onSyncError = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      setSyncErrorMsg(
+        detail?.message ||
+          cmsStore.getLastSyncError()?.message ||
+          'ไม่สามารถบันทึกลงเซิร์ฟเวอร์ได้ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+      );
+    };
+    const onSyncOk = () => setSyncErrorMsg(null);
+    window.addEventListener('pfd-cms-sync-error', onSyncError);
+    window.addEventListener('pfd-cms-sync-ok', onSyncOk);
+    return () => {
+      window.removeEventListener('pfd-cms-sync-error', onSyncError);
+      window.removeEventListener('pfd-cms-sync-ok', onSyncOk);
+    };
+  }, []);
+
   const savedLabel = useMemo(() => {
     if (!lastSavedAt) return '';
     return new Date(lastSavedAt).toLocaleTimeString('th-TH', {
@@ -214,13 +237,29 @@ export function AdminSaveBar({
   return (
     <div
       className={`sticky bottom-4 z-20 rounded-xl border px-4 py-3 backdrop-blur-md transition-colors flex flex-wrap items-center justify-between gap-3 ${
-        isDirty
-          ? 'bg-[#FDFBFF]/95 dark:bg-[#191528]/95 border-[#6D4AFF]/70 shadow-[0_12px_32px_-12px_rgba(109,74,255,0.28)]'
-          : 'bg-white/95 dark:bg-[#14121C]/95 border-[#E6E3EF] dark:border-[#282438] shadow-[0_8px_24px_-12px_rgba(20,18,28,0.12)]'
+        syncErrorMsg
+          ? 'bg-rose-50/95 dark:bg-rose-950/90 border-rose-400 dark:border-rose-700 shadow-[0_12px_32px_-12px_rgba(225,29,72,0.28)]'
+          : isDirty
+            ? 'bg-[#FDFBFF]/95 dark:bg-[#191528]/95 border-[#6D4AFF]/70 shadow-[0_12px_32px_-12px_rgba(109,74,255,0.28)]'
+            : 'bg-white/95 dark:bg-[#14121C]/95 border-[#E6E3EF] dark:border-[#282438] shadow-[0_8px_24px_-12px_rgba(20,18,28,0.12)]'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
-        {isDirty ? (
+        {syncErrorMsg ? (
+          <>
+            <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300">
+                ยังบันทึกลงเว็บไซต์จริงไม่สำเร็จ
+              </p>
+              <p className="text-xs text-rose-600/90 dark:text-rose-200/90 break-words">
+                {syncErrorMsg}
+              </p>
+            </div>
+          </>
+        ) : isDirty ? (
           <>
             <div className="w-9 h-9 rounded-xl bg-[#F1ECFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C5B6FF] flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4" />
@@ -263,10 +302,10 @@ export function AdminSaveBar({
 
         <button
           type="button"
-          disabled={!isDirty || isSaving}
+          disabled={(!isDirty && !syncErrorMsg) || isSaving}
           onClick={() => void onSave()}
           className={`h-9 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            isDirty
+            isDirty || syncErrorMsg
               ? 'bg-[#6D4AFF] hover:bg-[#5734E6] text-white'
               : 'bg-[#ECE9F4] dark:bg-[#242033] text-[#8E89A3] dark:text-[#6F6A85] cursor-not-allowed'
           } disabled:opacity-75`}

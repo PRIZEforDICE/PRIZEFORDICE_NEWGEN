@@ -424,6 +424,7 @@ function AdminDashboardShell({
   const desktopSearchRef = useRef<HTMLInputElement>(null);
   const [justSaved, setJustSaved] = useState(false);
   const [syncWarning, setSyncWarning] = useState(false);
+  const [syncErrorMsg, setSyncErrorMsg] = useState<string | null>(null);
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [livePreviewOpen, setLivePreviewOpen] = useState(false);
@@ -620,12 +621,19 @@ function AdminDashboardShell({
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = window.setTimeout(() => setJustSaved(false), 2400);
     };
-    const onSyncError = () => {
+    const onSyncError = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
       setJustSaved(false);
       setSyncWarning(true);
+      setSyncErrorMsg(
+        detail?.message ||
+          cmsStore.getLastSyncError()?.message ||
+          'ยังซิงก์ข้อมูลไปยังเซิร์ฟเวอร์ไม่สำเร็จ (ข้อมูลยังอยู่ในเครื่องนี้) — กรุณากดบันทึกอีกครั้ง หรือเข้าสู่ระบบแอดมินใหม่'
+      );
     };
     const onSyncOk = () => {
       setSyncWarning(false);
+      setSyncErrorMsg(null);
     };
     window.addEventListener('pfd-cms-updated', onCmsUpdated);
     window.addEventListener('pfd-cms-sync-error', onSyncError);
@@ -1680,15 +1688,29 @@ function AdminDashboardShell({
           </div>
         )}
 
+        {isEditorOnly && (
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            <div className="rounded-xl border border-[#D8CCF9] dark:border-[#3D3166] bg-[#F5F1FF] dark:bg-[#1E1833] px-4 py-3 text-xs text-[#432B9B] dark:text-[#DDD4FF] flex flex-wrap items-center justify-between gap-2">
+              <span>
+                บัญชีปัจจุบันมีสิทธิ์ระดับ <strong>Editor</strong> จึงแสดงเฉพาะ 3 เมนูเนื้อหา (Today Update, ตารางงาน, ผลงานของ DICE) — หากต้องการเห็นเมนูทั้งหมด กรุณาเข้าสู่ระบบด้วย KEY ADMIN / บัญชี Super Admin หรือเปลี่ยนค่า <strong>role</strong> ใน PocketBase (คอลเลกชัน <code>admins</code>) เป็น <strong>Super Admin</strong>
+              </span>
+            </div>
+          </div>
+        )}
+
         {syncWarning && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
             <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-3">
               <span>
-                ยังซิงก์ข้อมูลไปยังเซิร์ฟเวอร์ไม่สำเร็จ (ข้อมูลยังอยู่ในเครื่องนี้) — กรุณากด “กดเซฟยืนยันบันทึกลงเว็บไซต์” อีกครั้ง หรือเข้าสู่ระบบแอดมินใหม่
+                {syncErrorMsg ||
+                  'ยังซิงก์ข้อมูลไปยังเซิร์ฟเวอร์ไม่สำเร็จ (ข้อมูลยังอยู่ในเครื่องนี้) — กรุณากด “กดเซฟยืนยันบันทึกลงเว็บไซต์” อีกครั้ง หรือเข้าสู่ระบบแอดมินใหม่'}
               </span>
               <button
                 type="button"
-                onClick={() => setSyncWarning(false)}
+                onClick={() => {
+                  setSyncWarning(false);
+                  setSyncErrorMsg(null);
+                }}
                 className="shrink-0 font-semibold hover:underline cursor-pointer"
               >
                 ปิด

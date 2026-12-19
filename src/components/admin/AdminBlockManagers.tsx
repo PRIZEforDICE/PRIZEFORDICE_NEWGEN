@@ -302,9 +302,11 @@ export function AdminHeroBannersManager() {
     try {
       const normalized = list.map((b, i) => ({ ...b, order: i + 1 }));
       const saved = cmsStore.saveHeroBanners(normalized);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -1587,9 +1589,11 @@ export function AdminScheduleManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveSchedules(list);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
