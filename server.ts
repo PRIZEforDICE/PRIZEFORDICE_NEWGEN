@@ -1700,7 +1700,7 @@ async function relayCmsStateToPeer(state: unknown): Promise<void> {
   try {
     const parsed = new URL(remoteBase);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
-    await fetch(`${parsed.origin}/backend/cms/relay`, {
+    const res = await fetch(`${parsed.origin}/backend/cms/relay`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1708,10 +1708,13 @@ async function relayCmsStateToPeer(state: unknown): Promise<void> {
         'X-PFD-Relay-Hop': '1',
       },
       body: JSON.stringify(state),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(8000),
     });
-  } catch {
-    // Best-effort peer sync; durable local JSON & PocketBase stay authoritative
+    if (!res.ok) {
+      console.warn(`[cms-relay] Peer push returned HTTP ${res.status} from ${parsed.origin}`);
+    }
+  } catch (err) {
+    console.warn(`[cms-relay] Peer push failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -1726,7 +1729,7 @@ async function relayUploadedMediaToPeer(
   try {
     const parsed = new URL(remoteBase);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
-    await fetch(`${parsed.origin}/backend/cms/relay-media`, {
+    const res = await fetch(`${parsed.origin}/backend/cms/relay-media`, {
       method: 'POST',
       headers: {
         'Content-Type': mimeType || 'application/octet-stream',
@@ -1737,9 +1740,328 @@ async function relayUploadedMediaToPeer(
       body: new Uint8Array(buffer),
       signal: AbortSignal.timeout(12000),
     });
-  } catch {
-    // Best-effort peer media sync
+    if (!res.ok) {
+      console.warn(`[cms-relay-media] Peer push returned HTTP ${res.status} for ${safeKey}`);
+    }
+  } catch (err) {
+    console.warn(
+      `[cms-relay-media] Peer push failed for ${safeKey}: ${err instanceof Error ? err.message : String(err)}`
+    );
   }
+}
+
+async function fetchPocketBaseCmsSnapshotServer(
+  baseUrl: string
+): Promise<{ data: Record<string, unknown>; meta: Record<string, number> } | null> {
+  const cleanBase = baseUrl.replace(/\/api\/?$/i, '').replace(/\/+$/, '');
+  if (!cleanBase) return null;
+
+  const fetchCollection = async (collection: string, query: string): Promise<Array<Record<string, unknown>>> => {
+    try {
+      const res = await fetch(`${cleanBase}/api/collections/${collection}/records?${query}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return [];
+      const json = (await res.json()) as { items?: unknown };
+      return Array.isArray(json?.items) ? (json.items as Array<Record<string, unknown>>) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const maxTsOf = (items: Array<Record<string, unknown>>): number => {
+    let max = 0;
+    for (const item of items) {
+      const ts = typeof item.updated === 'string' ? Date.parse(item.updated) : 0;
+      if (Number.isFinite(ts) && ts > max) max = ts;
+    }
+    return max;
+  };
+
+  const [settingsItems, sectionsItems, bannersItems, announcementsItems, schedulesItems, newsItems, campaignsItems, navItems] =
+    await Promise.all([
+      fetchCollection('site_settings', 'perPage=10'),
+      fetchCollection('homepage_sections', 'perPage=50&sort=order'),
+      fetchCollection('banners', 'perPage=50&sort=order'),
+      fetchCollection('announcements', 'perPage=100&sort=order,-created'),
+      fetchCollection('schedules', 'perPage=200&sort=-date'),
+      fetchCollection('news', 'perPage=100&sort=order,-created'),
+      fetchCollection('campaigns', 'perPage=250&sort=order'),
+      fetchCollection('navigation', 'perPage=100&sort=order'),
+    ]);
+
+  const data: Record<string, unknown> = {};
+  const meta: Record<string, number> = {};
+  let hasAny = false;
+
+  const mainSettings = settingsItems.find((r) => r.settingKey === 'main');
+  if (mainSettings) {
+    hasAny = true;
+    const settingsTs = maxTsOf([mainSettings]);
+    const pbMetaRaw =
+      mainSettings.metaTimestamps && typeof mainSettings.metaTimestamps === 'object' && !Array.isArray(mainSettings.metaTimestamps)
+        ? (mainSettings.metaTimestamps as Record<string, unknown>)
+        : {};
+    for (const [k, v] of Object.entries(pbMetaRaw)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0) meta[k] = v;
+    }
+    if (mainSettings.payload && typeof mainSettings.payload === 'object' && !Array.isArray(mainSettings.payload)) {
+      for (const [pk, pv] of Object.entries(mainSettings.payload as Record<string, unknown>)) {
+        if (!ALLOWED_CMS_KEYS.has(pk)) continue;
+        data[pk] = pv;
+        if (!(pk in meta) && settingsTs > 0) meta[pk] = settingsTs;
+      }
+    }
+    if (mainSettings.translations && typeof mainSettings.translations === 'object') {
+      data.cmsTranslations = mainSettings.translations;
+      if (settingsTs > (meta.cmsTranslations || 0)) meta.cmsTranslations = settingsTs;
+    }
+    if (mainSettings.notificationCenter && typeof mainSettings.notificationCenter === 'object') {
+      data.notificationCenter = mainSettings.notificationCenter;
+      if (settingsTs > (meta.notificationCenter || 0)) meta.notificationCenter = settingsTs;
+    }
+    if (settingsTs > (meta.siteSettings || 0) && 'siteSettings' in data) {
+      meta.siteSettings = settingsTs;
+    }
+  }
+
+  if (sectionsItems.length > 0) {
+    hasAny = true;
+    data.homepageSections = sectionsItems.map((raw) => ({
+      id: raw.sectionId,
+      title: raw.title,
+      description: raw.description || '',
+      visible: raw.visible !== false,
+      order: Number(raw.order || 1),
+    }));
+    const ts = maxTsOf(sectionsItems);
+    if (ts > 0) meta.homepageSections = ts;
+  }
+
+  if (bannersItems.length > 0) {
+    hasAny = true;
+    data.banners = bannersItems.map((raw) => ({
+      id: raw.bannerId,
+      image: raw.image,
+      imageAlt: raw.imageAlt || '',
+      linkUrl: raw.linkUrl || '',
+      platformName: raw.platformName || '',
+      order: Number(raw.order || 1),
+      isActive: raw.isActive !== false,
+    }));
+    const ts = maxTsOf(bannersItems);
+    if (ts > 0) meta.banners = ts;
+  }
+
+  if (announcementsItems.length > 0) {
+    hasAny = true;
+    const todayRows: Array<Record<string, unknown>> = [];
+    const noticeRows: Array<Record<string, unknown>> = [];
+    const changelogRows: Array<Record<string, unknown>> = [];
+    const todayUpdates: unknown[] = [];
+    const systemNotices: unknown[] = [];
+    const changelogEntries: unknown[] = [];
+    for (const raw of announcementsItems) {
+      const extra =
+        raw.extraJson && typeof raw.extraJson === 'object' ? (raw.extraJson as Record<string, unknown>) : {};
+      if (raw.kind === 'today_update') {
+        todayRows.push(raw);
+        todayUpdates.push({
+          ...extra,
+          id: raw.itemId,
+          title: raw.title,
+          summary: raw.summary,
+          image: raw.image,
+          linkUrl: raw.linkUrl,
+          publishedDate: raw.publishedDate,
+        });
+      } else if (raw.kind === 'system_notice') {
+        noticeRows.push(raw);
+        systemNotices.push({
+          ...extra,
+          id: raw.itemId,
+          type: raw.noticeType || 'update',
+          severity: raw.severity || 'info',
+          title: raw.title,
+          titleEn: raw.titleEn,
+          summary: raw.summary,
+          summaryEn: raw.summaryEn,
+          date: raw.publishedDate,
+          isPinned: Boolean(raw.isPinned),
+          isVisible: raw.isVisible !== false,
+        });
+      } else if (raw.kind === 'changelog') {
+        changelogRows.push(raw);
+        changelogEntries.push({
+          ...extra,
+          id: raw.itemId,
+          title: raw.title,
+          titleEn: raw.titleEn,
+          date: raw.publishedDate,
+          isVisible: raw.isVisible !== false,
+        });
+      }
+    }
+    if (todayUpdates.length > 0) {
+      data.todayUpdates = todayUpdates;
+      const ts = maxTsOf(todayRows);
+      if (ts > 0) meta.todayUpdates = ts;
+    }
+    if (systemNotices.length > 0) {
+      data.systemNotices = systemNotices;
+      const ts = maxTsOf(noticeRows);
+      if (ts > 0) meta.systemNotices = ts;
+    }
+    if (changelogEntries.length > 0) {
+      data.changelogEntries = changelogEntries;
+      const ts = maxTsOf(changelogRows);
+      if (ts > 0) meta.changelogEntries = ts;
+    }
+  }
+
+  if (schedulesItems.length > 0) {
+    hasAny = true;
+    data.schedules = schedulesItems.map((raw) => {
+      const extra =
+        raw.extraJson && typeof raw.extraJson === 'object' ? (raw.extraJson as Record<string, unknown>) : {};
+      return {
+        ...extra,
+        id: raw.scheduleId,
+        title: raw.title,
+        date: raw.date,
+        endDate: raw.endDate || undefined,
+        startTime: raw.startTime || '',
+        endTime: raw.endTime || undefined,
+        timeDisplay: raw.timeDisplay || '',
+        location: raw.location || '',
+        eventType: raw.eventType || 'event',
+        accessType: raw.accessType || 'open',
+        description: raw.description || '',
+        relatedArtist: raw.relatedArtist || 'DICE',
+        posterImage: raw.posterImage || undefined,
+        status: typeof extra.status === 'string' && extra.status ? extra.status : raw.status || 'Confirmed',
+      };
+    });
+    const ts = maxTsOf(schedulesItems);
+    if (ts > 0) meta.schedules = ts;
+  }
+
+  if (newsItems.length > 0) {
+    hasAny = true;
+    data.news = newsItems.map((raw) => {
+      const extra =
+        raw.extraJson && typeof raw.extraJson === 'object' ? (raw.extraJson as Record<string, unknown>) : {};
+      return {
+        ...extra,
+        id: raw.articleId,
+        slug: raw.slug,
+        title: raw.title,
+        description: raw.description || '',
+        content: Array.isArray(raw.content) ? raw.content : [],
+        category: raw.category || 'Blog',
+        status: raw.status || 'published',
+        placement: raw.placement || 'auto',
+        order: Number(raw.order || 1),
+        coverImage: raw.coverImage || undefined,
+        author: raw.author || 'PRIZE FOR DICE',
+        publishedAt: raw.publishedAt || '',
+        displayDate: raw.displayDate || '',
+        sourceUrl: raw.sourceUrl || undefined,
+        seoTitle: raw.seoTitle || undefined,
+        seoDescription: raw.seoDescription || undefined,
+        likesCount: Number(raw.likesCount || 0),
+        viewsCount: Number(raw.viewsCount || 0),
+      };
+    });
+    const ts = maxTsOf(newsItems);
+    if (ts > 0) meta.news = ts;
+  }
+
+  if (campaignsItems.length > 0) {
+    hasAny = true;
+    const kindToCmsKey: Record<string, string> = {
+      dice_pick: 'dicePicks',
+      work: 'works',
+      work_block: 'workCategoryBlocks',
+      artist: 'artists',
+      artist_fact: 'artistFacts',
+      dice_block: 'diceCategoryBlocks',
+      faq: 'faqs',
+      chart: 'charts',
+      live_counter: 'liveCounters',
+    };
+    const buckets: Record<string, unknown[]> = {};
+    const bucketRows: Record<string, Array<Record<string, unknown>>> = {};
+    for (const raw of campaignsItems) {
+      const extra =
+        raw.extraJson && typeof raw.extraJson === 'object' ? (raw.extraJson as Record<string, unknown>) : {};
+      const kind = String(raw.kind || '');
+      if (kind === 'prize_guide') {
+        data.prizeGuide = extra;
+        const ts = maxTsOf([raw]);
+        if (ts > 0) meta.prizeGuide = ts;
+      } else if (kind in kindToCmsKey) {
+        const cmsKey = kindToCmsKey[kind];
+        const cleanId =
+          typeof extra.id === 'string' && extra.id
+            ? extra.id
+            : String(raw.campaignId || '').replace(`${kind}:`, '');
+        if (!buckets[cmsKey]) {
+          buckets[cmsKey] = [];
+          bucketRows[cmsKey] = [];
+        }
+        buckets[cmsKey].push({ ...extra, id: cleanId });
+        bucketRows[cmsKey].push(raw);
+      }
+    }
+    for (const [cmsKey, list] of Object.entries(buckets)) {
+      if (list.length > 0) {
+        data[cmsKey] = list;
+        const ts = maxTsOf(bucketRows[cmsKey] || []);
+        if (ts > 0) meta[cmsKey] = ts;
+      }
+    }
+  }
+
+  if (navItems.length > 0) {
+    hasAny = true;
+    const menus: unknown[] = [];
+    const spotlights: unknown[] = [];
+    const menuRows: Array<Record<string, unknown>> = [];
+    const spotlightRows: Array<Record<string, unknown>> = [];
+    for (const raw of navItems) {
+      const extra =
+        raw.extraJson && typeof raw.extraJson === 'object' ? (raw.extraJson as Record<string, unknown>) : {};
+      if (raw.kind === 'spotlight') {
+        spotlightRows.push(raw);
+        spotlights.push({ ...extra, id: raw.navId });
+      } else {
+        menuRows.push(raw);
+        menus.push({
+          ...extra,
+          id: raw.navId,
+          label: raw.label,
+          href: raw.href || '/',
+          order: Number(raw.order || 1),
+          isVisible: raw.isVisible !== false,
+          hasMegaMenu: Boolean(raw.hasMegaMenu),
+        });
+      }
+    }
+    if (menus.length > 0) {
+      data.menus = menus;
+      const ts = maxTsOf(menuRows);
+      if (ts > 0) meta.menus = ts;
+    }
+    if (spotlights.length > 0) {
+      data.spotlights = spotlights;
+      const ts = maxTsOf(spotlightRows);
+      if (ts > 0) meta.spotlights = ts;
+    }
+  }
+
+  return hasAny ? { data, meta } : null;
 }
 
 async function writeJsonAtomic(
@@ -2536,9 +2858,143 @@ async function startServer() {
       // Ignore non-fatal initial CMS reconciliation
     }
   }
+  let lastUpstreamPullAt = 0;
+  let upstreamPullInFlight: Promise<{ ok: boolean; updatedKeys: string[] }> | null = null;
+
+  const pullLatestCmsFromUpstreams = async (options?: {
+    force?: boolean;
+  }): Promise<{ ok: boolean; updatedKeys: string[] }> => {
+    const now = Date.now();
+    if (!options?.force && now - lastUpstreamPullAt < 15_000) {
+      return { ok: true, updatedKeys: [] };
+    }
+    if (upstreamPullInFlight) return upstreamPullInFlight;
+
+    upstreamPullInFlight = (async () => {
+      try {
+        lastUpstreamPullAt = Date.now();
+        const pbBase = getPocketBaseConfigSummary().baseUrl;
+        const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+        const selfAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+
+        let peerOrigin = '';
+        if (remoteBase) {
+          try {
+            const parsedRemote = new URL(remoteBase);
+            const parsedSelf = selfAppUrl ? new URL(selfAppUrl) : null;
+            const isSelf =
+              parsedRemote.hostname === 'localhost' ||
+              parsedRemote.hostname === '127.0.0.1' ||
+              (parsedSelf && parsedRemote.origin === parsedSelf.origin);
+            if (!isSelf && (parsedRemote.protocol === 'https:' || parsedRemote.protocol === 'http:')) {
+              peerOrigin = parsedRemote.origin;
+            }
+          } catch {
+            peerOrigin = '';
+          }
+        }
+
+        const [pbSnap, peerSnap] = await Promise.all([
+          fetchPocketBaseCmsSnapshotServer(pbBase).catch(() => null),
+          peerOrigin
+            ? fetch(`${peerOrigin}/backend/cms?fresh=1`, {
+                headers: { Accept: 'application/json' },
+                signal: AbortSignal.timeout(8000),
+              })
+                .then(async (r) => {
+                  if (!r.ok) return null;
+                  const ct = (r.headers.get('content-type') || '').toLowerCase();
+                  if (!ct.includes('application/json')) return null;
+                  const json = (await r.json()) as Record<string, unknown>;
+                  if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+                  const meta =
+                    json._meta && typeof json._meta === 'object' && !Array.isArray(json._meta)
+                      ? (json._meta as Record<string, number>)
+                      : {};
+                  return { data: json, meta };
+                })
+                .catch(() => null)
+            : Promise.resolve(null),
+        ]);
+
+        if (!pbSnap && !peerSnap) {
+          return { ok: false, updatedKeys: [] };
+        }
+
+        const updatedKeys = await withFileLock(cmsStateFile, async () => {
+          const current = await readCmsStateFile(cmsStateFile, { bypassCache: true });
+          const currentMeta =
+            current._meta && typeof current._meta === 'object' && !Array.isArray(current._meta)
+              ? { ...(current._meta as Record<string, number>) }
+              : {};
+          const nextState: Record<string, unknown> = { ...current };
+          const changedKeys: string[] = [];
+
+          const applyCandidate = (source: { data: Record<string, unknown>; meta: Record<string, number> } | null) => {
+            if (!source) return;
+            for (const key of ALLOWED_CMS_KEYS) {
+              if (!(key in source.data)) continue;
+              const incomingVal = source.data[key];
+              if (incomingVal === undefined || incomingVal === null) continue;
+              const incomingTs =
+                typeof source.meta[key] === 'number' && Number.isFinite(source.meta[key])
+                  ? source.meta[key]
+                  : 0;
+              const curTs =
+                typeof currentMeta[key] === 'number' && Number.isFinite(currentMeta[key])
+                  ? currentMeta[key]
+                  : 0;
+              const hasLocal = key in nextState && nextState[key] !== undefined && nextState[key] !== null;
+              if (!hasLocal || (incomingTs > 0 && incomingTs > curTs)) {
+                nextState[key] = incomingVal;
+                if (incomingTs > 0) currentMeta[key] = incomingTs;
+                if (!changedKeys.includes(key)) changedKeys.push(key);
+              }
+            }
+          };
+
+          // Apply PocketBase first, then peer backend; strictly per-key newest timestamp wins
+          applyCandidate(pbSnap);
+          applyCandidate(peerSnap);
+
+          if (changedKeys.length > 0) {
+            nextState._meta = currentMeta;
+            const maxMetaTs = Object.values(currentMeta).reduce(
+              (acc, v) => (typeof v === 'number' && Number.isFinite(v) && v > acc ? v : acc),
+              0
+            );
+            nextState._updatedAt = Math.max(Number(current._updatedAt || 0), maxMetaTs, Date.now());
+            await writeJsonAtomic(cmsStateFile, nextState, { skipRelay: true });
+            if (cmsStateFile !== repoCmsStateFile) {
+              await writeLocalJsonOnly(repoCmsStateFile, nextState).catch(() => {});
+            }
+            console.log(`[cms-upstream-sync] Restored/updated ${changedKeys.length} keys: ${changedKeys.join(', ')}`);
+          }
+          return changedKeys;
+        });
+
+        return { ok: true, updatedKeys };
+      } catch (err) {
+        console.warn(
+          `[cms-upstream-sync] Failed: ${err instanceof Error ? err.message : String(err)}`
+        );
+        return { ok: false, updatedKeys: [] };
+      } finally {
+        upstreamPullInFlight = null;
+      }
+    })();
+
+    return upstreamPullInFlight;
+  };
+
   setTimeout(() => {
+    void pullLatestCmsFromUpstreams({ force: true }).catch(() => {});
     void syncUploadSubdirBidirectional(uploadsDir, dataUploadsDir).catch(() => {});
-  }, 15_000).unref();
+  }, 1_500).unref();
+
+  setInterval(() => {
+    void pullLatestCmsFromUpstreams().catch(() => {});
+  }, 180_000).unref();
 
   const requireMemberSession = createRequireMemberSession(fanMembersFile);
   const requireAdminRole = createRequireAdminRole(fanMembersFile);
@@ -3358,6 +3814,9 @@ async function startServer() {
     try {
       const bypassCache = req.query.fresh === '1';
       const isLite = req.query.lite === '1';
+      if (bypassCache) {
+        await pullLatestCmsFromUpstreams().catch(() => {});
+      }
 
       if (isLite) {
         if (
@@ -6129,6 +6588,11 @@ async function startServer() {
     } catch {
       res.status(500).json({ error: 'CMS_SAVE_FAILED', message: 'ไม่สามารถบันทึกข้อมูล CMS ลงเซิร์ฟเวอร์ได้' });
     }
+  });
+
+  app.post('/backend/admin/cms/pull-sync', requireAdminRole, async (_req: AuthenticatedRequest, res: Response) => {
+    const result = await pullLatestCmsFromUpstreams({ force: true });
+    res.json(result);
   });
 
   // Public health & non-sensitive PocketBase configuration status

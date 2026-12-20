@@ -424,6 +424,12 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
       }
       const settingsUpdated = maxRecordUpdatedMs([mainSettings]);
       if (settingsUpdated > (pbMeta.siteSettings || 0)) pbMeta.siteSettings = settingsUpdated;
+      if (settingsUpdated > (pbMeta.megaColumns || 0) && snapshot.megaColumns) {
+        pbMeta.megaColumns = settingsUpdated;
+      }
+      if (settingsUpdated > (pbMeta.fanbases || 0) && snapshot.fanbases) {
+        pbMeta.fanbases = settingsUpdated;
+      }
       if (settingsUpdated > (pbMeta.cmsTranslations || 0) && snapshot.cmsTranslations) {
         pbMeta.cmsTranslations = settingsUpdated;
       }
@@ -669,11 +675,32 @@ export async function syncCmsKeysToPocketBase(
   try {
     if (
       keys.includes('siteSettings') ||
+      keys.includes('megaColumns') ||
+      keys.includes('fanbases') ||
       keys.includes('cmsTranslations') ||
       keys.includes('notificationCenter')
     ) {
+      const pb = getPocketBaseClient();
+      const existingSettings = pb
+        ? await pb
+            .collection('site_settings')
+            .getFirstListItem(`settingKey="main"`)
+            .catch(() => null)
+        : null;
+      const existingPayload =
+        existingSettings &&
+        (existingSettings as unknown as Record<string, unknown>).payload &&
+        typeof (existingSettings as unknown as Record<string, unknown>).payload === 'object'
+          ? { ...((existingSettings as unknown as Record<string, unknown>).payload as Record<string, unknown>) }
+          : {};
+      const existingMeta =
+        existingSettings &&
+        (existingSettings as unknown as Record<string, unknown>).metaTimestamps &&
+        typeof (existingSettings as unknown as Record<string, unknown>).metaTimestamps === 'object'
+          ? { ...((existingSettings as unknown as Record<string, unknown>).metaTimestamps as Record<string, number>) }
+          : {};
       const settingsPatch: Record<string, unknown> = {
-        metaTimestamps: meta,
+        metaTimestamps: { ...existingMeta, ...meta },
       };
       if (keys.includes('siteSettings') && payloadByKey.siteSettings) {
         const settingsObj = payloadByKey.siteSettings as Record<string, unknown>;
@@ -684,8 +711,15 @@ export async function syncCmsKeysToPocketBase(
         settingsPatch.description = sanitizePlainText(settingsObj.description || '', 1800);
         settingsPatch.contactEmail = sanitizePlainText(settingsObj.contactEmail || '', 150);
         settingsPatch.maintenanceMode = settingsObj.maintenanceMode || {};
-        settingsPatch.payload = { siteSettings: settingsObj };
+        existingPayload.siteSettings = settingsObj;
       }
+      if (keys.includes('megaColumns') && Array.isArray(payloadByKey.megaColumns)) {
+        existingPayload.megaColumns = payloadByKey.megaColumns;
+      }
+      if (keys.includes('fanbases') && Array.isArray(payloadByKey.fanbases)) {
+        existingPayload.fanbases = payloadByKey.fanbases;
+      }
+      settingsPatch.payload = existingPayload;
       if (keys.includes('notificationCenter') && payloadByKey.notificationCenter) {
         settingsPatch.notificationCenter = payloadByKey.notificationCenter;
       }
