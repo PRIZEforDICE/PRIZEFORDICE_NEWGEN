@@ -261,7 +261,7 @@ const DICE_PICKS_EN: Record<string, { category: string; title: string; note: str
   'pick-5': {
     category: 'DICE Video Hub',
     title: 'DICETUBE',
-    note: 'Explore DICE Music Videos, Vlogs, BTS, Documentaries & Variety shows at dicetube.prizefordice.com.',
+    note: 'Explore DICE Music Videos, Vlogs, BTS, Documentaries & Variety shows at prizefordice.com/dicetube.',
     ctaLabel: 'Open DICETUBE',
   },
   'pick-6': {

@@ -83,6 +83,12 @@ const FeatureMaintenancePage = lazyWithRetry(() =>
     default: m.FeatureMaintenancePage,
   }))
 );
+const DiceTubeApp = lazyWithRetry(() => import('./dicetube/DiceTubeApp'));
+
+function isDiceTubeRoutePath(pathname: string): boolean {
+  const clean = (pathname || '/').split('?')[0];
+  return clean === '/dicetube' || clean.startsWith('/dicetube/');
+}
 import {
   buildScheduleItemSeoMeta,
   getRouteSeoMeta,
@@ -197,7 +203,6 @@ import { ScheduleEvent, WorkItem, WorkSectionSlug } from './types/cms';
 
 const WORK_SECTION_SLUGS: WorkSectionSlug[] = ['music', 'albums'];
 const BLOG_EXTERNAL_URL = 'https://blog.prizefordice.com';
-const DICETUBE_EXTERNAL_URL = 'https://dicetube.prizefordice.com';
 const FANSUB_EXTERNAL_URL = 'https://fansub.prizefordice.com';
 
 function isBlogExternalPath(pathname: string): boolean {
@@ -650,6 +655,7 @@ function AppContent() {
     : null;
 
   useEffect(() => {
+    if (isDiceTubeRoutePath(pathname)) return;
     const normalizePathSeg = (p: string, prefix: string) => {
       if (!p.startsWith(prefix)) return null;
       const raw = p.slice(prefix.length).trim();
@@ -687,7 +693,7 @@ function AppContent() {
       pathname === '/dice' ||
       pathname.startsWith('/dice/') ||
       pathname === '/information' ||
-      pathname === '/dicetube' ||
+      isDiceTubeRoutePath(pathname) ||
       isLittleGalaxyRoutePath(pathname) ||
       isGalleryRoutePath(pathname) ||
       isFansubExternalPath(pathname) ||
@@ -770,13 +776,14 @@ function AppContent() {
   }, [pathname, activeEvent, schedules]);
 
   useEffect(() => {
+    if (isDiceTubeRoutePath(pathname)) return;
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-  }, [isDark]);
+  }, [isDark, pathname]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -787,9 +794,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (pathname === '/dicetube') {
-      window.location.replace(DICETUBE_EXTERNAL_URL);
-    } else if (isFansubExternalPath(pathname)) {
+    if (isFansubExternalPath(pathname)) {
       window.location.replace(FANSUB_EXTERNAL_URL);
     } else if (isBlogExternalPath(pathname)) {
       window.location.replace(BLOG_EXTERNAL_URL);
@@ -851,18 +856,9 @@ function AppContent() {
       const target = trimmed.startsWith('#') ? `/${trimmed.slice(1)}` : trimmed;
       const [targetPathOnly, targetSearchRaw] = target.split('?');
       const normalized = normalizePath(targetPathOnly || '/');
-      if (
-        normalized === '/dicetube' ||
-        isFansubExternalPath(normalized) ||
-        isBlogExternalPath(normalized)
-      ) {
+      if (isFansubExternalPath(normalized) || isBlogExternalPath(normalized)) {
         const a = document.createElement('a');
-        a.href =
-          normalized === '/dicetube'
-            ? DICETUBE_EXTERNAL_URL
-            : isBlogExternalPath(normalized)
-              ? BLOG_EXTERNAL_URL
-              : FANSUB_EXTERNAL_URL;
+        a.href = isBlogExternalPath(normalized) ? BLOG_EXTERNAL_URL : FANSUB_EXTERNAL_URL;
         a.target = '_blank';
         a.rel = 'noreferrer';
         a.click();
@@ -1100,7 +1096,7 @@ function AppContent() {
       return <MemberDashboardPage onNavigate={navigateTo} />;
     }
 
-    if (pathname === '/dicetube' || isFansubExternalPath(pathname) || isBlogExternalPath(pathname)) {
+    if (isFansubExternalPath(pathname) || isBlogExternalPath(pathname)) {
       return null;
     }
 
@@ -1292,6 +1288,16 @@ function AppContent() {
             />
           </Suspense>
         </ProtectedAdminRoute>
+      ) : isDiceTubeRoutePath(pathname) ? (
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#f4efff] dark:bg-[#0e0b16] flex items-center justify-center text-sm font-semibold text-purple-700 dark:text-purple-200">
+              Loading DICETUBE...
+            </div>
+          }
+        >
+          <DiceTubeApp onNavigateMainSite={(p) => navigateTo(p)} />
+        </Suspense>
       ) : shouldShowMaintenanceScreen ? (
         <Suspense fallback={<div className="min-h-screen bg-[#0D0C12]" />}>
           <MaintenanceScreen

@@ -1,0 +1,33 @@
+{
+  "id": "/dicetube/",
+  "name": "DICETUBE",
+  "short_name": "DICETUBE",
+  "description": "คลังรวมวิดีโอ MV เบื้องหลัง VLOG ไลฟ์สด และ Shorts ทั้งหมดของวง DICE (@dice.sonray & @tadalabels)",
+  "start_url": "/dicetube/",
+  "scope": "/dicetube/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#f4efff",
+  "background_color": "#f4efff",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "/dicetube/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/dicetube/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/dicetube/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ import {
   OFFICIAL_SONRAY_EMAILS,
 } from '../data/artists';
 import { ArtistMember, MEMBER_HASHTAGS, OFFICIAL_DICE_TAGS } from '../types/cms';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { SmartMedia } from './SmartMedia';
@@ -97,22 +97,24 @@ export function ArtistInfoSection({
         {/* DICE Group Header + Uploaded Artist Logo */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
           <div className="lg:col-span-6 flex items-start gap-3.5 sm:gap-5">
-            <img
-              src={resolveOptimizedImageUrl(artistLogo, 800)}
-              alt="PRIZE FOR DICE Official Logo"
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                const el = e.currentTarget;
-                const direct = resolveAppAssetUrl(artistLogo);
-                if (el.dataset.fb !== '1' && direct && el.src !== direct) {
-                  el.dataset.fb = '1';
-                  el.src = direct;
-                }
-              }}
-              className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-contain p-2 pfd-glass-card dark:invert shrink-0"
-            />
+            <div className="h-14 w-28 sm:h-18 sm:w-36 rounded-2xl p-2.5 sm:p-3 pfd-glass-card flex items-center justify-center shrink-0">
+              <img
+                src={resolveTrimmedLogoUrl(artistLogo, 640)}
+                alt="PRIZE FOR DICE Official Logo"
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  const direct = resolveAppAssetUrl(artistLogo);
+                  if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                    el.dataset.fb = '1';
+                    el.src = direct;
+                  }
+                }}
+                className="w-full h-full object-contain dark:invert"
+              />
+            </div>
             <div className="space-y-1.5 sm:space-y-2 min-w-0">
               <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-emerald-600 dark:text-emerald-400">
                 <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={6} colorful />

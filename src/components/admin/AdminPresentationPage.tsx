@@ -51,7 +51,7 @@ import { useAdminAuth } from '../../context/AdminAuthContext';
 import { cmsStore } from '../../services/cmsStore';
 import { contentRepository } from '../../services/contentRepository';
 import { fetchGalaxyMessages } from '../../services/galaxyApi';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../../utils/assetUrl';
+import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../../utils/assetUrl';
 import {
   CaptureEngineMode,
   pickBestRecordingMimeType,
@@ -1131,9 +1131,9 @@ export function AdminPresentationPage({
           </button>
           <div className="hidden sm:flex items-center gap-2.5 min-w-0">
             <img
-              src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+              src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
               alt="PRIZE FOR DICE"
-              className="w-8 h-7 rounded-lg object-contain p-0.5 bg-[#F5F3FA] dark:bg-white/10 dark:invert shrink-0"
+              className="w-12 h-8 rounded-lg object-contain p-1 bg-[#F5F3FA] dark:bg-white/10 dark:invert shrink-0"
             />
             <span className="text-sm font-semibold tracking-tight whitespace-nowrap shrink-0">
               PRIZE FOR DICE Showcase

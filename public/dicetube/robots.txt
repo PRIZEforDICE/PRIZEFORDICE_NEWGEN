@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /dicetube/
+Disallow: /dicetube/api/
+Sitemap: https://prizefordice.com/dicetube/sitemap.xml

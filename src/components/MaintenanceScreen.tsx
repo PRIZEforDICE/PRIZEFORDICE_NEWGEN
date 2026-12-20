@@ -13,7 +13,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LOCKED_COPYRIGHT, SiteSettings } from '../types/cms';
-import { resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DiceMark } from './DiceMark';
 
 interface MaintenanceScreenProps {
@@ -166,21 +166,29 @@ export function MaintenanceScreen({
     <div className="min-h-screen bg-[#F7F7F9] dark:bg-[#0E0D12] text-[#22212A] dark:text-[#F2F1F6] flex flex-col">
       {/* Subtle Top Controls */}
       <header className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-4">
-        <img
-          src={resolveOptimizedImageUrl(
-            settings.websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-            800
-          )}
-          alt={settings.websiteName}
-          style={{
-            height: `${Math.round(
-              Math.max(32, Math.min(76, settings.mediaSizing?.headerLogoHeight ?? 44)) *
-                Math.max(0.6, Math.min(2, (settings.mediaSizing?.websiteLogoScale ?? 100) / 100))
-            )}px`,
-            maxWidth: '220px',
-          }}
-          className="w-auto object-contain opacity-95 dark:invert transition-[height] duration-300"
-        />
+        {(() => {
+          const rawLogo =
+            settings.websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
+          const baseH = Math.max(24, Math.min(44, (settings.mediaSizing?.headerLogoHeight ?? 44) * 0.68));
+          const scale = Math.max(0.6, Math.min(1.5, (settings.mediaSizing?.websiteLogoScale ?? 100) / 100));
+          const logoH = Math.round(Math.max(26, Math.min(42, baseH * scale)));
+          return (
+            <img
+              src={resolveTrimmedLogoUrl(rawLogo, 800)}
+              alt={settings.websiteName}
+              onError={(e) => {
+                const el = e.currentTarget;
+                const direct = resolveAppAssetUrl(rawLogo);
+                if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                  el.dataset.fb = '1';
+                  el.src = direct;
+                }
+              }}
+              style={{ height: `${logoH}px` }}
+              className="w-auto max-w-[168px] object-contain opacity-95 dark:invert transition-[height] duration-300"
+            />
+          );
+        })()}
 
         <div className="flex items-center gap-2 shrink-0">
           <button
@@ -304,9 +312,9 @@ export function MaintenanceScreen({
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <img
-                  src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+                  src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
                   alt="DevMODE"
-                  className="w-10 h-10 rounded-xl object-contain p-1 bg-white/80 dark:bg-white/10 dark:invert shrink-0"
+                  className="w-16 h-10 rounded-xl object-contain p-1.5 bg-white/80 dark:bg-white/10 dark:invert shrink-0"
                 />
                 <div>
                   <h2

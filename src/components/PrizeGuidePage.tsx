@@ -142,7 +142,7 @@ const MAIN_MENUS: MenuGuideItem[] = [
     id: 'menu-dicetube',
     title: 'DICETUBE — คลังวิดีโอน้องไดซ์',
     description: 'รับชมมิวสิกวิดีโอ Vlog เบื้องหลัง และคลิปโมเมนต์ต่าง ๆ ของ DICE ได้ที่นี่',
-    href: 'https://dicetube.prizefordice.com',
+    href: '/dicetube',
     icon: PlayCircle,
   },
   {

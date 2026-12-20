@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { resolveOptimizedImageUrl } from '../../utils/assetUrl';
+import { resolveTrimmedLogoUrl } from '../../utils/assetUrl';
 
 interface AdminLoginPageProps {
   isDark: boolean;
@@ -162,9 +162,9 @@ export function AdminLoginPage({
             <div className="space-y-3">
               <div className="flex items-center gap-3 pb-3 border-b border-[#EFEBF7] dark:border-[#242033]">
                 <img
-                  src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+                  src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
                   alt="DevMODE"
-                  className="w-10 h-9 rounded-xl object-contain p-1 bg-white/80 dark:bg-white/10 dark:invert shrink-0"
+                  className="w-14 h-9 rounded-xl object-contain p-1.5 bg-white/80 dark:bg-white/10 dark:invert shrink-0"
                 />
                 <div>
                   <span className="block text-sm font-semibold tracking-tight leading-none">

@@ -47,7 +47,7 @@ import {
   SystemNoticeItem,
   TodayUpdateItem,
 } from '../types/cms';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { buildNotificationFeed } from '../utils/notifications';
 import { PWAInstallButton } from './PWAInstallControls';
 import { useBodyScrollLock } from './ModalPortal';
@@ -463,23 +463,31 @@ export function FloatingHeader({
               aria-label={isEn ? 'PRIZE FOR DICE Home' : 'PRIZE FOR DICE หน้าแรก'}
               className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-xl"
             >
-              <img
-                src={resolveOptimizedImageUrl(
-                  websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-                  800
-                )}
-                alt="PRIZE FOR DICE"
-                decoding="async"
-                fetchPriority="high"
-                style={{
-                  height: `${Math.round(
-                    Math.max(28, Math.min(76, mediaSizing?.headerLogoHeight ?? 44)) *
-                      Math.max(0.6, Math.min(2, (mediaSizing?.websiteLogoScale ?? 100) / 100))
-                  )}px`,
-                  maxWidth: '210px',
-                }}
-                className="w-auto object-contain dark:invert transition-[height] duration-300"
-              />
+              {(() => {
+                const rawLogoSrc =
+                  websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
+                const baseH = Math.max(24, Math.min(44, (mediaSizing?.headerLogoHeight ?? 44) * 0.68));
+                const scale = Math.max(0.6, Math.min(1.5, (mediaSizing?.websiteLogoScale ?? 100) / 100));
+                const logoH = Math.round(Math.max(24, Math.min(40, baseH * scale)));
+                return (
+                  <img
+                    src={resolveTrimmedLogoUrl(rawLogoSrc, 800)}
+                    alt="PRIZE FOR DICE"
+                    decoding="async"
+                    fetchPriority="high"
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      const direct = resolveAppAssetUrl(rawLogoSrc);
+                      if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                        el.dataset.fb = '1';
+                        el.src = direct;
+                      }
+                    }}
+                    style={{ height: `${logoH}px` }}
+                    className="w-auto max-w-[144px] sm:max-w-[172px] object-contain dark:invert transition-[height] duration-300"
+                  />
+                );
+              })()}
             </a>
 
             {/* Primary Navigation Links (Flat Typography, No Underlines) */}

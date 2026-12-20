@@ -34,6 +34,7 @@ import {
   resolveAppAssetUrl,
   resolveOptimizedImageSrcSet,
   resolveOptimizedImageUrl,
+  resolveTrimmedLogoUrl,
 } from '../utils/assetUrl';
 
 interface TodayUpdateSectionProps {
@@ -221,9 +222,9 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
     ? getYouTubeEmbedUrl(primaryVideo, { autoplay: true, muted: false })
     : null;
 
-  const logoSrc = resolveOptimizedImageUrl(
+  const logoSrc = resolveTrimmedLogoUrl(
     websiteLogo || current.authorAvatar || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    800
+    480
   );
 
   const recordTodayViewOnce = (item: TodayUpdateItem) => {
@@ -581,7 +582,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
 
                   {/* Author Row with PRIZE FOR DICE Logo */}
                   <div className="flex items-center gap-3 pt-1">
-                    <div className="w-10 h-10 rounded-xl bg-white/75 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="h-9 w-14 sm:h-10 sm:w-16 rounded-xl bg-white/75 dark:bg-white/[0.08] border border-white/80 dark:border-white/12 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
                       <img
                         src={logoSrc}
                         alt="PRIZE FOR DICE"

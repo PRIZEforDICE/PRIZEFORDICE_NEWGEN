@@ -1,6 +1,6 @@
 import { useLanguage } from '../context/LanguageContext';
 import { ScheduleEvent } from '../types/cms';
-import { resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { SmartMedia } from './SmartMedia';
 
 interface EventPosterCardProps {
@@ -92,11 +92,11 @@ export function EventPosterCard({ event, onPreviewPoster }: EventPosterCardProps
       <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
-            src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+            src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
             alt="PRIZE FOR DICE"
             loading="lazy"
             decoding="async"
-            className="w-10 h-9 sm:w-12 sm:h-10 rounded-xl object-contain p-1 bg-white/90 border border-white/40 shadow-sm shrink-0"
+            className="h-9 w-14 sm:h-10 sm:w-16 rounded-xl object-contain p-1.5 bg-white/90 border border-white/40 shadow-sm shrink-0"
           />
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-wider text-[#E5DCFF]">

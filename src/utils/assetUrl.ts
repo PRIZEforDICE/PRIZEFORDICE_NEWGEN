@@ -102,3 +102,37 @@ export function resolveOptimizedImageSrcSet(
     .map((w) => `/backend/media/opt?src=${encodeURIComponent(cleanPath)}&w=${w} ${w}w`)
     .join(', ');
 }
+
+/**
+ * Resolves a logo URL through the server's auto-trim endpoint (`/backend/media/logo`)
+ * so logos with excessive transparent canvas padding render tightly framed and
+ * optically proportional across headers, footers, badges, and buttons.
+ */
+export function resolveTrimmedLogoUrl(src?: string | null, maxWidth = 800): string {
+  const direct = resolveAppAssetUrl(src);
+  if (!direct) return '';
+  const rawBase = import.meta.env.BASE_URL || '/';
+  if (rawBase !== '/') return direct;
+
+  const trimmed = src!.trim();
+  const bucket = snapWidthBucket(maxWidth);
+  if (isOptimizableLocalImage(trimmed)) {
+    const cleanPath = trimmed.split('?')[0].split('#')[0];
+    return `/backend/media/logo?src=${encodeURIComponent(cleanPath)}&w=${bucket}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (
+      parsed.protocol === 'https:' &&
+      (host === 'prizefordice.com' || host === 'www.prizefordice.com') &&
+      parsed.pathname.startsWith('/api/files/')
+    ) {
+      return `/backend/media/logo?src=${encodeURIComponent(trimmed)}&w=${bucket}`;
+    }
+  } catch {
+    // Non-URL string
+  }
+  return resolveOptimizedImageUrl(src, maxWidth);
+}
+

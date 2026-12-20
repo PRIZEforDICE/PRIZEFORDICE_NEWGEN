@@ -39,7 +39,7 @@ import {
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { SmartMedia } from './SmartMedia';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 
 export type DiceSubPage = 'hub' | 'members' | 'about' | 'information';
 
@@ -260,21 +260,23 @@ export function DicePages({
           className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center"
         >
           <div className="lg:col-span-6 flex items-start gap-3.5 sm:gap-5">
-            <img
-              src={resolveOptimizedImageUrl(artistLogo, 160)}
-              alt="DICE Official Logo"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                const el = e.currentTarget;
-                const direct = resolveAppAssetUrl(artistLogo);
-                if (el.dataset.fb !== '1' && direct && el.src !== direct) {
-                  el.dataset.fb = '1';
-                  el.src = direct;
-                }
-              }}
-              className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-cover border border-[#E6E3EF] dark:border-[#282438] shrink-0 shadow-sm"
-            />
+            <div className="h-14 w-28 sm:h-18 sm:w-36 rounded-2xl p-2.5 sm:p-3 pfd-glass-card flex items-center justify-center shrink-0">
+              <img
+                src={resolveTrimmedLogoUrl(artistLogo, 640)}
+                alt="DICE Official Logo"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  const direct = resolveAppAssetUrl(artistLogo);
+                  if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                    el.dataset.fb = '1';
+                    el.src = direct;
+                  }
+                }}
+                className="w-full h-full object-contain"
+              />
+            </div>
             <div className="space-y-1.5 sm:space-y-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">

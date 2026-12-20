@@ -60,7 +60,7 @@ import { Language, LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageCont
 import { useMemberAuth } from '../context/MemberAuthContext';
 import { artistMembers } from '../data/artists';
 import { cmsStore, resolveGalleryMediaAssets, resolveGalleryMediaKind } from '../services/cmsStore';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import {
   GalleryAlbum,
   GalleryComment,
@@ -3277,9 +3277,9 @@ export function GallerySection({
                     className="text-left cursor-pointer focus:outline-none group flex-1 min-w-0"
                     aria-label="PRIZE FOR DICE GALLERY"
                   >
-                    <div className="relative h-9.5 xl:h-10.5 w-full max-w-[158px] overflow-hidden flex items-center justify-start">
+                    <div className="relative h-7 xl:h-8 w-full max-w-[140px] overflow-hidden flex items-center justify-start">
                       <img
-                        src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+                        src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 640)}
                         alt="PRIZE FOR DICE | GALLERY"
                         decoding="async"
                         onError={(e) => {
@@ -3608,9 +3608,9 @@ export function GallerySection({
                   <Menu className="w-4 h-4" />
                 </button>
                 <button type="button" onClick={handleGoHomeInGallery} className="cursor-pointer min-w-0">
-                  <div className="relative h-7 sm:h-8 w-[108px] sm:w-[140px] overflow-hidden flex items-center justify-start">
+                  <div className="relative h-6 sm:h-7 max-w-[120px] overflow-hidden flex items-center justify-start">
                     <img
-                      src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+                      src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
                       alt="PRIZE FOR DICE | GALLERY"
                       decoding="async"
                       onError={(e) => {

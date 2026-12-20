@@ -39,6 +39,7 @@ import { workItems as defaultWorkItems } from './src/data/works.ts';
 import { registerGalaxyRoutes } from './serverGalaxy.ts';
 import { registerContactRoutes } from './serverContact.ts';
 import { registerDiceChartRoutes } from './serverDiceChart.ts';
+import { registerDicetubeRoutes } from './serverDicetube.ts';
 import { registerMvCounterRoutes } from './serverMvCounter.ts';
 import { registerFansubRoutes } from './serverFansub.ts';
 import { FEATURE_FLAGS } from './src/config/features.ts';
@@ -1553,6 +1554,12 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
           }
           if (lnk.id === 'mm-exp-blog' || lnk.href === '/blog') {
             return { ...lnk, label: 'BLOG', href: 'https://blog.prizefordice.com' };
+          }
+          if (
+            lnk.id === 'mm-w-dicetube' ||
+            /^https?:\/\/dicetube\.prizefordice\.com(?:\/.*)?$/i.test(String(lnk.href || '').trim())
+          ) {
+            return { ...lnk, href: '/dicetube' };
           }
           return lnk;
         });
@@ -3508,6 +3515,212 @@ async function startServer() {
     safeSetHeader(res, 'Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
     res.sendFile(sourcePath);
   });
+
+  // Auto-trimmed brand logo endpoint: removes excessive transparent margins around
+  // local assets and allow-listed PocketBase logo URLs so all logos share balanced optical proportions.
+  const trimmedLogoInFlight = new Map<string, Promise<string | null>>();
+  const getAllowedLogoOrigins = (): Set<string> => {
+    const origins = new Set<string>([
+      'https://prizefordice.com',
+      'https://www.prizefordice.com',
+    ]);
+    try {
+      const pbCfg = getPocketBaseConfigSummary();
+      if (pbCfg.baseUrl) {
+        origins.add(new URL(pbCfg.baseUrl).origin);
+      }
+    } catch {
+      // Ignore malformed configured URL
+    }
+    return origins;
+  };
+
+  app.get('/backend/media/logo', async (req: Request, res: Response) => {
+    const rawSrc = typeof req.query.src === 'string' ? req.query.src.trim() : '';
+    if (!rawSrc || rawSrc.includes('..') || rawSrc.includes('\0')) {
+      res.status(400).send('Invalid logo path');
+      return;
+    }
+    const cleanSrc = rawSrc.split('#')[0];
+    const cleanPathNoQuery = cleanSrc.split('?')[0];
+    const bucketW = snapMediaWidth(req.query.w);
+
+    let localPath: string | null = null;
+    let remoteUrl: string | null = null;
+
+    if (cleanPathNoQuery.startsWith('/assets/aistudio/')) {
+      const rel = cleanPathNoQuery.slice('/assets/aistudio/'.length);
+      const resolved = path.resolve(aistudioAssetsDir, rel);
+      if (resolved.startsWith(aistudioAssetsDir + path.sep) && existsSync(resolved)) {
+        localPath = resolved;
+      }
+    } else if (cleanPathNoQuery.startsWith('/uploads/')) {
+      const rel = cleanPathNoQuery.slice('/uploads/'.length);
+      const r1 = path.resolve(uploadsDir, rel);
+      const r2 = path.resolve(dataUploadsDir, rel);
+      if (r1.startsWith(uploadsDir + path.sep) && existsSync(r1)) localPath = r1;
+      else if (r2.startsWith(dataUploadsDir + path.sep) && existsSync(r2)) localPath = r2;
+    } else if (cleanSrc.startsWith('https://')) {
+      try {
+        const parsed = new URL(cleanSrc);
+        if (
+          parsed.protocol === 'https:' &&
+          getAllowedLogoOrigins().has(parsed.origin) &&
+          parsed.pathname.startsWith('/api/files/')
+        ) {
+          remoteUrl = parsed.toString();
+        }
+      } catch {
+        // Reject invalid URLs
+      }
+    }
+
+    if (!localPath && !remoteUrl) {
+      res.status(404).send('Logo Not Found');
+      return;
+    }
+
+    let versionStamp = 'remote';
+    if (localPath) {
+      const st = await fs.stat(localPath).catch(() => null);
+      if (!st || !st.isFile()) {
+        res.status(404).send('Logo Not Found');
+        return;
+      }
+      versionStamp = String(Math.round(st.mtimeMs));
+    } else {
+      versionStamp = `r-${Math.floor(Date.now() / (6 * 60 * 60 * 1000))}`;
+    }
+
+    const cacheKey = crypto
+      .createHash('sha1')
+      .update(`logo-trim-v1:${localPath ? cleanPathNoQuery : remoteUrl}:${versionStamp}:${bucketW}`)
+      .digest('hex');
+    const cacheFile = path.resolve(mediaCacheDir, `logo-${cacheKey}.webp`);
+    const etag = `"logo-${cacheKey}"`;
+
+    if (
+      matchesIfNoneMatch(
+        typeof req.headers['if-none-match'] === 'string'
+          ? req.headers['if-none-match']
+          : undefined,
+        etag
+      )
+    ) {
+      safeSetHeader(res, 'ETag', etag);
+      res.status(304).end();
+      return;
+    }
+
+    const ramHit = mediaOptRamCache.get(cacheKey);
+    if (ramHit) {
+      mediaOptRamCache.delete(cacheKey);
+      mediaOptRamCache.set(cacheKey, ramHit);
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      safeSetHeader(res, 'ETag', etag);
+      res.type('image/webp').send(ramHit.buf);
+      return;
+    }
+
+    if (!existsSync(cacheFile)) {
+      let job = trimmedLogoInFlight.get(cacheKey);
+      if (!job) {
+        job = (async () => {
+          const acquired = await acquireMediaOptSlot(5000);
+          if (!acquired) return null;
+          const tmpFile = `${cacheFile}.${process.pid}.${Date.now()}.tmp.webp`;
+          try {
+            const sharpFn = await getSharpFactory();
+            if (!sharpFn) return null;
+            let rawBuf: Buffer;
+            if (localPath) {
+              rawBuf = await fs.readFile(localPath);
+            } else if (remoteUrl) {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 8000);
+              try {
+                const upstream = await fetch(remoteUrl, {
+                  signal: controller.signal,
+                  redirect: 'manual',
+                });
+                if (!upstream.ok) return null;
+                const ct = String(upstream.headers.get('content-type') || '').toLowerCase();
+                if (!ct.startsWith('image/')) return null;
+                const ab = await upstream.arrayBuffer();
+                if (ab.byteLength === 0 || ab.byteLength > 8 * 1024 * 1024) return null;
+                rawBuf = Buffer.from(ab);
+              } finally {
+                clearTimeout(timer);
+              }
+            } else {
+              return null;
+            }
+
+            const sharpAny = sharpFn as unknown as (input: Buffer) => {
+              rotate: () => any;
+              ensureAlpha: () => any;
+              extend: (opts: any) => any;
+            };
+            const { data: trimmedBuf, info } = (await withTimeout(
+              sharpAny(rawBuf)
+                .rotate()
+                .ensureAlpha()
+                .trim({ threshold: 10 })
+                .toBuffer({ resolveWithObject: true }),
+              8000,
+              'Sharp logo trim timeout'
+            )) as { data: Buffer; info: { width: number; height: number } };
+            const padX = Math.max(8, Math.round(info.width * 0.03));
+            const padY = Math.max(8, Math.round(info.height * 0.055));
+            await withTimeout(
+              sharpAny(trimmedBuf)
+                .extend({
+                  top: padY,
+                  bottom: padY,
+                  left: padX,
+                  right: padX,
+                  background: { r: 0, g: 0, b: 0, alpha: 0 },
+                })
+                .resize({ width: bucketW, withoutEnlargement: true })
+                .webp({ quality: 90, alphaQuality: 100, effort: 2 })
+                .toFile(tmpFile),
+              8000,
+              'Sharp logo encode timeout'
+            );
+            await fs.rename(tmpFile, cacheFile);
+            return cacheFile;
+          } catch {
+            await fs.unlink(tmpFile).catch(() => {});
+            return null;
+          } finally {
+            releaseMediaOptSlot();
+            trimmedLogoInFlight.delete(cacheKey);
+          }
+        })();
+        trimmedLogoInFlight.set(cacheKey, job);
+      }
+      await job;
+    }
+
+    if (!existsSync(cacheFile)) {
+      res.status(404).send('Logo Optimization Failed');
+      return;
+    }
+
+    safeSetHeader(res, 'Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    safeSetHeader(res, 'ETag', etag);
+    const fileStat = await fs.stat(cacheFile).catch(() => null);
+    if (fileStat && fileStat.size <= MEDIA_OPT_RAM_MAX_ENTRY_BYTES) {
+      const buf = await fs.readFile(cacheFile).catch(() => null);
+      if (buf) {
+        setMediaOptRamCache(cacheKey, buf, etag);
+        res.type('image/webp').send(buf);
+        return;
+      }
+    }
+    res.type('image/webp').sendFile(cacheFile);
+  });
+
 
   // Server health check for Express backend monitors
   app.get('/backend/health', (_req: Request, res: Response) => {
@@ -8352,6 +8565,11 @@ async function startServer() {
     requireAdminRole,
     checkRateLimit: checkFanUploadRateLimit,
     sanitizeText: sanitizeFanText,
+  });
+
+  registerDicetubeRoutes({
+    app,
+    dataDir: path.resolve(__dirname, 'data'),
   });
 
   app.use('/backend', (_req: Request, res: Response) => {

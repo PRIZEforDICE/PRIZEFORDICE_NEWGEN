@@ -52,7 +52,7 @@ import {
   useLanguage,
 } from '../../context/LanguageContext';
 import { cmsStore } from '../../services/cmsStore';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../../utils/assetUrl';
+import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../../utils/assetUrl';
 import {
   AdminArtistsManager,
   AdminDiceStageManager,
@@ -1367,9 +1367,11 @@ function AdminDashboardShell({
             title="DevMODE · ภาพรวมแอดมิน"
           >
             <img
-              src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+              src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
               alt="DevMODE"
-              className="w-9 h-8 rounded-xl object-contain p-1 bg-[#F5F3FA] dark:bg-white/10 dark:invert shrink-0"
+              className={`rounded-xl object-contain bg-[#F5F3FA] dark:bg-white/10 dark:invert shrink-0 ${
+                sidebarCollapsed ? 'w-11 h-8 p-1' : 'w-14 h-9 p-1.5'
+              }`}
             />
             {!sidebarCollapsed && (
               <div className="min-w-0">
@@ -1460,9 +1462,9 @@ function AdminDashboardShell({
             <div className="h-16 px-4 flex items-center justify-between border-b border-[#E6E3EF] dark:border-[#242033] shrink-0">
               <div className="flex items-center gap-2.5">
                 <img
-                  src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+                  src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 480)}
                   alt="DevMODE"
-                  className="w-9 h-8 rounded-xl object-contain p-1 bg-[#F5F3FA] dark:bg-white/10 dark:invert shrink-0"
+                  className="w-14 h-9 rounded-xl object-contain p-1.5 bg-[#F5F3FA] dark:bg-white/10 dark:invert shrink-0"
                 />
                 <div>
                   <span className="block font-semibold text-sm tracking-tight leading-none">

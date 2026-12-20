@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ออฟไลน์ | DICETUBE</title>
+    <meta name="theme-color" content="#f4efff" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: "Noto Sans Thai", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top left, #faf8ff, #f1eaff 50%, #ebe2ff);
+        color: #1f1735;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: radial-gradient(circle at top left, #130f1e, #0d0b14 55%, #0b0912);
+          color: #f4efff;
+        }
+        .card {
+          background: rgba(20, 16, 32, 0.72) !important;
+          border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        p { color: #b9aed6 !important; }
+      }
+      .card {
+        max-width: 420px;
+        width: 100%;
+        padding: 36px 28px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(196, 181, 253, 0.5);
+        box-shadow: 0 24px 60px -24px rgba(109, 40, 217, 0.25);
+        text-align: center;
+      }
+      .badge {
+        width: 68px;
+        height: 48px;
+        margin: 0 auto 20px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #FF0033, #7c3aed);
+        display: grid;
+        place-items: center;
+      }
+      h1 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+      p { font-size: 14px; line-height: 1.7; color: #5b4d7d; margin-bottom: 24px; }
+      button {
+        border: none;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 12px 26px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #fff;
+        background: #FF0033;
+        box-shadow: 0 12px 24px -10px rgba(255, 0, 51, 0.5);
+      }
+      button:active { transform: scale(0.98); }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff">
+          <polygon points="8,5 20,12 8,19" />
+        </svg>
+      </div>
+      <h1 id="heading">คุณกำลังออฟไลน์อยู่</h1>
+      <p id="desc">DICETUBE ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ในขณะนี้ กรุณาตรวจสอบสัญญาณแล้วลองใหม่อีกครั้ง</p>
+      <button type="button" onclick="window.location.href='/dicetube/'">ลองเชื่อมต่อใหม่</button>
+    </main>
+    <script>
+      window.addEventListener('online', function () {
+        document.getElementById('heading').textContent = 'กำลังเชื่อมต่อใหม่...';
+        window.location.href = '/dicetube/';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1088 @@
+import {
+  ChevronRight,
+  Film,
+  Flame,
+  Home,
+  Loader2,
+  PlaySquare,
+  Radio,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DiceTubeCategoryBar } from './components/DiceTubeCategoryBar';
+import { DiceTubeChannelHeader } from './components/DiceTubeChannelHeader';
+import {
+  FloatingDiceBackground,
+  IntroSplash,
+  OfflineIndicator,
+} from './components/DiceTubeDecor';
+import {
+  DiceTubeTermsView,
+  InstallAppModal,
+  NewVideosToast,
+} from './components/DiceTubeModals';
+import { DiceTubeSidebar } from './components/DiceTubeSidebar';
+import { DiceTubeTopBar } from './components/DiceTubeTopBar';
+import { DiceTubeVideoCard } from './components/DiceTubeVideoCard';
+import { DiceTubeWatchView } from './components/DiceTubeWatchView';
+import {
+  DICETUBE_BASE,
+  DICETUBE_CANONICAL_ORIGIN,
+  DICETUBE_PRIMARY_CHANNEL_ID,
+  DICETUBE_TADA_YOUTUBE_URL,
+  DICETUBE_YOUTUBE_URL,
+  matchesVideoSearch,
+} from './constants';
+import { DICETUBE_I18N } from './i18n';
+import {
+  clearWatchHistory,
+  getDislikedIds,
+  getLikedIds,
+  getStoredLang,
+  getStoredSidebarCollapsed,
+  getStoredTheme,
+  getWatchHistory,
+  getWatchLaterIds,
+  recordWatchHistory,
+  setStoredLang,
+  setStoredSidebarCollapsed,
+  setStoredTheme,
+  toggleDislikeVideo,
+  toggleLikeVideo,
+  toggleWatchLaterId,
+} from './storage';
+import type {
+  DiceTubeCategoryKey,
+  DiceTubeChannelInfo,
+  DiceTubeChannelResponse,
+  DiceTubeChannelStats,
+  DiceTubeLang,
+  DiceTubeRouteKey,
+  DiceTubeSortOrder,
+  DiceTubeVideo,
+  HistoryEntry,
+} from './types';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+const DEFAULT_CHANNEL: DiceTubeChannelInfo = {
+  id: DICETUBE_PRIMARY_CHANNEL_ID,
+  title: 'DICE',
+  handle: '@dice.sonray & @tadalabels',
+  description:
+    'คลังรวมวิดีโอ MV เบื้องหลัง VLOG ไลฟ์สด และ Shorts ทั้งหมดของวง DICE',
+  avatar:
+    'https://prizefordice.com/api/files/pbc_4100000008/kjogvzaaksvky2l/70a3b3a5_ffc0_45a9_93bd_d0d6a72cd7d1_5r6ezr5j3v.webp',
+  banner: '',
+  subscriberCount: 0,
+  viewCount: 0,
+  youtubeUrl: DICETUBE_YOUTUBE_URL,
+  secondaryChannel: {
+    id: 'UChvk1ez0-qeKEn12-CYxrzQ',
+    title: 'TADA LABELS',
+    handle: '@tadalabels',
+    youtubeUrl: DICETUBE_TADA_YOUTUBE_URL,
+  },
+};
+
+const PAGE_BATCH_SIZE = 48;
+
+export function isDiceTubeRoutePath(pathname: string): boolean {
+  const clean = (pathname || '/').split('?')[0];
+  return clean === DICETUBE_BASE || clean.startsWith(`${DICETUBE_BASE}/`);
+}
+
+function parseRouteFromPathname(pathname: string): DiceTubeRouteKey {
+  const clean = (pathname || '/').split('?')[0].replace(/\/+$/, '');
+  const sub = clean.startsWith(DICETUBE_BASE)
+    ? clean.slice(DICETUBE_BASE.length).replace(/^\/+/, '')
+    : '';
+  switch (sub) {
+    case 'videos':
+      return 'videos';
+    case 'shorts':
+      return 'shorts';
+    case 'live':
+      return 'live';
+    case 'history':
+      return 'history';
+    case 'watch-later':
+      return 'watch-later';
+    case 'liked':
+      return 'liked';
+    case 'terms':
+      return 'terms';
+    default:
+      return 'home';
+  }
+}
+
+function buildRoutePath(route: DiceTubeRouteKey, videoId?: string | null): string {
+  const base = route === 'home' ? `${DICETUBE_BASE}/` : `${DICETUBE_BASE}/${route}`;
+  if (videoId) {
+    return `${base}?v=${encodeURIComponent(videoId)}`;
+  }
+  return base;
+}
+
+export interface DiceTubeAppProps {
+  onNavigateMainSite: (path: string) => void;
+}
+
+export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
+  const [lang, setLang] = useState<DiceTubeLang>(() => getStoredLang());
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => getStoredTheme());
+  const isDark = theme === 'dark';
+  const copy = DICETUBE_I18N[lang];
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
+    getStoredSidebarCollapsed()
+  );
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const [route, setRoute] = useState<DiceTubeRouteKey>(() =>
+    parseRouteFromPathname(window.location.pathname)
+  );
+  const [watchVideoId, setWatchVideoId] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('v');
+  });
+
+  const [activeCategory, setActiveCategory] = useState<DiceTubeCategoryKey>('all');
+  const [sortOrder, setSortOrder] = useState<DiceTubeSortOrder>('newest');
+  const [searchInput, setSearchInput] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_BATCH_SIZE);
+
+  const [channel, setChannel] = useState<DiceTubeChannelInfo>(DEFAULT_CHANNEL);
+  const [stats, setStats] = useState<DiceTubeChannelStats>({
+    total: 0,
+    videos: 0,
+    shorts: 0,
+    lives: 0,
+  });
+  const [videos, setVideos] = useState<DiceTubeVideo[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  const [history, setHistory] = useState<HistoryEntry[]>(() => getWatchHistory());
+  const [watchLaterIds, setWatchLaterIds] = useState<string[]>(() => getWatchLaterIds());
+  const [likedIds, setLikedIds] = useState<string[]>(() => getLikedIds());
+  const [dislikedIds, setDislikedIds] = useState<string[]>(() => getDislikedIds());
+
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true
+    );
+  });
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+
+  const [newVideosAlert, setNewVideosAlert] = useState<{
+    count: number;
+    latest?: DiceTubeVideo;
+  }>({ count: 0 });
+
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  // Apply light/dark class isolated cleanly while DICETUBE is active
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [isDark]);
+
+  // Swap manifest, apple-touch-icon, theme-color, and register scoped SW (/dicetube/)
+  useEffect(() => {
+    const prevManifest = document.querySelector('link[rel="manifest"]') as HTMLLinkElement | null;
+    const prevManifestHref = prevManifest?.getAttribute('href') || null;
+    let manifestEl = prevManifest;
+    if (!manifestEl) {
+      manifestEl = document.createElement('link');
+      manifestEl.rel = 'manifest';
+      document.head.appendChild(manifestEl);
+    }
+    manifestEl.href = '/dicetube/manifest.webmanifest';
+
+    const appleIcon = document.querySelector('link[rel="apple-touch-icon"]') as HTMLLinkElement | null;
+    const prevAppleHref = appleIcon?.getAttribute('href') || null;
+    if (appleIcon) appleIcon.href = '/dicetube/apple-touch-icon.png';
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+    const prevThemeColor = themeMeta?.getAttribute('content') || null;
+    if (themeMeta) themeMeta.content = isDark ? '#0e0b16' : '#f4efff';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/dicetube/sw.js', { scope: '/dicetube/' })
+        .catch(() => {});
+    }
+
+    return () => {
+      if (manifestEl && prevManifestHref) manifestEl.href = prevManifestHref;
+      if (appleIcon && prevAppleHref) appleIcon.href = prevAppleHref;
+      if (themeMeta && prevThemeColor) themeMeta.content = prevThemeColor;
+    };
+  }, [isDark]);
+
+  // Online/offline + PWA beforeinstallprompt listeners
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      void loadChannelData(false);
+    };
+    const handleOffline = () => setIsOnline(false);
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleInstalled = () => {
+      setIsStandalone(true);
+      setDeferredPrompt(null);
+      setInstallModalOpen(false);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Browser Back/Forward sync for /dicetube/* and ?v=<id>
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(parseRouteFromPathname(window.location.pathname));
+      const params = new URLSearchParams(window.location.search);
+      setWatchVideoId(params.get('v'));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const loadChannelData = useCallback(async (forceRefresh: boolean) => {
+    if (forceRefresh) setIsSyncing(true);
+    else setIsLoading((prev) => (prev ? true : false));
+    setFetchError(null);
+    try {
+      const url = `/dicetube/api/youtube/channel?query=${DICETUBE_PRIMARY_CHANNEL_ID}${
+        forceRefresh ? '&refresh=1' : ''
+      }`;
+      const res = await fetch(url);
+      const data = (await res.json()) as DiceTubeChannelResponse;
+      if (!res.ok || !data.ok) {
+        throw new Error(data.warning || 'Failed to load YouTube channel');
+      }
+      if (data.channel) setChannel(data.channel);
+      if (data.stats) setStats(data.stats);
+      if (Array.isArray(data.videos)) setVideos(data.videos);
+    } catch (err) {
+      setFetchError(
+        err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลวิดีโอได้ในขณะนี้'
+      );
+    } finally {
+      setIsLoading(false);
+      setIsSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadChannelData(false);
+  }, [loadChannelData]);
+
+  // Real-time SSE notifications when new videos drop
+  useEffect(() => {
+    if (typeof EventSource === 'undefined') return;
+    const es = new EventSource(
+      `/dicetube/api/youtube/stream?channelId=${DICETUBE_PRIMARY_CHANNEL_ID}`
+    );
+    const onNewVideos = (evt: MessageEvent) => {
+      try {
+        const payload = JSON.parse(evt.data) as {
+          count?: number;
+          videos?: DiceTubeVideo[];
+        };
+        if (payload.count && payload.count > 0) {
+          setNewVideosAlert({
+            count: payload.count,
+            latest: payload.videos?.[0],
+          });
+          void loadChannelData(false);
+        }
+      } catch {
+        // Ignore malformed SSE payload
+      }
+    };
+    es.addEventListener('new_videos', onNewVideos as EventListener);
+    return () => {
+      es.removeEventListener('new_videos', onNewVideos as EventListener);
+      es.close();
+    };
+  }, [loadChannelData]);
+
+  // Active watch video object
+  const activeVideo = useMemo(
+    () => (watchVideoId ? videos.find((v) => v.id === watchVideoId) || null : null),
+    [videos, watchVideoId]
+  );
+
+  // Dynamic SEO Meta + Canonical + JSON-LD (WebSite + SiteNavigationElement)
+  useEffect(() => {
+    const titleMap: Record<DiceTubeRouteKey, string> = {
+      home: 'DICETUBE | คลังรวมวิดีโอวง DICE (@dice.sonray & @tadalabels)',
+      videos: 'วิดีโอทั้งหมด | DICETUBE',
+      shorts: 'YouTube Shorts | DICETUBE',
+      live: 'ไลฟ์สดที่ผ่านมา | DICETUBE',
+      history: 'ประวัติการรับชม | DICETUBE',
+      'watch-later': 'ดูภายหลัง | DICETUBE',
+      liked: 'วิดีโอที่ถูกใจ | DICETUBE',
+      terms: 'ข้อกำหนดการใช้งาน | DICETUBE',
+    };
+    const title = activeVideo ? `${activeVideo.title} | DICETUBE` : titleMap[route];
+    const desc = activeVideo?.description?.slice(0, 160) ||
+      'คลังรวมวิดีโอ MV เบื้องหลัง VLOG ไลฟ์สด และ Shorts ทั้งหมดของวง DICE (@dice.sonray และ @tadalabels)';
+    const canonical = activeVideo
+      ? `${DICETUBE_CANONICAL_ORIGIN}/?v=${encodeURIComponent(activeVideo.id)}`
+      : route === 'home'
+        ? `${DICETUBE_CANONICAL_ORIGIN}/`
+        : `${DICETUBE_CANONICAL_ORIGIN}/${route}`;
+
+    document.title = title;
+    const setMeta = (selector: string, attr: 'name' | 'property', key: string, val: string) => {
+      let el = document.querySelector(selector) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', val);
+    };
+    setMeta('meta[name="description"]', 'name', 'description', desc);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', desc);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', desc);
+    if (activeVideo?.thumbnailHigh) {
+      setMeta('meta[property="og:image"]', 'property', 'og:image', activeVideo.thumbnailHigh);
+      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', activeVideo.thumbnailHigh);
+    }
+    let canEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canEl) {
+      canEl = document.createElement('link');
+      canEl.rel = 'canonical';
+      document.head.appendChild(canEl);
+    }
+    canEl.href = canonical;
+
+    const ldId = 'dicetube-jsonld';
+    let ldEl = document.getElementById(ldId) as HTMLScriptElement | null;
+    if (!ldEl) {
+      ldEl = document.createElement('script');
+      ldEl.id = ldId;
+      ldEl.type = 'application/ld+json';
+      document.head.appendChild(ldEl);
+    }
+    ldEl.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          name: 'DICETUBE',
+          url: `${DICETUBE_CANONICAL_ORIGIN}/`,
+          description: desc,
+          inLanguage: ['th', 'en'],
+        },
+        {
+          '@type': 'SiteNavigationElement',
+          name: ['วิดีโอทั้งหมด', 'Shorts', 'ไลฟ์สดที่ผ่านมา', 'ข้อกำหนดการใช้งาน'],
+          url: [
+            `${DICETUBE_CANONICAL_ORIGIN}/videos`,
+            `${DICETUBE_CANONICAL_ORIGIN}/shorts`,
+            `${DICETUBE_CANONICAL_ORIGIN}/live`,
+            `${DICETUBE_CANONICAL_ORIGIN}/terms`,
+          ],
+        },
+      ],
+    });
+
+    return () => {
+      document.getElementById(ldId)?.remove();
+    };
+  }, [route, activeVideo]);
+
+  const navigateRoute = useCallback((nextRoute: DiceTubeRouteKey) => {
+    const nextPath = buildRoutePath(nextRoute, null);
+    if (window.location.pathname + window.location.search !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setRoute(nextRoute);
+    setWatchVideoId(null);
+    setVisibleCount(PAGE_BATCH_SIZE);
+    if (nextRoute === 'shorts') setActiveCategory('shorts');
+    else if (nextRoute === 'live') setActiveCategory('live');
+    else setActiveCategory('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const openVideo = useCallback((videoId: string) => {
+    const nextPath = buildRoutePath(route, videoId);
+    if (window.location.pathname + window.location.search !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setWatchVideoId(videoId);
+    setHistory(recordWatchHistory(videoId));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [route]);
+
+  const handleToggleSidebar = () => {
+    if (window.innerWidth < 1024) {
+      setMobileSidebarOpen((v) => !v);
+    } else {
+      setSidebarCollapsed((prev) => {
+        const next = !prev;
+        setStoredSidebarCollapsed(next);
+        return next;
+      });
+    }
+  };
+
+  const handleInstallClick = async () => {
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setIsStandalone(true);
+        setDeferredPrompt(null);
+      }
+      return;
+    }
+    setInstallModalOpen(true);
+  };
+
+  // Filtered + sorted videos list
+  const videoMap = useMemo(() => {
+    const m = new Map<string, DiceTubeVideo>();
+    for (const v of videos) m.set(v.id, v);
+    return m;
+  }, [videos]);
+
+  const filteredVideos = useMemo(() => {
+    let base: DiceTubeVideo[] = [];
+    if (route === 'history') {
+      base = history.map((h) => videoMap.get(h.id)).filter(Boolean) as DiceTubeVideo[];
+    } else if (route === 'watch-later') {
+      base = watchLaterIds.map((id) => videoMap.get(id)).filter(Boolean) as DiceTubeVideo[];
+    } else if (route === 'liked') {
+      base = likedIds.map((id) => videoMap.get(id)).filter(Boolean) as DiceTubeVideo[];
+    } else if (route === 'videos') {
+      base = videos.filter((v) => v.type === 'video');
+    } else if (route === 'shorts') {
+      base = videos.filter((v) => v.type === 'short');
+    } else if (route === 'live') {
+      base = videos.filter((v) => v.type === 'live');
+    } else {
+      base = videos;
+    }
+
+    if (route === 'home' || route === 'videos') {
+      if (activeCategory !== 'all') {
+        base = base.filter((v) => v.category === activeCategory);
+      }
+    }
+
+    if (appliedSearch.trim()) {
+      base = base.filter((v) => matchesVideoSearch(v, appliedSearch));
+    }
+
+    if (route === 'history' || route === 'watch-later' || route === 'liked') {
+      return base;
+    }
+
+    const sorted = [...base];
+    if (sortOrder === 'oldest') {
+      sorted.sort(
+        (a, b) => new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime()
+      );
+    } else if (sortOrder === 'popular') {
+      sorted.sort((a, b) => b.viewCount - a.viewCount);
+    } else {
+      sorted.sort(
+        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      );
+    }
+    return sorted;
+  }, [
+    videos,
+    videoMap,
+    route,
+    history,
+    watchLaterIds,
+    likedIds,
+    activeCategory,
+    appliedSearch,
+    sortOrder,
+  ]);
+
+  const showHomeShelves =
+    route === 'home' && !appliedSearch.trim() && activeCategory === 'all';
+
+  const latestVideosShelf = useMemo(
+    () => (showHomeShelves ? videos.filter((v) => v.type === 'video').slice(0, 8) : []),
+    [videos, showHomeShelves]
+  );
+
+  const shortsShelf = useMemo(
+    () => (showHomeShelves ? videos.filter((v) => v.type === 'short').slice(0, 12) : []),
+    [videos, showHomeShelves]
+  );
+
+  const liveShelf = useMemo(
+    () => (showHomeShelves ? videos.filter((v) => v.type === 'live').slice(0, 4) : []),
+    [videos, showHomeShelves]
+  );
+
+  const archiveShelfPool = useMemo(() => {
+    if (!showHomeShelves) return filteredVideos;
+    return filteredVideos.filter((v) => v.type === 'video' || v.type === 'live');
+  }, [filteredVideos, showHomeShelves]);
+
+  const visibleList = useMemo(
+    () => (showHomeShelves ? archiveShelfPool : filteredVideos).slice(0, visibleCount),
+    [showHomeShelves, archiveShelfPool, filteredVideos, visibleCount]
+  );
+
+  const regularVisible = useMemo(
+    () =>
+      route === 'shorts' || activeCategory === 'shorts'
+        ? []
+        : visibleList.filter((v) => v.type !== 'short'),
+    [visibleList, route, activeCategory]
+  );
+
+  const shortsVisible = useMemo(
+    () =>
+      route === 'shorts' || activeCategory === 'shorts'
+        ? visibleList
+        : !showHomeShelves
+          ? visibleList.filter((v) => v.type === 'short')
+          : [],
+    [visibleList, route, activeCategory, showHomeShelves]
+  );
+
+  const totalLoadTarget = showHomeShelves ? archiveShelfPool.length : filteredVideos.length;
+
+  // IntersectionObserver infinite pagination (48 items per batch)
+  useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el || visibleCount >= totalLoadTarget) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleCount((prev) => prev + PAGE_BATCH_SIZE);
+        }
+      },
+      { rootMargin: '400px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [visibleCount, totalLoadTarget]);
+
+  const emptyMessage =
+    route === 'history'
+      ? copy.emptyHistory
+      : route === 'watch-later'
+        ? copy.emptyWatchLater
+        : route === 'liked'
+          ? copy.emptyLiked
+          : copy.noVideos;
+
+  return (
+    <div
+      className={`relative min-h-screen flex flex-col font-['Plus_Jakarta_Sans','Noto_Sans_Thai',sans-serif] transition-colors duration-300 ${
+        isDark
+          ? 'bg-[#0e0b16] bg-[radial-gradient(circle_at_top_left,#130f1e_0%,#0d0b14_50%,#0b0912_100%)] text-purple-50'
+          : 'bg-[#f4efff] bg-[radial-gradient(circle_at_top_left,#faf8ff_0%,#f1eaff_48%,#ebe2ff_100%)] text-[#1e1535]'
+      }`}
+    >
+      <IntroSplash isDark={isDark} />
+      <FloatingDiceBackground />
+
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <DiceTubeTopBar
+          copy={copy}
+          lang={lang}
+          isDark={isDark}
+          isSyncing={isSyncing}
+          searchQuery={searchInput}
+          videos={videos}
+          onToggleSidebar={handleToggleSidebar}
+          onGoHome={() => {
+            setSearchInput('');
+            setAppliedSearch('');
+            navigateRoute('home');
+          }}
+          onSearchChange={(q) => {
+            setSearchInput(q);
+            if (!q.trim()) setAppliedSearch('');
+          }}
+          onSubmitSearch={(q) => {
+            setAppliedSearch(q);
+            setVisibleCount(PAGE_BATCH_SIZE);
+            if (watchVideoId) {
+              setWatchVideoId(null);
+              window.history.pushState({}, '', buildRoutePath(route, null));
+            }
+          }}
+          onSelectVideo={openVideo}
+          onRefresh={() => void loadChannelData(true)}
+          onLangChange={(next) => {
+            setLang(next);
+            setStoredLang(next);
+          }}
+          onToggleTheme={() => {
+            setTheme((prev) => {
+              const next = prev === 'dark' ? 'light' : 'dark';
+              setStoredTheme(next);
+              return next;
+            });
+          }}
+        />
+
+        <div className="flex flex-1 min-h-0">
+          <DiceTubeSidebar
+            copy={copy}
+            activeRoute={route}
+            collapsed={sidebarCollapsed}
+            mobileOpen={mobileSidebarOpen}
+            stats={stats}
+            historyCount={history.length}
+            watchLaterCount={watchLaterIds.length}
+            likedCount={likedIds.length}
+            showInstallButton={!isStandalone}
+            onCloseMobile={() => setMobileSidebarOpen(false)}
+            onNavigateRoute={navigateRoute}
+            onClearHistory={() => {
+              if (window.confirm(copy.clearHistoryConfirm)) {
+                setHistory(clearWatchHistory());
+              }
+            }}
+            onInstallClick={() => void handleInstallClick()}
+            onBackMainSite={() => onNavigateMainSite('/')}
+          />
+
+          <main className="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[max(5.5rem,calc(4.5rem+env(safe-area-inset-bottom)))] lg:pb-10 space-y-6">
+            {watchVideoId && activeVideo ? (
+              <DiceTubeWatchView
+                video={activeVideo}
+                allVideos={videos}
+                copy={copy}
+                lang={lang}
+                isLiked={likedIds.includes(activeVideo.id)}
+                isDisliked={dislikedIds.includes(activeVideo.id)}
+                isSaved={watchLaterIds.includes(activeVideo.id)}
+                onBack={() => navigateRoute(route)}
+                onSelectVideo={openVideo}
+                onToggleLike={(id) => {
+                  const next = toggleLikeVideo(id);
+                  setLikedIds(next.liked);
+                  setDislikedIds(next.disliked);
+                }}
+                onToggleDislike={(id) => {
+                  const next = toggleDislikeVideo(id);
+                  setLikedIds(next.liked);
+                  setDislikedIds(next.disliked);
+                }}
+                onToggleSave={(id) => setWatchLaterIds(toggleWatchLaterId(id))}
+              />
+            ) : route === 'terms' ? (
+              <DiceTubeTermsView copy={copy} />
+            ) : (
+              <>
+                {!appliedSearch.trim() &&
+                  (route === 'home' || route === 'videos' || route === 'shorts' || route === 'live') && (
+                    <DiceTubeChannelHeader
+                      copy={copy}
+                      channel={channel}
+                      stats={stats}
+                      activeRoute={route}
+                      showInstallButton={!isStandalone}
+                      onSelectRoute={navigateRoute}
+                      onInstallClick={() => void handleInstallClick()}
+                    />
+                  )}
+
+                {(route === 'home' || route === 'videos') && (
+                  <DiceTubeCategoryBar
+                    copy={copy}
+                    activeCategory={activeCategory}
+                    sortOrder={sortOrder}
+                    onSelectCategory={(cat) => {
+                      setActiveCategory(cat);
+                      setVisibleCount(PAGE_BATCH_SIZE);
+                    }}
+                    onSortChange={setSortOrder}
+                  />
+                )}
+
+                {(route === 'shorts' || route === 'live') && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#1a1230] dark:text-white">
+                      {route === 'shorts' ? (
+                        <Flame className="w-4.5 h-4.5 text-[#FF0033]" />
+                      ) : (
+                        <Radio className="w-4.5 h-4.5 text-[#FF0033]" />
+                      )}
+                      <span>{route === 'shorts' ? copy.shorts : copy.live}</span>
+                      <span className="font-mono tabular-nums text-xs font-medium text-[#635584] dark:text-purple-200/70">
+                        · {filteredVideos.length.toLocaleString()}
+                      </span>
+                    </div>
+                    <select
+                      value={sortOrder}
+                      onChange={(e) => setSortOrder(e.target.value as DiceTubeSortOrder)}
+                      aria-label="Sort videos"
+                      className="h-9 px-3.5 rounded-full text-xs font-semibold bg-white/58 dark:bg-white/[0.07] backdrop-blur-xl border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#1e1535] dark:text-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer"
+                    >
+                      <option value="newest">{copy.sortNewest}</option>
+                      <option value="oldest">{copy.sortOldest}</option>
+                      <option value="popular">{copy.sortPopular}</option>
+                    </select>
+                  </div>
+                )}
+
+                {appliedSearch.trim() && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <p className="text-xs sm:text-sm font-semibold text-purple-900 dark:text-purple-100">
+                      ผลการค้นหา “{appliedSearch}” ({filteredVideos.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchInput('');
+                        setAppliedSearch('');
+                      }}
+                      className="text-xs font-bold text-[#FF0033] hover:underline cursor-pointer"
+                    >
+                      ล้างคำค้นหา
+                    </button>
+                  </div>
+                )}
+
+                {isLoading ? (
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-purple-700 dark:text-purple-300">
+                    <Loader2 className="w-8 h-8 animate-spin" />
+                    <p className="text-sm font-medium">{copy.syncing}</p>
+                  </div>
+                ) : fetchError && videos.length === 0 ? (
+                  <div className="rounded-3xl bg-white/60 dark:bg-[#141020]/70 border border-purple-200/60 dark:border-white/10 p-10 text-center space-y-3">
+                    <p className="text-sm font-semibold text-rose-500">{fetchError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loadChannelData(true)}
+                      className="px-5 py-2 rounded-full bg-purple-600 text-white text-xs font-bold cursor-pointer"
+                    >
+                      {copy.refresh}
+                    </button>
+                  </div>
+                ) : filteredVideos.length === 0 ? (
+                  <div className="rounded-3xl bg-white/55 dark:bg-[#141020]/65 border border-purple-200/50 dark:border-white/10 p-12 text-center space-y-3">
+                    <PlaySquare className="w-10 h-10 mx-auto text-purple-400" />
+                    <p className="text-sm font-semibold text-purple-800/80 dark:text-purple-200/80">
+                      {emptyMessage}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-10">
+                    {showHomeShelves ? (
+                      <>
+                        {/* Shelf 1: Latest Videos */}
+                        {latestVideosShelf.length > 0 && (
+                          <section className="space-y-4">
+                            <div className="flex items-center justify-between px-1">
+                              <div className="flex items-center gap-2">
+                                <Film className="w-5 h-5 text-[#FF0033]" />
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                  {copy.videos}
+                                </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                  · {stats.videos}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigateRoute('videos')}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/55 dark:bg-white/[0.07] hover:bg-white/90 dark:hover:bg-white/[0.14] backdrop-blur-xl border border-white/75 dark:border-white/14 text-[#1e1535] dark:text-purple-50 transition-colors cursor-pointer"
+                              >
+                                <span>ดูทั้งหมด</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                              {latestVideosShelf.map((video) => (
+                                <DiceTubeVideoCard
+                                  key={video.id}
+                                  video={video}
+                                  copy={copy}
+                                  lang={lang}
+                                  channelAvatar={channel.avatar}
+                                  isSaved={watchLaterIds.includes(video.id)}
+                                  onSelect={openVideo}
+                                  onToggleWatchLater={(id) =>
+                                    setWatchLaterIds(toggleWatchLaterId(id))
+                                  }
+                                />
+                              ))}
+                            </div>
+                          </section>
+                        )}
+
+                        {/* Shelf 2: YouTube Shorts (horizontal scroll on mobile, 6-col grid on desktop) */}
+                        {shortsShelf.length > 0 && (
+                          <section className="space-y-4 pt-6 border-t border-white/55 dark:border-white/10">
+                            <div className="flex items-center justify-between px-1">
+                              <div className="flex items-center gap-2">
+                                <Flame className="w-5 h-5 text-[#FF0033]" />
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                  Shorts
+                                </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                  · {stats.shorts}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigateRoute('shorts')}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/55 dark:bg-white/[0.07] hover:bg-white/90 dark:hover:bg-white/[0.14] backdrop-blur-xl border border-white/75 dark:border-white/14 text-[#1e1535] dark:text-purple-50 transition-colors cursor-pointer"
+                              >
+                                <span>ดูทั้งหมด</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="flex overflow-x-auto gap-3 pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-6 lg:overflow-visible">
+                              {shortsShelf.slice(0, 6).map((video) => (
+                                <div key={video.id} className="w-[44vw] sm:w-[28vw] lg:w-auto shrink-0 snap-start">
+                                  <DiceTubeVideoCard
+                                    video={video}
+                                    copy={copy}
+                                    lang={lang}
+                                    compactShort
+                                    isSaved={watchLaterIds.includes(video.id)}
+                                    onSelect={openVideo}
+                                    onToggleWatchLater={(id) =>
+                                      setWatchLaterIds(toggleWatchLaterId(id))
+                                    }
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </section>
+                        )}
+
+                        {/* Shelf 3: Live & Past Streams */}
+                        {liveShelf.length > 0 && (
+                          <section className="space-y-4 pt-6 border-t border-white/55 dark:border-white/10">
+                            <div className="flex items-center justify-between px-1">
+                              <div className="flex items-center gap-2">
+                                <Radio className="w-5 h-5 text-[#FF0033]" />
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                  {copy.live}
+                                </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                  · {stats.lives}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigateRoute('live')}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/55 dark:bg-white/[0.07] hover:bg-white/90 dark:hover:bg-white/[0.14] backdrop-blur-xl border border-white/75 dark:border-white/14 text-[#1e1535] dark:text-purple-50 transition-colors cursor-pointer"
+                              >
+                                <span>ดูทั้งหมด</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                              {liveShelf.map((video) => (
+                                <DiceTubeVideoCard
+                                  key={video.id}
+                                  video={video}
+                                  copy={copy}
+                                  lang={lang}
+                                  channelAvatar={channel.avatar}
+                                  isSaved={watchLaterIds.includes(video.id)}
+                                  onSelect={openVideo}
+                                  onToggleWatchLater={(id) =>
+                                    setWatchLaterIds(toggleWatchLaterId(id))
+                                  }
+                                />
+                              ))}
+                            </div>
+                          </section>
+                        )}
+
+                        {/* Shelf 4: Full chronological archive from Day 1 to Present */}
+                        {archiveShelfPool.length > 0 && (
+                          <section className="space-y-4 pt-6 border-t border-white/55 dark:border-white/10">
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                  คลังวิดีโอทั้งหมดตั้งแต่อดีตจนถึงปัจจุบัน
+                                </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                  · {archiveShelfPool.length.toLocaleString()}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                              {regularVisible.map((video) => (
+                                <DiceTubeVideoCard
+                                  key={`arch-${video.id}`}
+                                  video={video}
+                                  copy={copy}
+                                  lang={lang}
+                                  channelAvatar={channel.avatar}
+                                  isSaved={watchLaterIds.includes(video.id)}
+                                  onSelect={openVideo}
+                                  onToggleWatchLater={(id) =>
+                                    setWatchLaterIds(toggleWatchLaterId(id))
+                                  }
+                                />
+                              ))}
+                            </div>
+                          </section>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {regularVisible.length > 0 && (
+                          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            {regularVisible.map((video) => (
+                              <DiceTubeVideoCard
+                                key={video.id}
+                                video={video}
+                                copy={copy}
+                                lang={lang}
+                                channelAvatar={channel.avatar}
+                                isSaved={watchLaterIds.includes(video.id)}
+                                onSelect={openVideo}
+                                onToggleWatchLater={(id) =>
+                                  setWatchLaterIds(toggleWatchLaterId(id))
+                                }
+                              />
+                            ))}
+                          </section>
+                        )}
+
+                        {shortsVisible.length > 0 && (
+                          <section className="space-y-3">
+                            {route !== 'shorts' && (
+                              <div className="flex items-center gap-2 px-1">
+                                <Flame className="w-4.5 h-4.5 text-[#FF0033]" />
+                                <h2 className="text-base font-bold text-[#1a1230] dark:text-white">
+                                  Shorts
+                                </h2>
+                              </div>
+                            )}
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+                              {shortsVisible.map((video) => (
+                                <DiceTubeVideoCard
+                                  key={video.id}
+                                  video={video}
+                                  copy={copy}
+                                  lang={lang}
+                                  compactShort
+                                  isSaved={watchLaterIds.includes(video.id)}
+                                  onSelect={openVideo}
+                                  onToggleWatchLater={(id) =>
+                                    setWatchLaterIds(toggleWatchLaterId(id))
+                                  }
+                                />
+                              ))}
+                            </div>
+                          </section>
+                        )}
+                      </>
+                    )}
+
+                    {visibleCount < totalLoadTarget && (
+                      <div ref={loadMoreRef} className="h-12 flex items-center justify-center">
+                        <Loader2 className="w-5 h-5 animate-spin text-purple-600 dark:text-purple-300" />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </main>
+        </div>
+
+        {/* YouTube-style Mobile Liquid Glass Bottom Navigation Bar */}
+        {!watchVideoId && (
+          <nav
+            aria-label="Mobile quick sections"
+            className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex items-center justify-around rounded-full px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] bg-white/62 dark:bg-[#161126]/66 backdrop-blur-2xl backdrop-saturate-[190%] border border-white/80 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_14px_34px_-12px_rgba(76,29,149,0.32)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_14px_34px_-12px_rgba(0,0,0,0.68)]"
+          >
+            {([
+              { key: 'home', label: copy.home, icon: Home },
+              { key: 'videos', label: copy.videos, icon: Film },
+              { key: 'shorts', label: copy.shorts, icon: Flame },
+              { key: 'live', label: copy.live, icon: Radio },
+            ] as const).map(({ key, label, icon: Icon }) => {
+              const active = route === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => navigateRoute(key)}
+                  className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-full text-[10px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1a1230] dark:bg-white text-white dark:text-[#1a1230]'
+                      : 'text-[#3c2d61] dark:text-purple-100/80'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
+      </div>
+
+      <InstallAppModal
+        open={installModalOpen}
+        copy={copy}
+        onClose={() => setInstallModalOpen(false)}
+      />
+
+      <NewVideosToast
+        count={newVideosAlert.count}
+        latestVideo={newVideosAlert.latest}
+        copy={copy}
+        onWatchNow={() => {
+          const targetId = newVideosAlert.latest?.id;
+          setNewVideosAlert({ count: 0 });
+          if (targetId) openVideo(targetId);
+          else navigateRoute('home');
+        }}
+        onDismiss={() => setNewVideosAlert({ count: 0 })}
+      />
+
+      <OfflineIndicator isOnline={isOnline} label={copy.offlineBanner} />
+    </div>
+  );
+}

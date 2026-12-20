@@ -252,12 +252,24 @@ function isAdminRouteActive(): boolean {
 
 const LEGACY_DEFAULT_GALLERY_IDS = new Set(['gal-1', 'gal-2', 'gal-3', 'gal-4', 'gal-5', 'gal-6']);
 
+function normalizeDicetubeUrl(url: string | undefined): string {
+  const raw = typeof url === 'string' ? url.trim() : '';
+  if (!raw) return '';
+  if (/^https?:\/\/dicetube\.prizefordice\.com\/?$/i.test(raw)) return '/dicetube';
+  if (/^https?:\/\/dicetube\.prizefordice\.com(\/.*)$/i.test(raw)) {
+    const suffix = raw.replace(/^https?:\/\/dicetube\.prizefordice\.com/i, '');
+    return suffix.startsWith('/dicetube') ? suffix : `/dicetube${suffix}`;
+  }
+  return raw;
+}
+
 function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
   if (!Array.isArray(rawMenus)) return [];
   return [...rawMenus]
     .filter((m): m is NavMenuItem => Boolean(m && typeof m === 'object' && m.id))
     .map((m, idx) => ({
       ...m,
+      href: normalizeDicetubeUrl(m.href) || m.href,
       order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
       isVisible: m.isVisible !== false,
     }))
@@ -1279,7 +1291,11 @@ export const cmsStore = {
   resetTodayUpdates: () => removeKey(KEYS.todayUpdates, defaultTodayUpdates),
 
   // 3. DICE ROLL 3D Gimmick Picks
-  getDicePicks: () => readArray<DiceRollPick>(KEYS.dicePicks, defaultDicePicks),
+  getDicePicks: () =>
+    readArray<DiceRollPick>(KEYS.dicePicks, defaultDicePicks).map((pick) => {
+      const normalizedTarget = normalizeDicetubeUrl(pick.targetPath);
+      return normalizedTarget !== pick.targetPath ? { ...pick, targetPath: normalizedTarget } : pick;
+    }),
   saveDicePicks: (items: DiceRollPick[]) => writeValue('dicePicks', items),
   resetDicePicks: () => removeKey(KEYS.dicePicks, defaultDicePicks),
 
@@ -1670,7 +1686,21 @@ export const cmsStore = {
   getMegaMenuColumns: (): MegaMenuColumn[] => {
     const saved = readArray<MegaMenuColumn>(KEYS.megaColumns, megaMenuColumns);
     return Array.isArray(saved)
-      ? saved.filter((col): col is MegaMenuColumn => Boolean(col && typeof col === 'object' && col.id))
+      ? saved
+          .filter((col): col is MegaMenuColumn => Boolean(col && typeof col === 'object' && col.id))
+          .map((col) => ({
+            ...col,
+            href: normalizeDicetubeUrl(col.href) || col.href,
+            links: Array.isArray(col.links)
+              ? col.links.map((lnk) => {
+                  const normalizedHref =
+                    lnk.id === 'mm-w-dicetube' || /^https?:\/\/dicetube\.prizefordice\.com/i.test(String(lnk.href || ''))
+                      ? normalizeDicetubeUrl(lnk.href) || '/dicetube'
+                      : lnk.href;
+                  return normalizedHref !== lnk.href ? { ...lnk, href: normalizedHref } : lnk;
+                })
+              : [],
+          }))
       : megaMenuColumns;
   },
   saveMegaMenuColumns: (cols: MegaMenuColumn[]) => writeValue('megaColumns', cols),
@@ -1688,14 +1718,18 @@ export const cmsStore = {
   resetFanbases: () => removeKey(KEYS.fanbases, defaultFanbases),
 
   getSpotlights: () =>
-    readArray<MegaMenuSpotlight>(KEYS.spotlights, megaMenuSpotlights).map((sp) =>
-      sp.targetSection === '/blog' ||
-      sp.targetSection === '/news' ||
-      sp.targetSection?.startsWith('/blog?') ||
-      sp.targetSection?.startsWith('/news/')
-        ? { ...sp, targetSection: 'https://blog.prizefordice.com' }
-        : sp
-    ),
+    readArray<MegaMenuSpotlight>(KEYS.spotlights, megaMenuSpotlights).map((sp) => {
+      if (
+        sp.targetSection === '/blog' ||
+        sp.targetSection === '/news' ||
+        sp.targetSection?.startsWith('/blog?') ||
+        sp.targetSection?.startsWith('/news/')
+      ) {
+        return { ...sp, targetSection: 'https://blog.prizefordice.com' };
+      }
+      const normalizedTarget = normalizeDicetubeUrl(sp.targetSection);
+      return normalizedTarget !== sp.targetSection ? { ...sp, targetSection: normalizedTarget } : sp;
+    }),
   saveSpotlights: (items: MegaMenuSpotlight[]) => writeValue('spotlights', items),
   resetSpotlights: () => removeKey(KEYS.spotlights, megaMenuSpotlights),
 

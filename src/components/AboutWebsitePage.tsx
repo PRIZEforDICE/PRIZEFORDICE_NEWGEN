@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { SiteSettings } from '../types/cms';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 
@@ -193,9 +193,9 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
           <header className="relative bg-[#141724] text-white px-5 sm:px-10 py-8 sm:py-11 border-b border-[#252A3F]">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
               <div className="flex items-center gap-3">
-                <div className="relative h-8 w-[112px] overflow-hidden flex items-center justify-start shrink-0">
+                <div className="relative h-7 sm:h-8 flex items-center justify-start shrink-0">
                   <img
-                    src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+                    src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 640)}
                     alt={settings.websiteName}
                     decoding="async"
                     onError={(e) => {
@@ -206,7 +206,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                         el.src = direct;
                       }
                     }}
-                    className="h-full w-auto max-w-full object-contain invert"
+                    className="h-full w-auto max-w-[120px] object-contain invert"
                   />
                 </div>
                 <span className="text-white/25">|</span>

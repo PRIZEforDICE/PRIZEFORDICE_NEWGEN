@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { LOCKED_COPYRIGHT, MegaMenuColumn, SiteSettings } from '../types/cms';
-import { resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PWAInstallButton } from './PWAInstallControls';
 
@@ -68,11 +68,11 @@ export function Footer({
   const adminTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
 
   const sizing = settings.mediaSizing;
-  const footerBaseH = Math.max(28, Math.min(88, sizing?.footerLogoHeight ?? 44));
-  const websiteLogoScale = Math.max(0.6, Math.min(2, (sizing?.websiteLogoScale ?? 100) / 100));
-  const artistLogoScale = Math.max(0.6, Math.min(2, (sizing?.artistLogoScale ?? 100) / 100));
-  const websiteLogoH = Math.round(footerBaseH * websiteLogoScale);
-  const artistLogoH = Math.round(Math.max(24, footerBaseH * 0.86) * artistLogoScale);
+  const footerBaseH = Math.max(26, Math.min(52, (sizing?.footerLogoHeight ?? 44) * 0.78));
+  const websiteLogoScale = Math.max(0.6, Math.min(1.5, (sizing?.websiteLogoScale ?? 100) / 100));
+  const artistLogoScale = Math.max(0.6, Math.min(1.5, (sizing?.artistLogoScale ?? 100) / 100));
+  const websiteLogoH = Math.round(Math.max(24, Math.min(48, footerBaseH * websiteLogoScale)));
+  const artistLogoH = Math.round(Math.max(24, Math.min(48, footerBaseH * artistLogoScale)));
 
   const handleSecretCopyrightTap = () => {
     const now = Date.now();
@@ -151,29 +151,53 @@ export function Footer({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Responsive Brand & Artist Logos + Black Dice Strip */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex flex-wrap items-center gap-4">
               <img
-                src={resolveOptimizedImageUrl(
+                src={resolveTrimmedLogoUrl(
                   settings.websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
                   800
                 )}
                 alt={settings.websiteName}
                 loading="lazy"
                 decoding="async"
-                style={{ height: `${websiteLogoH}px`, maxWidth: '220px' }}
-                className="w-auto object-contain dark:invert transition-[height] duration-300"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  const direct = resolveAppAssetUrl(
+                    settings.websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png'
+                  );
+                  if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                    el.dataset.fb = '1';
+                    el.src = direct;
+                  }
+                }}
+                style={{ height: `${websiteLogoH}px` }}
+                className="w-auto max-w-[160px] object-contain dark:invert transition-[height] duration-300"
               />
-              <span className="text-[#E6E3EF] dark:text-[#282438] text-base font-light">|</span>
+              <span
+                aria-hidden="true"
+                className="h-7 w-px bg-[#E0DCEB] dark:bg-[#2F2A42] shrink-0"
+              />
               <img
-                src={resolveOptimizedImageUrl(
+                src={resolveTrimmedLogoUrl(
                   settings.artistLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
                   800
                 )}
                 alt={settings.artistGroupName}
                 loading="lazy"
                 decoding="async"
-                style={{ height: `${artistLogoH}px`, maxWidth: '170px' }}
-                className="w-auto object-contain dark:invert transition-[height] duration-300"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  const direct = resolveAppAssetUrl(
+                    settings.artistLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png'
+                  );
+                  if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                    el.dataset.fb = '1';
+                    el.src = direct;
+                  }
+                }}
+                style={{ height: `${artistLogoH}px` }}
+                className="w-auto max-w-[156px] object-contain dark:invert transition-[height] duration-300"
               />
             </div>
             <DicePrismStrip

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
+import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 
 interface RoadmapPageProps {
@@ -36,7 +36,7 @@ export function RoadmapPage(props: RoadmapPageProps) {
           className="overflow-hidden rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/72 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 shadow-[0_24px_60px_-20px_rgba(109,74,255,0.24),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           <img
-            src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
+            src={resolveTrimmedLogoUrl('/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png', 800)}
             alt="PRIZE FOR DICE — DICE Roadmap"
             loading="eager"
             fetchPriority="high"
@@ -49,7 +49,7 @@ export function RoadmapPage(props: RoadmapPageProps) {
                 el.src = direct;
               }
             }}
-            className="w-full max-w-md mx-auto h-auto block object-contain px-6 py-12 dark:invert"
+            className="w-full max-w-xs sm:max-w-sm mx-auto h-auto block object-contain px-8 py-12 sm:py-16 dark:invert"
           />
         </motion.div>
 
