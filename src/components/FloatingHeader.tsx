@@ -718,20 +718,14 @@ export function FloatingHeader({
                 }}
                 aria-expanded={isProfileMenuOpen}
                 aria-label={
-                  memberUser
-                    ? isEn
-                      ? `PRIZE account ${memberUser.displayName}`
-                      : `บัญชี พี่ไพรซ์ ${memberUser.displayName}`
-                    : isEn
-                      ? 'Account, Theme & Help menu'
-                      : 'เมนูบัญชี ธีม และช่วยเหลือ'
+                  isEn
+                    ? 'Theme, Help & Admin menu'
+                    : 'เมนูธีม ช่วยเหลือ และแอดมิน'
                 }
                 title={
-                  memberUser
-                    ? memberUser.displayName
-                    : isEn
-                      ? 'Menu: Sign In · Theme · Help'
-                      : 'เข้าสู่ระบบ · ธีม · ช่วยเหลือ'
+                  isEn
+                    ? 'Theme · Help'
+                    : 'ธีม · ช่วยเหลือ'
                 }
                 className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl transition-colors shrink-0 cursor-pointer overflow-hidden p-0 ${
                   isProfileMenuOpen
@@ -769,48 +763,11 @@ export function FloatingHeader({
                     transition={{ duration: 0.14 }}
                     className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white/84 dark:bg-[#171424]/88 backdrop-blur-2xl backdrop-saturate-150 border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_22px_50px_-14px_rgba(24,18,52,0.25)] p-2 z-50 space-y-1"
                   >
-                    {memberUser ? (
-                      <>
-                        <div className="px-3 py-2 border-b border-[#EFEBF7] dark:border-[#282438] mb-1">
-                          <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-1 min-w-0">
-                            <span className="truncate">{memberUser.displayName}</span>
-                            <PrizeVerifiedBadge size="xs" />
-                          </p>
-                          <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate mt-0.5">
-                            {memberUser.email}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsProfileMenuOpen(false);
-                            handleLinkClick('/dashboard');
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#EFEAFF]/80 dark:hover:bg-[#2A214B]/75 hover:text-[#4930A8] dark:hover:text-[#D5C9FF] transition-colors cursor-pointer"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
-                          <span>{isEn ? 'My Dashboard' : 'แดชบอร์ดของฉัน'}</span>
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsProfileMenuOpen(false);
-                          try {
-                            window.sessionStorage.setItem('pfd_login_return', currentPath || '/');
-                          } catch {
-                            // Ignore storage errors
-                          }
-                          handleLinkClick('/login');
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-xs font-semibold bg-[#6D4AFF] hover:bg-[#5B3DF5] text-white shadow-xs transition-colors cursor-pointer"
-                      >
-                        <LogIn className="w-4 h-4" />
-                        <span>{isEn ? 'Sign In' : 'เข้าสู่ระบบ'}</span>
-                      </button>
-                    )}
+                    <div className="px-3 py-2.5 rounded-xl bg-[#F6F3FF] dark:bg-[#211A3A] border border-[#E5DDFB] dark:border-[#342959] text-[11px] leading-relaxed text-[#4F4868] dark:text-[#CFC7EB]">
+                      {isEn
+                        ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
+                        : 'เพื่อให้ใช้งานได้สะดวกยิ่งขึ้น ทางเราจะปิดใช้งานระบบเข้าสู่ระบบเพื่อให้ทุกคนสามารถเข้าใช้งานได้ทุกส่วนของเว็บไซต์'}
+                    </div>
 
                     {/* Theme Toggle Item inside Profile Dropdown */}
                     <button
@@ -1509,39 +1466,11 @@ export function FloatingHeader({
 
               {/* Section 3: Account & Preferences Card */}
               <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] space-y-2.5">
-                {memberUser ? (
-                  <button
-                    type="button"
-                    onClick={() => handleLinkClick('/dashboard')}
-                    className="w-full min-h-[44px] px-3 rounded-2xl bg-[#EFEAFF] dark:bg-[#241C42] text-[#4930A8] dark:text-[#DFD5FF] border border-[#DFD6FF] dark:border-[#392E63] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <UserCheck className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{isEn ? 'My Dashboard' : 'แดชบอร์ดของฉัน'}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      try {
-                        window.sessionStorage.setItem('pfd_login_return', currentPath || '/');
-                      } catch {
-                        // Ignore storage errors
-                      }
-                      handleLinkClick('/login');
-                    }}
-                    className="w-full min-h-[44px] px-4 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3DF5] text-white text-xs font-semibold flex items-center justify-between cursor-pointer shadow-xs"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <LogIn className="w-4 h-4 shrink-0" />
-                      <span>
-                        {isEn
-                          ? 'PRIZE Sign In / Sign Up'
-                          : 'เข้าสู่ระบบ / สมัครสมาชิก พี่ไพรซ์'}
-                      </span>
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" />
-                  </button>
-                )}
+                <div className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F6F3FF] dark:bg-[#211A3A] border border-[#E5DDFB] dark:border-[#342959] text-[11px] leading-relaxed text-[#4F4868] dark:text-[#CFC7EB]">
+                  {isEn
+                    ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
+                    : 'เพื่อให้ใช้งานได้สะดวกยิ่งขึ้น ทางเราจะปิดใช้งานระบบเข้าสู่ระบบเพื่อให้ทุกคนสามารถเข้าใช้งานได้ทุกส่วนของเว็บไซต์'}
+                </div>
 
                 <button
                   type="button"

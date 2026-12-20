@@ -454,6 +454,11 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
   const localMeta = readLocalMeta();
 
   for (const logicalKey of keysToPush) {
+    if (logicalKey in latestWrittenValues && latestWrittenValues[logicalKey] !== undefined) {
+      payload[logicalKey] = latestWrittenValues[logicalKey];
+      meta[logicalKey] = localMeta[logicalKey] || Date.now();
+      continue;
+    }
     const storageKey = KEYS[logicalKey];
     try {
       const raw = window.localStorage.getItem(storageKey);
@@ -526,8 +531,11 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
     errorMessage = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองบันทึกใหม่อีกครั้ง';
   }
 
-  if (pbSynced || backendSynced) {
+  if (backendSynced || (pbSynced && errorStatus === 404)) {
     lastSyncError = null;
+    for (const k of keysToPush) {
+      delete latestWrittenValues[k];
+    }
     removePendingSyncKeys(keysToPush);
     getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
     window.dispatchEvent(new Event('pfd-cms-sync-ok'));
@@ -607,15 +615,23 @@ function readObject<T>(key: string, fallback: T): T {
   return fallback;
 }
 
+const latestWrittenValues: Partial<Record<LogicalCmsKey, unknown>> = {};
+
 function writeValue<T>(logicalKey: LogicalCmsKey, value: T): T {
   const storageKey = KEYS[logicalKey];
   if (logicalKey === 'cmsTranslations') {
     invalidateTranslationsCache();
   }
+  latestWrittenValues[logicalKey] = value;
+  const nowTs = Date.now();
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors; latestWrittenValues keeps payload intact for server sync
+  }
+  try {
     const meta = readLocalMeta();
-    meta[logicalKey] = Date.now();
+    meta[logicalKey] = nowTs;
     writeLocalMeta(meta);
   } catch {
     // Ignore storage quota errors

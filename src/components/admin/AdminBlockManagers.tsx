@@ -206,9 +206,11 @@ export function AdminHomepageSectionsManager() {
     try {
       const normalized = sections.map((s, idx) => ({ ...s, order: idx + 1 }));
       const saved = cmsStore.saveHomepageSections(normalized);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -590,9 +592,11 @@ export function AdminTodayUpdateManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveTodayUpdates(list);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -965,9 +969,11 @@ export function AdminDiceStageManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveDicePicks(list);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -2820,10 +2826,12 @@ export function AdminWorksManager() {
     try {
       const savedWorks = cmsStore.saveWorks(nextWorks);
       const savedBlocks = cmsStore.saveWorkCategoryBlocks(nextBlocks);
-      await cmsStore.flushServerSync();
-      markWorksSaved(savedWorks);
-      markBlocksSaved(savedBlocks);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markWorksSaved(savedWorks);
+        markBlocksSaved(savedBlocks);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -3479,9 +3487,11 @@ export function AdminGalleryManager() {
     setIsSaving(true);
     try {
       cmsStore.saveGalleryItems(list);
-      await cmsStore.flushServerSync();
-      markSaved(cmsStore.getGalleryItems());
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(cmsStore.getGalleryItems());
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -3744,10 +3754,12 @@ export function AdminArtistsManager() {
     try {
       const savedMembers = cmsStore.saveArtists(nextMembers);
       const savedBlocks = cmsStore.saveDiceCategoryBlocks(nextBlocks);
-      await cmsStore.flushServerSync();
-      markMembersSaved(savedMembers);
-      markBlocksSaved(savedBlocks);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markMembersSaved(savedMembers);
+        markBlocksSaved(savedBlocks);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -4232,9 +4244,11 @@ export function AdminDiceChartManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveCharts(list);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -4428,9 +4442,11 @@ export function AdminDiceLiveCountManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveLiveCounters(list);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -5292,9 +5308,11 @@ export function AdminSpotlightsManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveSpotlights(list);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -5623,9 +5641,11 @@ export function AdminSiteSettingsManager() {
         copyright: LOCKED_COPYRIGHT,
       });
       const savedTranslations = cmsStore.saveCmsTranslations(translations);
-      await cmsStore.flushServerSync();
-      markSaved({ settings: savedSettings, translations: savedTranslations });
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved({ settings: savedSettings, translations: savedTranslations });
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -6456,9 +6476,11 @@ export function AdminPageBlocksManager({
     try {
       const savedSettings = cmsStore.saveSiteSettings(settings);
       const savedTranslations = cmsStore.saveCmsTranslations(translations);
-      await cmsStore.flushServerSync();
-      markSaved({ settings: savedSettings, translations: savedTranslations });
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved({ settings: savedSettings, translations: savedTranslations });
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }
@@ -7048,9 +7070,11 @@ export function AdminFaqsManager() {
     try {
       const normalized = nextItems.map((item, idx) => ({ ...item, order: idx + 1 }));
       const saved = cmsStore.saveFaqs(normalized);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }

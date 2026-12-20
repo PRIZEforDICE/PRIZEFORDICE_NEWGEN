@@ -54,12 +54,13 @@ export function AdminStatusCenterManager() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await Promise.all([
-        cmsStore.saveSystemNotices(draft.notices),
-        cmsStore.saveChangelogEntries(draft.changelogs),
-      ]);
-      markSaved(draft);
-      setLastSavedAt(Date.now());
+      cmsStore.saveSystemNotices(draft.notices);
+      cmsStore.saveChangelogEntries(draft.changelogs);
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(draft);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }

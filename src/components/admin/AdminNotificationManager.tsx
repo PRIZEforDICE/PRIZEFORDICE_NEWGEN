@@ -129,9 +129,11 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
         })),
       };
       cmsStore.saveNotificationCenterConfig(cleaned);
-      await cmsStore.flushServerSync();
-      markSaved(cleaned);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(cleaned);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }

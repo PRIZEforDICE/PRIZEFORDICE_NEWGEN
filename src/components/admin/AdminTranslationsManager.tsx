@@ -433,9 +433,11 @@ export function AdminTranslationsManager() {
     setIsSaving(true);
     try {
       const saved = cmsStore.saveCmsTranslations(translations);
-      await cmsStore.flushServerSync();
-      markSaved(saved);
-      setLastSavedAt(Date.now());
+      const synced = await cmsStore.flushServerSync();
+      if (synced) {
+        markSaved(saved);
+        setLastSavedAt(Date.now());
+      }
     } finally {
       setIsSaving(false);
     }

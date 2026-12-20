@@ -306,10 +306,10 @@ export function AdminMediaUploader({
             onChange(pbUpload.record.url);
             setOptimizationNote(
               pbUpload.deduplicated
-                ? `พบรูปภาพซ้ำใน PocketBase (SHA-256) ใช้ไฟล์เดิมเพื่อประหยัดพื้นที่: ${formatByteSize(pbUpload.record.optimizedBytes)}`
+                ? `พบรูปภาพซ้ำใน PocketBase ใช้ไฟล์เดิม (${formatByteSize(pbUpload.record.optimizedBytes)}) — กรุณากดปุ่ม “กดเซฟยืนยันบันทึกลงเว็บไซต์” เพื่อบันทึกถาวร`
                 : optimized.qualityMode === 'original'
-                  ? `อัปโหลดไฟล์ต้นฉบับลง PocketBase สำเร็จ (ไม่ลดขนาด): ${formatByteSize(optimized.originalBytes)}`
-                  : `อัปโหลดลง PocketBase สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
+                  ? `อัปโหลดไฟล์ต้นฉบับลง PocketBase สำเร็จ (${formatByteSize(optimized.originalBytes)}) — กรุณากดปุ่ม “กดเซฟยืนยันบันทึกลงเว็บไซต์” เพื่อบันทึกถาวร`
+                  : `อัปโหลดลง PocketBase สำเร็จ (${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}) — กรุณากดปุ่ม “กดเซฟยืนยันบันทึกลงเว็บไซต์” เพื่อบันทึกถาวร`
             );
             if (showLibrary) void loadLibraryAssets();
             return;
@@ -356,8 +356,8 @@ export function AdminMediaUploader({
       onChange(payload.url);
       setOptimizationNote(
         optimized.qualityMode === 'original'
-          ? `อัปโหลดไฟล์ต้นฉบับสำเร็จ (ไม่ลดขนาด): ${formatByteSize(optimized.originalBytes)}`
-          : `บีบอัด WebP สำเร็จ: ${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}`
+          ? `อัปโหลดไฟล์ต้นฉบับสำเร็จ (${formatByteSize(optimized.originalBytes)}) — กรุณากดปุ่ม “กดเซฟยืนยันบันทึกลงเว็บไซต์” เพื่อบันทึกถาวร`
+          : `อัปโหลดและบีบอัด WebP สำเร็จ (${formatByteSize(optimized.originalBytes)} → ${formatByteSize(optimized.optimizedBytes)}) — กรุณากดปุ่ม “กดเซฟยืนยันบันทึกลงเว็บไซต์” เพื่อบันทึกถาวร`
       );
       if (showLibrary) void loadLibraryAssets();
     } catch (err) {

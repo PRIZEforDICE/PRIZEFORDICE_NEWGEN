@@ -1044,7 +1044,9 @@ export function GallerySection({
       }
       if (!memberUser) {
         setCommentError(
-          isEn ? 'Please sign in as a PRIZE member to comment.' : 'กรุณาเข้าสู่ระบบพี่ไพรซ์ก่อนแสดงความคิดเห็น'
+          isEn
+            ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
+            : 'เพื่อให้ใช้งานได้สะดวกยิ่งขึ้น ทางเราจะปิดใช้งานระบบเข้าสู่ระบบเพื่อให้ทุกคนสามารถเข้าใช้งานได้ทุกส่วนของเว็บไซต์'
         );
         return;
       }

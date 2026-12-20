@@ -1715,6 +1715,33 @@ async function relayCmsStateToPeer(state: unknown): Promise<void> {
   }
 }
 
+async function relayUploadedMediaToPeer(
+  safeKey: string,
+  buffer: Buffer,
+  mimeType: string
+): Promise<void> {
+  const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+  const secret = (process.env.CMS_SYNC_SECRET || '').trim();
+  if (!remoteBase || !secret || !safeKey || buffer.length === 0 || buffer.length > MEDIA_MAX_BYTES) return;
+  try {
+    const parsed = new URL(remoteBase);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+    await fetch(`${parsed.origin}/backend/cms/relay-media`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': mimeType || 'application/octet-stream',
+        'X-PFD-Sync-Secret': secret,
+        'X-PFD-Relay-Hop': '1',
+        'X-PFD-Media-Key': encodeURIComponent(safeKey),
+      },
+      body: new Uint8Array(buffer),
+      signal: AbortSignal.timeout(12000),
+    });
+  } catch {
+    // Best-effort peer media sync
+  }
+}
+
 async function writeJsonAtomic(
   filePath: string,
   data: unknown,
@@ -2558,6 +2585,9 @@ async function startServer() {
       uploadedBy: options?.uploadedBy || null,
       source: 'repo',
     });
+    if (options?.category === 'admin' || options?.category === 'fansub') {
+      void relayUploadedMediaToPeer(safeKey, buffer, mimeType);
+    }
     return {
       url: localUrl,
       objectKey: safeKey,
@@ -2638,6 +2668,47 @@ async function startServer() {
         }
       }
     }
+    const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+    const safeRemoteKey = normalizeSafeMediaObjectKey(rel);
+    if (remoteBase && safeRemoteKey) {
+      try {
+        const parsed = new URL(remoteBase);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          const remoteUrl = `${parsed.origin}/uploads/${safeRemoteKey
+            .split('/')
+            .map((seg) => encodeURIComponent(seg))
+            .join('/')}`;
+          const upstream = await fetch(remoteUrl, { signal: AbortSignal.timeout(8000) });
+          const ct = (upstream.headers.get('content-type') || '').toLowerCase();
+          if (upstream.ok && (ct.startsWith('image/') || ct.startsWith('video/'))) {
+            const arr = await upstream.arrayBuffer();
+            const buf = Buffer.from(arr);
+            if (buf.length > 0 && buf.length <= MEDIA_MAX_BYTES) {
+              const publicTarget = path.resolve(uploadsDir, safeRemoteKey);
+              const dataTarget = path.resolve(dataUploadsDir, safeRemoteKey);
+              if (
+                publicTarget.startsWith(uploadsDir + path.sep) &&
+                dataTarget.startsWith(dataUploadsDir + path.sep)
+              ) {
+                await fs.mkdir(path.dirname(publicTarget), { recursive: true });
+                await fs.mkdir(path.dirname(dataTarget), { recursive: true });
+                await Promise.all([
+                  fs.writeFile(publicTarget, buf).catch(() => {}),
+                  fs.writeFile(dataTarget, buf).catch(() => {}),
+                ]);
+              }
+              safeSetHeader(res, 'Content-Type', ct);
+              safeSetHeader(res, 'Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+              res.status(200).send(buf);
+              return;
+            }
+          }
+        }
+      } catch {
+        // Fall through to 404 when peer does not have this media file
+      }
+    }
+
     if (!res.headersSent && !res.writableEnded) {
       res.status(404).type('text/plain; charset=utf-8').send('Not Found');
     }
@@ -3142,6 +3213,76 @@ async function startServer() {
       res.status(500).json({ error: 'RELAY_FAILED' });
     }
   });
+
+  // Protected peer media relay endpoint (receives uploaded images from peer server)
+  app.post(
+    '/backend/cms/relay-media',
+    express.raw({
+      type: [
+        'image/png',
+        'image/jpeg',
+        'image/jpg',
+        'image/webp',
+        'image/gif',
+        'image/avif',
+        'image/svg+xml',
+        'application/octet-stream',
+      ],
+      limit: '10mb',
+    }),
+    async (req: Request, res: Response) => {
+      try {
+        const configuredSecret = (process.env.CMS_SYNC_SECRET || '').trim();
+        if (!configuredSecret) {
+          res.status(503).json({ error: 'RELAY_NOT_CONFIGURED' });
+          return;
+        }
+        const provided = String(req.headers['x-pfd-sync-secret'] || '').trim();
+        const expectedBuf = Buffer.from(configuredSecret, 'utf8');
+        const providedBuf = Buffer.from(provided, 'utf8');
+        const isSecretValid =
+          expectedBuf.length > 0 &&
+          providedBuf.length === expectedBuf.length &&
+          crypto.timingSafeEqual(expectedBuf, providedBuf);
+        if (!isSecretValid) {
+          res.status(403).json({ error: 'FORBIDDEN_RELAY' });
+          return;
+        }
+
+        const rawKey = typeof req.headers['x-pfd-media-key'] === 'string'
+          ? decodeURIComponent(req.headers['x-pfd-media-key'])
+          : '';
+        const safeKey = normalizeSafeMediaObjectKey(rawKey);
+        if (!safeKey || !Buffer.isBuffer(req.body) || req.body.length === 0 || req.body.length > MEDIA_MAX_BYTES) {
+          res.status(400).json({ error: 'INVALID_RELAY_MEDIA' });
+          return;
+        }
+
+        const rawMime = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+        const ext = ALLOWED_UPLOAD_MIME_EXT[rawMime];
+        if (!ext) {
+          res.status(400).json({ error: 'UNSUPPORTED_MEDIA_TYPE' });
+          return;
+        }
+
+        const publicTarget = path.resolve(uploadsDir, safeKey);
+        const dataTarget = path.resolve(dataUploadsDir, safeKey);
+        if (!publicTarget.startsWith(uploadsDir + path.sep) || !dataTarget.startsWith(dataUploadsDir + path.sep)) {
+          res.status(400).json({ error: 'INVALID_MEDIA_PATH' });
+          return;
+        }
+        await fs.mkdir(path.dirname(publicTarget), { recursive: true });
+        await fs.mkdir(path.dirname(dataTarget), { recursive: true });
+        await Promise.all([
+          fs.writeFile(publicTarget, req.body),
+          fs.writeFile(dataTarget, req.body),
+        ]);
+        res.json({ ok: true, objectKey: safeKey, url: `/uploads/${safeKey}` });
+      } catch {
+        res.status(500).json({ error: 'MEDIA_RELAY_FAILED' });
+      }
+    }
+  );
 
   // Public CMS read endpoint with pre-serialized Brotli/Gzip RAM cache, ETag, lite mode & stampede protection
   const buildCmsPayload = async (options: {
