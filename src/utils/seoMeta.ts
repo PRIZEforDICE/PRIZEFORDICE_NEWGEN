@@ -20,7 +20,7 @@ export interface PrimarySitelinkItem {
 }
 
 export const HOME_DEFAULT_TITLE =
-  'PRIZE FOR DICE | BLOG ตารางงาน และผลงานวง DICE (SONRAY MUSIC)';
+  'PRIZE FOR DICE | HOME';
 
 export const HOME_DEFAULT_DESCRIPTION =
   'เว็บไซต์แฟนคลับ PRIZE FOR DICE รวบรวมบทความ BLOG ตารางงาน DICE (#DICESCHEDULE) ประวัติสมาชิกทั้ง 10 คน ผลงานเพลง และข้อมูลวงไดซ์ (SONRAY MUSIC)';
@@ -107,7 +107,7 @@ export function buildScheduleItemSeoMeta(item: DynamicScheduleMetaInput): RouteS
   const datePart = item.date ? ` (${item.date})` : '';
   const baseTitle = item.seoTitle?.trim()
     ? item.seoTitle.trim()
-    : `${truncateSeoText(item.title, 52)}${datePart} | ตารางงาน DICE`;
+    : `${truncateSeoText(item.title, 52)}${datePart} | SCHEDULE | PRIZE FOR DICE`;
   const locationPart = item.location && item.location !== '-' ? ` สถานที่: ${item.location}` : '';
   const timePart = item.timeDisplay ? ` เวลา ${item.timeDisplay}` : '';
   const artistPart = item.relatedArtist ? ` ศิลปิน: ${item.relatedArtist}` : '';
@@ -154,7 +154,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
   ) {
     const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
     return {
-      title: isAdmin ? 'Admin Console — PRIZE FOR DICE' : 'Member Account — PRIZE FOR DICE',
+      title: isAdmin ? 'Admin | PRIZE FOR DICE' : 'Member Account | PRIZE FOR DICE',
       description: 'พื้นที่จัดการบัญชีและระบบหลังบ้านสำหรับสมาชิกและผู้ดูแล PRIZE FOR DICE',
       h1: isAdmin ? 'ระบบจัดการเว็บไซต์ PRIZE FOR DICE' : 'บัญชีสมาชิก PRIZE FOR DICE',
       lead: 'พื้นที่สำหรับเข้าสู่ระบบและจัดการข้อมูลบัญชีบน prizefordice.com',
@@ -178,7 +178,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/about':
       return {
-        title: 'เกี่ยวกับ PRIZE FOR DICE (Fan Website for DICE) — prizefordice.com',
+        title: 'ABOUT WEBSITE | PRIZE FOR DICE',
         description:
           'ทำความรู้จักเว็บไซต์ PRIZE FOR DICE เว็บไซต์แฟนคลับอิสระของวง DICE (ไดซ์) ค่าย SONRAY MUSIC ที่รวบรวมข่าว ตารางงาน ผลงาน และข้อมูลสมาชิกทั้ง 10 คน',
         h1: 'เกี่ยวกับเว็บไซต์แฟนคลับ PRIZE FOR DICE',
@@ -189,7 +189,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/contact':
       return {
-        title: 'ติดต่อทีมงาน PRIZE FOR DICE (Contact Fan Site Admins)',
+        title: 'CONTACT | PRIZE FOR DICE',
         description:
           'ช่องทางติดต่อผู้ดูแลเว็บไซต์แฟนคลับ PRIZE FOR DICE สำหรับแจ้งแก้ไขข้อมูลข่าว ตารางงาน แจ้งปัญหาการใช้งาน หรือส่งข้อเสนอแนะ',
         h1: 'ติดต่อทีมงาน PRIZE FOR DICE (Contact)',
@@ -201,7 +201,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/terms':
     case '/terms-of-service':
       return {
-        title: 'ข้อกำหนดการใช้งาน (Terms of Service) — PRIZE FOR DICE',
+        title: 'TERMS | PRIZE FOR DICE',
         description:
           'ข้อกำหนดและเงื่อนไขการใช้งานเว็บไซต์แฟนคลับ PRIZE FOR DICE (prizefordice.com) และกติกาการแบ่งปันสื่อในคลังภาพวง DICE',
         h1: 'ข้อกำหนดการใช้งาน (Terms of Service)',
@@ -213,7 +213,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/privacy':
     case '/privacy-policy':
       return {
-        title: 'นโยบายความเป็นส่วนตัว (Privacy Policy) — PRIZE FOR DICE',
+        title: 'PRIVACY POLICY | PRIZE FOR DICE',
         description:
           'นโยบายความเป็นส่วนตัวและการคุ้มครองข้อมูลส่วนบุคคลสำหรับสมาชิกและผู้เข้าชมเว็บไซต์ PRIZE FOR DICE (prizefordice.com)',
         h1: 'นโยบายความเป็นส่วนตัว (Privacy Policy)',
@@ -224,7 +224,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/disclaimer':
       return {
-        title: 'ข้อจำกัดความรับผิดชอบ (Disclaimer) — PRIZE FOR DICE',
+        title: 'DISCLAIMER | PRIZE FOR DICE',
         description:
           'คำชี้แจงสถานะเว็บไซต์แฟนคลับอิสระ PRIZEFORDICE.COM สิทธิ์ในทรัพย์สินทางปัญญา ความถูกต้องของข้อมูล การไม่แสวงหากำไร และข้อจำกัดความรับผิดชอบ',
         h1: 'ข้อจำกัดความรับผิดชอบ (Disclaimer)',
@@ -236,7 +236,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/copyright':
     case '/copyright-policy':
       return {
-        title: 'นโยบายลิขสิทธิ์และทรัพย์สินทางปัญญา (Copyright Policy) — PRIZE FOR DICE',
+        title: 'COPYRIGHT | PRIZE FOR DICE',
         description:
           'นโยบายลิขสิทธิ์ของ PRIZEFORDICE.COM คำชี้แจงสถานะเว็บไซต์แฟนคลับอิสระไม่แสวงหากำไร การให้เครดิตเจ้าของสิทธิ์ และขั้นตอนแจ้งลบเนื้อหา',
         h1: 'นโยบายลิขสิทธิ์และทรัพย์สินทางปัญญา (Copyright Policy)',
@@ -247,7 +247,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/help':
       return {
-        title: 'ศูนย์ช่วยเหลือและคำถามที่พบบ่อย (Help & FAQ) — PRIZE FOR DICE',
+        title: 'HELP & FAQ | PRIZE FOR DICE',
         description:
           'คู่มือการใช้งานเว็บไซต์ PRIZE FOR DICE วิธีบันทึกตารางงาน DICE ลงปฏิทิน การติดตั้งแอป และคำถามที่พบบ่อยสำหรับแฟนคลับ',
         h1: 'ศูนย์ช่วยเหลือและคำถามที่พบบ่อย (Help & FAQ)',
@@ -258,7 +258,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/status':
       return {
-        title: 'สถานะเว็บไซต์และบริการหลัก (System Status) — PRIZE FOR DICE',
+        title: 'SYSTEM STATUS | PRIZE FOR DICE',
         description:
           'ตรวจสอบสถานะความพร้อมใช้งานของเว็บไซต์ PRIZE FOR DICE ระบบสมาชิก คลังภาพ Gallery และ A Little Galaxy for DICE แบบเรียลไทม์',
         h1: 'สถานะเว็บไซต์ PRIZE FOR DICE (System Status)',
@@ -269,7 +269,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/schedule':
       return {
-        title: 'ตารางงาน DICE (#DICESCHEDULE) อัปเดตอีเวนต์ล่าสุด — PRIZE FOR DICE',
+        title: 'SCHEDULE | PRIZE FOR DICE',
         description:
           'เช็กตารางงานวง DICE (#DICESCHEDULE) ครบทุกงานเปิด งานปิด รายการทีวี คอนเสิร์ต และไลฟ์สตรีม พร้อมเวลา สถานที่ และรายชื่อสมาชิกที่เข้าร่วม',
         h1: 'ตารางงานวง DICE (#DICESCHEDULE)',
@@ -280,7 +280,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/works':
       return {
-        title: 'ผลงานเพลงและอัลบั้มวง DICE (Discography) — PRIZE FOR DICE',
+        title: 'WORK | PRIZE FOR DICE',
         description:
           'รวมผลงานเพลงและอัลบั้มทั้งหมดของวง DICE ค่าย SONRAY MUSIC ทั้งอัลบั้ม POSSIBILITIES, DICE 1st Single Album 2 และยูนิต DICEBLUE / DICERED',
         h1: 'ผลงานเพลงและอัลบั้มของวง DICE (Works & Discography)',
@@ -291,7 +291,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/works/music':
       return {
-        title: 'รวมเพลงทั้งหมดของ DICE (All Songs & Singles) — PRIZE FOR DICE',
+        title: 'ALL SONG | PRIZE FOR DICE',
         description:
           'ฟังและดูรายชื่อซิงเกิลทั้งหมดของวง DICE ตั้งแต่ Mona Lisa ถึงเพลงล่าสุดและยูนิต DICEBLUE / DICERED พร้อมลิงก์สตรีมมิงทางการ',
         h1: 'เพลงและซิงเกิลทั้งหมดของ DICE (All Songs)',
@@ -303,7 +303,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/works/albums':
       return {
-        title: 'อัลบั้มและยูนิตวง DICE (Albums & Units) — PRIZE FOR DICE',
+        title: 'ALBUMS | PRIZE FOR DICE',
         description:
           'รายละเอียดอัลบั้ม POSSIBILITIES, DICE 1st Single Album 2 และยูนิตพิเศษ DICEBLUE / DICERED ของวง DICE พร้อมรายชื่อแทร็กครบทุกเพลง',
         h1: 'อัลบั้มและยูนิตของวง DICE (Albums & Units)',
@@ -315,7 +315,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/dice':
       return {
-        title: 'วง DICE (ไดซ์) ค่าย SONRAY MUSIC ข้อมูลและภาพรวมวง — PRIZE FOR DICE',
+        title: 'DICE | PRIZE FOR DICE',
         description:
           'ทำความรู้จักวง DICE (ไดซ์) บอยกรุ๊ป T-Pop 10 สมาชิกภายใต้สังกัด SONRAY MUSIC (TADA Entertainment) เดบิวต์ 19 มีนาคม 2567 พร้อมสมาชิก ผลงาน และข้อมูลวง',
         h1: 'ทำความรู้จักวง DICE (ไดซ์) — SONRAY MUSIC',
@@ -326,7 +326,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/dice/members':
       return {
-        title: 'สมาชิกวง DICE ทั้ง 10 คน ประวัติและช่องทางติดตาม — PRIZE FOR DICE',
+        title: 'MEMBERS | PRIZE FOR DICE',
         description:
           'ประวัติสมาชิกวง DICE ทั้ง 10 คน: MIN (มิน), ALEX (อเล็กซ์), JAY (เจย์), APO (อาโป), JISANG (จีซัง), OBO (โอโบ), CHEESE (ชีส), MADDOC (แมดดอค), OTTO (อ๊อตโต้), FRAME (เฟรม)',
         h1: 'สมาชิกวง DICE ทั้ง 10 คน (DICE Members)',
@@ -339,7 +339,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/dice/about':
     case '/dice/meaning':
       return {
-        title: 'ความหมายชื่อวง DICE, แฟนคลับ PRIZE และยูนิตย่อย — PRIZE FOR DICE',
+        title: 'ABOUT DICE | PRIZE FOR DICE',
         description:
           'ความหมายของชื่อวง DICE (Every Roll Moves Forward), ที่มาของชื่อแฟนคลับ PRIZE และแนวคิดยูนิต DICEBLUE กับ DICERED',
         h1: 'ความหมายชื่อวง DICE, ยูนิต และแฟนคลับ PRIZE',
@@ -353,7 +353,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/dice/history':
     case '/information':
       return {
-        title: 'ประวัติและเส้นทางเดบิวต์วง DICE (789 SURVIVAL สู่ SONRAY MUSIC) — PRIZE FOR DICE',
+        title: 'INFORMATION | PRIZE FOR DICE',
         description:
           'ประวัติวง DICE ตั้งแต่จุดเริ่มต้นในรายการ 789 SURVIVAL การฟอร์มวง 10 สมาชิก และวันเดบิวต์ 19 มีนาคม 2567 ด้วยซิงเกิล Mona Lisa',
         h1: 'เส้นทางและประวัติของวง DICE (SONRAY MUSIC)',
@@ -367,7 +367,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/dice/gallery':
     case '/gallery/upload':
       return {
-        title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) — PRIZE FOR DICE',
+        title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) | PRIZE FOR DICE',
         description:
           'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - | Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
         h1: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว',
@@ -379,7 +379,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/prize-guide':
       return {
-        title: "P'PRIZE Guide | คู่มือเริ่มต้นติดตามวง DICE สำหรับแฟนคลับใหม่",
+        title: "P'PRIZE GUIDE | PRIZE FOR DICE",
         description:
           'คู่มือพี่ไพรซ์สำหรับผู้ที่เพิ่งเริ่มรู้จักวง DICE รวมขั้นตอนติดตามประวัติสมาชิก ผลงานเพลง ตารางงาน #DICESCHEDULE และลิงก์ Official ครบทุกช่องทาง',
         h1: "คู่มือพี่ไพรซ์ (P'PRIZE Guide) สำหรับติดตามวง DICE",
@@ -391,7 +391,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/fanbase':
     case '/fanbases':
       return {
-        title: 'ข้อมูลแฟนเบสวง DICE (PRIZE Fanbases) — PRIZE FOR DICE',
+        title: 'FANBASE | PRIZE FOR DICE',
         description:
           'ศูนย์รวบรวมข้อมูลบ้านแฟนเบสสมาชิกวง DICE ทั้ง 10 คน ทีมซัพพอร์ตในไทย และบ้านแฟนเบสต่างประเทศของชาว PRIZE',
         h1: 'ข้อมูลบ้านแฟนเบสวง DICE (PRIZE Fanbases)',
@@ -402,7 +402,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/roadmap':
       return {
-        title: 'แผนพัฒนาเว็บไซต์ (Roadmap) — PRIZE FOR DICE',
+        title: 'ROADMAP | PRIZE FOR DICE',
         description:
           'ติดตามแผนพัฒนาฟีเจอร์ใหม่และการปรับปรุงประสบการณ์ใช้งานเว็บไซต์แฟนคลับ PRIZE FOR DICE',
         h1: 'แผนพัฒนาเว็บไซต์ PRIZE FOR DICE (Roadmap)',
@@ -413,7 +413,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/search':
       return {
-        title: 'ค้นหาข้อมูลวง DICE — PRIZE FOR DICE',
+        title: 'SEARCH | PRIZE FOR DICE',
         description:
           'ค้นหาข่าว DICE ตารางงาน #DICESCHEDULE ผลงานเพลง สมาชิก และภาพในคลังแกลเลอรี่บน PRIZE FOR DICE',
         h1: 'ค้นหาข้อมูลใน PRIZE FOR DICE',
@@ -425,7 +425,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/extension':
       return {
-        title: 'Extensions & Tools | เครื่องมือติดตามชาร์ตและสถิติวง DICE — PRIZE FOR DICE',
+        title: 'EXTENSION | PRIZE FOR DICE',
         description:
           'รวมเครื่องมือเสริมสำหรับแฟนคลับ PRIZE ทั้ง DICE Chart และ DICE Live Count สำหรับติดตามผลงานวง DICE',
         h1: 'ส่วนเสริมและเครื่องมือติดตามสถิติวง DICE',
@@ -436,7 +436,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/extension/dice-chart':
       return {
-        title: 'DICE CHART | DICE Music Ranking & Streaming Tracker — PRIZE FOR DICE',
+        title: 'DICE CHART | PRIZE FOR DICE',
         description:
           'DICE CHART ศูนย์รวมติดตามอันดับเพลง ยอดวิว YouTube / YouTube Music และสถิติสตรีมมิงวง DICE บน Spotify',
         h1: 'DICE CHART — DICE Music Ranking & Streaming Tracker',
@@ -452,7 +452,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/extension/dice-mv-counter':
     case '/mv-counter':
       return {
-        title: 'DICE LIVE COUNT | ติดตามยอดวิว MV วง DICE แบบอัตโนมัติ — PRIZE FOR DICE',
+        title: 'DICE LIVE COUNT | PRIZE FOR DICE',
         description:
           'DICE LIVE COUNT ระบบติดตามและแสดงยอดวิว Music Video อย่างเป็นทางการของวง DICE จาก YouTube Data API v3 อัปเดตทุก 60 วินาที พร้อมกราฟการเติบโต',
         h1: 'DICE LIVE COUNT — ระบบติดตามยอดวิว MV วง DICE',
@@ -464,7 +464,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/letter-to-sonray':
       return {
-        title: 'Letter to SONRAY | ข้อความจากแฟนคลับ PRIZE ถึง DICE — PRIZE FOR DICE',
+        title: 'LETTER TO SONRAY | PRIZE FOR DICE',
         description:
           'พื้นที่รวบรวมจดหมายและกำลังใจจากแฟนคลับ PRIZE ส่งถึงสมาชิกวง DICE และทีมงาน SONRAY MUSIC',
         h1: 'Letter to SONRAY — จดหมายถึงวง DICE',
@@ -476,7 +476,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     case '/little-galaxy':
     case '/memory-chain':
       return {
-        title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) — PRIZE FOR DICE',
+        title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) | PRIZE FOR DICE',
         description:
           'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - | Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
         h1: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว',
@@ -489,7 +489,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
     default:
       if (pathname.startsWith('/extension/dice-chart/')) {
         return {
-          title: 'DICE CHART | DICE Music Ranking & Streaming Tracker — PRIZE FOR DICE',
+          title: 'DICE CHART | PRIZE FOR DICE',
           description:
             'ติดตามอันดับเพลง ยอดวิว YouTube / YouTube Music และสถิติเพลงวง DICE บน Spotify ผ่านระบบ DICE CHART',
           h1: 'DICE CHART — DICE Music Ranking & Streaming Tracker',
@@ -506,7 +506,7 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         pathname.startsWith('/memory-chain/')
       ) {
         return {
-          title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) — PRIZE FOR DICE',
+          title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) | PRIZE FOR DICE',
           description:
             'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - | Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
           h1: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว',

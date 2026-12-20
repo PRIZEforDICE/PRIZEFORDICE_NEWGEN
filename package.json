@@ -51,10 +51,11 @@
   },
   "overrides": {
     "@grpc/grpc-js": ">=1.14.7",
+    "@opentelemetry/core": ">=3.2.0",
     "glob": ">=14.0.6",
     "minimatch": ">=11.0.8",
     "websocket-driver": ">=0.8.3",
-    "ws": ">=8.23.2"
+    "ws": ">=8.23.4"
   },
   "engines": {
     "node": ">=22.0.0"

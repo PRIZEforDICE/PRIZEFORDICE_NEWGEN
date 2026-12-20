@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>ออฟไลน์ · PRIZE FOR DICE</title>
+    <title>OFFLINE | PRIZE FOR DICE</title>
     <meta name="theme-color" content="#6F35B5" />
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <style>
@@ -181,7 +181,7 @@
         function updateUiMode() {
           var isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
           if (isOnline) {
-            document.title = 'กำลังเชื่อมต่อเซิร์ฟเวอร์ · PRIZE FOR DICE';
+            document.title = 'CONNECTING... | PRIZE FOR DICE';
             if (kickerEl) kickerEl.textContent = 'RECONNECTING';
             if (headingEl) headingEl.textContent = 'เซิร์ฟเวอร์กำลังตอบสนองช้า';
             if (descEl) {
@@ -189,7 +189,7 @@
                 'อินเทอร์เน็ตของคุณเชื่อมต่ออยู่ แต่เซิร์ฟเวอร์อาจกำลังเริ่มต้นระบบชั่วคราว ระบบกำลังลองเชื่อมต่อให้อัตโนมัติ...';
             }
           } else {
-            document.title = 'ออฟไลน์ · PRIZE FOR DICE';
+            document.title = 'OFFLINE | PRIZE FOR DICE';
             if (kickerEl) kickerEl.textContent = 'OFFLINE MODE';
             if (headingEl) headingEl.textContent = 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้';
             if (descEl) {
