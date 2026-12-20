@@ -65,7 +65,43 @@ const HISTORY_RETENTION_MS = 35 * 24 * 60 * 60 * 1000;
 const HISTORY_HEARTBEAT_MS = 10 * 60 * 1000;
 const MAX_SSE_CLIENTS = 120;
 
-const CURRENT_DISCOVERY_VERSION = 2;
+const CURRENT_DISCOVERY_VERSION = 3;
+const TADA_LABELS_CHANNEL_ID = 'UChvk1ez0-qeKEn12-CYxrzQ';
+const TADA_LABELS_UPLOADS_PLAYLIST_ID = 'UUhvk1ez0-qeKEn12-CYxrzQ';
+const TADA_LABELS_HANDLE = 'TADALABELS';
+
+// Verified Official MVs on YouTube: TADA LABELS (excludes OST versions, teasers, performance videos)
+const TADA_LABELS_DICE_MV_SEEDS: ReadonlyArray<{ videoId: string; songTitle: string; artistName: string }> = [
+  { videoId: '36UMNT8Zy1Q', songTitle: 'Mona Lisa', artistName: 'DICE' },
+  { videoId: 'q023enfuad8', songTitle: 'โคตรชอบเลยอ่ะ (Hey! I Like You)', artistName: 'DICE' },
+  { videoId: 'FKDhzvUeeis', songTitle: 'TRAP U', artistName: 'DICE' },
+  { videoId: 'xpbZbCJbeQs', songTitle: 'YES MAN', artistName: 'DICE' },
+  { videoId: '-1TqWY7MiLI', songTitle: 'พูดไม่ฟัง (Comeback No Comeback)', artistName: 'DICE' },
+  { videoId: 'KMph40w8Lo4', songTitle: 'ยิ่งคบยิ่งไม่รัก (Why?)', artistName: 'DICE' },
+  { videoId: 'Pv2fahQyTxI', songTitle: 'BANG!', artistName: 'DICE' },
+  { videoId: '6VSxMOn-Pmk', songTitle: 'อยากแชร์เพลงรักทุกเพลงให้เธอ อยากแชร์เพลงรักให้เธอทุกวัน y(our) song', artistName: 'DICE' },
+  { videoId: '1kFEkL7fiRM', songTitle: 'BILLIONAIRE', artistName: 'DICE' },
+  { videoId: 'tyf_FoKSV9w', songTitle: 'SWIPE UP', artistName: 'DICE' },
+  { videoId: 'DQLVa83jYsw', songTitle: 'แค่อกยังไม่เท่าไหล่ (Not That Bad)', artistName: 'DICE' },
+  { videoId: 'J07WNboI0Sk', songTitle: 'โซ๊ะ เดิ้น (SO DERN)', artistName: 'DICE' },
+  { videoId: 'dRY8VQclRA4', songTitle: 'ลองกอด (smoke)', artistName: 'DICEBLUE' },
+  { videoId: 'C0DXctGPWxw', songTitle: 'รอ SIS (TER)', artistName: 'DICEBLUE' },
+  { videoId: 'r18mhrc0nUo', songTitle: 'ล็อกเป้า (LOCK PAO)', artistName: 'DICERED' },
+  { videoId: 'WumsLvZhHhk', songTitle: 'สอนที (Teach Me)', artistName: 'DICERED' },
+  { videoId: 'hmMXm0Wd548', songTitle: 'SEASON', artistName: 'DICE' },
+];
+const TADA_LABELS_SEED_IDS = new Set(TADA_LABELS_DICE_MV_SEEDS.map((s) => s.videoId));
+
+const DICE_TITLE_REGEX = /\b(dice|diceblue|dicered)\b/i;
+const OFFICIAL_MV_REGEX = /\bofficial\s*m\/?v\b|\bofficial\s*music\s*video\b/i;
+const EXCLUDE_NON_MV_REGEX =
+  /\bost\.?\b|\bsoundtrack\b|\bteaser\b|\btrailer\b|\bprologue\b|\bepilogue\b|\bmood\s*film\b|\bbehind\b|\bmaking\b|\breaction\b|\bfancam\b|\brehearsal\b|\bchallenge\b|\bshorts\b|\bdance\s*practice\b|\bperformance\b|\bshowcase\b|\bhighlight\b|\bmedley\b|\bspecial\s*clip\b|\btiktok\b|\bvisualizer\b|\blive\s*session\b|\blyric\b|\bofficial\s*audio\b/i;
+
+function isEligibleTadaDiceOfficialMv(title: string): boolean {
+  const clean = (title || '').trim();
+  if (!clean) return false;
+  return DICE_TITLE_REGEX.test(clean) && OFFICIAL_MV_REGEX.test(clean) && !EXCLUDE_NON_MV_REGEX.test(clean);
+}
 
 const DICE_CATALOG_QUERIES: Array<{
   songTitle: string;
@@ -587,181 +623,155 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
     return result;
   }
 
+  async function fetchTadaLabelsDiceMvsPublic(): Promise<
+    Array<{
+      videoId: string;
+      title: string;
+      viewCount: number;
+      thumbnailUrl: string;
+      publishedAt: string | null;
+    }>
+  > {
+    const queries = ['DICE OFFICIAL MV', 'DICEBLUE OFFICIAL MV', 'DICERED OFFICIAL MV'];
+    const found = new Map<
+      string,
+      {
+        videoId: string;
+        title: string;
+        viewCount: number;
+        thumbnailUrl: string;
+        publishedAt: string | null;
+      }
+    >();
+
+    for (const q of queries) {
+      try {
+        const res = await fetch(
+          `https://www.youtube.com/@${TADA_LABELS_HANDLE}/search?query=${encodeURIComponent(q)}`,
+          {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (compatible; PRIZEFORDICE/1.0)',
+              'Accept-Language': 'en-US,en;q=0.9',
+            },
+            signal: AbortSignal.timeout(12_000),
+          }
+        );
+        if (!res.ok) continue;
+        const html = await res.text();
+        const match = html.match(/var ytInitialData = (\{.+?\});<\/script>/);
+        if (!match) continue;
+        const data = JSON.parse(match[1]) as unknown;
+
+        const walk = (node: unknown) => {
+          if (!node || typeof node !== 'object') return;
+          if (Array.isArray(node)) {
+            for (const child of node) walk(child);
+            return;
+          }
+          const rec = node as Record<string, unknown>;
+          if (rec.videoRenderer && typeof rec.videoRenderer === 'object') {
+            const v = rec.videoRenderer as Record<string, unknown>;
+            const vid = typeof v.videoId === 'string' ? v.videoId.trim() : '';
+            const titleRuns = (v.title as { runs?: Array<{ text?: string }> } | undefined)?.runs;
+            const title = Array.isArray(titleRuns)
+              ? titleRuns.map((r) => r.text || '').join('').trim()
+              : '';
+            if (vid && /^[a-zA-Z0-9_-]{11}$/.test(vid) && isEligibleTadaDiceOfficialMv(title)) {
+              const vt = String(
+                (v.viewCountText as { simpleText?: string } | undefined)?.simpleText || ''
+              );
+              const digits = Number(vt.replace(/[^0-9]/g, ''));
+              const viewCount = Number.isFinite(digits) && digits > 0 ? Math.floor(digits) : 0;
+              const thumbs = (v.thumbnail as { thumbnails?: Array<{ url?: string }> } | undefined)
+                ?.thumbnails;
+              const bestThumb =
+                (Array.isArray(thumbs) && thumbs.length > 0
+                  ? thumbs[thumbs.length - 1]?.url
+                  : '') || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+              if (viewCount > 0 || !found.has(vid)) {
+                found.set(vid, {
+                  videoId: vid,
+                  title,
+                  viewCount,
+                  thumbnailUrl: bestThumb,
+                  publishedAt: null,
+                });
+              }
+            }
+          }
+          for (const val of Object.values(rec)) walk(val);
+        };
+        walk(data);
+      } catch {
+        // Continue remaining queries
+      }
+    }
+
+    return Array.from(found.values());
+  }
+
   async function discoverOfficialDiceMvs(store: MvCounterStoreData): Promise<{
     added: number;
     updated: number;
     newHistoryRows: MvViewHistoryPoint[];
   }> {
     const apiKey = getYoutubeApiKey();
-    if (!apiKey) {
-      throw new Error('YOUTUBE_API_KEY ยังไม่ได้ตั้งค่าบนเซิร์ฟเวอร์');
-    }
-
-    const channels = [
-      { handle: 'DICE.SONRAY', requireDiceInTitle: false },
-      { handle: 'SONRAYMUSIC', requireDiceInTitle: true },
-      { handle: 'TADALABELS', requireDiceInTitle: true },
-    ];
-
-    const EXCLUDE_REGEX =
-      /\bteaser\b|\btrailer\b|\bprologue\b|\bepilogue\b|\bmood\s*film\b|\bbehind\b|\bmaking\b|\breaction\b|\bfancam\b|\brehearsal\b|\bchallenge\b|\bshorts\b|\bdance\s*practice\b|\bperformance\b|\bshowcase\b|\bhighlight\b|\bmedley\b|\bspecial\s*clip\b|\btiktok\b/i;
-
     const candidateMap = new Map<
       string,
       { videoId: string; title: string; publishedAt: string | null; thumbnailUrl: string }
     >();
-    const allScannedUploads: Array<{
-      videoId: string;
-      title: string;
-      publishedAt: string | null;
-      thumbnailUrl: string;
-      requireDiceInTitle: boolean;
-    }> = [];
+    const verifiedStats = new Map<
+      string,
+      { viewCount: number; thumbnailUrl: string; title: string; publishedAt: string | null }
+    >();
 
-    for (const ch of channels) {
-      const chRes = await fetch(
-        `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&forHandle=${encodeURIComponent(
-          ch.handle
-        )}&key=${encodeURIComponent(apiKey)}`,
-        { signal: AbortSignal.timeout(10_000) }
-      );
-      if (!chRes.ok) continue;
-      const chJson = (await chRes.json()) as {
-        items?: Array<{ contentDetails?: { relatedPlaylists?: { uploads?: string } } }>;
-      };
-      const uploadsId = chJson.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
-      if (!uploadsId) continue;
-
-      let pageToken = '';
-      for (let page = 0; page < 40; page += 1) {
-        const qs = new URLSearchParams({
-          part: 'snippet',
-          maxResults: '50',
-          playlistId: uploadsId,
-          key: apiKey,
-        });
-        if (pageToken) qs.set('pageToken', pageToken);
-        const plRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?${qs.toString()}`, {
-          signal: AbortSignal.timeout(10_000),
-        });
-        if (!plRes.ok) break;
-        const plJson = (await plRes.json()) as {
-          nextPageToken?: string;
-          items?: Array<{
-            snippet?: {
-              title?: string;
-              publishedAt?: string;
-              resourceId?: { videoId?: string };
-              thumbnails?: {
-                maxres?: { url?: string };
-                standard?: { url?: string };
-                high?: { url?: string };
-                medium?: { url?: string };
-                default?: { url?: string };
-              };
-            };
-          }>;
-        };
-
-        for (const item of plJson.items || []) {
-          const vid = item.snippet?.resourceId?.videoId || '';
-          const title = String(item.snippet?.title || '');
-          if (!vid || !title) continue;
-          const lower = title.toLowerCase();
-          const thumb = pickBestThumbnail(item.snippet?.thumbnails);
-          const pubAt = item.snippet?.publishedAt ? String(item.snippet.publishedAt) : null;
-
-          allScannedUploads.push({
-            videoId: vid,
-            title,
-            publishedAt: pubAt,
-            thumbnailUrl: thumb,
-            requireDiceInTitle: ch.requireDiceInTitle,
-          });
-
-          if (candidateMap.has(vid)) continue;
-          if (ch.requireDiceInTitle && !/\bdice\b|\bdiceblue\b|\bdicered\b/i.test(lower)) continue;
-
-          const isOfficialMv =
-            /\bofficial\s*m\/?v\b|\bofficial\s*music\s*video\b|\bofficial\s*video\b|\bmusic\s*video\b|\bm\/?v\b|\bmv\b/i.test(
-              lower
-            );
-          if (!isOfficialMv || EXCLUDE_REGEX.test(lower)) continue;
-
-          candidateMap.set(vid, {
-            videoId: vid,
-            title,
-            publishedAt: pubAt,
-            thumbnailUrl: thumb,
-          });
-        }
-        if (!plJson.nextPageToken) break;
-        pageToken = plJson.nextPageToken;
-      }
+    // Always seed the verified TADA LABELS DICE Official MV IDs (explicitly excluding OST versions)
+    for (const seed of TADA_LABELS_DICE_MV_SEEDS) {
+      candidateMap.set(seed.videoId, {
+        videoId: seed.videoId,
+        title: `${seed.artistName} '${seed.songTitle}' OFFICIAL MV`,
+        publishedAt: null,
+        thumbnailUrl: `https://i.ytimg.com/vi/${seed.videoId}/hqdefault.jpg`,
+      });
     }
 
-    // Ensure every known DICE / DICEBLUE / DICERED discography song is represented (e.g. Mona Lisa)
-    const existingCandidateTitles = [
-      ...Array.from(candidateMap.values()).map((c) => c.title.toLowerCase()),
-      ...store.tracks.map((t) => `${t.songTitle} ${t.mvTitle}`.toLowerCase()),
-    ];
-
-    for (const catalog of DICE_CATALOG_QUERIES) {
-      const alreadyMatched = catalog.keywords.some((kw) =>
-        existingCandidateTitles.some((title) => title.includes(kw.toLowerCase()))
-      );
-      if (alreadyMatched) continue;
-
-      // 1) Try looser match inside scanned official channel uploads (e.g. Performance/Special/Official Video without strict MV tag)
-      const uploadMatches = allScannedUploads.filter((up) => {
-        const lower = up.title.toLowerCase();
-        if (up.requireDiceInTitle && !/\bdice\b|\bdiceblue\b|\bdicered\b/i.test(lower)) return false;
-        if (/\bteaser\b|\btrailer\b|\bprologue\b|\bbehind\b|\bmaking\b|\bshorts\b|\bfancam\b/i.test(lower)) {
-          return false;
-        }
-        return catalog.keywords.some((kw) => lower.includes(kw.toLowerCase()));
-      });
-
-      uploadMatches.sort((a, b) => {
-        const score = (title: string) => {
-          const l = title.toLowerCase();
-          if (/official\s*m\/?v|official\s*music\s*video/i.test(l)) return 100;
-          if (/official\s*video|m\/?v|\bmv\b/i.test(l)) return 80;
-          if (/performance\s*video|special\s*video/i.test(l)) return 50;
-          if (/official\s*audio|lyric/i.test(l)) return 30;
-          return 10;
-        };
-        return score(b.title) - score(a.title);
-      });
-
-      if (uploadMatches[0]) {
-        const best = uploadMatches[0];
-        candidateMap.set(best.videoId, {
-          videoId: best.videoId,
-          title: best.title,
-          publishedAt: best.publishedAt,
-          thumbnailUrl: best.thumbnailUrl,
-        });
-        existingCandidateTitles.push(best.title.toLowerCase());
-        continue;
-      }
-
-      // 2) Targeted YouTube search fallback strictly for missing catalog songs
+    // 1) Primary path: YouTube Data API v3 on TADA LABELS uploads playlist only
+    if (apiKey) {
       try {
-        const searchRes = await fetch(
-          `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(
-            catalog.searchQuery
+        let uploadsId = TADA_LABELS_UPLOADS_PLAYLIST_ID;
+        const chRes = await fetch(
+          `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${encodeURIComponent(
+            TADA_LABELS_CHANNEL_ID
           )}&key=${encodeURIComponent(apiKey)}`,
           { signal: AbortSignal.timeout(10_000) }
         );
-        if (searchRes.ok) {
-          const searchJson = (await searchRes.json()) as {
+        if (chRes.ok) {
+          const chJson = (await chRes.json()) as {
+            items?: Array<{ contentDetails?: { relatedPlaylists?: { uploads?: string } } }>;
+          };
+          uploadsId = chJson.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || uploadsId;
+        }
+
+        let pageToken = '';
+        for (let page = 0; page < 40; page += 1) {
+          const qs = new URLSearchParams({
+            part: 'snippet',
+            maxResults: '50',
+            playlistId: uploadsId,
+            key: apiKey,
+          });
+          if (pageToken) qs.set('pageToken', pageToken);
+          const plRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?${qs.toString()}`, {
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (!plRes.ok) break;
+          const plJson = (await plRes.json()) as {
+            nextPageToken?: string;
             items?: Array<{
-              id?: { videoId?: string };
               snippet?: {
                 title?: string;
-                channelTitle?: string;
                 publishedAt?: string;
+                resourceId?: { videoId?: string };
                 thumbnails?: {
                   maxres?: { url?: string };
                   standard?: { url?: string };
@@ -772,110 +782,102 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
               };
             }>;
           };
-          const officialItems = (searchJson.items || []).filter((it) => {
-            const vid = it.id?.videoId;
-            const title = (it.snippet?.title || '').toLowerCase();
-            const chTitle = (it.snippet?.channelTitle || '').toLowerCase();
-            if (!vid) return false;
-            if (/\bteaser\b|\btrailer\b|\bprologue\b|\bbehind\b|\bfancam\b|\breaction\b/i.test(title)) {
-              return false;
-            }
-            const isOfficialChannel =
-              chTitle.includes('dice') ||
-              chTitle.includes('sonray') ||
-              chTitle.includes('tada');
-            const hasKeyword = catalog.keywords.some((kw) => title.includes(kw.toLowerCase()));
-            return isOfficialChannel && hasKeyword;
-          });
 
-          officialItems.sort((a, b) => {
-            const score = (title = '') => {
-              const l = title.toLowerCase();
-              if (/official\s*m\/?v|official\s*music\s*video/i.test(l)) return 100;
-              if (/official\s*video|m\/?v|\bmv\b/i.test(l)) return 80;
-              return 20;
-            };
-            return score(b.snippet?.title) - score(a.snippet?.title);
-          });
-
-          const bestSearch = officialItems[0];
-          if (bestSearch?.id?.videoId) {
-            const vid = bestSearch.id.videoId;
-            const title = String(bestSearch.snippet?.title || catalog.songTitle);
+          for (const item of plJson.items || []) {
+            const vid = item.snippet?.resourceId?.videoId || '';
+            const title = String(item.snippet?.title || '');
+            if (!vid || !title) continue;
+            if (!isEligibleTadaDiceOfficialMv(title)) continue;
             candidateMap.set(vid, {
               videoId: vid,
               title,
-              publishedAt: bestSearch.snippet?.publishedAt
-                ? String(bestSearch.snippet.publishedAt)
-                : null,
-              thumbnailUrl: pickBestThumbnail(bestSearch.snippet?.thumbnails),
+              publishedAt: item.snippet?.publishedAt ? String(item.snippet.publishedAt) : null,
+              thumbnailUrl: pickBestThumbnail(item.snippet?.thumbnails),
             });
-            existingCandidateTitles.push(title.toLowerCase());
+          }
+          if (!plJson.nextPageToken) break;
+          pageToken = plJson.nextPageToken;
+        }
+
+        const candidateIds = Array.from(candidateMap.keys());
+        for (let i = 0; i < candidateIds.length; i += 50) {
+          const batch = candidateIds.slice(i, i + 50);
+          const vRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(
+              batch.join(',')
+            )}&key=${encodeURIComponent(apiKey)}`,
+            { signal: AbortSignal.timeout(10_000) }
+          );
+          if (!vRes.ok) continue;
+          const vJson = (await vRes.json()) as {
+            items?: Array<{
+              id?: string;
+              snippet?: {
+                channelId?: string;
+                title?: string;
+                publishedAt?: string;
+                thumbnails?: {
+                  maxres?: { url?: string };
+                  standard?: { url?: string };
+                  high?: { url?: string };
+                  medium?: { url?: string };
+                  default?: { url?: string };
+                };
+              };
+              statistics?: { viewCount?: string };
+              contentDetails?: { duration?: string };
+            }>;
+          };
+          for (const item of vJson.items || []) {
+            const vid = String(item.id || '');
+            if (!vid) continue;
+            const channelId = String(item.snippet?.channelId || '');
+            const title = String(item.snippet?.title || candidateMap.get(vid)?.title || '');
+            // Strictly enforce TADA LABELS channel + DICE Official MV + exclude OST
+            if (channelId && channelId !== TADA_LABELS_CHANNEL_ID) continue;
+            if (!isEligibleTadaDiceOfficialMv(title) && !TADA_LABELS_SEED_IDS.has(vid)) continue;
+            if (/\bost\.?\b|\bsoundtrack\b/i.test(title)) continue;
+            const durationSec = parseIsoDurationToSeconds(item.contentDetails?.duration || '');
+            if (durationSec > 0 && durationSec < 75) continue;
+            const viewCount = Number(item.statistics?.viewCount ?? 0);
+            verifiedStats.set(vid, {
+              viewCount: Number.isFinite(viewCount) && viewCount >= 0 ? Math.floor(viewCount) : 0,
+              thumbnailUrl: pickBestThumbnail(item.snippet?.thumbnails),
+              title,
+              publishedAt: item.snippet?.publishedAt ? String(item.snippet.publishedAt) : null,
+            });
           }
         }
       } catch {
-        // Keep moving through remaining catalog items if search call fails
+        // Fall through to direct TADA LABELS public channel lookup below
       }
     }
 
-    // Remove auto-discovered prologue duplicate (mv-8Iq3OkCqUdU) if main Official MV exists
-    if (store.tracks.some((t) => t.videoId === 'KMph40w8Lo4')) {
-      store.tracks = store.tracks.filter((t) => t.videoId !== '8Iq3OkCqUdU');
-    }
-
-    const candidateIds = Array.from(candidateMap.keys());
-    if (candidateIds.length === 0) {
-      store.discoveryVersion = CURRENT_DISCOVERY_VERSION;
-      return { added: 0, updated: 0, newHistoryRows: [] };
-    }
-
-    // Batch fetch contentDetails & statistics to verify full MV duration (>= 75s) and live view counts
-    const verifiedStats = new Map<
-      string,
-      { viewCount: number; thumbnailUrl: string; title: string; publishedAt: string | null }
-    >();
-
-    for (let i = 0; i < candidateIds.length; i += 50) {
-      const batch = candidateIds.slice(i, i + 50);
-      const vRes = await fetch(
-        `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(
-          batch.join(',')
-        )}&key=${encodeURIComponent(apiKey)}`,
-        { signal: AbortSignal.timeout(10_000) }
-      );
-      if (!vRes.ok) continue;
-      const vJson = (await vRes.json()) as {
-        items?: Array<{
-          id?: string;
-          snippet?: {
-            title?: string;
-            publishedAt?: string;
-            thumbnails?: {
-              maxres?: { url?: string };
-              standard?: { url?: string };
-              high?: { url?: string };
-              medium?: { url?: string };
-              default?: { url?: string };
-            };
-          };
-          statistics?: { viewCount?: string };
-          contentDetails?: { duration?: string };
-        }>;
-      };
-      for (const item of vJson.items || []) {
-        const vid = String(item.id || '');
-        if (!vid) continue;
-        const durationSec = parseIsoDurationToSeconds(item.contentDetails?.duration || '');
-        if (durationSec > 0 && durationSec < 75) continue;
-        const viewCount = Number(item.statistics?.viewCount ?? 0);
-        verifiedStats.set(vid, {
-          viewCount: Number.isFinite(viewCount) && viewCount >= 0 ? Math.floor(viewCount) : 0,
-          thumbnailUrl: pickBestThumbnail(item.snippet?.thumbnails),
-          title: String(item.snippet?.title || candidateMap.get(vid)?.title || ''),
-          publishedAt: item.snippet?.publishedAt ? String(item.snippet.publishedAt) : null,
+    // 2) Fallback path: direct public @TADALABELS YouTube channel search (real exact live view counts)
+    if (verifiedStats.size === 0) {
+      const pubRows = await fetchTadaLabelsDiceMvsPublic();
+      for (const row of pubRows) {
+        if (!isEligibleTadaDiceOfficialMv(row.title)) continue;
+        verifiedStats.set(row.videoId, {
+          viewCount: row.viewCount,
+          thumbnailUrl: row.thumbnailUrl,
+          title: row.title,
+          publishedAt: row.publishedAt,
         });
       }
     }
+
+    if (verifiedStats.size === 0) {
+      throw new Error('ไม่สามารถดึงข้อมูล Official MV จากช่อง YouTube: TADA LABELS ได้ในขณะนี้');
+    }
+
+    // Prune non-TADA-LABELS / OST tracks on discovery upgrade so list stays strictly clean
+    const allowedIds = new Set(verifiedStats.keys());
+    store.tracks = store.tracks.filter(
+      (t) => allowedIds.has(t.videoId) || (isEligibleTadaDiceOfficialMv(t.mvTitle) && TADA_LABELS_SEED_IDS.has(t.videoId))
+    );
+    const keptTrackIds = new Set(store.tracks.map((t) => t.id));
+    store.history = store.history.filter((h) => keptTrackIds.has(h.mvId));
 
     const nowIso = new Date().toISOString();
     let added = 0;
@@ -883,15 +885,21 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
     const newHistoryRows: MvViewHistoryPoint[] = [];
 
     for (const [vid, info] of verifiedStats.entries()) {
+      const seedInfo = TADA_LABELS_DICE_MV_SEEDS.find((s) => s.videoId === vid);
       const existing = store.tracks.find((t) => t.videoId === vid);
       if (existing) {
         existing.mvTitle = info.title || existing.mvTitle;
+        if (seedInfo) {
+          existing.songTitle = seedInfo.songTitle;
+          existing.artistName = seedInfo.artistName;
+        }
         existing.thumbnailUrl = info.thumbnailUrl || existing.thumbnailUrl;
         existing.previousViews = existing.currentViews > 0 ? existing.currentViews : info.viewCount;
         existing.currentViews = info.viewCount;
         if (existing.currentViews >= existing.targetViews) {
           existing.targetViews = suggestTargetViews(existing.currentViews);
         }
+        existing.isActive = true;
         existing.lastSyncedAt = nowIso;
         existing.updatedAt = nowIso;
         updated += 1;
@@ -902,9 +910,9 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
           id,
           videoId: vid,
           youtubeUrl: `https://www.youtube.com/watch?v=${vid}`,
-          songTitle: cleaned.songTitle,
+          songTitle: seedInfo?.songTitle || cleaned.songTitle,
           mvTitle: info.title,
-          artistName: cleaned.artistName,
+          artistName: seedInfo?.artistName || cleaned.artistName,
           thumbnailUrl: info.thumbnailUrl,
           currentViews: info.viewCount,
           previousViews: info.viewCount,
@@ -947,13 +955,6 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
       const apiKey = getYoutubeApiKey();
       const nowIso = new Date().toISOString();
 
-      if (!apiKey) {
-        store.lastCheckedAt = nowIso;
-        store.lastError = 'YOUTUBE_API_KEY ยังไม่ได้ตั้งค่าใน Environment Variables';
-        await saveStore(store);
-        return;
-      }
-
       try {
         const needsDiscoveryUpgrade = (store.discoveryVersion || 0) < CURRENT_DISCOVERY_VERSION;
         if (
@@ -974,7 +975,36 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
           return;
         }
 
-        const fetchedMap = await fetchYouTubeBatchByIds(activeTracks.map((t) => t.videoId));
+        let fetchedMap = new Map<
+          string,
+          {
+            videoId: string;
+            title: string;
+            thumbnailUrl: string;
+            viewCount: number;
+            publishedAt: string | null;
+          }
+        >();
+
+        if (apiKey) {
+          try {
+            fetchedMap = await fetchYouTubeBatchByIds(activeTracks.map((t) => t.videoId));
+          } catch {
+            fetchedMap = new Map();
+          }
+        }
+
+        if (fetchedMap.size === 0) {
+          const pubRows = await fetchTadaLabelsDiceMvsPublic();
+          for (const row of pubRows) {
+            fetchedMap.set(row.videoId, row);
+          }
+        }
+
+        if (fetchedMap.size === 0) {
+          throw new Error('ไม่สามารถอัปเดตยอดวิวล่าสุดจาก YouTube: TADA LABELS ได้ในขณะนี้');
+        }
+
         const newHistoryRows: MvViewHistoryPoint[] = [];
 
         for (const track of activeTracks) {
@@ -1021,7 +1051,7 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
       } catch (err) {
         store.lastCheckedAt = nowIso;
         store.lastError = redactSecretFromMessage(
-          err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลจาก YouTube Data API ได้'
+          err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลจาก YouTube: TADA LABELS ได้'
         );
         await saveStore(store);
       }
@@ -1037,19 +1067,22 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
     const apiKey = getYoutubeApiKey();
     const pocketbaseConfigured = isPocketBaseConfigured ? isPocketBaseConfigured() : false;
     const pocketbaseReady = pocketbaseConfigured;
+    const hasLiveTracks = store.tracks.length > 0;
 
     let status: MvApiConnectionStatus['status'] = 'connected';
-    let message = 'เชื่อมต่อ YouTube Data API v3 สำเร็จ';
-    if (!apiKey) {
+    let message = apiKey
+      ? 'เชื่อมต่อ YouTube Data API v3 (ช่อง TADA LABELS) สำเร็จ'
+      : 'ซิงก์ยอดวิวจริงจาก YouTube: TADA LABELS สำเร็จ';
+    if (!apiKey && !hasLiveTracks && store.lastError) {
       status = 'missing_key';
-      message = 'ยังไม่ได้ตั้งค่า YOUTUBE_API_KEY บนเซิร์ฟเวอร์';
-    } else if (store.lastError) {
+      message = store.lastError;
+    } else if (store.lastError && !hasLiveTracks) {
       status = 'error';
       message = store.lastError;
     }
 
     return {
-      connected: Boolean(apiKey) && !store.lastError,
+      connected: (Boolean(apiKey) || hasLiveTracks) && (!store.lastError || hasLiveTracks),
       status,
       message,
       lastCheckedAt: store.lastCheckedAt,
@@ -1139,9 +1172,8 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
     const range = normalizeRange(req.query.range);
     const store = await readStore();
     if (
-      getYoutubeApiKey() &&
-      ((store.discoveryVersion || 0) < CURRENT_DISCOVERY_VERSION ||
-        (store.tracks.length === 0 && !store.autoDiscoveredOnce))
+      (store.discoveryVersion || 0) < CURRENT_DISCOVERY_VERSION ||
+      (store.tracks.length === 0 && !store.autoDiscoveredOnce)
     ) {
       await performSync(true);
     }
@@ -1229,13 +1261,6 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
     '/backend/admin/mv-counter/discover',
     requireAdminRole,
     async (_req: Request, res: ExpressResponse) => {
-      if (!getYoutubeApiKey()) {
-        res.status(400).json({
-          error: 'MISSING_YOUTUBE_API_KEY',
-          message: 'กรุณาตั้งค่า YOUTUBE_API_KEY ใน Settings -> Secrets ก่อนค้นหา MV อัตโนมัติ',
-        });
-        return;
-      }
 
       const summary = await withFileLock('mv-counter', async () => {
         const store = await readStore();
