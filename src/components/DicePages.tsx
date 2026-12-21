@@ -36,6 +36,7 @@ import {
   MEMBER_HASHTAGS,
   OFFICIAL_DICE_TAGS,
 } from '../types/cms';
+import { DiceInformationTimeline } from './DiceInformationTimeline';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { SmartMedia } from './SmartMedia';
@@ -70,7 +71,7 @@ function getBrandLogoPlates(isEn: boolean) {
   return [
     {
       id: 'plate-brand',
-      src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+      src: '/assets/aistudio/DICE_26f69836.png',
       title: 'DICE Brand Mark',
       caption: isEn
         ? 'New logo by -iSM Branded Entertainment Agency with upward slant strokes on the letters I and E.'
@@ -78,7 +79,7 @@ function getBrandLogoPlates(isEn: boolean) {
     },
     {
       id: 'plate-concept',
-      src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+      src: '/assets/aistudio/DICENEW_3bd5ae27.png',
       title: 'DICE New Logo Concept',
       caption: isEn
         ? 'New brand identity evolved from a 3D cube into a symmetrical Grid System typography.'
@@ -86,7 +87,7 @@ function getBrandLogoPlates(isEn: boolean) {
     },
     {
       id: 'plate-grid',
-      src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+      src: '/assets/aistudio/DICEPART_12855f4f.png',
       title: 'Structure Grid & Hidden Figure',
       caption: isEn
         ? 'Unfolded 3D cube pattern and a hidden dice silhouette crafted within the negative space of the letter C.'
@@ -109,19 +110,19 @@ function getShadeConcepts(isEn: boolean) {
       images: [
         {
           id: 'db-1',
-          src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+          src: '/assets/aistudio/DICEBLUE_fa3c7675.png',
           title: 'DICEBLUE Typographic Mark',
           caption: isEn ? 'DICEBLUE wordmark in deep blue tone' : 'โลโก้ DICEBLUE ในโทนสีน้ำเงิน',
         },
         {
           id: 'db-2',
-          src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+          src: '/assets/aistudio/DICEBLUEIDEA_5629cd9e.png',
           title: 'DICEBLUE Idea Logo',
           caption: isEn ? 'Blue Flame & Calm Shades concept sheet' : 'แนวคิด Blue Flame & Calm Shades',
         },
         {
           id: 'db-3',
-          src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+          src: '/assets/aistudio/DICEBLUEPART_bae39155.png',
           title: 'Blue Flame Grid Distortion',
           caption: isEn
             ? 'Grid system distorted from the heat waves of a blue flame'
@@ -141,19 +142,19 @@ function getShadeConcepts(isEn: boolean) {
       images: [
         {
           id: 'dr-1',
-          src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+          src: '/assets/aistudio/DICERED_41e8cdc1.png',
           title: 'DICERED Typographic Mark',
           caption: isEn ? 'DICERED wordmark in crimson tone' : 'โลโก้ DICERED ในโทนสีแดง',
         },
         {
           id: 'dr-2',
-          src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+          src: '/assets/aistudio/DICEREDIDEA_d54c30f5.png',
           title: 'DICERED Idea Logo',
           caption: isEn ? 'Heartbeat Pulse & Adrenaline concept sheet' : 'แนวคิด Heartbeat Pulse & Adrenaline',
         },
         {
           id: 'dr-3',
-          src: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+          src: '/assets/aistudio/DICEREDPART_2f25d02e.png',
           title: 'Heartbeat Pulse Grid Distortion',
           caption: isEn
             ? 'Grid system angled to follow the dynamic rhythm of a heartbeat pulse'
@@ -743,105 +744,7 @@ export function DicePages({
         )}
 
         {/* Information (History) Sub-page */}
-        {subPage === 'information' && (
-          <div className="space-y-8">
-            <div className="rounded-2xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-8 space-y-6">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
-                  {isEn ? 'TIMELINE · 2022 – 2027' : 'TIMELINE · พ.ศ. 2565 – 2570'}
-                </p>
-                <h2 className="text-xl font-bold">
-                  {isEn ? 'Development Timeline from Past to Present' : 'ไทม์ไลน์พัฒนาการตั้งแต่อดีตถึงปัจจุบัน'}
-                </h2>
-              </div>
-
-              <div className="space-y-6">
-                <div className="pb-5 border-b border-[#E6E3EF] dark:border-[#282438]">
-                  <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                    {isEn ? '2022 – 2023 · Trainee & Survival Era' : 'พ.ศ. 2565 – 2566 · ยุคเด็กฝึกและการแข่งขัน'}
-                  </p>
-                  <h3 className="text-lg font-bold mt-1">
-                    {isEn ? '789TRAINEE & “789 SURVIVAL”' : 'เด็กฝึก 789TRAINEE และเวที “789 SURVIVAL”'}
-                  </h3>
-                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.75] max-w-[65ch]">
-                    {isEn
-                      ? 'All 10 members began as trainees in the 789TRAINEE project in late 2022 and competed in the “789 SURVIVAL” program. Even after missing the first debut lineup (BUS), they continued training together relentlessly until earning the chance to debut as a brand-new group.'
-                      : 'สมาชิกทั้ง 10 คนเริ่มต้นจากการเป็นเด็กฝึกหัดในโปรเจกต์ 789TRAINEE ตั้งแต่ช่วงปลายปี 2565 และเข้าร่วมแข่งขันในรายการเซอร์ไววัล “789 SURVIVAL” แม้จะไม่ได้เป็นผู้ชนะในไลน์อัปแรก (วง BUS) แต่ทั้งหมดได้ฝึกฝนและพัฒนาศักยภาพร่วมกันต่อ จนได้รับโอกาสฟอร์มวงใหม่ขึ้นมา'}
-                  </p>
-                </div>
-
-                <div className="pb-5 border-b border-[#E6E3EF] dark:border-[#282438]">
-                  <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                    {isEn ? '2024 · Official Debut & Entry into T-POP' : 'พ.ศ. 2567 · การเดบิวต์และก้าวแรกสู่ T-POP'}
-                  </p>
-                  <h3 className="text-lg font-bold mt-1">
-                    {isEn
-                      ? 'DICE Name Reveal & DICE DEBUT SHOWCASE (Mar 19, 2024)'
-                      : 'ประกาศชื่อวง DICE และ DICE DEBUT SHOWCASE (19 มี.ค. 2567)'}
-                  </h3>
-                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.75] max-w-[65ch]">
-                    {isEn
-                      ? 'SONRAY MUSIC officially unveiled the group name DICE on March 1, 2024, symbolizing “dice” that only roll forward with excitement and multidimensional possibilities. DICE DEBUT SHOWCASE followed on March 19, 2024 with their debut single “Mona Lisa” and a viral tribute medley honoring senior T-POP icons.'
-                      : 'ค่าย SONRAY MUSIC ประกาศชื่อวง DICE อย่างเป็นทางการเมื่อวันที่ 1 มีนาคม 2567 สื่อถึง “ลูกเต๋า” ที่เมื่อถูกทอยออกไปแล้วจะมีแต่ก้าวเดินไปข้างหน้าพร้อมความตื่นเต้นและหลากหลายมิติ จากนั้นจัดงานเปิดตัว DICE DEBUT SHOWCASE ในวันที่ 19 มีนาคม 2567 พร้อมปล่อยซิงเกิลแรก “Mona Lisa” และโชว์เมดเลย์เพลงเดบิวต์ของศิลปิน T-POP รุ่นพี่เพื่อเป็นการให้เกียรติจนสร้างเสียงฮือฮา'}
-                  </p>
-                </div>
-
-                <div className="pb-5 border-b border-[#E6E3EF] dark:border-[#282438]">
-                  <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                    {isEn ? '2025 · 1st Studio Album & Fandom Growth' : 'พ.ศ. 2568 · การปล่อยอัลบั้มเต็มและการสร้างฐานแฟนคลับ'}
-                  </p>
-                  <h3 className="text-lg font-bold mt-1">
-                    {isEn
-                      ? 'Studio Album “POSSIBILITIES” & 1st Anniversary Fan Concert'
-                      : 'สตูดิโออัลบั้ม “POSSIBILITIES” และแฟนคอนเสิร์ตครบรอบ 1 ปี'}
-                  </h3>
-                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.75] max-w-[65ch]">
-                    {isEn
-                      ? 'DICE steadily released hit singles culminating in their 9-track 1st Studio Album “POSSIBILITIES” (September 1, 2025) alongside their 1st anniversary fan concert DICE Year One: Birthday but with DICE, sparking viral buzz for their signature stage-play segments.'
-                      : 'วงปล่อยผลงานอย่างต่อเนื่องจนรวบรวมเป็นอัลบั้มเต็มชุดแรกชื่อ “POSSIBILITIES” (ปล่อย 1 กันยายน 2568, รวม 9 เพลง) พร้อมจัดแฟนคอนเสิร์ตครบรอบ 1 ปี DICE Year One: Birthday but with DICE ที่สร้างไวรัลจากช่วงการแสดงละครเวทีตามสไตล์ของวง'}
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                    {isEn
-                      ? '2026 – 2027 Outlook · New Chapter & Major Concert Stages'
-                      : 'พ.ศ. 2569 – แผนปี 2570 · บทใหม่และการเติบโตสู่เวทีใหญ่'}
-                  </p>
-                  <h3 className="text-lg font-bold">
-                    {isEn ? 'Expansion to Arena Stages & Full Concerts' : 'การเติบโตสู่เวทีใหญ่และคอนเสิร์ตเต็มรูปแบบ'}
-                  </h3>
-                  <ul className="space-y-3 text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch] list-disc pl-5">
-                    <li>
-                      <strong className="text-[#22212A] dark:text-[#F4F3F8]">
-                        {isEn ? 'March 2026:' : 'มีนาคม 2569:'}
-                      </strong>{' '}
-                      {isEn
-                        ? 'Passed the leader baton from MIN to JAY and celebrated their 2nd anniversary with the temple-fair themed fan concert “DICE Year Two: ใหญ่แล้ว สิเฮ็ดหยังก็ไดซ์” at Thunder Dome Muang Thong Thani, plus a nationwide DICE The Entertainer fancon tour.'
-                        : 'ปรับเปลี่ยนตำแหน่งหัวหน้าวงจาก มิน ส่งต่อให้ เจย์ และจัดงานแฟนคอนเสิร์ตครบรอบ 2 ปีในธีมงานวัด “DICE Year Two: ใหญ่แล้ว สิเฮ็ดหยังก็ไดซ์” ณ ธันเดอร์โดม เมืองทองธานี รวมถึงเดินสายทัวร์แฟนคอนเสิร์ตทั่วประเทศในชื่อ DICE The Entertainer'}
-                    </li>
-                    <li>
-                      <strong className="text-[#22212A] dark:text-[#F4F3F8]">
-                        {isEn ? 'July 2026:' : 'กรกฎาคม 2569:'}
-                      </strong>{' '}
-                      {isEn
-                        ? 'Announced a bold new chapter by unveiling a new Brand Identity and logo designed by -iSM Branded Entertainment Agency reflecting the growth and distinct identity of all 10 members.'
-                        : 'ประกาศเข้าสู่บทใหม่ของวง เผยโฉม Brand Identity และโลโก้ใหม่จาก -iSM Branded Entertainment Agency ที่สะท้อนการเติบโตและตัวตนอันชัดเจนของสมาชิกทั้ง 10 คน'}
-                    </li>
-                    <li>
-                      <strong className="text-[#22212A] dark:text-[#F4F3F8]">
-                        {isEn ? 'Late 2026 – 2027:' : 'ปลายปี 2569 – แผนปี 2570:'}
-                      </strong>{' '}
-                      {isEn
-                        ? 'Headlined their full-scale DICE ALBUM CONCERT by CAT ALBUM in October 2026 while expanding music and performance milestones across all 10 members into 2027.'
-                        : 'จัดคอนเสิร์ตใหญ่เต็มรูปแบบ DICE ALBUM CONCERT by CAT ALBUM ในเดือนตุลาคม 2569 และเดินหน้าขยายผลงานเพลงและการแสดงของสมาชิกทั้ง 10 คนอย่างต่อเนื่องในปี 2570'}
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {subPage === 'information' && <DiceInformationTimeline onNavigate={onNavigate} />}
 
         {/* About DICE (Meaning & Brand Identity) Sub-page */}
         {subPage === 'about' && (
@@ -912,24 +815,59 @@ export function DicePages({
                 </div>
 
                 {/* Fandom Meaning Block */}
-                <div className="rounded-xl border border-white/70 dark:border-white/10 bg-white/55 dark:bg-white/[0.04] p-5 space-y-2">
-                  <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                    FANDOM “PRIZE” · PRIZE FOR DICE
-                  </p>
-                  <h3 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
-                    {isEn ? 'Meaning of PRIZE & Platform Philosophy' : 'ความหมายของ PRIZE และแนวคิดของเว็บไซต์'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
-                    {isEn
-                      ? 'PRIZE is DICE’s official fandom name — representing the cherished reward of every journey. PRIZE FOR DICE was created under the motto “Every Roll Has a Story. Every Story Has a Beginning.” to preserve every chapter, schedule, and release in one place.'
-                      : 'PRIZE (ไพรซ์) คือชื่อแฟนคลับอย่างเป็นทางการของวง DICE ที่เปรียบเสมือนรางวัลอันล้ำค่าของการเดินทาง เว็บไซต์ PRIZE FOR DICE จึงถูกสร้างขึ้นภายใต้แนวคิด “Every Roll Has a Story. Every Story Has a Beginning.” เพื่อเก็บรวบรวมเรื่องราว ตารางงาน และผลงานทุกบทของ DICE ไว้ด้วยกัน'}
-                  </p>
+                <div className="rounded-xl border border-white/70 dark:border-white/10 bg-white/55 dark:bg-white/[0.04] p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxMedia({
+                        src: '/assets/aistudio/PRIZEBLACK_c433df6e.png',
+                        title: 'PRIZE Official Logo',
+                        caption: isEn
+                          ? 'Official fandom logo of PRIZE (DICE’s official fandom name)'
+                          : 'โลโก้ประจำด้อม PRIZE อย่างเป็นทางการ',
+                      })
+                    }
+                    aria-label={isEn ? 'View PRIZE official logo' : 'ดูโลโก้ PRIZE ขนาดเต็ม'}
+                    className="group relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-black border border-[#E6E3EF] dark:border-[#282438] cursor-pointer hover:border-[#6D4AFF] transition-colors"
+                  >
+                    <img
+                      src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEBLACK_c433df6e.png', 480)}
+                      alt="PRIZE Official Logo"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        const el = e.currentTarget;
+                        const direct = resolveAppAssetUrl('/assets/aistudio/PRIZEBLACK_c433df6e.png');
+                        if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                          el.dataset.fb = '1';
+                          el.src = direct;
+                        }
+                      }}
+                      className="w-full h-full object-contain group-hover:scale-[1.04] transition-transform duration-300"
+                    />
+                    <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-black/60 text-white inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </span>
+                  </button>
+                  <div className="space-y-2 min-w-0">
+                    <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                      FANDOM “PRIZE” · PRIZE FOR DICE
+                    </p>
+                    <h3 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                      {isEn ? 'Meaning of PRIZE & Platform Philosophy' : 'ความหมายของ PRIZE และแนวคิดของเว็บไซต์'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+                      {isEn
+                        ? 'PRIZE is DICE’s official fandom name — representing the cherished reward of every journey. PRIZE FOR DICE was created under the motto “Every Roll Has a Story. Every Story Has a Beginning.” to preserve every chapter, schedule, and release in one place.'
+                        : 'PRIZE (ไพรซ์) คือชื่อแฟนคลับอย่างเป็นทางการของวง DICE ที่เปรียบเสมือนรางวัลอันล้ำค่าของการเดินทาง เว็บไซต์ PRIZE FOR DICE จึงถูกสร้างขึ้นภายใต้แนวคิด “Every Roll Has a Story. Every Story Has a Beginning.” เพื่อเก็บรวบรวมเรื่องราว ตารางงาน และผลงานทุกบทของ DICE ไว้ด้วยกัน'}
+                    </p>
+                  </div>
                 </div>
               </div>
 
               {/* Right Column: Official Motion Reveal Video + Logo Plates */}
               <div className="lg:col-span-5 flex flex-col gap-4">
-                <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-[#0B0A10] overflow-hidden">
+                <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-black overflow-hidden">
                   <video
                     src={resolveAppAssetUrl('/assets/aistudio/DICE_a9f512bd.mp4')}
                     controls
@@ -938,9 +876,9 @@ export function DicePages({
                     muted
                     playsInline
                     preload="auto"
-                    className="w-full aspect-video object-cover bg-black"
+                    className="w-full aspect-[4/5] max-h-[500px] object-contain bg-black mx-auto"
                   />
-                  <div className="px-4 py-3 border-t border-[#282438] flex items-center justify-between text-xs text-[#A19DB2]">
+                  <div className="px-4 py-3 border-t border-[#282438] bg-[#0B0A10] flex items-center justify-between text-xs text-[#A19DB2]">
                     <span className="font-semibold text-[#F4F3F8]">DICE Brand Identity Motion</span>
                     <span>-iSM Agency</span>
                   </div>
@@ -954,7 +892,7 @@ export function DicePages({
                       onClick={() => setLightboxMedia(plate)}
                       className="group rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#0B0A10] overflow-hidden flex flex-col text-left cursor-pointer hover:border-[#6D4AFF] transition-colors"
                     >
-                      <div className="aspect-[4/5] w-full overflow-hidden relative flex items-center justify-center p-3">
+                      <div className="aspect-[4/5] w-full overflow-hidden relative bg-black">
                         <img
                           src={resolveOptimizedImageUrl(plate.src, 800)}
                           alt={plate.title}
@@ -969,7 +907,7 @@ export function DicePages({
                               el.src = direct;
                             }
                           }}
-                          className="w-full h-full object-contain invert group-hover:scale-[1.03] transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                         />
                         <span className="absolute top-2 right-2 w-6 h-6 rounded-md bg-black/60 text-white inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                           <ZoomIn className="w-3.5 h-3.5" />
@@ -1030,7 +968,7 @@ export function DicePages({
                             onClick={() => setLightboxMedia(img)}
                             className="group rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#0B0A10] overflow-hidden text-left cursor-pointer hover:border-[#6D4AFF] transition-colors"
                           >
-                            <div className="aspect-[4/5] w-full overflow-hidden relative flex items-center justify-center p-3">
+                            <div className="aspect-[4/5] w-full overflow-hidden relative bg-black">
                               <img
                                 src={resolveOptimizedImageUrl(img.src, 800)}
                                 alt={img.title}
@@ -1045,7 +983,7 @@ export function DicePages({
                                     el.src = direct;
                                   }
                                 }}
-                                className="w-full h-full object-contain invert group-hover:scale-[1.03] transition-transform duration-300"
+                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                               />
                               <span className="absolute top-2 right-2 w-6 h-6 rounded-md bg-black/60 text-white inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                 <ZoomIn className="w-3.5 h-3.5" />
@@ -1249,9 +1187,9 @@ export function DicePages({
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="bg-white/95 dark:bg-[#0B0A10] flex items-center justify-center p-4 sm:p-6 max-h-[80vh]">
+              <div className="bg-[#0B0A10] flex items-center justify-center p-4 sm:p-6 max-h-[80vh]">
                 <img
-                  src={resolveOptimizedImageUrl(lightboxMedia.src, 800)}
+                  src={resolveOptimizedImageUrl(lightboxMedia.src, 1600)}
                   alt={lightboxMedia.title}
                   decoding="async"
                   referrerPolicy="no-referrer"
@@ -1263,7 +1201,7 @@ export function DicePages({
                       el.src = direct;
                     }
                   }}
-                  className="max-h-[72vh] w-auto object-contain rounded-lg dark:invert"
+                  className="max-h-[72vh] w-auto object-contain rounded-lg"
                 />
               </div>
             </motion.div>
