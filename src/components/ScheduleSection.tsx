@@ -313,7 +313,17 @@ export function ScheduleSection({
   );
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'Online' | 'Onsite'>('ALL');
   const [overviewPosterUrl, setOverviewPosterUrl] = useState<string | null>(null);
+  const [showOutdatedNoticeModal, setShowOutdatedNoticeModal] = useState<boolean>(() => isFullPage);
   const { isArmed, handleBlockAction } = useTouchBlockPreview(`${viewMode}-${isFullPage ? 'full' : 'home'}`);
+
+  useEffect(() => {
+    if (!showOutdatedNoticeModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowOutdatedNoticeModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showOutdatedNoticeModal]);
 
   const minScheduleTotal = useMemo(() => {
     const defaultMin = DEFAULT_MIN_SCHEDULE_YEAR * 12 + DEFAULT_MIN_SCHEDULE_MONTH_INDEX;
@@ -857,6 +867,30 @@ export function ScheduleSection({
         transition={{ duration: 0.3 }}
         className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-5"
       >
+        {/* Outdated Schedule Notice Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-amber-400/50 dark:border-amber-400/35 bg-amber-50/85 dark:bg-amber-950/35 backdrop-blur-md px-4 py-3.5 text-amber-950 dark:text-amber-100 shadow-[0_10px_30px_-18px_rgba(217,119,6,0.35)]"
+        >
+          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/25 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300">
+            <Bell className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              {isEn ? 'Schedule Notice' : 'แจ้งเตือนตารางงาน · Schedule Notice'}
+            </p>
+            <p className="text-xs sm:text-sm font-medium leading-relaxed">
+              น้องเว็บไพรซ์ยังไม่ได้อัปเดตตารางของน้องไดซ์ให้เป็นปัจจุบัน ขออภัยด้วยนะค้าบ เดี๋ยวน้องเว็บไพรซ์จะรีบเร่งดำเนินการให้ค้าบ :D
+            </p>
+            <p className="text-xs text-amber-800/85 dark:text-amber-200/80 leading-relaxed">
+              Nong Web Prize hasn’t updated DICE’s schedule to the latest version yet. We sincerely apologize and will get it updated as soon as possible! :D
+            </p>
+          </div>
+        </motion.div>
+
         {/* Header Bar */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
@@ -1134,61 +1168,63 @@ export function ScheduleSection({
             </AnimatePresence>
 
             {/* Artist Filter Strip + Quick Search */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {ARTIST_FILTERS.map((token) => {
-                  const isSelected = artistFilter === token;
-                  const unitDotClass =
-                    token === 'DICE'
-                      ? 'bg-[#6D4AFF]'
-                      : token === 'DICERED'
-                        ? 'bg-rose-500'
-                        : token === 'DICEBLUE'
-                          ? 'bg-sky-500'
-                          : null;
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full min-w-0">
+              <div className="relative min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto md:overflow-visible md:flex-wrap pb-1 md:pb-0 snap-x touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {ARTIST_FILTERS.map((token) => {
+                    const isSelected = artistFilter === token;
+                    const unitDotClass =
+                      token === 'DICE'
+                        ? 'bg-[#6D4AFF]'
+                        : token === 'DICERED'
+                          ? 'bg-rose-500'
+                          : token === 'DICEBLUE'
+                            ? 'bg-sky-500'
+                            : null;
 
-                  const chipColorClass = isSelected
-                    ? token === 'DICERED'
-                      ? 'bg-rose-500 border-rose-500 text-white shadow-xs'
-                      : token === 'DICEBLUE'
-                        ? 'bg-sky-500 border-sky-500 text-white shadow-xs'
-                        : 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-xs'
-                    : token === 'DICE'
-                      ? 'bg-[#EFEAFF] dark:bg-[#231B3E] border-[#C9B8FF] dark:border-[#4D3B94] text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]'
-                      : token === 'DICERED'
-                        ? 'bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 hover:border-rose-500'
+                    const chipColorClass = isSelected
+                      ? token === 'DICERED'
+                        ? 'bg-rose-500 border-rose-500 text-white shadow-xs'
                         : token === 'DICEBLUE'
-                          ? 'bg-sky-50 dark:bg-sky-950/35 border-sky-200 dark:border-sky-800/70 text-sky-700 dark:text-sky-300 hover:border-sky-500'
-                          : 'pfd-glass-btn text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]';
+                          ? 'bg-sky-500 border-sky-500 text-white shadow-xs'
+                          : 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-xs'
+                      : token === 'DICE'
+                        ? 'bg-[#EFEAFF] dark:bg-[#231B3E] border-[#C9B8FF] dark:border-[#4D3B94] text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]'
+                        : token === 'DICERED'
+                          ? 'bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 hover:border-rose-500'
+                          : token === 'DICEBLUE'
+                            ? 'bg-sky-50 dark:bg-sky-950/35 border-sky-200 dark:border-sky-800/70 text-sky-700 dark:text-sky-300 hover:border-sky-500'
+                            : 'pfd-glass-btn text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]';
 
-                  return (
-                    <button
-                      key={token}
-                      type="button"
-                      onClick={() => setArtistFilter(token)}
-                      className={`min-h-[38px] px-3.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 snap-start inline-flex items-center gap-1.5 cursor-pointer ${chipColorClass}`}
-                    >
-                      {unitDotClass && (
-                        <span
-                          aria-hidden="true"
-                          className={`w-2 h-2 rounded-full shrink-0 ${
-                            isSelected ? 'bg-white' : unitDotClass
-                          }`}
-                        />
-                      )}
-                      <span>
-                        {token === 'ALL'
-                          ? isEn
-                            ? `All (${viewMode === 'archive' ? pastArchiveEvents.length : monthEvents.length})`
-                            : `ทั้งหมด (${viewMode === 'archive' ? pastArchiveEvents.length : monthEvents.length})`
-                          : token}
-                      </span>
-                    </button>
-                  );
-                })}
+                    return (
+                      <button
+                        key={token}
+                        type="button"
+                        onClick={() => setArtistFilter(token)}
+                        className={`h-9 px-3 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 snap-start inline-flex items-center gap-1.5 cursor-pointer ${chipColorClass}`}
+                      >
+                        {unitDotClass && (
+                          <span
+                            aria-hidden="true"
+                            className={`w-2 h-2 rounded-full shrink-0 ${
+                              isSelected ? 'bg-white' : unitDotClass
+                            }`}
+                          />
+                        )}
+                        <span>
+                          {token === 'ALL'
+                            ? isEn
+                              ? `All (${viewMode === 'archive' ? pastArchiveEvents.length : monthEvents.length})`
+                              : `ทั้งหมด (${viewMode === 'archive' ? pastArchiveEvents.length : monthEvents.length})`
+                            : token}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="relative w-full md:w-64 shrink-0">
+              <div className="relative w-full lg:w-64 xl:w-72 shrink-0">
                 <Search className="w-3.5 h-3.5 text-[#6D4AFF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
@@ -2171,6 +2207,60 @@ export function ScheduleSection({
                 }}
                 className="max-h-[88dvh] max-w-[92vw] w-auto h-auto rounded-2xl object-contain shadow-2xl"
               />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
+      <ModalPortal isLocked={Boolean(isFullPage && showOutdatedNoticeModal)}>
+        <AnimatePresence>
+          {isFullPage && showOutdatedNoticeModal && (
+            <motion.div
+              key="schedule-outdated-notice-modal"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => setShowOutdatedNoticeModal(false)}
+              className="fixed inset-0 z-[105] flex items-center justify-center bg-black/45 backdrop-blur-md p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="schedule-outdated-notice-title"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-sm rounded-3xl border border-white/80 dark:border-white/15 bg-white/92 dark:bg-[#171424]/92 backdrop-blur-2xl p-6 sm:p-7 text-center shadow-[0_30px_80px_-20px_rgba(32,20,76,0.35)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.75)] space-y-4"
+              >
+                <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 dark:bg-amber-400/18 text-amber-600 dark:text-amber-300">
+                  <Bell className="h-6 w-6" />
+                </span>
+                <div className="space-y-2.5">
+                  <p
+                    id="schedule-outdated-notice-title"
+                    className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-300"
+                  >
+                    {isEn ? 'Schedule Notice' : 'แจ้งเตือนตารางงาน · Schedule Notice'}
+                  </p>
+                  <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#22212A] dark:text-[#F4F3F8]">
+                    น้องเว็บไพรซ์ยังไม่ได้อัปเดตตารางของน้องไดซ์ให้เป็นปัจจุบัน ขออภัยด้วยนะค้าบ เดี๋ยวน้องเว็บไพรซ์จะรีบเร่งดำเนินการให้ค้าบ :D
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#6E6A7D] dark:text-[#ABA6BC] leading-relaxed">
+                    Nong Web Prize hasn’t updated DICE’s schedule to the latest version yet. We sincerely apologize and will get it updated as soon as possible! :D
+                  </p>
+                </div>
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowOutdatedNoticeModal(false)}
+                    className="w-full sm:w-auto min-w-[148px] px-6 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5A39EB] text-white text-sm font-semibold transition-colors shadow-[0_10px_24px_-10px_rgba(109,74,255,0.65)] cursor-pointer"
+                  >
+                    {isEn ? 'Got it!' : 'รับทราบค้าบ'}
+                  </button>
+                </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
