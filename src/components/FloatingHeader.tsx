@@ -161,6 +161,8 @@ function prefetchRouteChunk(href: string) {
     void import('./PrizeGuidePage').catch(() => null);
   } else if (pathOnly === '/fanbase' || pathOnly === '/fanbases') {
     void import('./FanbasePage').catch(() => null);
+  } else if (pathOnly === '/fanchant') {
+    void import('./FanchantPage').catch(() => null);
   } else if (pathOnly === '/extension') {
     void import('./extensions/ExtensionHubPage').catch(() => null);
   } else if (pathOnly === '/search') {

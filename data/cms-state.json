@@ -581,7 +581,7 @@
     "changelogEntries": 1797702500586,
     "notificationCenter": 1797758339965,
     "cmsTranslations": 1797758339965,
-    "megaColumns": 1797760000000,
+    "megaColumns": 1797770000000,
     "fanbases": 1797758340092
   },
   "_updatedBy": "superadmin@prizefordice.com",
@@ -2095,6 +2095,12 @@
           "id": "mm-p-fanbase",
           "label": "ข้อมูลแฟนเบส",
           "href": "/fanbase",
+          "isVisible": true
+        },
+        {
+          "id": "mm-p-fanchant",
+          "label": "แฟนชานท์",
+          "href": "/fanchant",
           "isVisible": true
         },
         {

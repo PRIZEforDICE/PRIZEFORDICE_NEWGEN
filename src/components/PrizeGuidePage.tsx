@@ -11,6 +11,7 @@ import {
   Home,
   Image as ImageIcon,
   Mail,
+  Megaphone,
   Menu,
   MessageCircleQuestion,
   Newspaper,
@@ -151,6 +152,13 @@ const MAIN_MENUS: MenuGuideItem[] = [
     description: 'รวมบ้านแฟนเบสสมาชิกทั้ง 10 คน ทีมซัพพอร์ตในไทย และบ้านแฟนเบสต่างประเทศ',
     href: '/fanbase',
     icon: Users,
+  },
+  {
+    id: 'menu-fanchant',
+    title: 'Fanchant — แฟนชานท์',
+    description: 'ลำดับการเรียกชื่อสมาชิกทั้ง 10 คน ยูนิต และพื้นที่จดโน้ตฝึกซ้อมแฟนชานท์รายเพลง',
+    href: '/fanchant',
+    icon: Megaphone,
   },
   {
     id: 'menu-extension',

@@ -37,7 +37,7 @@ export function DiceTubeChannelHeader({
   const archiveLabel = stats.oldestYear ? `${stats.oldestYear} – ปัจจุบัน` : 'ตั้งแต่อดีตจนถึงปัจจุบัน';
 
   return (
-    <section className="relative overflow-hidden rounded-[28px] bg-white/48 dark:bg-[#151024]/52 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_20px_54px_-24px_rgba(76,29,149,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_22px_56px_-22px_rgba(0,0,0,0.65)]">
+    <section className="relative overflow-hidden rounded-[28px] bg-white/60 dark:bg-[#151024]/64 backdrop-blur-xl border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_16px_44px_-24px_rgba(76,29,149,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_48px_-22px_rgba(0,0,0,0.6)]">
       {/* YouTube-style Channel Banner */}
       <div className="relative h-28 sm:h-40 lg:h-44 w-full overflow-hidden bg-gradient-to-br from-[#2d1659] via-[#5b21b6] to-[#be123c]">
         {channel.banner ? (
@@ -45,6 +45,9 @@ export function DiceTubeChannelHeader({
             src={channel.banner}
             alt="DICE Channel Banner"
             referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
             className="w-full h-full object-cover opacity-90"
           />
         ) : (

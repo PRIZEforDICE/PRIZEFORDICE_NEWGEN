@@ -33,7 +33,7 @@ export function DiceTubeCategoryBar({
           type="button"
           onClick={() => scrollBy(-260)}
           aria-label="Scroll categories left"
-          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/58 dark:bg-white/[0.07] backdrop-blur-xl border border-white/75 dark:border-white/14 text-purple-900 dark:text-purple-100 hover:bg-purple-600 hover:text-white hover:border-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
+          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 text-purple-900 dark:text-purple-100 hover:bg-purple-600 hover:text-white hover:border-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -55,10 +55,10 @@ export function DiceTubeCategoryBar({
                 key={key}
                 type="button"
                 onClick={() => onSelectCategory(key)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 backdrop-blur-xl border transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#1a1230] dark:bg-white border-[#1a1230] dark:border-white text-white dark:text-[#1a1230] shadow-sm'
-                    : 'bg-white/52 dark:bg-white/[0.06] border-white/75 dark:border-white/14 text-[#2c1f4a] dark:text-purple-100 hover:bg-white/85 dark:hover:bg-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                    : 'bg-white/66 dark:bg-white/[0.07] border-white/75 dark:border-white/14 text-[#2c1f4a] dark:text-purple-100 hover:bg-white/90 dark:hover:bg-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
                 }`}
               >
                 {copy.categories[key]}
@@ -71,7 +71,7 @@ export function DiceTubeCategoryBar({
           type="button"
           onClick={() => scrollBy(260)}
           aria-label="Scroll categories right"
-          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/58 dark:bg-white/[0.07] backdrop-blur-xl border border-white/75 dark:border-white/14 text-purple-900 dark:text-purple-100 hover:bg-purple-600 hover:text-white hover:border-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
+          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 text-purple-900 dark:text-purple-100 hover:bg-purple-600 hover:text-white hover:border-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -84,7 +84,7 @@ export function DiceTubeCategoryBar({
           value={sortOrder}
           onChange={(e) => onSortChange(e.target.value as DiceTubeSortOrder)}
           aria-label="Sort videos"
-          className="h-9 pl-8 pr-7 rounded-full text-xs font-semibold bg-white/58 dark:bg-white/[0.07] backdrop-blur-xl border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#1e1535] dark:text-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer"
+          className="h-9 pl-8 pr-7 rounded-full text-xs font-semibold bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#1e1535] dark:text-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer"
         >
           <option value="newest">{copy.sortNewest}</option>
           <option value="oldest">{copy.sortOldest}</option>

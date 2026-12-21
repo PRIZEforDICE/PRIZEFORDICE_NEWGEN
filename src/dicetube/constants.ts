@@ -103,18 +103,45 @@ export function matchesVideoSearch(video: DiceTubeVideo, rawQuery: string): bool
   return tokens.every((tok) => hay.includes(tok));
 }
 
-export function formatCompactViews(num: number, lang: DiceTubeLang): string {
-  if (!num || num <= 0) return '0';
+const compactNumberFormatters = new Map<string, Intl.NumberFormat>();
+const relativeTimeFormatters = new Map<string, Intl.RelativeTimeFormat>();
+
+function getCompactFormatter(lang: DiceTubeLang): Intl.NumberFormat | null {
+  const locale = lang === 'th' ? 'th-TH' : lang;
+  const cached = compactNumberFormatters.get(locale);
+  if (cached) return cached;
   try {
-    return new Intl.NumberFormat(lang === 'th' ? 'th-TH' : lang, {
+    const fmt = new Intl.NumberFormat(locale, {
       notation: 'compact',
       maximumFractionDigits: 1,
-    }).format(num);
+    });
+    compactNumberFormatters.set(locale, fmt);
+    return fmt;
   } catch {
-    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
-    if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
-    return String(num);
+    return null;
   }
+}
+
+function getRelativeFormatter(lang: DiceTubeLang): Intl.RelativeTimeFormat | null {
+  const locale = lang === 'th' ? 'th-TH' : lang;
+  const cached = relativeTimeFormatters.get(locale);
+  if (cached) return cached;
+  try {
+    const fmt = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    relativeTimeFormatters.set(locale, fmt);
+    return fmt;
+  } catch {
+    return null;
+  }
+}
+
+export function formatCompactViews(num: number, lang: DiceTubeLang): string {
+  if (!num || num <= 0) return '0';
+  const fmt = getCompactFormatter(lang);
+  if (fmt) return fmt.format(num);
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
+  return String(num);
 }
 
 export function formatRelativeDate(
@@ -123,22 +150,20 @@ export function formatRelativeDate(
   fallbackText?: string
 ): string {
   if (!iso || iso.startsWith('1970-')) return fallbackText || '';
-  const ts = new Date(iso).getTime();
+  const ts = Date.parse(iso);
   if (Number.isNaN(ts)) return fallbackText || '';
   const diffSec = Math.round((ts - Date.now()) / 1000);
   const absSec = Math.abs(diffSec);
-  const locale = lang === 'th' ? 'th-TH' : lang;
-  try {
-    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const rtf = getRelativeFormatter(lang);
+  if (rtf) {
     if (absSec < 60) return rtf.format(diffSec, 'second');
     if (absSec < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
     if (absSec < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
     if (absSec < 2_592_000) return rtf.format(Math.round(diffSec / 86400), 'day');
     if (absSec < 31_536_000) return rtf.format(Math.round(diffSec / 2_592_000), 'month');
     return rtf.format(Math.round(diffSec / 31_536_000), 'year');
-  } catch {
-    return new Date(ts).toLocaleDateString(locale);
   }
+  return new Date(ts).toLocaleDateString(lang === 'th' ? 'th-TH' : lang);
 }
 
 export function isInAppBrowser(): boolean {

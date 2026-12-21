@@ -400,6 +400,17 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         canonicalPath: '/fanbase',
         breadcrumbLabel: 'ข้อมูลแฟนเบส',
       };
+    case '/fanchant':
+      return {
+        title: 'FANCHANT | PRIZE FOR DICE',
+        description:
+          'รวมลำดับการเรียกชื่อสมาชิกทั้ง 10 คนและพื้นที่จดโน้ตฝึกซ้อมแฟนชานท์สำหรับทุกเพลงของวง DICE ทั้งยูนิต DICEBLUE และ DICERED',
+        h1: 'แฟนชานท์วง DICE (PRIZE Fanchant Guide)',
+        lead: 'เตรียมพร้อมส่งเสียงเชียร์ให้ DICE ทั้ง 10 คน พร้อมลำดับการเรียกชื่อสมาชิกและพื้นที่ฝึกซ้อมแฟนชานท์รายเพลง',
+        pageType: 'WebPage',
+        canonicalPath: '/fanchant',
+        breadcrumbLabel: 'แฟนชานท์',
+      };
     case '/roadmap':
       return {
         title: 'ROADMAP | PRIZE FOR DICE',

@@ -109,7 +109,7 @@ export function DiceTubeTopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 w-full px-3 sm:px-5 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-2 sm:gap-4 bg-white/50 dark:bg-[#141022]/52 backdrop-blur-2xl backdrop-saturate-[185%] border-b border-white/70 dark:border-white/12 shadow-[inset_0_-1px_0_rgba(255,255,255,0.45),0_8px_28px_-16px_rgba(76,29,149,0.2)] dark:shadow-[0_10px_30px_-14px_rgba(0,0,0,0.55)]">
+      <header className="sticky top-0 z-40 h-16 w-full px-3 sm:px-5 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-2 sm:gap-4 bg-white/68 dark:bg-[#141022]/72 backdrop-blur-xl border-b border-white/70 dark:border-white/12 shadow-[inset_0_-1px_0_rgba(255,255,255,0.45),0_8px_24px_-16px_rgba(76,29,149,0.2)] dark:shadow-[0_10px_26px_-14px_rgba(0,0,0,0.5)]">
         {/* Left: Sidebar toggle + DICETUBE brand logo */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
@@ -201,8 +201,14 @@ export function DiceTubeTopBar({
                       className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-purple-50 dark:hover:bg-white/10 text-left transition-colors cursor-pointer"
                     >
                       <img
-                        src={v.thumbnail}
+                        src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.opacity = '0';
+                        }}
                         className="w-16 h-9 rounded-lg object-cover shrink-0 bg-purple-100 dark:bg-white/10"
                       />
                       <div className="min-w-0 flex-1">

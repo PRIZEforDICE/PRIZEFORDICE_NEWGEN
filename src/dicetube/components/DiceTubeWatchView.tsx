@@ -107,7 +107,7 @@ export function DiceTubeWatchView({
             />
           </div>
 
-          <div className="rounded-3xl bg-white/48 dark:bg-[#151024]/52 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_18px_46px_-22px_rgba(76,29,149,0.24)] p-4 sm:p-6 space-y-4">
+          <div className="rounded-3xl bg-white/58 dark:bg-[#151024]/64 backdrop-blur-xl border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_16px_40px_-22px_rgba(76,29,149,0.22)] p-4 sm:p-6 space-y-4">
             <h1 className="text-lg sm:text-xl font-bold leading-snug text-[#1e1535] dark:text-purple-50">
               {video.title}
             </h1>
@@ -234,15 +234,25 @@ export function DiceTubeWatchView({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectVideo(item.id)}
-                className="w-full flex gap-3 p-2 rounded-2xl bg-white/44 dark:bg-[#151024]/48 backdrop-blur-xl backdrop-saturate-[165%] border border-white/70 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-white/68 dark:hover:bg-[#1c1630]/68 text-left transition-all cursor-pointer group"
+                className="w-full flex gap-3 p-2 rounded-2xl bg-white/62 dark:bg-[#18122a]/68 border border-white/75 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-white/85 dark:hover:bg-[#221a38]/85 text-left transition-colors cursor-pointer group"
               >
                 <div className="relative w-36 aspect-video rounded-xl overflow-hidden bg-purple-100 dark:bg-[#1b152b] shrink-0">
                   <img
-                    src={item.thumbnail}
+                    src={`https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`}
                     alt=""
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      if (!el.dataset.fb) {
+                        el.dataset.fb = '1';
+                        el.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+                      } else {
+                        el.style.opacity = '0';
+                      }
+                    }}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                   />
                   {item.durationText && (
                     <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono tabular-nums">

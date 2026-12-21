@@ -128,6 +128,9 @@ const DicePages = lazyWithRetry(() =>
 const FanbasePage = lazyWithRetry(() =>
   import('./components/FanbasePage').then((m) => ({ default: m.FanbasePage }))
 );
+const FanchantPage = lazyWithRetry(() =>
+  import('./components/FanchantPage').then((m) => ({ default: m.FanchantPage }))
+);
 const HelpPage = lazyWithRetry(() =>
   import('./components/HelpPage').then((m) => ({ default: m.HelpPage }))
 );
@@ -684,8 +687,22 @@ function AppContent() {
       pathname === '/privacy' ||
       pathname === '/privacy-policy' ||
       pathname === '/disclaimer' ||
+      pathname === '/copyright' ||
+      pathname === '/copyright-policy' ||
       pathname === '/help' ||
       pathname === '/status' ||
+      pathname === '/search' ||
+      pathname === '/prize-guide' ||
+      pathname === '/fanbase' ||
+      pathname === '/fanbases' ||
+      pathname === '/fanchant' ||
+      pathname === '/roadmap' ||
+      pathname === '/extension' ||
+      pathname.startsWith('/extension/') ||
+      pathname === '/dice-live-count' ||
+      pathname === '/dice-mv-counter' ||
+      pathname === '/mv-counter' ||
+      pathname === '/letter-to-sonray' ||
       pathname === '/schedule' ||
       pathname === '/works' ||
       pathname === '/works/music' ||
@@ -987,6 +1004,10 @@ function AppContent() {
 
     if (pathname === '/fanbase' || pathname === '/fanbases') {
       return <FanbasePage onNavigate={(path) => navigateTo(path)} />;
+    }
+
+    if (pathname === '/fanchant') {
+      return <FanchantPage onNavigate={(path) => navigateTo(path)} />;
     }
 
     if (pathname === '/roadmap') {

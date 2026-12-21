@@ -239,7 +239,7 @@ export function DiceTubeSidebar({
     <>
       {/* Desktop collapsible sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-16 h-[calc(100vh-4rem)] bg-white/38 dark:bg-[#141022]/42 backdrop-blur-2xl backdrop-saturate-[175%] border-r border-white/65 dark:border-white/12 shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-16 h-[calc(100vh-4rem)] bg-white/55 dark:bg-[#141022]/60 backdrop-blur-xl border-r border-white/65 dark:border-white/12 shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] transition-[width] duration-200 ${
           collapsed ? 'w-[72px]' : 'w-60'
         }`}
       >
@@ -254,7 +254,7 @@ export function DiceTubeSidebar({
         >
           <aside
             onClick={(e) => e.stopPropagation()}
-            className="w-72 max-w-[85vw] h-full bg-[#f4efff]/88 dark:bg-[#141022]/90 backdrop-blur-2xl backdrop-saturate-[180%] border-r border-white/70 dark:border-white/14 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+            className="w-72 max-w-[85vw] h-full bg-[#f4efff]/92 dark:bg-[#141022]/94 backdrop-blur-xl border-r border-white/70 dark:border-white/14 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
             <div className="h-16 px-4 flex items-center justify-between border-b border-purple-200/50 dark:border-white/10">
               <span className="text-sm font-extrabold tracking-wide text-purple-900 dark:text-purple-100">

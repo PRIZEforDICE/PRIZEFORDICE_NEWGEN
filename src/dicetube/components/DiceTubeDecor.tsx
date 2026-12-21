@@ -24,56 +24,28 @@ export function FloatingDiceBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none"
+      className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none [contain:strict]"
     >
-      <style>{`
-        @keyframes dicetube-float {
-          0%, 100% { transform: translateY(0px) rotate(var(--dt-rot, 0deg)); }
-          50% { transform: translateY(-16px) rotate(calc(var(--dt-rot, 0deg) + 7deg)); }
-        }
-        @keyframes dicetube-orb {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(18px, -22px, 0) scale(1.06); }
-        }
-        .dicetube-die {
-          animation: dicetube-float var(--dt-dur, 20s) ease-in-out infinite;
-          animation-delay: var(--dt-delay, 0s);
-        }
-        .dicetube-orb {
-          animation: dicetube-orb var(--orb-dur, 22s) ease-in-out infinite;
-          animation-delay: var(--orb-delay, 0s);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .dicetube-die, .dicetube-orb { animation: none !important; }
-          .dicetube-splash { animation: none !important; transition: none !important; }
-        }
-      `}</style>
-
-      {/* Ambient Liquid Glass Refraction Orbs (pure radial gradients) */}
+      {/* Static Ambient Liquid Glass Refraction Orbs (zero continuous GPU invalidation) */}
       <div
-        className="dicetube-orb absolute -top-32 -left-24 w-[38rem] h-[38rem] rounded-full opacity-75 dark:opacity-45"
+        className="absolute -top-32 -left-24 w-[38rem] h-[38rem] rounded-full opacity-75 dark:opacity-45"
         style={{
-          ['--orb-dur' as string]: '26s',
           background:
-            'radial-gradient(circle, rgba(167,139,250,0.42) 0%, rgba(196,181,253,0.18) 45%, transparent 72%)',
+            'radial-gradient(circle, rgba(167,139,250,0.40) 0%, rgba(196,181,253,0.16) 45%, transparent 72%)',
         }}
       />
       <div
-        className="dicetube-orb absolute top-[14%] -right-28 w-[34rem] h-[34rem] rounded-full opacity-65 dark:opacity-35"
+        className="absolute top-[14%] -right-28 w-[34rem] h-[34rem] rounded-full opacity-65 dark:opacity-35"
         style={{
-          ['--orb-dur' as string]: '30s',
-          ['--orb-delay' as string]: '-7s',
           background:
-            'radial-gradient(circle, rgba(251,113,133,0.28) 0%, rgba(217,70,239,0.14) 46%, transparent 72%)',
+            'radial-gradient(circle, rgba(251,113,133,0.26) 0%, rgba(217,70,239,0.12) 46%, transparent 72%)',
         }}
       />
       <div
-        className="dicetube-orb absolute bottom-[-8rem] left-[18%] w-[42rem] h-[42rem] rounded-full opacity-70 dark:opacity-38"
+        className="absolute bottom-[-8rem] left-[18%] w-[42rem] h-[42rem] rounded-full opacity-70 dark:opacity-38"
         style={{
-          ['--orb-dur' as string]: '34s',
-          ['--orb-delay' as string]: '-12s',
           background:
-            'radial-gradient(circle, rgba(125,211,252,0.34) 0%, rgba(139,92,246,0.18) 48%, transparent 74%)',
+            'radial-gradient(circle, rgba(125,211,252,0.32) 0%, rgba(139,92,246,0.16) 48%, transparent 74%)',
         }}
       />
 
@@ -83,14 +55,12 @@ export function FloatingDiceBackground() {
           viewBox="0 0 100 100"
           width={d.size}
           height={d.size}
-          className="dicetube-die absolute opacity-[0.06] dark:opacity-[0.05] text-purple-700 dark:text-purple-200"
+          className="absolute opacity-[0.06] dark:opacity-[0.045] text-purple-700 dark:text-purple-200"
           style={{
             top: d.top,
             left: d.left,
             right: d.right,
-            ['--dt-rot' as string]: `${d.rotate}deg`,
-            ['--dt-dur' as string]: d.dur,
-            ['--dt-delay' as string]: d.delay,
+            transform: `rotate(${d.rotate}deg)`,
           }}
         >
           <rect

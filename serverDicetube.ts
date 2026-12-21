@@ -1,6 +1,16 @@
+import crypto from 'crypto';
 import type { Express, Request, Response } from 'express';
 import fs from 'fs/promises';
 import path from 'path';
+import { promisify } from 'util';
+import zlib from 'zlib';
+
+const gzipAsync = promisify(zlib.gzip);
+const brotliAsync = promisify(zlib.brotliCompress);
+
+function canonicalThumb(id: string, kind: 'mqdefault' | 'hqdefault'): string {
+  return `https://i.ytimg.com/vi/${id}/${kind}.jpg`;
+}
 
 export const DICE_SONRAY_CHANNEL_ID = 'UCxmo74UP2OUMJehxTkV3Gvw';
 export const TADA_LABELS_CHANNEL_ID = 'UChvk1ez0-qeKEn12-CYxrzQ';
@@ -777,12 +787,8 @@ async function fetchFromPublicYouTube(): Promise<{
       channelHandle: defaultHandle,
       publishedAt: parseRelativeAgeToIso(publishedText, orderIdx * 1000),
       publishedTimeText: normalizePublishedText(publishedText),
-      thumbnail: thumbLow.startsWith('http')
-        ? thumbLow
-        : `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
-      thumbnailHigh: thumbHigh.startsWith('http')
-        ? thumbHigh
-        : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      thumbnail: canonicalThumb(id, 'mqdefault'),
+      thumbnailHigh: canonicalThumb(id, 'hqdefault'),
       durationSec,
       durationText: isLiveNow ? 'LIVE' : durationText || formatDurationSec(durationSec),
       viewCount,
@@ -898,12 +904,8 @@ async function fetchFromPublicYouTube(): Promise<{
       channelHandle: defaultHandle,
       // Keep shorts strictly ordered by their YouTube Shorts tab order (newest -> oldest)
       publishedAt: new Date(Math.max(0, Date.now() - (orderIdx + 1) * 3600_000)).toISOString(),
-      thumbnail: thumbUrl.startsWith('http')
-        ? thumbUrl
-        : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-      thumbnailHigh: thumbUrl.startsWith('http')
-        ? thumbUrl
-        : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      thumbnail: canonicalThumb(id, 'hqdefault'),
+      thumbnailHigh: canonicalThumb(id, 'hqdefault'),
       durationSec: 30,
       durationText: 'SHORTS',
       viewCount: parseApproxViews(viewText),
@@ -1180,10 +1182,61 @@ export function registerDicetubeRoutes(opts: {
   const cacheFile = path.resolve(dataDir, 'dicetube-cache.json');
 
   let memCache: StoredCache | null = null;
+  let serializedCache: {
+    etag: string;
+    raw: Buffer;
+    gzip: Buffer | null;
+    br: Buffer | null;
+    fetchedAtMs: number;
+  } | null = null;
   let inFlight: Promise<StoredCache> | null = null;
   let lastRefreshAttemptMs = 0;
   let lastError: string | null = null;
   const sseClients = new Set<Response>();
+
+  const sanitizeVideos = (videos: DiceTubeVideo[]): DiceTubeVideo[] =>
+    videos.map((v) => {
+      const hasSignedLow = v.thumbnail?.includes('sqp=') || v.thumbnail?.includes('?rs=');
+      const hasSignedHigh =
+        v.thumbnailHigh?.includes('sqp=') || v.thumbnailHigh?.includes('?rs=');
+      if (!hasSignedLow && !hasSignedHigh) return v;
+      return {
+        ...v,
+        thumbnail: hasSignedLow
+          ? canonicalThumb(v.id, v.type === 'short' ? 'hqdefault' : 'mqdefault')
+          : v.thumbnail,
+        thumbnailHigh: hasSignedHigh ? canonicalThumb(v.id, 'hqdefault') : v.thumbnailHigh,
+      };
+    });
+
+  const buildSerializedPayload = async (data: StoredCache) => {
+    const payload: DiceTubeChannelPayload = {
+      ok: true,
+      source: data.source,
+      fetchedAt: new Date(data.fetchedAtMs).toISOString(),
+      channel: data.channel,
+      stats: buildStats(data.videos),
+      videos: data.videos,
+      warning: lastError && data.videos.length === 0 ? lastError : null,
+    };
+    const raw = Buffer.from(JSON.stringify(payload), 'utf8');
+    const hash = crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16);
+    const etag = `"dt-${data.videos.length}-${hash}"`;
+    const [gzip, br] = await Promise.all([
+      gzipAsync(raw, { level: 5 }).catch(() => null),
+      brotliAsync(raw, {
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+      }).catch(() => null),
+    ]);
+    serializedCache = {
+      etag,
+      raw,
+      gzip: gzip && gzip.length < raw.length ? gzip : null,
+      br: br && br.length < raw.length ? br : null,
+      fetchedAtMs: data.fetchedAtMs,
+    };
+    return serializedCache;
+  };
 
   const readCache = async (): Promise<StoredCache | null> => {
     if (memCache) return memCache;
@@ -1196,6 +1249,7 @@ export function registerDicetubeRoutes(opts: {
         Array.isArray(parsed.videos) &&
         parsed.channel
       ) {
+        parsed.videos = sanitizeVideos(parsed.videos);
         memCache = parsed;
         return parsed;
       }
@@ -1206,7 +1260,9 @@ export function registerDicetubeRoutes(opts: {
   };
 
   const writeCache = async (next: StoredCache): Promise<void> => {
+    next.videos = sanitizeVideos(next.videos);
     memCache = next;
+    serializedCache = null;
     try {
       await fs.mkdir(path.dirname(cacheFile), { recursive: true });
       const tmp = `${cacheFile}.${process.pid}.${Date.now()}.tmp`;
@@ -1278,6 +1334,14 @@ export function registerDicetubeRoutes(opts: {
       }
 
       if (result && result.videos.length > 0) {
+        // Guard: never replace a full archive cache with a tiny partial scrape during transient failures
+        if (
+          existing &&
+          existing.videos.length >= 100 &&
+          result.videos.length < existing.videos.length * 0.5
+        ) {
+          return existing;
+        }
         const next: StoredCache = {
           version: CACHE_VERSION,
           fetchedAtMs: Date.now(),
@@ -1286,6 +1350,7 @@ export function registerDicetubeRoutes(opts: {
           videos: result.videos,
         };
         await writeCache(next);
+        void buildSerializedPayload(next).catch(() => {});
 
         if (prevIds.size > 0) {
           const added = result.videos.filter((v) => !prevIds.has(v.id));
@@ -1355,17 +1420,36 @@ export function registerDicetubeRoutes(opts: {
     const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
     try {
       const data = await syncNow({ force: refresh });
-      const payload: DiceTubeChannelPayload = {
-        ok: true,
-        source: data.source,
-        fetchedAt: new Date(data.fetchedAtMs).toISOString(),
-        channel: data.channel,
-        stats: buildStats(data.videos),
-        videos: data.videos,
-        warning: lastError && data.videos.length === 0 ? lastError : null,
-      };
-      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-      res.json(payload);
+      const ser =
+        serializedCache && serializedCache.fetchedAtMs === data.fetchedAtMs
+          ? serializedCache
+          : await buildSerializedPayload(data);
+
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('ETag', ser.etag);
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+
+      if (req.headers['if-none-match'] === ser.etag) {
+        res.status(304).end();
+        return;
+      }
+
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      if (ser.br && /\bbr\b/i.test(acceptEnc)) {
+        res.setHeader('Content-Encoding', 'br');
+        res.setHeader('Content-Length', String(ser.br.length));
+        res.end(ser.br);
+        return;
+      }
+      if (ser.gzip && /\bgzip\b/i.test(acceptEnc)) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Content-Length', String(ser.gzip.length));
+        res.end(ser.gzip);
+        return;
+      }
+      res.setHeader('Content-Length', String(ser.raw.length));
+      res.end(ser.raw);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to fetch channel data';
       res.status(502).json({

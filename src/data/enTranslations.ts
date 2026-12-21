@@ -65,6 +65,7 @@ const MEGA_COLUMN_EN: Record<string, { heading: string; links: Record<string, st
     links: {
       'mm-p-guide': "P'PRIZE Guide",
       'mm-p-fanbase': 'Fanbase Info',
+      'mm-p-fanchant': 'Fanchant',
       'mm-p-fansub': 'FANSUB',
     },
   },

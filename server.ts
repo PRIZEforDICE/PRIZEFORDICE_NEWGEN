@@ -1570,6 +1570,29 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
           : col;
 
       if (col.id === 'col-prize') {
+        const hasFanchantLink = filteredLinks.some(
+          (lnk) =>
+            lnk.id === 'mm-p-fanchant' ||
+            String(lnk.href || '').trim() === '/fanchant'
+        );
+        if (!hasFanchantLink) {
+          const fanchantEntry = {
+            id: 'mm-p-fanchant',
+            label: 'แฟนชานท์',
+            href: '/fanchant',
+            isVisible: true,
+          };
+          const fansubIdx = filteredLinks.findIndex(
+            (lnk) =>
+              lnk.id === 'mm-p-fansub' ||
+              String(lnk.href || '').includes('fansub.prizefordice.com')
+          );
+          if (fansubIdx >= 0) {
+            filteredLinks.splice(fansubIdx, 0, fanchantEntry);
+          } else {
+            filteredLinks.push(fanchantEntry);
+          }
+        }
         const hasFansubLink = filteredLinks.some(
           (lnk) =>
             lnk.id === 'mm-p-fansub' ||
