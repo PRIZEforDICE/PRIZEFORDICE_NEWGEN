@@ -190,7 +190,7 @@ export function FloatingHeader({
   onOpenSearch,
   onNavigatePage,
 }: FloatingHeaderProps) {
-  const { lang, setLang, isEn } = useLanguage();
+  const { lang, setLang, isEn, preloadLanguage } = useLanguage();
   const { memberUser, signOut } = useMemberAuth();
   const { adminUser } = useAdminAuth();
   const [isMegaOpen, setIsMegaOpen] = useState(false);
@@ -205,12 +205,15 @@ export function FloatingHeader({
   const [readNotifIds, setReadNotifIds] = useState<string[]>(() => readStoredNotifIds());
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerWrapperRef = useRef<HTMLDivElement>(null);
+  const headerBarRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const lastScrollYRef = useRef<number>(typeof window !== 'undefined' ? window.scrollY : 0);
-  const anchorYRef = useRef<number>(typeof window !== 'undefined' ? window.scrollY : 0);
-  const scrollDirRef = useRef<'down' | 'up' | null>(null);
+  const foldTargetRef = useRef<number>(0);
+  const foldCurrentRef = useRef<number>(0);
+  const foldRafRef = useRef<number>(0);
+  const applyFoldRef = useRef<(progress: number) => void>(() => {});
+  const startFoldLoopRef = useRef<() => void>(() => {});
 
   const hasOpenOverlay =
     isMegaOpen || isMobileOpen || isLangMenuOpen || isNotifOpen || isProfileMenuOpen;
@@ -272,70 +275,112 @@ export function FloatingHeader({
   }, [isMobileOpen]);
 
   useEffect(() => {
+    const applyFold = (progress: number) => {
+      const el = headerBarRef.current;
+      if (!el) return;
+      const p = Math.max(0, Math.min(1, progress));
+      // Smooth eased fold curve (glides upward, subtly tucks & fades along top edge)
+      const eased = p * p * (3 - 2 * p);
+      const translateY = -(eased * 108); // %
+      const scaleY = 1 - eased * 0.42;
+      const scaleX = 1 - eased * 0.06;
+      const opacity = Math.max(0, 1 - eased * 1.15);
+
+      if (p <= 0.001) {
+        el.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+        el.style.opacity = '1';
+      } else {
+        el.style.transform = `translate3d(0, ${translateY.toFixed(2)}%, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+      }
+      el.style.pointerEvents = p > 0.62 ? 'none' : 'auto';
+    };
+
+    const tickFold = () => {
+      const target = foldTargetRef.current;
+      const current = foldCurrentRef.current;
+      const diff = target - current;
+
+      if (Math.abs(diff) < 0.0025) {
+        foldCurrentRef.current = target;
+        applyFold(target);
+        foldRafRef.current = 0;
+        return;
+      }
+
+      // Slightly snappier unfold when scrolling up, silky follow when folding down
+      const factor = diff < 0 ? 0.24 : 0.19;
+      const next = current + diff * factor;
+      foldCurrentRef.current = next;
+      applyFold(next);
+      foldRafRef.current = window.requestAnimationFrame(tickFold);
+    };
+
+    const startFoldLoop = () => {
+      if (foldRafRef.current) return;
+      foldRafRef.current = window.requestAnimationFrame(tickFold);
+    };
+
+    applyFoldRef.current = applyFold;
+    startFoldLoopRef.current = startFoldLoop;
+
+    applyFold(foldCurrentRef.current);
+
+    const handleScroll = () => {
+      const currentY = Math.max(0, window.scrollY || 0);
+      const prevY = lastScrollYRef.current;
+      const delta = currentY - prevY;
+      lastScrollYRef.current = currentY;
+
+      const scrolled = currentY > 16;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+
+      if (hasOpenOverlay || currentY <= 40) {
+        foldTargetRef.current = 0;
+        startFoldLoop();
+        return;
+      }
+
+      if (delta > 0) {
+        // Only start folding once user scrolls past top header height
+        if (currentY > 56) {
+          foldTargetRef.current = Math.min(1, foldTargetRef.current + delta / 115);
+          startFoldLoop();
+        }
+      } else if (delta < 0) {
+        // Smoothly unfold immediately as user scrolls back up
+        foldTargetRef.current = Math.max(0, foldTargetRef.current + delta / 85);
+        startFoldLoop();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (foldRafRef.current) {
+        window.cancelAnimationFrame(foldRafRef.current);
+        foldRafRef.current = 0;
+      }
+    };
+  }, [hasOpenOverlay]);
+
+  useEffect(() => {
     setIsMegaOpen(false);
     setIsMobileOpen(false);
     setIsLangMenuOpen(false);
     setIsNotifOpen(false);
     setIsProfileMenuOpen(false);
-    setIsHeaderHidden(false);
     const y = typeof window !== 'undefined' ? Math.max(0, window.scrollY || 0) : 0;
     lastScrollYRef.current = y;
-    anchorYRef.current = y;
-    scrollDirRef.current = null;
+    foldTargetRef.current = 0;
+    startFoldLoopRef.current();
   }, [currentPath]);
 
   useEffect(() => {
     if (hasOpenOverlay) {
-      setIsHeaderHidden(false);
+      foldTargetRef.current = 0;
+      startFoldLoopRef.current();
     }
-  }, [hasOpenOverlay]);
-
-  useEffect(() => {
-    let rafId = 0;
-    const handleScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        const currentY = Math.max(0, window.scrollY || 0);
-        const prevY = lastScrollYRef.current;
-        lastScrollYRef.current = currentY;
-
-        const scrolled = currentY > 16;
-        setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
-
-        if (hasOpenOverlay || currentY <= 40) {
-          anchorYRef.current = currentY;
-          scrollDirRef.current = null;
-          setIsHeaderHidden(false);
-          return;
-        }
-
-        if (currentY > prevY) {
-          if (scrollDirRef.current !== 'down') {
-            scrollDirRef.current = 'down';
-            anchorYRef.current = prevY;
-          }
-          if (currentY - anchorYRef.current >= 14 && currentY > 56) {
-            anchorYRef.current = currentY;
-            setIsHeaderHidden(true);
-          }
-        } else if (currentY < prevY) {
-          if (scrollDirRef.current !== 'up') {
-            scrollDirRef.current = 'up';
-            anchorYRef.current = prevY;
-          }
-          if (anchorYRef.current - currentY >= 8) {
-            anchorYRef.current = currentY;
-            setIsHeaderHidden(false);
-          }
-        }
-      });
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
   }, [hasOpenOverlay]);
 
   useEffect(() => {
@@ -395,6 +440,16 @@ export function FloatingHeader({
     if (/^(javascript|data|vbscript):/i.test(trimmed)) {
       return;
     }
+    if (
+      /blog\.prizefordice\.com/i.test(trimmed) ||
+      trimmed === '/blog' ||
+      trimmed.startsWith('/blog/') ||
+      trimmed === '/news' ||
+      trimmed.startsWith('/news/')
+    ) {
+      window.dispatchEvent(new CustomEvent('pfd-open-blog-notice'));
+      return;
+    }
     if (/^https?:\/\//i.test(trimmed)) {
       const a = document.createElement('a');
       a.href = trimmed;
@@ -410,11 +465,7 @@ export function FloatingHeader({
   return (
     <div
       ref={headerWrapperRef}
-      className={`fixed top-0 inset-x-0 z-40 px-2.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] sm:pt-[max(0.95rem,env(safe-area-inset-top))] origin-top will-change-[transform,opacity] transition-[transform,opacity] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        isHeaderHidden
-          ? '-translate-y-[calc(100%+1.1rem)] scale-y-[0.22] scale-x-[0.94] opacity-0 pointer-events-none'
-          : 'translate-y-0 scale-y-100 scale-x-100 opacity-100 pointer-events-none'
-      }`}
+      className="fixed top-0 inset-x-0 z-40 px-2.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] sm:pt-[max(0.95rem,env(safe-area-inset-top))] pointer-events-none"
       onMouseLeave={scheduleCloseMegaMenu}
     >
       {/* Mobile Drawer / Notification Sheet Dimmed Backdrop */}
@@ -425,7 +476,7 @@ export function FloatingHeader({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => {
               setIsMobileOpen(false);
               setIsNotifOpen(false);
@@ -439,11 +490,9 @@ export function FloatingHeader({
       </AnimatePresence>
 
       <div
-        className={`relative z-50 max-w-7xl mx-auto origin-top transition-[transform,opacity] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isHeaderHidden
-            ? 'pointer-events-none -translate-y-2 scale-y-[0.65] opacity-0'
-            : 'pointer-events-auto translate-y-0 scale-y-100 opacity-100'
-        }`}
+        ref={headerBarRef}
+        className="relative z-50 max-w-7xl mx-auto origin-top will-change-[transform,opacity] pointer-events-auto"
+        style={{ transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }}
       >
         <header
           data-live-section="header"
@@ -655,6 +704,8 @@ export function FloatingHeader({
                       <button
                         key={opt.code}
                         type="button"
+                        onMouseEnter={() => preloadLanguage(opt.code)}
+                        onFocus={() => preloadLanguage(opt.code)}
                         onClick={() => {
                           setLang(opt.code);
                           setIsLangMenuOpen(false);
@@ -1574,6 +1625,8 @@ export function FloatingHeader({
                       <button
                         key={opt.code}
                         type="button"
+                        onMouseEnter={() => preloadLanguage(opt.code)}
+                        onFocus={() => preloadLanguage(opt.code)}
                         onClick={() => {
                           setLang(opt.code);
                           setIsMobileLangOpen(false);

@@ -415,9 +415,9 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       return {
         title: 'ROADMAP | PRIZE FOR DICE',
         description:
-          'ติดตามแผนพัฒนาฟีเจอร์ใหม่และการปรับปรุงประสบการณ์ใช้งานเว็บไซต์แฟนคลับ PRIZE FOR DICE',
-        h1: 'แผนพัฒนาเว็บไซต์ PRIZE FOR DICE (Roadmap)',
-        lead: 'อัปเดตฟีเจอร์ใหม่และเป้าหมายการพัฒนาแพลตฟอร์ม PRIZE FOR DICE สำหรับแฟนคลับวง DICE',
+          'เส้นทางการเดินทางของวง DICE รวมก้าวสำคัญ โปรเจกต์ คอนเสิร์ต และอัลบั้มของ DICE จาก SONRAY MUSIC',
+        h1: 'เส้นทางการเดินทางของวง DICE (DICE Roadmap)',
+        lead: 'รวมก้าวสำคัญ โปรเจกต์ คอนเสิร์ต และอัลบั้มบนเส้นทางการเดินทางของวง DICE',
         pageType: 'WebPage',
         canonicalPath: '/roadmap',
         breadcrumbLabel: 'Roadmap',

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { motion, MotionConfig } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   Component,
   ComponentType,
@@ -21,6 +21,7 @@ import { DiceBackgroundDecor } from './components/DiceBackgroundDecor';
 import type { DiceSubPage } from './components/DicePages';
 import { FloatingHeader } from './components/FloatingHeader';
 import { HeroBanner } from './components/HeroBanner';
+import { LanguageLoadingOverlay } from './components/LanguageLoadingOverlay';
 
 function isChunkLoadError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err || '');
@@ -215,6 +216,16 @@ function isBlogExternalPath(pathname: string): boolean {
     pathname === '/news' ||
     pathname.startsWith('/news/')
   );
+}
+
+function isBlogTargetUrl(raw: string): boolean {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return false;
+  if (/^https?:\/\/blog\.prizefordice\.com(?:[/?#]|$)/i.test(trimmed)) {
+    return true;
+  }
+  const pathOnly = trimmed.split('?')[0].split('#')[0];
+  return isBlogExternalPath(normalizePath(pathOnly));
 }
 
 function isFansubExternalPath(pathname: string): boolean {
@@ -428,6 +439,7 @@ function AppContent() {
   );
   const [isDark, setIsDark] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isBlogNoticeOpen, setIsBlogNoticeOpen] = useState(false);
   const [isInlineAdminAuthOpen, setIsInlineAdminAuthOpen] = useState(false);
   const [cmsVersion, setCmsVersion] = useState(0);
   const hasNavigatedRef = useRef(false);
@@ -814,8 +826,35 @@ function AppContent() {
     if (isFansubExternalPath(pathname)) {
       window.location.replace(FANSUB_EXTERNAL_URL);
     } else if (isBlogExternalPath(pathname)) {
-      window.location.replace(BLOG_EXTERNAL_URL);
+      setIsBlogNoticeOpen(true);
     }
+  }, [pathname]);
+
+  useEffect(() => {
+    const onOpenBlogNotice = () => setIsBlogNoticeOpen(true);
+    const onDocumentClick = (event: MouseEvent) => {
+      if (pathname.startsWith('/admin')) return;
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (!isBlogTargetUrl(rawHref)) return;
+      event.preventDefault();
+      setIsBlogNoticeOpen(true);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsBlogNoticeOpen(false);
+      }
+    };
+    window.addEventListener('pfd-open-blog-notice', onOpenBlogNotice);
+    document.addEventListener('click', onDocumentClick, true);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pfd-open-blog-notice', onOpenBlogNotice);
+      document.removeEventListener('click', onDocumentClick, true);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -861,6 +900,10 @@ function AppContent() {
   const navigateTo = useCallback(
     (nextTarget: string, targetItemId?: string) => {
       const trimmed = nextTarget.trim();
+      if (isBlogTargetUrl(trimmed)) {
+        setIsBlogNoticeOpen(true);
+        return;
+      }
       if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
         const a = document.createElement('a');
         a.href = trimmed;
@@ -873,9 +916,9 @@ function AppContent() {
       const target = trimmed.startsWith('#') ? `/${trimmed.slice(1)}` : trimmed;
       const [targetPathOnly, targetSearchRaw] = target.split('?');
       const normalized = normalizePath(targetPathOnly || '/');
-      if (isFansubExternalPath(normalized) || isBlogExternalPath(normalized)) {
+      if (isFansubExternalPath(normalized)) {
         const a = document.createElement('a');
-        a.href = isBlogExternalPath(normalized) ? BLOG_EXTERNAL_URL : FANSUB_EXTERNAL_URL;
+        a.href = FANSUB_EXTERNAL_URL;
         a.target = '_blank';
         a.rel = 'noreferrer';
         a.click();
@@ -895,7 +938,7 @@ function AppContent() {
         window.history.pushState({}, '', nextUrlWithQuery);
       }
       setPathname((prev) => (prev === normalized ? prev : normalized));
-      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
 
       if (effectiveItemId) {
         const matchedEvent = schedules.find((s) => s.id === effectiveItemId);
@@ -1117,8 +1160,35 @@ function AppContent() {
       return <MemberDashboardPage onNavigate={navigateTo} />;
     }
 
-    if (isFansubExternalPath(pathname) || isBlogExternalPath(pathname)) {
+    if (isFansubExternalPath(pathname)) {
       return null;
+    }
+
+    if (isBlogExternalPath(pathname)) {
+      return (
+        <section className="pt-32 pb-24 px-4 sm:px-6 max-w-xl mx-auto text-center">
+          <div className="rounded-3xl pfd-glass-surface p-8 sm:p-10 space-y-4">
+            <p className="text-xs font-bold tracking-[0.22em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+              BLOG
+            </p>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+              อยู่ในระหว่างการพัฒนาเพิ่มเติม จะเปิดให้เข้าดูเร็วๆนี้
+            </h1>
+            <p className="text-xs sm:text-sm text-[#6E6A7D] dark:text-[#A8A3BA]">
+              Currently under further development. Coming soon.
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => navigateTo('/')}
+                className="px-6 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5A39EB] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                กลับหน้าหลัก
+              </button>
+            </div>
+          </div>
+        </section>
+      );
     }
 
     if (
@@ -1363,9 +1433,9 @@ function AppContent() {
                   key={pathname}
                   data-live-section={pathname !== '/' ? 'page-content' : undefined}
                   data-live-label={pathname !== '/' ? 'เนื้อหาหน้านี้ (แก้ไขสด)' : undefined}
-                  initial={hasNavigatedRef.current ? { opacity: 0, y: 8 } : false}
+                  initial={hasNavigatedRef.current ? { opacity: 0, y: 12 } : false}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {renderPublicPage()}
                 </motion.div>
@@ -1448,6 +1518,54 @@ function AppContent() {
         </Suspense>
       )}
 
+      <AnimatePresence>
+        {isBlogNoticeOpen && (
+          <motion.div
+            key="blog-coming-soon-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsBlogNoticeOpen(false)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 backdrop-blur-md p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="blog-notice-title"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-3xl border border-white/80 dark:border-white/15 bg-white/92 dark:bg-[#171422]/92 backdrop-blur-2xl p-6 sm:p-7 text-center shadow-[0_30px_80px_-20px_rgba(32,20,76,0.35)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.75)] space-y-4"
+            >
+              <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+                BLOG
+              </p>
+              <h2
+                id="blog-notice-title"
+                className="text-lg sm:text-xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8]"
+              >
+                อยู่ในระหว่างการพัฒนาเพิ่มเติม จะเปิดให้เข้าดูเร็วๆนี้
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6E6A7D] dark:text-[#ABA6BC]">
+                Currently under further development. Coming soon.
+              </p>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsBlogNoticeOpen(false)}
+                  className="w-full sm:w-auto min-w-[140px] px-6 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5A39EB] text-white text-sm font-semibold transition-colors shadow-[0_10px_24px_-10px_rgba(109,74,255,0.65)] cursor-pointer"
+                >
+                  ตกลง
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <OfflineIndicator />
       <PWAInstallGuideModal />
     </>
@@ -1478,6 +1596,7 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <LanguageProvider>
           <AutoTranslateGate />
+          <LanguageLoadingOverlay />
           <PWAInstallProvider>
             <MemberAuthProvider>
               <AdminAuthProvider>
