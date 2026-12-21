@@ -130,7 +130,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
       style={bannerSizing.maxHeight > 0 ? { maxHeight: `${bannerSizing.maxHeight}px` } : undefined}
-      className="relative w-full h-[100svh] min-h-[420px] max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
+      className="relative w-full pt-[72px] pb-3 px-3 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
     >
       <h1 className="sr-only">
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
@@ -139,7 +139,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       {/* Prismatic ambient refraction orbs inside Hero for Glass depth */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-[10%] w-[460px] h-[460px] rounded-full opacity-80 dark:opacity-50"
+        className="pointer-events-none absolute -top-20 left-[6%] w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px] rounded-full opacity-75 dark:opacity-50"
         style={{
           background:
             'radial-gradient(circle, rgba(109,74,255,0.24) 0%, rgba(217,70,239,0.12) 48%, transparent 74%)',
@@ -147,19 +147,19 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[8%] right-[8%] w-[480px] h-[440px] rounded-full opacity-75 dark:opacity-45"
+        className="pointer-events-none absolute bottom-[6%] right-[4%] w-[260px] h-[240px] sm:w-[420px] sm:h-[380px] lg:w-[480px] lg:h-[440px] rounded-full opacity-70 dark:opacity-45"
         style={{
           background:
             'radial-gradient(circle, rgba(14,165,233,0.22) 0%, rgba(16,185,129,0.1) 46%, transparent 74%)',
         }}
       />
 
-      {/* Edge-to-Edge Responsive Full-Screen Slide Track */}
+      {/* Responsive Slide Frame: natural 16:10 card on mobile, edge-to-edge on tablet/desktop */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={resetBannerPointer}
-        className="relative w-full h-full overflow-hidden"
+        className="relative w-full aspect-[16/10] min-h-[205px] max-h-[380px] rounded-2xl border border-white/70 dark:border-white/12 shadow-[0_18px_42px_-16px_rgba(73,48,168,0.28)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.65)] sm:aspect-auto sm:min-h-0 sm:max-h-none sm:h-full sm:rounded-none sm:border-0 sm:shadow-none overflow-hidden"
       >
         <motion.div
           animate={{ x: `-${safeIndex * 100}%` }}
@@ -202,7 +202,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                   }
                 }}
                 className={`relative w-full h-full shrink-0 flex items-center justify-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF] ${
-                  isUnifiedLogo ? 'px-4 sm:px-8' : ''
+                  isUnifiedLogo ? 'px-5 sm:px-8' : ''
                 }`}
               >
                 {isVideo ? (
@@ -220,7 +220,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]"
                   />
                 ) : isUnifiedLogo ? (
-                  <div className="pfd-glass-surface rounded-[28px] sm:rounded-[36px] px-8 py-7 sm:px-14 sm:py-11 flex items-center justify-center transition-transform duration-500 group-hover:scale-[1.015]">
+                  <div className="pfd-glass-surface rounded-2xl sm:rounded-[32px] lg:rounded-[36px] px-6 py-4 sm:px-12 sm:py-9 lg:px-14 lg:py-11 flex items-center justify-center transition-transform duration-500 group-hover:scale-[1.015]">
                     <img
                       key={fastBannerUrl}
                       src={fastBannerUrl}
@@ -240,7 +240,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                           img.src = directUrl;
                         }
                       }}
-                      className="w-full h-full max-w-[300px] sm:max-w-[460px] max-h-[210px] sm:max-h-[290px] object-contain object-center dark:invert transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      className="w-full h-full max-w-[185px] sm:max-w-[340px] lg:max-w-[460px] max-h-[108px] sm:max-h-[210px] lg:max-h-[290px] object-contain object-center dark:invert transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                 ) : (
@@ -274,26 +274,26 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
           })}
         </motion.div>
 
-        {/* Subtle Top & Bottom Scrims for Floating Pill Navbar & Slide Controls Contrast */}
+        {/* Subtle Top & Bottom Scrims (full contrast on tablet/desktop where navbar & controls float over media) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 sm:h-36 bg-gradient-to-b from-[#6D4AFF]/10 via-transparent to-transparent"
+          className="hidden sm:block pointer-events-none absolute inset-x-0 top-0 h-28 lg:h-36 bg-gradient-to-b from-[#6D4AFF]/10 via-transparent to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-t from-[#120D22]/22 via-[#120D22]/6 to-transparent dark:from-black/50 dark:via-black/18"
+          className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-28 lg:h-40 bg-gradient-to-t from-[#120D22]/22 via-[#120D22]/6 to-transparent dark:from-black/50 dark:via-black/18"
         />
       </div>
 
-      {/* Overlay Glass Slide Controls */}
+      {/* Slide Controls: neatly stacked below image on mobile (never covers artwork), floating overlay on tablet/desktop */}
       {banners.length > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-7 z-20 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-            <span className="pointer-events-auto inline-flex items-center px-3 py-1.5 rounded-xl bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/25 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-medium text-white/95 tabular-nums">
+        <div className="mt-2.5 sm:mt-0 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-5 lg:bottom-7 z-20 sm:px-6">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <span className="pointer-events-auto inline-flex items-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1A1628]/80 sm:bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/20 sm:border-white/25 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] text-[11px] sm:text-xs font-medium text-white/95 tabular-nums">
               {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
             </span>
 
-            <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 rounded-xl bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/25 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]">
+            <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-xl bg-[#1A1628]/80 sm:bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/20 sm:border-white/25 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]">
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
@@ -306,19 +306,19 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                       ? 'เล่นสไลด์อัตโนมัติ'
                       : 'หยุดสไลด์ชั่วคราว'
                 }
-                className="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                {isPaused ? <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
               </button>
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label={isEn ? 'Previous banner' : 'แบนเนอร์ก่อนหน้า'}
-                className="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
-              <div className="flex items-center gap-1.5 px-1">
+              <div className="flex items-center gap-1 sm:gap-1.5 px-1">
                 {banners.map((b, idx) => (
                   <button
                     key={b.id}
@@ -327,7 +327,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     aria-label={isEn ? `Select banner ${idx + 1}` : `เลือกแบนเนอร์ ${idx + 1}`}
                     className={`h-1.5 rounded-full transition-[width,background-color,box-shadow] duration-300 cursor-pointer ${
                       idx === safeIndex
-                        ? 'w-7 bg-white shadow-[0_0_10px_rgba(255,255,255,0.65)]'
+                        ? 'w-5 sm:w-7 bg-white shadow-[0_0_10px_rgba(255,255,255,0.65)]'
                         : 'w-1.5 bg-white/45 hover:bg-white/75'
                     }`}
                   />
@@ -337,9 +337,9 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                 type="button"
                 onClick={handleNext}
                 aria-label={isEn ? 'Next banner' : 'แบนเนอร์ถัดไป'}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             </div>
           </div>

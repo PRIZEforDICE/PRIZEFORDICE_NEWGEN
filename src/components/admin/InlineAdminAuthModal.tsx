@@ -9,7 +9,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { ModalPortal } from '../ModalPortal';
 
@@ -45,6 +45,22 @@ export function InlineAdminAuthModal({
   const [showSecret, setShowSecret] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const hasTriggeredSuccessRef = useRef(false);
+
+  const completeAuthOnce = useCallback(() => {
+    if (hasTriggeredSuccessRef.current) return;
+    hasTriggeredSuccessRef.current = true;
+    onSuccess();
+    onClose();
+  }, [onSuccess, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      hasTriggeredSuccessRef.current = false;
+      setLocalError(null);
+      setSubmitting(false);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -56,10 +72,9 @@ export function InlineAdminAuthModal({
   useEffect(() => {
     if (!isOpen) return;
     if (status === 'authenticated') {
-      onSuccess();
-      onClose();
+      completeAuthOnce();
     }
-  }, [isOpen, status, onSuccess, onClose]);
+  }, [isOpen, status, completeAuthOnce]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -87,8 +102,7 @@ export function InlineAdminAuthModal({
       try {
         const res = await signInWithStaffCredentials(staffIdentifier, staffPassword);
         if (res.ok) {
-          onSuccess();
-          onClose();
+          completeAuthOnce();
         } else if (res.error) {
           setLocalError(res.error);
         }
@@ -124,8 +138,7 @@ export function InlineAdminAuthModal({
         ? await setupAdminKey(adminKey)
         : await signInWithKey(adminKey);
       if (res.ok) {
-        onSuccess();
-        onClose();
+        completeAuthOnce();
       } else if (res.error) {
         setLocalError(res.error);
       }

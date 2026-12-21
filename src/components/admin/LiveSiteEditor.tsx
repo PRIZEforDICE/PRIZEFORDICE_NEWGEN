@@ -23,7 +23,18 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Component,
+  ErrorInfo,
+  lazy,
+  ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { isPocketBaseAdminAuthenticated } from '../../lib/pocketbaseClient';
 import { logPocketBaseAudit } from '../../lib/pocketbaseCms';
@@ -236,6 +247,83 @@ interface OverlayBox {
   height: number;
 }
 
+function areOverlaysEqual(a: OverlayBox[], b: OverlayBox[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const x = a[i];
+    const y = b[i];
+    if (
+      x.sectionKey !== y.sectionKey ||
+      x.target !== y.target ||
+      x.label !== y.label ||
+      x.top !== y.top ||
+      x.left !== y.left ||
+      x.width !== y.width ||
+      x.height !== y.height
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+interface AdminInspectorErrorBoundaryProps {
+  resetKey: string;
+  children: ReactNode;
+}
+
+interface AdminInspectorErrorBoundaryState {
+  hasError: boolean;
+  message: string;
+}
+
+class AdminInspectorErrorBoundary extends Component<
+  AdminInspectorErrorBoundaryProps,
+  AdminInspectorErrorBoundaryState
+> {
+  state: AdminInspectorErrorBoundaryState = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error): AdminInspectorErrorBoundaryState {
+    return {
+      hasError: true,
+      message: error?.message || 'เกิดข้อผิดพลาดในการโหลดแผงแก้ไขนี้',
+    };
+  }
+
+  componentDidUpdate(prevProps: AdminInspectorErrorBoundaryProps) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false, message: '' });
+    }
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Handled gracefully inside inspector UI
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/35 p-5 text-center space-y-3">
+          <p className="text-sm font-bold text-rose-700 dark:text-rose-300">
+            แผงแก้ไขนี้โหลดไม่สำเร็จชั่วคราว
+          </p>
+          <p className="text-xs text-rose-600/90 dark:text-rose-200/80 break-words">
+            {this.state.message}
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false, message: '' })}
+            className="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+          >
+            ลองโหลดใหม่
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 interface LiveSiteEditorProps {
   pathname: string;
   onOpenAdminDashboard: () => void;
@@ -273,6 +361,45 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
   const [isCommitting, setIsCommitting] = useState(false);
   const [commitNotice, setCommitNotice] = useState<string>('');
   const [commitError, setCommitError] = useState<string>('');
+  const noticeTimerRef = useRef<number | null>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  const showTransientNotice = useCallback((message: string, durationMs = 3800) => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    setCommitNotice(message);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setCommitNotice('');
+      noticeTimerRef.current = null;
+    }, durationMs);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sectionPickerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSectionPickerOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setSectionPickerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [sectionPickerOpen]);
 
   const toggleEditMode = useCallback(() => {
     setEditMode((prev) => {
@@ -343,8 +470,8 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
   }, [pathname, isEditorOnly]);
 
   const measureSections = useCallback(() => {
-    if (!editMode) {
-      setOverlays([]);
+    if (!editMode || drawerMinimized) {
+      setOverlays((prev) => (prev.length === 0 ? prev : []));
       return;
     }
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-live-section]'));
@@ -358,40 +485,50 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
       const target = resolveTargetForSectionAttr(key, pathname);
       if (isEditorOnly && !availableTargets.some((t) => t.id === target)) continue;
       const meta = availableTargets.find((t) => t.id === target);
+      const top = Math.round(Math.max(8, rect.top));
+      const left = Math.round(Math.max(8, rect.left));
       nextBoxes.push({
         sectionKey: key,
         target,
         label: el.getAttribute('data-live-label') || meta?.label || key,
-        top: Math.max(8, rect.top),
-        left: Math.max(8, rect.left),
-        width: Math.min(rect.width, window.innerWidth - 16),
-        height: Math.min(rect.height, window.innerHeight - Math.max(8, rect.top)),
+        top,
+        left,
+        width: Math.round(Math.min(rect.width, window.innerWidth - 16)),
+        height: Math.round(Math.min(rect.height, window.innerHeight - top)),
       });
     }
-    setOverlays(nextBoxes);
-  }, [editMode, pathname, isEditorOnly, availableTargets]);
+    setOverlays((prev) => (areOverlaysEqual(prev, nextBoxes) ? prev : nextBoxes));
+  }, [editMode, drawerMinimized, pathname, isEditorOnly, availableTargets]);
 
   useEffect(() => {
-    if (!editMode) {
-      setOverlays([]);
+    if (!editMode || drawerMinimized) {
+      setOverlays((prev) => (prev.length === 0 ? prev : []));
       return;
     }
     let raf = 0;
     const schedule = () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(measureSections);
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        measureSections();
+      });
     };
     schedule();
-    const timer = window.setInterval(schedule, 650);
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    if (resizeObserver && document.body) {
+      resizeObserver.observe(document.body);
+    }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
-      window.clearInterval(timer);
+      resizeObserver?.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [editMode, measureSections]);
+  }, [editMode, drawerMinimized, measureSections]);
 
   const handleCommitAll = async () => {
     setIsCommitting(true);
@@ -411,8 +548,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
       }
       if (ok) {
         setCommitError('');
-        setCommitNotice('บันทึกการเปลี่ยนแปลงทั้งหมดลงเว็บไซต์จริงเรียบร้อยแล้ว');
-        window.setTimeout(() => setCommitNotice(''), 4200);
+        showTransientNotice('บันทึกการเปลี่ยนแปลงทั้งหมดลงเว็บไซต์จริงเรียบร้อยแล้ว', 4200);
       } else {
         setCommitError(
           cmsStore.getLastSyncError()?.message ||
@@ -427,8 +563,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
   const handleDiscardAll = () => {
     cmsStore.discardAllLiveDrafts();
     setCommitError('');
-    setCommitNotice('ยกเลิกฉบับร่างและคืนค่าหน้าเว็บปัจจุบันแล้ว');
-    window.setTimeout(() => setCommitNotice(''), 3200);
+    showTransientNotice('ยกเลิกฉบับร่างและคืนค่าหน้าเว็บปัจจุบันแล้ว', 3200);
   };
 
   const currentEditablePageKey = useMemo(
@@ -497,11 +632,11 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
       {/* Slide-Over Glass Inspector Drawer (renders real CMS managers updating DOM in real time) */}
       {activeTarget && (
         <aside
-          className={`fixed z-[95] transition-all duration-200 ${
+          className={`fixed z-[95] transition-[opacity,transform] duration-200 ease-out ${
             drawerMinimized
-              ? 'bottom-20 right-4 w-72 rounded-2xl'
-              : 'top-3 bottom-3 right-3 w-[calc(100vw-1.5rem)] sm:w-[540px] lg:w-[580px] rounded-2xl flex flex-col'
-          } pfd-glass-modal overflow-hidden`}
+              ? 'bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.5rem))] right-3 sm:right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl'
+              : 'top-[max(0.75rem,env(safe-area-inset-top))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 w-[calc(100vw-1.5rem)] sm:w-[540px] lg:w-[580px] max-h-[calc(100dvh-1.5rem)] rounded-2xl flex flex-col'
+          } pfd-glass-modal overflow-hidden shadow-2xl`}
           aria-label="Live Site Visual Inspector"
         >
           <div className="px-4 py-3 border-b border-white/60 dark:border-white/12 bg-white/45 dark:bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
@@ -541,38 +676,38 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
             </div>
           </div>
 
-          {!drawerMinimized && (
-            <>
-              <div className="px-4 py-2 border-b border-white/55 dark:border-white/10 bg-white/35 dark:bg-white/[0.03] flex items-center justify-between gap-2 shrink-0">
-                <select
-                  value={activeTarget}
-                  onChange={(e) => setActiveTarget(e.target.value as LiveInspectorTarget)}
-                  className="h-8 flex-1 rounded-lg pfd-glass-input px-2.5 text-xs font-medium text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+          <div className={drawerMinimized ? 'hidden' : 'flex flex-col flex-1 min-h-0'}>
+            <div className="px-4 py-2 border-b border-white/55 dark:border-white/10 bg-white/35 dark:bg-white/[0.03] flex items-center justify-between gap-2 shrink-0">
+              <select
+                value={activeTarget}
+                onChange={(e) => setActiveTarget(e.target.value as LiveInspectorTarget)}
+                className="h-8 flex-1 min-w-0 rounded-lg pfd-glass-input px-2.5 text-xs font-medium text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+              >
+                {availableTargets.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              {draftCount > 0 && (
+                <button
+                  type="button"
+                  disabled={isCommitting}
+                  onClick={() => void handleCommitAll()}
+                  className="h-8 px-3 rounded-lg bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-65"
                 >
-                  {availableTargets.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-                {draftCount > 0 && (
-                  <button
-                    type="button"
-                    disabled={isCommitting}
-                    onClick={() => void handleCommitAll()}
-                    className="h-8 px-3 rounded-lg bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-65"
-                  >
-                    {isCommitting ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                    ) : (
-                      <Save className="w-3 h-3" />
-                    )}
-                    <span>บันทึกทั้งหมด ({draftCount})</span>
-                  </button>
-                )}
-              </div>
+                  {isCommitting ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Save className="w-3 h-3" />
+                  )}
+                  <span>บันทึกทั้งหมด ({draftCount})</span>
+                </button>
+              )}
+            </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+              <AdminInspectorErrorBoundary resetKey={`${activeTarget}-${currentEditablePageKey}`}>
                 <AdminDirtyProvider>
                   {activeTarget === 'menus' && <AdminMenusManager />}
                   {activeTarget === 'hero' && <AdminHeroBannersManager />}
@@ -610,14 +745,17 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
                     </Suspense>
                   )}
                 </AdminDirtyProvider>
-              </div>
-            </>
-          )}
+              </AdminInspectorErrorBoundary>
+            </div>
+          </div>
         </aside>
       )}
 
       {/* Floating Frosted Bottom Admin Dock */}
-      <div className="fixed bottom-4 right-4 z-[88] flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]">
+      <div
+        ref={pickerRef}
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 sm:right-4 z-[88] flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)]"
+      >
         {commitError && (
           <div className="px-3.5 py-2.5 rounded-xl bg-rose-600/95 text-white text-xs font-medium shadow-xl backdrop-blur-xl flex items-center gap-2 max-w-sm">
             <span className="leading-snug">{commitError}</span>
@@ -639,7 +777,7 @@ export function LiveSiteEditor({ pathname, onOpenAdminDashboard }: LiveSiteEdito
         )}
 
         {sectionPickerOpen && (
-          <div className="w-72 sm:w-80 max-h-[60vh] overflow-y-auto rounded-2xl pfd-glass-modal p-2 space-y-1">
+          <div className="w-72 sm:w-80 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-2xl pfd-glass-modal p-2 space-y-1 shadow-2xl">
             <div className="px-2.5 py-1.5 flex items-center justify-between border-b border-white/60 dark:border-white/10">
               <span className="text-[11px] font-bold text-[#6D4AFF] dark:text-[#C5B6FF]">
                 {isEditorOnly
