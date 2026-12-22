@@ -24,6 +24,7 @@ import {
   Newspaper,
   Puzzle,
   Search,
+  Settings,
   Shield,
   Sun,
   Users,
@@ -43,8 +44,17 @@ import {
   SystemNoticeItem,
   TodayUpdateItem,
 } from '../types/cms';
-import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
-import { buildNotificationFeed } from '../utils/notifications';
+import {
+  resolveAppAssetUrl,
+  resolveOptimizedImageUrl,
+  resolveTrimmedLogoUrl,
+} from '../utils/assetUrl';
+import {
+  buildNotificationFeed,
+  readStoredNotifIds,
+  subscribeReadNotifIds,
+  writeStoredNotifIds,
+} from '../utils/notifications';
 import { useBodyScrollLock } from './ModalPortal';
 
 interface NativeMobileAppShellProps {
@@ -62,7 +72,6 @@ interface NativeMobileAppShellProps {
   onOpenAdmin: () => void;
 }
 
-const READ_NOTIF_STORAGE_KEY = 'pfd_read_notifications_v1';
 const SPLASH_SEEN_KEY = 'pfd_native_splash_seen_v1';
 
 function triggerHaptic(ms = 6) {
@@ -72,27 +81,6 @@ function triggerHaptic(ms = 6) {
     }
   } catch {
     // Ignore unsupported vibration APIs
-  }
-}
-
-function readStoredNotifIds(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(READ_NOTIF_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeStoredNotifIds(ids: string[]) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(READ_NOTIF_STORAGE_KEY, JSON.stringify(ids.slice(-80)));
-  } catch {
-    // Ignore storage quota errors
   }
 }
 
@@ -217,19 +205,22 @@ export function NativeMobileAppShell({
     [notifications, readSet]
   );
 
+  useEffect(() => {
+    return subscribeReadNotifIds((ids) => {
+      setReadNotifIds(ids);
+    });
+  }, []);
+
   const markNotifRead = (id: string) => {
     setReadNotifIds((prev) => {
       if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      writeStoredNotifIds(next);
-      return next;
+      return writeStoredNotifIds([...prev, id]);
     });
   };
 
   const markAllNotifsRead = () => {
-    const allIds = Array.from(new Set([...readNotifIds, ...notifications.map((n) => n.id)]));
-    setReadNotifIds(allIds);
-    writeStoredNotifIds(allIds);
+    const next = writeStoredNotifIds([...readNotifIds, ...notifications.map((n) => n.id)]);
+    setReadNotifIds(next);
   };
 
   const isHome = currentPath === '/';
@@ -446,6 +437,7 @@ export function NativeMobileAppShell({
                   triggerHaptic(5);
                   setIsMoreOpen(false);
                   setIsNotifOpen(true);
+                  void cmsStore.hydrateFromServer({ force: true });
                 }}
                 aria-label={
                   isEn
@@ -871,12 +863,25 @@ export function NativeMobileAppShell({
                         ? `${unreadCount} unread updates`
                         : `${unreadCount} รายการที่ยังไม่ได้อ่าน`
                       : isEn
-                        ? 'All caught up'
+                        ? 'You are all caught up'
                         : 'อ่านครบทุกรายการแล้ว'}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
+                  {adminUser && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(5);
+                        handleSheetNavigate('/admin?section=notifications');
+                      }}
+                      className="pfd-native-tap inline-flex items-center gap-1 px-2.5 h-9 rounded-full border border-[#DFD8F5] dark:border-[#3A315A] bg-[#FAF8FF] dark:bg-[#221C3A] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer"
+                    >
+                      <Settings className="w-3.5 h-3.5" />
+                      <span>{isEn ? 'Edit' : 'แก้ไข'}</span>
+                    </button>
+                  )}
                   {unreadCount > 0 && (
                     <button
                       type="button"
@@ -887,7 +892,7 @@ export function NativeMobileAppShell({
                       className="pfd-native-tap inline-flex items-center gap-1 px-3 h-9 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Read all' : 'อ่านทั้งหมด'}</span>
+                      <span>{isEn ? 'Mark all' : 'อ่านทั้งหมด'}</span>
                     </button>
                   )}
                   <button
@@ -904,7 +909,7 @@ export function NativeMobileAppShell({
               <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-black/[0.05] dark:divide-white/[0.07]">
                 {notifications.length === 0 ? (
                   <div className="py-12 px-6 text-center text-xs text-[#6B677E] dark:text-[#A29CB8]">
-                    {isEn ? 'No notifications right now.' : 'ยังไม่มีการแจ้งเตือนในขณะนี้'}
+                    {isEn ? 'No new updates right now.' : 'ยังไม่มีรายการอัปเดตใหม่ในขณะนี้'}
                   </div>
                 ) : (
                   notifications.map((item) => {
@@ -919,35 +924,76 @@ export function NativeMobileAppShell({
                         }}
                         className={`pfd-native-tap w-full px-4 py-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
                           isUnread
-                            ? 'bg-[#F8F5FF] dark:bg-[#1E1834]/75'
+                            ? 'bg-[#EFEAFF]/70 dark:bg-[#241D42]/65'
                             : 'bg-transparent active:bg-[#F5F3FC] dark:active:bg-[#1E1A2D]'
                         }`}
                       >
+                        {item.image && (
+                          <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#F2EEFC] dark:bg-[#241E3A] border border-black/[0.06] dark:border-white/10 shrink-0 mt-0.5">
+                            <img
+                              src={resolveOptimizedImageUrl(item.image, 160)}
+                              alt={item.title}
+                              loading="lazy"
+                              decoding="async"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                const direct = resolveAppAssetUrl(item.image);
+                                if (img.dataset.fb !== '1' && direct && img.src !== direct) {
+                                  img.dataset.fb = '1';
+                                  img.src = direct;
+                                } else {
+                                  img.style.display = 'none';
+                                }
+                              }}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
                         <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold">
-                            <span className="text-[#6D4AFF] dark:text-[#C1B1FF]">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-snug">
+                            <span className="font-semibold text-[#6D4AFF] dark:text-[#C1B1FF]">
                               {item.badge}
                             </span>
                             {item.meta && (
                               <>
-                                <span aria-hidden="true" className="text-[#BDB7D0]">
+                                <span aria-hidden="true" className="text-[#BDB7D0] dark:text-[#5B5475]">
                                   ·
                                 </span>
-                                <span className="text-[#6D697E] dark:text-[#A19BB8] tabular-nums truncate">
+                                <span className="text-[#6D697E] dark:text-[#A19BB8] tabular-nums">
                                   {item.meta}
+                                </span>
+                              </>
+                            )}
+                            {item.isPinned && (
+                              <>
+                                <span aria-hidden="true" className="text-[#BDB7D0] dark:text-[#5B5475]">
+                                  ·
+                                </span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">
+                                  {isEn ? 'Pinned' : 'ปักหมุด'}
                                 </span>
                               </>
                             )}
                           </div>
                           <p
-                            className={`text-[13px] leading-snug text-[#1F1D29] dark:text-[#F4F3F8] ${
-                              isUnread ? 'font-bold' : 'font-medium'
+                            className={`text-[13px] leading-snug line-clamp-2 ${
+                              isUnread
+                                ? 'font-semibold text-[#1F1D29] dark:text-[#F4F3F8]'
+                                : 'font-medium text-[#4A4659] dark:text-[#CFCBE0]'
                             }`}
                           >
                             {item.title}
                           </p>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-[#B1AAC6] dark:text-[#5F5878] shrink-0 mt-1" />
+                        <div className="flex items-center gap-1.5 pt-1 shrink-0">
+                          {isUnread && (
+                            <span
+                              aria-label={isEn ? 'Unread' : 'ยังไม่ได้อ่าน'}
+                              className="w-2 h-2 rounded-full bg-[#6D4AFF] shrink-0"
+                            />
+                          )}
+                          <ChevronRight className="w-4 h-4 text-[#B1AAC6] dark:text-[#5F5878] shrink-0" />
+                        </div>
                       </button>
                     );
                   })

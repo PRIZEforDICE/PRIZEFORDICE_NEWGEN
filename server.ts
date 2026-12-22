@@ -3494,7 +3494,7 @@ async function startServer() {
       const optEntry = await ensureMediaOptCache(cleanSrc, sourcePath, bucketW, targetFormat);
       if (optEntry) {
         const { cacheKey, cacheFile, etag, contentType } = optEntry;
-        safeSetHeader(res, 'Cache-Control', 'public, max-age=31536000, immutable');
+        safeSetHeader(res, 'Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
         safeSetHeader(res, 'Vary', 'Accept, Accept-Encoding');
         safeSetHeader(res, 'ETag', etag);
 

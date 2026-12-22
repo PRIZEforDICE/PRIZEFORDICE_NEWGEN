@@ -15,6 +15,7 @@ export interface ResolvedNotificationItem {
   meta: string;
   href: string;
   targetId?: string;
+  image?: string;
   isPinned?: boolean;
   isExcluded?: boolean;
   isOverridden?: boolean;
@@ -22,6 +23,63 @@ export interface ResolvedNotificationItem {
   defaultTitle?: string;
   defaultMeta?: string;
   defaultHref?: string;
+}
+
+export const READ_NOTIF_STORAGE_KEY = 'pfd_read_notifications_v1';
+const READ_NOTIF_EVENT = 'pfd-notifications-read-updated';
+
+export function readStoredNotifIds(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(READ_NOTIF_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? Array.from(new Set(parsed.filter((x): x is string => typeof x === 'string'))).slice(-120)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeStoredNotifIds(ids: string[]): string[] {
+  const unique = Array.from(new Set(ids.filter((x): x is string => typeof x === 'string'))).slice(-120);
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(READ_NOTIF_STORAGE_KEY, JSON.stringify(unique));
+    } catch {
+      // Ignore storage quota errors
+    }
+    try {
+      window.dispatchEvent(new CustomEvent(READ_NOTIF_EVENT, { detail: unique }));
+    } catch {
+      // Ignore dispatch errors
+    }
+  }
+  return unique;
+}
+
+export function subscribeReadNotifIds(onChange: (ids: string[]) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handleCustom = (event: Event) => {
+    const detail = (event as CustomEvent<unknown>).detail;
+    if (Array.isArray(detail)) {
+      onChange(detail.filter((x): x is string => typeof x === 'string'));
+      return;
+    }
+    onChange(readStoredNotifIds());
+  };
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === READ_NOTIF_STORAGE_KEY) {
+      onChange(readStoredNotifIds());
+    }
+  };
+  window.addEventListener(READ_NOTIF_EVENT, handleCustom);
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    window.removeEventListener(READ_NOTIF_EVENT, handleCustom);
+    window.removeEventListener('storage', handleStorage);
+  };
 }
 
 export function getBangkokTodayIso(): string {
@@ -101,6 +159,7 @@ export function buildNotificationFeed(params: {
       meta: string;
       href: string;
       targetId?: string;
+      image?: string;
       isPinned?: boolean;
     }
   ): ResolvedNotificationItem => {
@@ -115,6 +174,7 @@ export function buildNotificationFeed(params: {
         meta: defaults.meta,
         href: defaults.href,
         targetId: defaults.targetId,
+        image: defaults.image,
         isPinned: defaults.isPinned,
         isExcluded,
         isOverridden: false,
@@ -154,6 +214,7 @@ export function buildNotificationFeed(params: {
       meta: customMeta || defaults.meta,
       href: customHref || defaults.href,
       targetId: defaults.targetId,
+      image: defaults.image,
       isPinned: typeof ov.isPinned === 'boolean' ? ov.isPinned : defaults.isPinned,
       isExcluded,
       isOverridden: hasCustomText,
@@ -227,6 +288,7 @@ export function buildNotificationFeed(params: {
           title: upd.title,
           meta: upd.publishedDate || '',
           href: upd.linkUrl || '/',
+          image: upd.image?.trim() || undefined,
         })
       );
     }
@@ -250,6 +312,7 @@ export function buildNotificationFeed(params: {
           meta: `${ev.dayNumber} ${ev.monthShort} · ${ev.timeDisplay || 'TBA'}`,
           href: '/schedule',
           targetId: ev.id,
+          image: ev.posterImage?.trim() || undefined,
         })
       );
     }
@@ -272,6 +335,7 @@ export function buildNotificationFeed(params: {
           meta: art.displayDate || art.publishedAt || '',
           href: 'https://blog.prizefordice.com',
           targetId: art.id,
+          image: art.coverImage?.trim() || undefined,
         })
       );
     }

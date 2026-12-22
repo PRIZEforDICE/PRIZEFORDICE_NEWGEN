@@ -176,7 +176,7 @@ export function WorksSection({
         {/* /works Hub: Menu Blocks Grid */}
         {showCategoryHub ? (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-5">
               {blocks.map((block, idx) => {
                 const Icon = SLUG_ICONS[block.slug] ?? Music;
                 const count = items.filter((i) => i.categorySlug === block.slug).length;
@@ -209,7 +209,7 @@ export function WorksSection({
                         );
                       }
                     }}
-                    className="group relative overflow-hidden text-left rounded-3xl pfd-glass-card hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-14px_rgba(109,74,255,0.24)] cursor-pointer"
+                    className="group relative overflow-hidden text-left rounded-2xl sm:rounded-3xl pfd-glass-card hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-14px_rgba(109,74,255,0.24)] cursor-pointer min-w-0"
                   >
                     <span
                       aria-hidden="true"
@@ -217,7 +217,7 @@ export function WorksSection({
                     />
 
                     {block.coverImage && (
-                      <div className="aspect-[16/9] w-full overflow-hidden bg-[#171326] border-b border-[#E6E3EF] dark:border-[#282438]">
+                      <div className="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#171326] border-b border-[#E6E3EF] dark:border-[#282438]">
                         <SmartMedia
                           src={block.coverImage}
                           alt={block.label}
@@ -226,36 +226,36 @@ export function WorksSection({
                       </div>
                     )}
 
-                    <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-                      <div className="flex items-center justify-between pt-0.5">
+                    <div className="p-3 sm:p-6 space-y-2.5 sm:space-y-4 flex-1 flex flex-col justify-between min-w-0">
+                      <div className="flex items-center justify-between gap-1 pt-0.5">
                         <div
-                          className={`w-11 h-11 rounded-2xl inline-flex items-center justify-center group-hover:text-white transition-colors ${palette.iconBg}`}
+                          className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl inline-flex items-center justify-center group-hover:text-white transition-colors shrink-0 ${palette.iconBg}`}
                         >
-                          <Icon className="w-5 h-5" />
+                          <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
-                        <div className="inline-flex items-center gap-2">
-                          <span className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
-                            {block.accentCount} · {count} {isEn ? (count === 1 ? 'item' : 'items') : 'รายการ'}
+                        <div className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
+                          <span className="text-[10px] sm:text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums truncate">
+                            {count} {isEn ? (count === 1 ? 'item' : 'items') : 'รายการ'}
                           </span>
-                          <DiceMark className="w-4 h-4" pips={faceNum} colorful />
+                          <DiceMark className="hidden sm:block w-4 h-4 shrink-0" pips={faceNum} colorful />
                         </div>
                       </div>
 
-                      <div className="space-y-1.5">
-                        <p className={`text-[11px] font-semibold uppercase tracking-wider ${palette.accent}`}>
+                      <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                        <p className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider truncate ${palette.accent}`}>
                           {block.englishLabel}
                         </p>
-                        <h3 className="text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
+                        <h3 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors line-clamp-2">
                           <span className="pfd-card-title">{block.label}</span>
                         </h3>
-                        <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75]">
+                        <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.75] line-clamp-2">
                           {block.description}
                         </p>
                       </div>
 
-                      <div className={`pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between text-xs font-semibold ${palette.accent}`}>
-                        <span>{isEn ? `View ${block.label}` : `เข้าสู่หน้า ${block.label}`}</span>
-                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <div className={`pt-2 sm:pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold ${palette.accent}`}>
+                        <span className="truncate">{isEn ? `View` : `ดูหมวดนี้`}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </div>
                     </div>
                   </a>
@@ -439,7 +439,7 @@ export function WorksSection({
 
             {/* Category Cover Banner & Extra Images if uploaded by Admin */}
             {activeBlock && (activeBlock.coverImage || (activeBlock.images && activeBlock.images.length > 0)) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                 {[activeBlock.coverImage, ...(activeBlock.images ?? [])]
                   .filter((img): img is string => Boolean(img))
                   .map((imgUrl, idx) => (
@@ -463,7 +463,7 @@ export function WorksSection({
                 {isEn ? 'No items in this category yet.' : 'ยังไม่มีผลงานในหมวดหมู่นี้'}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
                 {filteredWorks.map((work) => (
                   <article
                     key={work.id}
@@ -479,7 +479,7 @@ export function WorksSection({
                         e
                       )
                     }
-                    className="group rounded-2xl pfd-glass-card overflow-hidden flex flex-col cursor-pointer transition-[border-color,box-shadow] hover:border-[#6D4AFF]/55 hover:shadow-[0_20px_44px_-16px_rgba(109,74,255,0.24)]"
+                    className="group rounded-2xl pfd-glass-card overflow-hidden flex flex-col cursor-pointer transition-[border-color,box-shadow] hover:border-[#6D4AFF]/55 hover:shadow-[0_20px_44px_-16px_rgba(109,74,255,0.24)] min-w-0"
                   >
                     <div className="aspect-[4/3] w-full overflow-hidden">
                       <MediaPlate
@@ -493,35 +493,36 @@ export function WorksSection({
                       />
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
-                          <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                    <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
+                      <div className="space-y-1 sm:space-y-2 min-w-0">
+                        <div className="flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs text-[#5B576C] dark:text-[#B4AFC9] min-w-0">
+                          <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] truncate">
                             {work.category}
                           </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="tabular-nums">{work.releaseDate}</span>
+                          <span aria-hidden="true" className="hidden sm:inline">·</span>
+                          <span className="hidden sm:inline tabular-nums shrink-0">{work.releaseDate}</span>
                         </div>
 
-                        <h3 className="text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                        <h3 className="text-[13px] sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2">
                           <span className="pfd-card-title">{work.title}</span>
                         </h3>
 
-                        <p className="text-xs font-medium text-[#4930A8] dark:text-[#D5C9FF]">
+                        <p className="text-[11px] sm:text-xs font-medium text-[#4930A8] dark:text-[#D5C9FF] truncate">
                           {work.subtitle}
                         </p>
 
-                        <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 leading-[1.75]">
+                        <p className="hidden sm:block text-sm text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 leading-[1.75]">
                           {work.description}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between text-xs">
-                        <span className="tabular-nums text-[#5B576C] dark:text-[#B4AFC9]">
+                      <div className="pt-2 sm:pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-1 text-[10px] sm:text-xs">
+                        <span className="tabular-nums text-[#5B576C] dark:text-[#B4AFC9] truncate">
                           {work.durationOrFormat}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
-                          {isEn ? 'Details' : 'รายละเอียด'} <ArrowUpRight className="w-3.5 h-3.5" />
+                        <span className="inline-flex items-center gap-0.5 sm:gap-1 font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0">
+                          <span className="hidden sm:inline">{isEn ? 'Details' : 'รายละเอียด'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
                     </div>

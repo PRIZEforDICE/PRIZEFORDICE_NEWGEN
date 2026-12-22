@@ -972,7 +972,13 @@ export const cmsStore = {
           const hasCoreLocal =
             window.localStorage.getItem(KEYS.siteSettings) !== null &&
             window.localStorage.getItem(KEYS.banners) !== null &&
+            window.localStorage.getItem(KEYS.todayUpdates) !== null &&
+            window.localStorage.getItem(KEYS.schedules) !== null &&
             window.localStorage.getItem(KEYS.news) !== null &&
+            window.localStorage.getItem(KEYS.works) !== null &&
+            window.localStorage.getItem(KEYS.artists) !== null &&
+            window.localStorage.getItem(KEYS.notificationCenter) !== null &&
+            window.localStorage.getItem(KEYS.systemNotices) !== null &&
             Object.keys(localMetaSnapshot).length >= 5;
           const savedUpdatedAt = readSavedServerUpdatedAt();
 
@@ -1103,10 +1109,11 @@ export const cmsStore = {
           const serverTs = typeof serverMeta[logicalKey] === 'number' ? serverMeta[logicalKey] : 0;
           const localTs = typeof localMeta[logicalKey] === 'number' ? localMeta[logicalKey] : 0;
 
-          // Never overwrite newer local edits with an older stale server snapshot
+          // Always converge non-pending keys to the exact server snapshot so web & mobile stay identical
           const shouldHydrate =
             !hasLocal ||
-            (serverTs > 0 && (localTs === 0 || serverTs > localTs));
+            Boolean(options?.force) ||
+            (serverTs > 0 && (localTs === 0 || serverTs !== localTs));
 
           if (shouldHydrate) {
             if (logicalKey === 'fanGalleryItems' && Array.isArray(serverData[logicalKey])) {
@@ -2072,7 +2079,7 @@ export const cmsStore = {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       if (!forceCheck && realtimeSseConnected) return;
       const now = Date.now();
-      if (!forceCheck && now - lastHeartbeatAt < 20_000) return;
+      if (!forceCheck && now - lastHeartbeatAt < 8_000) return;
       lastHeartbeatAt = now;
       try {
         const res = await fetch('/backend/cms/version', {
@@ -2090,7 +2097,7 @@ export const cmsStore = {
         if (!res.ok) return;
         const data = (await res.json()) as { _updatedAt?: number; updatedAt?: number };
         const ts = typeof data._updatedAt === 'number' ? data._updatedAt : data.updatedAt;
-        if (typeof ts === 'number' && ts > lastKnownUpdatedAt) {
+        if (typeof ts === 'number' && ts > 0 && ts !== lastKnownUpdatedAt) {
           if (lastKnownUpdatedAt > 0) {
             triggerHydrate();
           }
@@ -2155,7 +2162,7 @@ export const cmsStore = {
         if (!realtimeSseConnected) {
           void checkVersionHeartbeat(false);
         }
-      }, 45_000);
+      }, 25_000);
     };
 
     const scheduleAfterLoad = () => {

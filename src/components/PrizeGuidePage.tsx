@@ -399,37 +399,37 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
           </div>
 
           {/* สรุปยูนิต: DICEBLUE vs DICERED */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-            <article className="rounded-2xl bg-white/70 dark:bg-[#141722]/74 backdrop-blur-xl backdrop-saturate-150 border border-sky-200/80 dark:border-[#243952] shadow-[0_18px_44px_-18px_rgba(14,165,233,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-6 sm:p-7 space-y-3 transition-colors duration-150">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base sm:text-lg font-bold text-sky-700 dark:text-sky-300">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-6">
+            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#141722]/74 backdrop-blur-xl backdrop-saturate-150 border border-sky-200/80 dark:border-[#243952] shadow-[0_18px_44px_-18px_rgba(14,165,233,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
+                <h3 className="text-xs sm:text-lg font-bold text-sky-700 dark:text-sky-300 leading-snug">
                   DICEBLUE · เปลวไฟสีน้ำเงิน
                 </h3>
-                <span className="text-sm font-semibold text-sky-700 dark:text-sky-300 tabular-nums shrink-0">
+                <span className="text-[11px] sm:text-sm font-semibold text-sky-700 dark:text-sky-300 tabular-nums shrink-0">
                   5 คน
                 </span>
               </div>
-              <p className="text-[15px] sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-relaxed">
+              <p className="text-[11px] sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug sm:leading-relaxed">
                 อเล็กซ์ · เจย์ · จีซัง · โอโบ · ชีส
               </p>
-              <p className="text-[15px] text-[#524F5E] dark:text-[#B8C2D6] leading-[1.75]">
+              <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#B8C2D6] leading-[1.5] sm:leading-[1.75]">
                 สายสุขุม นุ่มลึก น่าค้นหา และโดดเด่นด้านพลังเสียงร้อง
               </p>
             </article>
 
-            <article className="rounded-2xl bg-white/70 dark:bg-[#1B1319]/74 backdrop-blur-xl backdrop-saturate-150 border border-rose-200/80 dark:border-[#522434] shadow-[0_18px_44px_-18px_rgba(244,63,94,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-6 sm:p-7 space-y-3 transition-colors duration-150">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base sm:text-lg font-bold text-rose-700 dark:text-rose-300">
+            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#1B1319]/74 backdrop-blur-xl backdrop-saturate-150 border border-rose-200/80 dark:border-[#522434] shadow-[0_18px_44px_-18px_rgba(244,63,94,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
+                <h3 className="text-xs sm:text-lg font-bold text-rose-700 dark:text-rose-300 leading-snug">
                   DICERED · เส้นชีพจร
                 </h3>
-                <span className="text-sm font-semibold text-rose-700 dark:text-rose-300 tabular-nums shrink-0">
+                <span className="text-[11px] sm:text-sm font-semibold text-rose-700 dark:text-rose-300 tabular-nums shrink-0">
                   5 คน
                 </span>
               </div>
-              <p className="text-[15px] sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-relaxed">
+              <p className="text-[11px] sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug sm:leading-relaxed">
                 มิน · อาโป · แมดดอค · อ๊อตโต้ · เฟรม
               </p>
-              <p className="text-[15px] text-[#524F5E] dark:text-[#D2B8C2] leading-[1.75]">
+              <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#D2B8C2] leading-[1.5] sm:leading-[1.75]">
                 สายมั่นใจ สนุกสนาน และเต็มไปด้วยพลังเพอร์ฟอร์แมนซ์บนเวที
               </p>
             </article>
@@ -527,7 +527,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {MAIN_MENUS.map((item) => {
               const Icon = item.icon;
               return (
@@ -554,26 +554,26 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                       );
                     }
                   }}
-                  className="group rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[#6D4AFF]/60 dark:hover:border-[#8B6EFF]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  className="group min-w-0 rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 hover:border-[#6D4AFF]/60 dark:hover:border-[#8B6EFF]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <div className="space-y-4">
-                    <div className="w-11 h-11 rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
+                  <div className="space-y-2 sm:space-y-4 min-w-0">
+                    <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <div className="space-y-2">
-                      <h3 className="text-base sm:text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                    <div className="space-y-1 sm:space-y-2 min-w-0">
+                      <h3 className="text-xs sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2">
                         <span className="pfd-card-title">{item.title}</span>
                       </h3>
-                      <p className="text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.75]">
+                      <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.5] sm:leading-[1.75] line-clamp-2 sm:line-clamp-none">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
                   <div className="pt-2 border-t border-[#F3F1F7] dark:border-[#221E33]">
-                    <span className="min-h-[40px] w-full inline-flex items-center justify-between text-sm font-semibold text-[#5734E6] dark:text-[#C5B4FF] group-hover:text-[#6D4AFF] transition-colors duration-150">
+                    <span className="min-h-[28px] sm:min-h-[40px] w-full inline-flex items-center justify-between text-[11px] sm:text-sm font-semibold text-[#5734E6] dark:text-[#C5B4FF] group-hover:text-[#6D4AFF] transition-colors duration-150">
                       <span>ไปยังเมนู</span>
-                      <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-150 group-hover:translate-x-0.5 shrink-0" />
                     </span>
                   </div>
                 </article>
@@ -593,27 +593,27 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-6">
             {USAGE_STEPS.map((step) => {
               const Icon = step.icon;
               return (
                 <article
                   key={step.stepNumber}
-                  className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-4"
+                  className="min-w-0 last:col-span-2 md:last:col-span-1 rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 space-y-2 sm:space-y-4"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
+                  <div className="flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                    <span className="font-mono text-[11px] sm:text-xs font-bold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                       0{step.stepNumber}
                     </span>
                   </div>
-                  <div className="space-y-2">
-                    <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                  <div className="space-y-1 sm:space-y-2">
+                    <h3 className="text-xs sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                       {step.title}
                     </h3>
-                    <p className="text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.75]">
+                    <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.55] sm:leading-[1.75]">
                       {step.description}
                     </p>
                   </div>

@@ -64,7 +64,7 @@ export function PageCustomBlocks({
 
   return (
     <div className={`max-w-7xl mx-auto px-4 sm:px-6 space-y-4 ${className}`}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
         {blocks.map((block, idx) => {
           const gradient = ACCENT_RING[block.accent || 'purple'] || ACCENT_RING.purple;
           const hasSafeCta = Boolean(block.ctaUrl && isSafeHttpOrRelativeUrl(block.ctaUrl));
@@ -102,25 +102,25 @@ export function PageCustomBlocks({
                   ? (e) => handleBlockAction(`custom-block-${block.id}`, triggerAction, e)
                   : undefined
               }
-              className={`group relative overflow-hidden rounded-3xl pfd-glass-surface p-5 sm:p-6 flex flex-col justify-between gap-4 ${
+              className={`group relative overflow-hidden min-w-0 rounded-2xl sm:rounded-3xl pfd-glass-surface p-3 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4 ${
                 hasSafeCta ? 'cursor-pointer hover:border-[#6D4AFF]/60 transition-colors' : ''
-              } ${blocks.length === 1 ? 'md:col-span-2' : ''}`}
+              } ${blocks.length === 1 ? 'col-span-2' : ''}`}
             >
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${gradient}`}
               />
 
-              <div className="space-y-3 pt-0.5">
+              <div className="space-y-2 sm:space-y-3 pt-0.5 min-w-0">
                 {displayBadge && (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6D4AFF] dark:text-[#C5B6FF]">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>{displayBadge}</span>
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#6D4AFF] dark:text-[#C5B6FF]">
+                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    <span className="truncate">{displayBadge}</span>
                   </span>
                 )}
 
                 {block.image && (
-                  <div className="overflow-hidden rounded-2xl border border-[#E6E3EF]/80 dark:border-[#282438] aspect-[16/9] bg-[#FAF9FC] dark:bg-[#0D0C12]">
+                  <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-[#E6E3EF]/80 dark:border-[#282438] aspect-[16/9] bg-[#FAF9FC] dark:bg-[#0D0C12]">
                     <SmartMedia
                       src={block.image}
                       alt={displayTitle || block.title}
@@ -130,13 +130,13 @@ export function PageCustomBlocks({
                 )}
 
                 {displayTitle && (
-                  <h3 className="text-base sm:text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                  <h3 className="text-xs sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2">
                     <span className={hasSafeCta ? 'pfd-card-title' : ''}>{displayTitle}</span>
                   </h3>
                 )}
 
                 {displayBody && (
-                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch] whitespace-pre-line">
+                  <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.75] line-clamp-3 sm:line-clamp-none max-w-[65ch] whitespace-pre-line">
                     {displayBody}
                   </p>
                 )}
@@ -153,10 +153,10 @@ export function PageCustomBlocks({
                         e.stopPropagation();
                         handleExternalLinkAction(`custom-block-${block.id}`, e);
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full pfd-glass-btn hover:border-[#6D4AFF]/60 text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors"
+                      className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full pfd-glass-btn hover:border-[#6D4AFF]/60 text-[10px] sm:text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors max-w-full"
                     >
-                      <span>{displayCta}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <span className="truncate">{displayCta}</span>
+                      <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                     </a>
                   ) : (
                     <button
@@ -169,10 +169,10 @@ export function PageCustomBlocks({
                           e
                         );
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full pfd-glass-btn hover:border-[#6D4AFF]/60 text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full pfd-glass-btn hover:border-[#6D4AFF]/60 text-[10px] sm:text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors cursor-pointer max-w-full"
                     >
-                      <span>{displayCta}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <span className="truncate">{displayCta}</span>
+                      <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                     </button>
                   )}
                 </div>

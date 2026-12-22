@@ -80,7 +80,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-5">
           {cards.map((card, idx) => {
             const Icon = EXT_ICONS[card.slug];
             const palette = EXT_PALETTES[idx % EXT_PALETTES.length];
@@ -91,34 +91,34 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   aria-hidden="true"
                   className={`pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${palette.top}`}
                 />
-                <div className="flex items-center justify-between pt-0.5">
+                <div className="flex items-center justify-between gap-1.5 pt-0.5 min-w-0">
                   <div
-                    className={`w-12 h-12 rounded-2xl inline-flex items-center justify-center group-hover:text-white transition-colors ${palette.icon}`}
+                    className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl inline-flex items-center justify-center shrink-0 group-hover:text-white transition-colors ${palette.icon}`}
                   >
-                    <Icon className="w-6 h-6" />
+                    <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
                   </div>
-                  <div className="inline-flex items-center gap-2">
-                    <span className={`text-[11px] font-semibold ${palette.accent}`}>
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <span className={`text-[10px] sm:text-[11px] font-semibold truncate ${palette.accent}`}>
                       {card.badge}
                     </span>
-                    <DiceMark className="w-4 h-4" pips={palette.face} colorful />
+                    <DiceMark className="hidden sm:block w-4 h-4 shrink-0" pips={palette.face} colorful />
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <p className={`text-xs font-semibold ${palette.accent}`}>
+                <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                  <p className={`text-[10px] sm:text-xs font-semibold truncate ${palette.accent}`}>
                     {card.subtitle}
                   </p>
-                  <h2 className="text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
+                  <h2 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors line-clamp-2">
                     <span className="pfd-card-title">{card.title}</span>
                   </h2>
-                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+                  <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.75] line-clamp-2 sm:line-clamp-none max-w-[65ch]">
                     {card.description}
                   </p>
                 </div>
 
-                <div className={`pt-4 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between text-xs font-semibold ${palette.accent}`}>
-                  <span>
+                <div className={`pt-2.5 sm:pt-4 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold ${palette.accent}`}>
+                  <span className="truncate">
                     {isExternal
                       ? isEn
                         ? `Open ${card.title}`
@@ -128,9 +128,9 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                         : `เปิดใช้งาน ${card.title}`}
                   </span>
                   {isExternal ? (
-                    <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   ) : (
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   )}
                 </div>
               </>
@@ -150,7 +150,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.32, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ y: -3 }}
-                  className="group relative overflow-hidden text-left rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] p-6 sm:p-7 space-y-5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.28)] transition-colors cursor-pointer block"
+                  className="group relative overflow-hidden min-w-0 text-left rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] p-3.5 sm:p-7 flex flex-col justify-between gap-2.5 sm:gap-5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.28)] transition-colors cursor-pointer"
                 >
                   {cardBody}
                 </motion.a>
@@ -170,7 +170,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                 onClick={(e) =>
                   handleBlockAction(`ext-${card.slug}`, () => onNavigate(card.href), e)
                 }
-                className="group relative overflow-hidden text-left rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] p-6 sm:p-7 space-y-5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.28)] transition-colors cursor-pointer"
+                className="group relative overflow-hidden min-w-0 text-left rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] p-3.5 sm:p-7 flex flex-col justify-between gap-2.5 sm:gap-5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.28)] transition-colors cursor-pointer"
               >
                 {cardBody}
               </motion.button>

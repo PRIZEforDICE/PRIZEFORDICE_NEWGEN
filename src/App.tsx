@@ -476,14 +476,14 @@ function AppContent() {
     };
   }, [lang, enTranslatorMod]);
 
-  // Trigger re-read whenever Admin CMS updates, hydrate server state on mount, and re-sync when SSE is offline
+  // Trigger re-read whenever Admin CMS updates, hydrate server state on mount, and re-sync on resume/focus
   useEffect(() => {
-    let lastTabSyncAt = Date.now();
+    let lastTabSyncAt = 0;
     const triggerCoalescedTabSync = () => {
       if (document.visibilityState === 'hidden') return;
       if (cmsStore.isRealtimeConnected()) return;
       const now = Date.now();
-      if (now - lastTabSyncAt < 25_000) return;
+      if (now - lastTabSyncAt < 8_000) return;
       lastTabSyncAt = now;
       void cmsStore.hydrateFromServer();
     };
@@ -495,15 +495,17 @@ function AppContent() {
     };
     window.addEventListener('pfd-cms-updated', onCmsUpdated);
     window.addEventListener('online', triggerCoalescedTabSync);
+    window.addEventListener('focus', triggerCoalescedTabSync);
+    window.addEventListener('pageshow', triggerCoalescedTabSync);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    if (!cmsStore.wasBootstrapped()) {
-      void cmsStore.hydrateFromServer();
-    }
+    void cmsStore.hydrateFromServer();
     const unsubscribeRealtime = cmsStore.subscribeRealtimeSync();
     return () => {
       unsubscribeRealtime();
       window.removeEventListener('pfd-cms-updated', onCmsUpdated);
       window.removeEventListener('online', triggerCoalescedTabSync);
+      window.removeEventListener('focus', triggerCoalescedTabSync);
+      window.removeEventListener('pageshow', triggerCoalescedTabSync);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);

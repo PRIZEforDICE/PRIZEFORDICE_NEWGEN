@@ -343,7 +343,7 @@ export function DicePages({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? `${activeBlock?.label} Visuals` : `ภาพประกอบหมวด ${activeBlock?.label}`}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
               {activeCategoryMedia.map((imgUrl, idx) => (
                 <button
                   key={`${subPage}-media-${idx}`}
@@ -373,7 +373,7 @@ export function DicePages({
 
         {/* Hub Menu Blocks */}
         {subPage === 'hub' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-5">
             {diceBlocks.map((block, idx) => {
               const Icon = DICE_ICON_MAP[block.slug] ?? Dices;
               const palette = [
@@ -415,14 +415,14 @@ export function DicePages({
                       e
                     )
                   }
-                  className="group relative overflow-hidden text-left rounded-2xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] cursor-pointer"
+                  className="group relative overflow-hidden text-left rounded-2xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] cursor-pointer min-w-0"
                 >
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute top-0 inset-x-0 z-10 h-1 bg-gradient-to-r ${palette.top}`}
                   />
                   {block.coverImage && (
-                    <div className="aspect-[16/9] w-full overflow-hidden bg-[#171326] border-b border-[#E6E3EF] dark:border-[#282438]">
+                    <div className="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#171326] border-b border-[#E6E3EF] dark:border-[#282438]">
                       <SmartMedia
                         src={block.coverImage}
                         alt={block.label}
@@ -430,26 +430,26 @@ export function DicePages({
                       />
                     </div>
                   )}
-                  <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-                    <div className="flex items-center justify-between pt-0.5">
+                  <div className="p-3 sm:p-6 space-y-2.5 sm:space-y-4 flex-1 flex flex-col justify-between min-w-0">
+                    <div className="flex items-center justify-between gap-1 pt-0.5">
                       <div
-                        className={`w-11 h-11 rounded-2xl inline-flex items-center justify-center group-hover:text-white transition-colors ${palette.iconBg}`}
+                        className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl inline-flex items-center justify-center group-hover:text-white transition-colors shrink-0 ${palette.iconBg}`}
                       >
-                        <Icon className="w-5 h-5" />
+                        <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
-                      <div className="inline-flex items-center gap-2">
-                        <DiceMark className="w-4 h-4" pips={palette.face} colorful />
-                        <ArrowUpRight className="w-4 h-4 text-[#777584] group-hover:text-[#6D4AFF]" />
+                      <div className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <DiceMark className="hidden sm:block w-4 h-4" pips={palette.face} colorful />
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#777584] group-hover:text-[#6D4AFF]" />
                       </div>
                     </div>
-                    <div>
-                      <p className={`text-[11px] font-semibold tracking-wider ${palette.accent}`}>
+                    <div className="min-w-0">
+                      <p className={`text-[10px] sm:text-[11px] font-semibold tracking-wider truncate ${palette.accent}`}>
                         {block.englishLabel}
                       </p>
-                      <h2 className="text-xl font-bold leading-[1.45] pb-[2px] mt-1 group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
+                      <h2 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] mt-0.5 sm:mt-1 group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors line-clamp-2">
                         <span className="pfd-card-title">{block.label}</span>
                       </h2>
-                      <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.7] max-w-[65ch]">
+                      <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1 sm:mt-1.5 leading-[1.5] sm:leading-[1.7] max-w-[65ch] line-clamp-2">
                         {block.description}
                       </p>
                     </div>
@@ -569,13 +569,13 @@ export function DicePages({
                 </button>
               </div>
             ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
               {filteredMembers.map((member) => (
                 <article
                   key={member.id}
-                  className="group rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 p-3 flex flex-col justify-between shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_18px_40px_-18px_rgba(109,74,255,0.24)] hover:border-[#CBBDFB] dark:hover:border-[#4B3B82] transition-[border-color,box-shadow]"
+                  className="group rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 p-2 sm:p-3 flex flex-col justify-between shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_18px_40px_-18px_rgba(109,74,255,0.24)] hover:border-[#CBBDFB] dark:hover:border-[#4B3B82] transition-[border-color,box-shadow] min-w-0"
                 >
-                  <div className="space-y-4">
+                  <div className="space-y-2.5 sm:space-y-4">
                     <button
                       type="button"
                       onClick={() =>
@@ -591,7 +591,7 @@ export function DicePages({
                           ? `View full-size portrait of ${member.stageName}`
                           : `ดูรูปขนาดเต็มของ ${member.stageName}`
                       }
-                      className="block w-full aspect-[3/4] rounded-2xl overflow-hidden bg-[#171326] relative text-left cursor-pointer"
+                      className="block w-full aspect-[3/4] rounded-xl sm:rounded-2xl overflow-hidden bg-[#171326] relative text-left cursor-pointer"
                     >
                       {member.photo ? (
                         <>
@@ -611,68 +611,69 @@ export function DicePages({
                             }}
                             className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                           />
-                          <span className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 text-white inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="hidden sm:inline-flex absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                             <ZoomIn className="w-4 h-4" />
                           </span>
                         </>
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#A19DB2]">
-                          <User className="w-10 h-10" />
-                          <span className="text-xs font-medium">{member.stageName}</span>
+                          <User className="w-8 h-8 sm:w-10 sm:h-10" />
+                          <span className="text-[11px] sm:text-xs font-medium">{member.stageName}</span>
                         </div>
                       )}
                     </button>
 
-                    <div className="px-2 space-y-4">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3E] text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] tabular-nums">
-                            #{String(member.signatureNumber).padStart(2, '0')} · {member.position}
+                    <div className="px-0.5 sm:px-2 space-y-2 sm:space-y-4 min-w-0">
+                      <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3E] text-[10px] sm:text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] tabular-nums truncate">
+                            #{String(member.signatureNumber).padStart(2, '0')}
+                            <span className="hidden sm:inline">&nbsp;· {member.position}</span>
                           </span>
                           <DiceMark
-                            className="w-4 h-4 shrink-0"
+                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
                             pips={(((member.signatureNumber - 1) % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6}
                             colorful
                           />
                         </div>
-                        <h2 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] pt-1">
+                        <h2 className="text-base sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] pt-0.5 sm:pt-1 truncate">
                           {member.stageName}
                         </h2>
-                        <p className="text-xs sm:text-[13px] leading-[1.65] text-[#5B576C] dark:text-[#B4AFC9]">
+                        <p className="text-[11px] sm:text-[13px] leading-[1.45] sm:leading-[1.65] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                           {member.thaiName}
-                          <span className="block text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+                          <span className="hidden sm:block text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                             ({member.fullName})
                           </span>
                         </p>
                         {(member.hashtag || MEMBER_HASHTAGS[member.id]) && (
-                          <div className="pt-1">
+                          <div className="pt-0.5 sm:pt-1">
                             <button
                               type="button"
                               onClick={() => void handleCopyTag(member.hashtag || MEMBER_HASHTAGS[member.id])}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFEAFF]/85 dark:bg-[#251D40]/85 border border-[#DFD6FF]/85 dark:border-[#392E63] text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF]/90 cursor-pointer transition-colors"
+                              className="max-w-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#EFEAFF]/85 dark:bg-[#251D40]/85 border border-[#DFD6FF]/85 dark:border-[#392E63] text-[10px] sm:text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF]/90 cursor-pointer transition-colors"
                             >
                               {copiedTag === (member.hashtag || MEMBER_HASHTAGS[member.id]) ? (
-                                <Check className="w-3.5 h-3.5" />
+                                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                               ) : (
-                                <Hash className="w-3.5 h-3.5" />
+                                <Hash className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                               )}
-                              <span>{member.hashtag || MEMBER_HASHTAGS[member.id]}</span>
+                              <span className="truncate">{member.hashtag || MEMBER_HASHTAGS[member.id]}</span>
                             </button>
                           </div>
                         )}
                       </div>
 
-                      <dl className="grid grid-cols-2 gap-3.5 p-4 rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10">
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3.5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10">
                         <div className="space-y-0.5">
-                          <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                          <dt className="text-[10px] sm:text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                             {isEn ? 'Birthday' : 'วันเกิด'}
                           </dt>
-                          <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                          <dd className="text-[11px] sm:text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                             {member.birthday} {member.birthYear}
                           </dd>
                         </div>
                         {member.trainingStartDate && (
-                          <div className="space-y-0.5">
+                          <div className="hidden sm:block space-y-0.5">
                             <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Trainee Since' : 'เริ่มเทรนนิ่ง'}
                             </dt>
@@ -683,16 +684,16 @@ export function DicePages({
                         )}
                         {(member.weight || member.height) && (
                           <div className="space-y-0.5">
-                            <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                            <dt className="text-[10px] sm:text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Weight / Height' : 'น้ำหนัก / ส่วนสูง'}
                             </dt>
-                            <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                            <dd className="text-[11px] sm:text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                               {member.weight ?? '-'} · {member.height ?? '-'}
                             </dd>
                           </div>
                         )}
                         {(member.bloodType || member.zodiac) && (
-                          <div className="space-y-0.5">
+                          <div className="hidden sm:block space-y-0.5">
                             <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Blood / Zodiac' : 'กรุ๊ปเลือด / ราศี'}
                             </dt>

@@ -377,14 +377,14 @@ export function ArtistInfoSection({
             </div>
 
             {/* Full Member Photo Roster Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
               {members.map((member) => (
                 <article
                   key={member.id}
-                  className="group rounded-3xl pfd-glass-card p-3 flex flex-col justify-between transition-[border-color,box-shadow] hover:border-[#CBBDFB] dark:hover:border-[#4B3B82] hover:shadow-[0_18px_38px_-16px_rgba(109,74,255,0.24)]"
+                  className="group rounded-2xl sm:rounded-3xl pfd-glass-card p-2 sm:p-3 flex flex-col justify-between transition-[border-color,box-shadow] hover:border-[#CBBDFB] dark:hover:border-[#4B3B82] hover:shadow-[0_18px_38px_-16px_rgba(109,74,255,0.24)] min-w-0"
                 >
-                  <div className="space-y-4">
-                    <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#171326] relative">
+                  <div className="space-y-2.5 sm:space-y-4">
+                    <div className="aspect-[3/4] w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#171326] relative">
                       {member.photo ? (
                         <SmartMedia
                           src={member.photo}
@@ -394,55 +394,56 @@ export function ArtistInfoSection({
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#A19DB2]">
-                          <User className="w-10 h-10" />
-                          <span className="text-xs font-medium">{member.stageName}</span>
+                          <User className="w-8 h-8 sm:w-10 sm:h-10" />
+                          <span className="text-[11px] sm:text-xs font-medium">{member.stageName}</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="px-2 space-y-4">
-                      <div className="space-y-1.5">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3E] text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] tabular-nums">
-                          #{String(member.signatureNumber).padStart(2, '0')} · {member.position}
+                    <div className="px-0.5 sm:px-2 space-y-2 sm:space-y-4 min-w-0">
+                      <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                        <span className="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3E] text-[10px] sm:text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] tabular-nums truncate max-w-full">
+                          #{String(member.signatureNumber).padStart(2, '0')}
+                          <span className="hidden sm:inline">&nbsp;· {member.position}</span>
                         </span>
-                        <h3 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] pt-1">
+                        <h3 className="text-base sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] pt-0.5 sm:pt-1 truncate">
                           {member.stageName}
                         </h3>
-                        <p className="text-xs sm:text-[13px] leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9]">
+                        <p className="text-[11px] sm:text-[13px] leading-[1.45] sm:leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                           {member.thaiName}
-                          <span className="block text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+                          <span className="hidden sm:block text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                             ({member.fullName})
                           </span>
                         </p>
                         {(member.hashtag || MEMBER_HASHTAGS[member.id]) && (
-                          <div className="pt-1">
+                          <div className="pt-0.5 sm:pt-1">
                             <button
                               type="button"
                               onClick={() => void handleCopyTag(member.hashtag || MEMBER_HASHTAGS[member.id])}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3D] text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] hover:bg-[#E7DFFF] cursor-pointer transition-colors"
+                              className="max-w-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3D] text-[10px] sm:text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] hover:bg-[#E7DFFF] cursor-pointer transition-colors"
                             >
                               {copiedTag === (member.hashtag || MEMBER_HASHTAGS[member.id]) ? (
-                                <Check className="w-3.5 h-3.5" />
+                                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                               ) : (
-                                <Hash className="w-3.5 h-3.5" />
+                                <Hash className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                               )}
-                              <span>{member.hashtag || MEMBER_HASHTAGS[member.id]}</span>
+                              <span className="truncate">{member.hashtag || MEMBER_HASHTAGS[member.id]}</span>
                             </button>
                           </div>
                         )}
                       </div>
 
-                      <dl className="grid grid-cols-2 gap-3.5 p-4 rounded-2xl pfd-glass-subtle">
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3.5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl pfd-glass-subtle">
                         <div className="space-y-0.5">
-                          <dt className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                          <dt className="text-[10px] sm:text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                             {isEn ? 'Birthday' : 'วันเกิด'}
                           </dt>
-                          <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                          <dd className="text-[11px] sm:text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                             {member.birthday} {member.birthYear}
                           </dd>
                         </div>
                         {member.trainingStartDate && (
-                          <div className="space-y-0.5">
+                          <div className="hidden sm:block space-y-0.5">
                             <dt className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Trainee Since' : 'เริ่มเทรนนิ่ง'}
                             </dt>
@@ -453,16 +454,16 @@ export function ArtistInfoSection({
                         )}
                         {(member.weight || member.height) && (
                           <div className="space-y-0.5">
-                            <dt className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                            <dt className="text-[10px] sm:text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Weight / Height' : 'น้ำหนัก / ส่วนสูง'}
                             </dt>
-                            <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                            <dd className="text-[11px] sm:text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                               {member.weight ?? '-'} · {member.height ?? '-'}
                             </dd>
                           </div>
                         )}
                         {(member.bloodType || member.zodiac) && (
-                          <div className="space-y-0.5">
+                          <div className="hidden sm:block space-y-0.5">
                             <dt className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Blood / Zodiac' : 'กรุ๊ปเลือด / ราศี'}
                             </dt>

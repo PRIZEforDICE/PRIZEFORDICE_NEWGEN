@@ -1060,7 +1060,7 @@ export function ScheduleSection({
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {todayEvents.map((ev) => {
                   const mode = normalizeScheduleMode(ev.eventType);
                   const unitStyle = UNIT_STYLE[resolveScheduleUnit(ev)];
@@ -1073,31 +1073,35 @@ export function ScheduleSection({
                       onClick={(e) =>
                         handleBlockAction(`sched-home-${ev.id}`, () => onSelectEvent(ev), e)
                       }
-                      className="group min-h-[76px] text-left p-3.5 sm:p-4 rounded-2xl pfd-glass-subtle hover:border-[#6D4AFF] transition-colors flex items-center gap-3.5 cursor-pointer"
+                      className="group min-h-[76px] text-left p-3 sm:p-4 rounded-2xl pfd-glass-subtle hover:border-[#6D4AFF] transition-colors flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5 cursor-pointer min-w-0"
                     >
-                      <div
-                        className={`w-13 h-13 rounded-2xl flex flex-col items-center justify-center shrink-0 ${unitStyle.selectedTileClass}`}
-                      >
-                        <span className="text-[9px] font-bold tracking-wider text-white/90">
-                          TODAY
-                        </span>
-                        <span className="text-lg font-bold tabular-nums leading-tight">
-                          {ev.dayNumber}
-                        </span>
+                      <div className="flex items-center justify-between sm:justify-center w-full sm:w-auto shrink-0">
+                        <div
+                          className={`w-10 h-10 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center shrink-0 ${unitStyle.selectedTileClass}`}
+                        >
+                          <span className="text-[8px] sm:text-[9px] font-bold tracking-wider text-white/90">
+                            TODAY
+                          </span>
+                          <span className="text-sm sm:text-lg font-bold tabular-nums leading-tight">
+                            {ev.dayNumber}
+                          </span>
+                        </div>
+                        <ArrowRight className="sm:hidden w-3.5 h-3.5 text-[#777584] group-hover:text-[#6D4AFF] shrink-0" />
                       </div>
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p className={`text-[11px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
-                          {ev.timeDisplay} · {mode} · {resolveScheduleUnit(ev)}
+                      <div className="min-w-0 flex-1 space-y-0.5 w-full">
+                        <p className={`text-[10px] sm:text-[11px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
+                          {ev.timeDisplay}
+                          <span className="hidden sm:inline"> · {mode} · {resolveScheduleUnit(ev)}</span>
                         </p>
-                        <h4 className="text-sm font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] line-clamp-2">
+                        <h4 className="text-xs sm:text-sm font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] line-clamp-2">
                           <span className="pfd-card-title">{ev.title}</span>
                         </h4>
-                        <p className="text-xs text-[#777584] dark:text-[#A19DB2] truncate">
+                        <p className="text-[10px] sm:text-xs text-[#777584] dark:text-[#A19DB2] truncate">
                           {ev.location !== '-' ? `${ev.location} · ` : ''}
                           {ev.relatedArtist}
                         </p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-[#777584] group-hover:text-[#6D4AFF] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="hidden sm:block w-4 h-4 text-[#777584] group-hover:text-[#6D4AFF] shrink-0 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   );
                 })}

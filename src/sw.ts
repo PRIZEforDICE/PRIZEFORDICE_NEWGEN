@@ -39,6 +39,7 @@ self.addEventListener('activate', (event: any) => {
   }
   if (typeof caches !== 'undefined') {
     tasks.push(caches.delete('pfd-nav-shell-v1').catch(() => {}));
+    tasks.push(caches.delete('pfd-optimized-media-v1').catch(() => {}));
   }
   if (tasks.length > 0 && typeof event?.waitUntil === 'function') {
     event.waitUntil(Promise.all(tasks));
@@ -263,16 +264,17 @@ registerRoute(
   })
 );
 
-// Cache immutable resized WebP responses from /backend/media/opt so all site images load instantly
+// Cache resized WebP/logo responses from /backend/media/opt & /backend/media/logo with
+// StaleWhileRevalidate so mobile PWAs load instantly while always converging to updated images matching web
 registerRoute(
   ({ request, url }) => {
     if (request.method !== 'GET') return false;
     if (request.headers.has('authorization')) return false;
     if (url.origin !== self.location.origin) return false;
-    return url.pathname === '/backend/media/opt';
+    return url.pathname === '/backend/media/opt' || url.pathname === '/backend/media/logo';
   },
-  new CacheFirst({
-    cacheName: 'pfd-optimized-media-v1',
+  new StaleWhileRevalidate({
+    cacheName: 'pfd-optimized-media-v2',
     plugins: [
       new ExpirationPlugin({
         maxEntries: 280,

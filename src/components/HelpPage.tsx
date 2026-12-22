@@ -173,24 +173,24 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             <Compass className="w-5 h-5 text-[#6D4AFF]" />
             <span>{isEn ? 'Essential Quick Guides' : 'คู่มือสำคัญที่ควรรู้'}</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             {quickGuides.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.id}
-                  className="rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 flex flex-col justify-between gap-4"
+                  className="min-w-0 rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4"
                 >
-                  <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2.5">
-                      <span className="w-9 h-9 rounded-2xl bg-[#EFEAFF]/85 dark:bg-[#2A214B]/80 text-[#6D4AFF] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0">
+                  <div className="space-y-1.5 sm:space-y-2 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-[#EFEAFF]/85 dark:bg-[#2A214B]/80 text-[#6D4AFF] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
-                      <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                      <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug line-clamp-2">
                         {item.title}
                       </h3>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
+                    <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.7] line-clamp-3 sm:line-clamp-none">
                       {item.desc}
                     </p>
                   </div>
@@ -199,9 +199,9 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                       type="button"
                       onClick={item.action}
                       disabled={item.disabled}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C42] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#D5C9FF] border border-[#6D4AFF]/25 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
+                      className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C42] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#D5C9FF] border border-[#6D4AFF]/25 text-[10px] sm:text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default max-w-full"
                     >
-                      <span>{item.cta}</span>
+                      <span className="truncate">{item.cta}</span>
                     </button>
                   </div>
                 </div>

@@ -48,7 +48,12 @@ import {
   TodayUpdateItem,
 } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
-import { buildNotificationFeed } from '../utils/notifications';
+import {
+  buildNotificationFeed,
+  readStoredNotifIds,
+  subscribeReadNotifIds,
+  writeStoredNotifIds,
+} from '../utils/notifications';
 import { PWAInstallButton } from './PWAInstallControls';
 import { useBodyScrollLock } from './ModalPortal';
 import { PrizeVerifiedBadge } from './PrizeVerifiedBadge';
@@ -126,28 +131,6 @@ interface FloatingHeaderProps {
   onNavigatePage: (href: string, targetId?: string) => void;
 }
 
-const READ_NOTIF_STORAGE_KEY = 'pfd_read_notifications_v1';
-
-function readStoredNotifIds(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(READ_NOTIF_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeStoredNotifIds(ids: string[]) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(READ_NOTIF_STORAGE_KEY, JSON.stringify(ids.slice(-80)));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
 
 function prefetchRouteChunk(href: string) {
   const pathOnly = (href || '').split('?')[0].replace(/\/+$/, '') || '/';
@@ -242,19 +225,22 @@ export function FloatingHeader({
     [notifications, readSet]
   );
 
+  useEffect(() => {
+    return subscribeReadNotifIds((ids) => {
+      setReadNotifIds(ids);
+    });
+  }, []);
+
   const markNotifRead = (id: string) => {
     setReadNotifIds((prev) => {
       if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      writeStoredNotifIds(next);
-      return next;
+      return writeStoredNotifIds([...prev, id]);
     });
   };
 
   const markAllNotifsRead = () => {
-    const allIds = Array.from(new Set([...readNotifIds, ...notifications.map((n) => n.id)]));
-    setReadNotifIds(allIds);
-    writeStoredNotifIds(allIds);
+    const next = writeStoredNotifIds([...readNotifIds, ...notifications.map((n) => n.id)]);
+    setReadNotifIds(next);
   };
 
   useBodyScrollLock(isMobileOpen || (isNotifOpen && isCompactViewport));
@@ -736,7 +722,13 @@ export function FloatingHeader({
                     setIsMobileOpen(false);
                     setIsLangMenuOpen(false);
                     setIsProfileMenuOpen(false);
-                    setIsNotifOpen((prev) => !prev);
+                    setIsNotifOpen((prev) => {
+                      const next = !prev;
+                      if (next) {
+                        void cmsStore.hydrateFromServer({ force: true });
+                      }
+                      return next;
+                    });
                   }}
                   aria-expanded={isNotifOpen}
                   aria-label={
@@ -1068,6 +1060,27 @@ export function FloatingHeader({
                             : 'bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                         }`}
                       >
+                        {item.image && (
+                          <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#F2EEFC] dark:bg-[#241E3A] border border-black/[0.06] dark:border-white/10 shrink-0 mt-0.5">
+                            <img
+                              src={resolveOptimizedImageUrl(item.image, 160)}
+                              alt={item.title}
+                              loading="lazy"
+                              decoding="async"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                const direct = resolveAppAssetUrl(item.image);
+                                if (img.dataset.fb !== '1' && direct && img.src !== direct) {
+                                  img.dataset.fb = '1';
+                                  img.src = direct;
+                                } else {
+                                  img.style.display = 'none';
+                                }
+                              }}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-[11px] leading-snug">
                             <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
