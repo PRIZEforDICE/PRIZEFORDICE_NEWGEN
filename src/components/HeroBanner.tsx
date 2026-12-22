@@ -126,12 +126,13 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
   return (
     <section
       id="top"
+      data-pfd-hero-section="true"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
       style={bannerSizing.maxHeight > 0 ? { maxHeight: `${bannerSizing.maxHeight}px` } : undefined}
-      className="relative w-full pt-[max(72px,calc(62px+env(safe-area-inset-top)))] pb-3 px-3 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
+      className="relative w-full pt-[max(72px,calc(62px+env(safe-area-inset-top)))] pb-2.5 px-3.5 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
     >
       <h1 className="sr-only">
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
@@ -288,13 +289,13 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
 
       {/* Slide Controls: neatly stacked below image on mobile (never covers artwork), floating overlay on tablet/desktop */}
       {banners.length > 1 && (
-        <div className="mt-2.5 sm:mt-0 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-5 lg:bottom-7 z-20 sm:px-6">
+        <div className="mt-2 sm:mt-0 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-5 lg:bottom-7 z-20 sm:px-6">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-            <span className="pointer-events-auto inline-flex items-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1A1628]/80 sm:bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/20 sm:border-white/25 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] text-[11px] sm:text-xs font-medium text-white/95 tabular-nums">
+            <span className="pointer-events-auto inline-flex items-center sm:px-3 sm:py-1.5 sm:rounded-xl sm:bg-black/45 sm:backdrop-blur-xl sm:backdrop-saturate-150 sm:border sm:border-white/25 sm:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] text-[11px] sm:text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9] sm:text-white/95 tabular-nums pl-0.5">
               {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
             </span>
 
-            <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-xl bg-[#1A1628]/80 sm:bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/20 sm:border-white/25 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-full sm:rounded-xl bg-[#1A1628]/82 sm:bg-black/45 backdrop-blur-xl backdrop-saturate-150 border border-white/18 sm:border-white/25 shadow-[0_10px_24px_-10px_rgba(20,16,38,0.34),inset_0_1px_0_rgba(255,255,255,0.18)]">
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}

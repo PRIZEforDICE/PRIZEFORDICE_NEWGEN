@@ -20,14 +20,16 @@ import {
   Moon,
   Newspaper,
   Puzzle,
+  RefreshCw,
   Search,
+  Share2,
   Shield,
   Sun,
   Users,
   WifiOff,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { cmsStore } from '../services/cmsStore';
 import { loadEnTranslationsModule } from '../services/contentRepository';
@@ -147,10 +149,66 @@ export function NativeMobileAppShell({
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine !== false : true
   );
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshToast, setRefreshToast] = useState<string | null>(null);
+  const [edgeSwipeProgress, setEdgeSwipeProgress] = useState(0);
+  const [isSharedLink, setIsSharedLink] = useState(false);
   const moreDragControls = useDragControls();
   const notifDragControls = useDragControls();
+  const pullStartYRef = useRef<number | null>(null);
+  const pullArmedRef = useRef(false);
+  const edgeSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const edgeSwipeProgressRef = useRef(0);
+  const isHomeRef = useRef(currentPath === '/');
+  const isMoreOpenRef = useRef(isMoreOpen);
+  const isNotifOpenRef = useRef(isNotifOpen);
+  const isRefreshingRef = useRef(isRefreshing);
+  const handleBackRef = useRef<() => void>(() => {});
+  const triggerRefreshRef = useRef<(silentToast?: boolean) => Promise<void>>(async () => {});
+  const toastTimerRef = useRef<number | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
+
+  isHomeRef.current = currentPath === '/';
+  isMoreOpenRef.current = isMoreOpen;
+  isNotifOpenRef.current = isNotifOpen;
+  isRefreshingRef.current = isRefreshing;
 
   useBodyScrollLock(isMoreOpen || isNotifOpen);
+
+  const showToast = (message: string) => {
+    setRefreshToast(message);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setRefreshToast(null);
+    }, 1800);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current);
+    };
+  }, []);
+
+  const triggerManualRefresh = async (silentToast = false) => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    triggerHaptic(8);
+    try {
+      await cmsStore.hydrateFromServer({ force: true });
+      if (!silentToast) {
+        showToast(isEn ? 'Updated just now' : 'อัปเดตข้อมูลล่าสุดแล้ว');
+      }
+    } catch {
+      if (!silentToast) {
+        showToast(isEn ? 'Could not refresh' : 'ไม่สามารถอัปเดตได้ในขณะนี้');
+      }
+    } finally {
+      window.setTimeout(() => setIsRefreshing(false), 380);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -289,6 +347,136 @@ export function NativeMobileAppShell({
     }
   };
 
+  const handleShareApp = async () => {
+    triggerHaptic(6);
+    const shareUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/apps`
+        : 'https://prizefordice.com/apps';
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'PRIZE FOR DICE',
+          text: isEn
+            ? 'Install PRIZE FOR DICE for schedules, works & updates.'
+            : 'ติดตั้งแอป PRIZE FOR DICE เพื่อติดตามตารางงาน ผลงาน และอัปเดตของ DICE',
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Ignore user cancel or fall through to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setIsSharedLink(true);
+      showToast(isEn ? 'App link copied' : 'คัดลอกลิงก์แอปแล้ว');
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = window.setTimeout(() => {
+        shareTimerRef.current = null;
+        setIsSharedLink(false);
+      }, 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  handleBackRef.current = handleBack;
+  triggerRefreshRef.current = triggerManualRefresh;
+
+  // Native Pull-to-Refresh + Left-Edge Swipe-Back Gestures (stable single binding)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const PULL_THRESHOLD = 72;
+    const EDGE_WIDTH = 22;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (isMoreOpenRef.current || isNotifOpenRef.current || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      if (!isHomeRef.current && touch.clientX <= EDGE_WIDTH) {
+        edgeSwipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+        edgeSwipeProgressRef.current = 0;
+        return;
+      }
+      if (window.scrollY <= 0 && !isRefreshingRef.current) {
+        pullStartYRef.current = touch.clientY;
+        pullArmedRef.current = false;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (isMoreOpenRef.current || isNotifOpenRef.current || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+
+      if (edgeSwipeStartRef.current) {
+        const dx = touch.clientX - edgeSwipeStartRef.current.x;
+        const dy = Math.abs(touch.clientY - edgeSwipeStartRef.current.y);
+        if (dx > 12 && dy < 44) {
+          const next = Math.min(1, dx / 92);
+          edgeSwipeProgressRef.current = next;
+          setEdgeSwipeProgress(next);
+        } else if (dy > 52) {
+          edgeSwipeStartRef.current = null;
+          edgeSwipeProgressRef.current = 0;
+          setEdgeSwipeProgress(0);
+        }
+        return;
+      }
+
+      if (pullStartYRef.current === null) return;
+      if (window.scrollY > 2) {
+        pullStartYRef.current = null;
+        setPullDistance(0);
+        return;
+      }
+      const deltaY = touch.clientY - pullStartYRef.current;
+      if (deltaY > 10) {
+        const damped = Math.min(86, (deltaY - 10) * 0.48);
+        setPullDistance(damped);
+        if (damped >= PULL_THRESHOLD * 0.72 && !pullArmedRef.current) {
+          pullArmedRef.current = true;
+          triggerHaptic(5);
+        }
+      } else {
+        setPullDistance(0);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (edgeSwipeStartRef.current) {
+        const shouldBack = edgeSwipeProgressRef.current >= 0.72;
+        edgeSwipeStartRef.current = null;
+        edgeSwipeProgressRef.current = 0;
+        setEdgeSwipeProgress(0);
+        if (shouldBack) {
+          handleBackRef.current();
+        }
+        return;
+      }
+
+      if (pullStartYRef.current !== null) {
+        const shouldRefresh = pullArmedRef.current;
+        pullStartYRef.current = null;
+        pullArmedRef.current = false;
+        setPullDistance(0);
+        if (shouldRefresh) {
+          void triggerRefreshRef.current(false);
+        }
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, []);
+
   const handleSheetDragEnd =
     (closeFn: () => void) => (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
       if (info.offset.y > 90 || info.velocity.y > 520) {
@@ -313,44 +501,54 @@ export function NativeMobileAppShell({
 
   const primaryMenuItems = [
     {
-      href: '/blog',
+      href: 'https://blog.prizefordice.com',
+      external: true,
       icon: Newspaper,
+      tint: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300',
       title: 'BLOG',
-      subtitle: isEn ? 'Articles & news (coming soon)' : 'บทความและข่าวสาร (เร็วๆ นี้)',
+      subtitle: isEn
+        ? 'Articles & news · blog.prizefordice.com'
+        : 'บทความและข่าวสาร · blog.prizefordice.com',
     },
     {
       href: '/roadmap',
       icon: Map,
+      tint: 'bg-indigo-50 dark:bg-indigo-950/55 text-indigo-600 dark:text-indigo-300',
       title: isEn ? 'DICE Roadmap' : 'เส้นทางของ DICE',
       subtitle: isEn ? '2026–2027 journey & milestones' : 'แผนกิจกรรมปี 2026–2027',
     },
     {
       href: '/prize-guide',
       icon: BookOpen,
+      tint: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300',
       title: isEn ? 'PRIZE Guide' : 'คู่มือไพรซ์',
       subtitle: isEn ? 'Starter guide for new fans' : 'คู่มือรู้จักและติดตาม DICE',
     },
     {
       href: '/fanbase',
       icon: Users,
+      tint: 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300',
       title: isEn ? 'Fanbases' : 'ฐานแฟนคลับ',
       subtitle: isEn ? 'Community & fanbase directory' : 'รวมบ้านแฟนเบสของวง',
     },
     {
       href: '/fanchant',
       icon: Megaphone,
+      tint: 'bg-fuchsia-50 dark:bg-fuchsia-950/50 text-fuchsia-700 dark:text-fuchsia-300',
       title: isEn ? 'Fanchant' : 'แฟนแชนท์',
       subtitle: isEn ? 'Cheer guides for live shows' : 'รวมบทเชียร์หน้าเวที',
     },
     {
       href: '/extension',
       icon: Puzzle,
+      tint: 'bg-[#F3EFFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C0B0FF]',
       title: isEn ? 'Extensions & Charts' : 'ส่วนเสริม & ชาร์ต',
       subtitle: isEn ? 'DICE Chart & MV view counter' : 'ชาร์ตเพลงและยอดวิว MV',
     },
     {
       href: '/search',
       icon: Search,
+      tint: 'bg-[#F1EFF8] dark:bg-[#242034] text-[#49435E] dark:text-[#CFC9E2]',
       title: isEn ? 'Search Everything' : 'ค้นหาทั้งหมด',
       subtitle: isEn ? 'Schedules, works & info' : 'ค้นหาตารางงาน ผลงาน และข้อมูล',
     },
@@ -397,10 +595,62 @@ export function NativeMobileAppShell({
         )}
       </AnimatePresence>
 
+      {/* Pull-to-Refresh Floating Indicator */}
+      {(pullDistance > 6 || isRefreshing) && (
+        <div
+          aria-live="polite"
+          style={{
+            transform: `translate(-50%, ${isRefreshing ? 14 : Math.max(-24, pullDistance - 24)}px)`,
+            opacity: isRefreshing ? 1 : Math.min(1, pullDistance / 46),
+          }}
+          className="fixed left-1/2 top-[calc(52px+env(safe-area-inset-top))] z-[45] pointer-events-none transition-[transform,opacity] duration-150"
+        >
+          <div className="w-9 h-9 rounded-full bg-white/95 dark:bg-[#1C172E]/95 border border-[#E5DFFA] dark:border-white/15 shadow-[0_10px_24px_-8px_rgba(73,48,168,0.35)] flex items-center justify-center text-[#6D4AFF] dark:text-[#C5B6FF]">
+            <RefreshCw
+              className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`}
+              style={
+                !isRefreshing ? { transform: `rotate(${pullDistance * 3.4}deg)` } : undefined
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Left-Edge Swipe-Back Indicator */}
+      {edgeSwipeProgress > 0.08 && (
+        <div
+          aria-hidden="true"
+          style={{
+            transform: `translate(${-16 + edgeSwipeProgress * 30}px, -50%) scale(${0.8 + edgeSwipeProgress * 0.25})`,
+            opacity: Math.min(1, edgeSwipeProgress * 1.15),
+          }}
+          className="fixed left-0 top-1/2 z-[45] pointer-events-none w-9 h-9 rounded-full bg-[#6D4AFF] text-white shadow-[0_10px_24px_-8px_rgba(109,74,255,0.6)] flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5" strokeWidth={2.4} />
+        </div>
+      )}
+
+      {/* Brief Native Status Toast */}
+      <AnimatePresence>
+        {refreshToast && (
+          <motion.div
+            key="pfd-native-toast"
+            initial={{ opacity: 0, y: -10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            role="status"
+            className="fixed left-1/2 -translate-x-1/2 top-[calc(60px+env(safe-area-inset-top))] z-[46] pointer-events-none px-4 py-1.5 rounded-full bg-[#1E1A2E]/92 dark:bg-[#EFEAFF]/95 text-white dark:text-[#1D1830] text-[11.5px] font-semibold shadow-[0_12px_28px_-10px_rgba(20,16,38,0.45)] whitespace-nowrap"
+          >
+            {refreshToast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Edge-to-Edge Native Top App Bar (52px + safe-area-inset-top) */}
       <header
         aria-label={isEn ? 'App header' : 'แถบหัวแอป'}
-        className={`fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/94 dark:bg-[#0F0C18]/94 backdrop-blur-xl transition-[border-color,box-shadow] duration-200 border-b ${
+        className={`fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/90 dark:bg-[#0F0C18]/90 backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-200 border-b ${
           isScrolled
             ? 'border-black/[0.08] dark:border-white/[0.1] shadow-[0_6px_20px_-14px_rgba(20,16,38,0.28)] dark:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.72)]'
             : 'border-black/[0.05] dark:border-white/[0.06]'
@@ -516,7 +766,7 @@ export function NativeMobileAppShell({
       {/* Edge-to-Edge Native Fixed Bottom Tab Bar (60px + safe-area-inset-bottom) */}
       <nav
         aria-label={isEn ? 'Bottom navigation' : 'แถบนำทางด้านล่าง'}
-        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#0F0C18]/95 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08] shadow-[0_-4px_20px_-14px_rgba(20,16,38,0.22)] dark:shadow-[0_-6px_24px_-14px_rgba(0,0,0,0.68)]"
+        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/90 dark:bg-[#0F0C18]/90 backdrop-blur-2xl backdrop-saturate-150 border-t border-black/[0.07] dark:border-white/[0.08] shadow-[0_-4px_24px_-14px_rgba(20,16,38,0.22)] dark:shadow-[0_-6px_28px_-14px_rgba(0,0,0,0.72)]"
       >
         <div className="grid grid-cols-5 h-[60px] items-center px-1">
           {[
@@ -573,14 +823,20 @@ export function NativeMobileAppShell({
                     aria-hidden="true"
                   />
                 )}
-                <Icon
-                  className={`relative z-10 w-[20px] h-[20px] transition-colors ${
-                    isActive
-                      ? 'text-[#6D4AFF] dark:text-[#C4B5FF]'
-                      : 'text-[#6D697E] dark:text-[#9A95AD]'
-                  }`}
-                  strokeWidth={isActive ? 2.35 : 1.9}
-                />
+                <motion.span
+                  animate={{ scale: isActive ? 1.07 : 1, y: isActive ? -0.5 : 0 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 28 }}
+                  className="relative z-10 inline-flex items-center justify-center"
+                >
+                  <Icon
+                    className={`w-[20px] h-[20px] transition-colors ${
+                      isActive
+                        ? 'text-[#6D4AFF] dark:text-[#C4B5FF]'
+                        : 'text-[#6D697E] dark:text-[#9A95AD]'
+                    }`}
+                    strokeWidth={isActive ? 2.4 : 1.9}
+                  />
+                </motion.span>
                 <span
                   className={`relative z-10 text-[10px] leading-tight tracking-tight truncate max-w-full px-0.5 transition-colors ${
                     isActive
@@ -774,52 +1030,89 @@ export function NativeMobileAppShell({
                 )}
 
                 {/* Primary Feature Rows (iOS Inset Grouped List style) */}
-                <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
-                  {primaryMenuItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.href}
-                        type="button"
-                        onClick={() => handleSheetNavigate(item.href)}
-                        className="pfd-native-tap w-full min-h-[56px] px-4 py-2.5 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
-                      >
-                        <span className="w-9 h-9 rounded-xl bg-[#F3EFFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C0B0FF] flex items-center justify-center shrink-0">
-                          <Icon className="w-[18px] h-[18px]" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[13.5px] font-semibold text-[#1F1D29] dark:text-[#F4F3F8] truncate">
-                            {item.title}
-                          </p>
-                          <p className="text-[11px] text-[#6D697E] dark:text-[#A19BB8] truncate">
-                            {item.subtitle}
-                          </p>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
-                      </button>
-                    );
-                  })}
+                <div className="space-y-1.5">
+                  <p className="px-1.5 text-[11px] font-semibold text-[#7A758D] dark:text-[#9B95B0]">
+                    {isEn ? 'Explore' : 'สำรวจเพิ่มเติม'}
+                  </p>
+                  <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
+                    {primaryMenuItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => handleSheetNavigate(item.href)}
+                          className="pfd-native-tap w-full min-h-[56px] px-4 py-2.5 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                        >
+                          <span
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.tint}`}
+                          >
+                            <Icon className="w-[18px] h-[18px]" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[13.5px] font-semibold text-[#1F1D29] dark:text-[#F4F3F8] truncate">
+                              {item.title}
+                            </p>
+                            <p className="text-[11px] text-[#6D697E] dark:text-[#A19BB8] truncate">
+                              {item.subtitle}
+                            </p>
+                          </div>
+                          {item.external ? (
+                            <ArrowUpRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {/* Essential Info & Legal Links */}
-                <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
-                  {supportMenuItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.href}
-                        type="button"
-                        onClick={() => handleSheetNavigate(item.href)}
-                        className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
-                      >
-                        <Icon className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
-                        <span className="text-[13px] font-medium text-[#22212A] dark:text-[#EFEBF8] flex-1 truncate">
-                          {item.label}
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
-                      </button>
-                    );
-                  })}
+                {/* Essential Info & Legal Links + Share App */}
+                <div className="space-y-1.5">
+                  <p className="px-1.5 text-[11px] font-semibold text-[#7A758D] dark:text-[#9B95B0]">
+                    {isEn ? 'App & Information' : 'ข้อมูลและการแชร์'}
+                  </p>
+                  <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => void handleShareApp()}
+                      className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                    >
+                      {isSharedLink ? (
+                        <Check className="w-[17px] h-[17px] text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      ) : (
+                        <Share2 className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                      )}
+                      <span className="text-[13px] font-medium text-[#22212A] dark:text-[#EFEBF8] flex-1 truncate">
+                        {isSharedLink
+                          ? isEn
+                            ? 'App link copied'
+                            : 'คัดลอกลิงก์แอปแล้ว'
+                          : isEn
+                            ? 'Share App'
+                            : 'แชร์แอปให้เพื่อน'}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                    </button>
+                    {supportMenuItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => handleSheetNavigate(item.href)}
+                          className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                        >
+                          <Icon className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                          <span className="text-[13px] font-medium text-[#22212A] dark:text-[#EFEBF8] flex-1 truncate">
+                            {item.label}
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Social Links & Quiet Copyright */}
@@ -907,6 +1200,15 @@ export function NativeMobileAppShell({
                     className="flex items-center gap-1.5 shrink-0"
                     onPointerDown={(e) => e.stopPropagation()}
                   >
+                    <button
+                      type="button"
+                      onClick={() => void triggerManualRefresh(false)}
+                      disabled={isRefreshing}
+                      aria-label={isEn ? 'Refresh notifications' : 'รีเฟรชการแจ้งเตือน'}
+                      className="pfd-native-tap w-9 h-9 rounded-full bg-[#F3F1FA] dark:bg-[#241E3A] text-[#5B576C] dark:text-[#C5BFD9] flex items-center justify-center cursor-pointer disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#6D4AFF] dark:text-[#C5B6FF]' : ''}`} />
+                    </button>
                     {unreadCount > 0 && (
                       <button
                         type="button"

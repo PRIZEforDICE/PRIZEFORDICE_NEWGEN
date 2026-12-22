@@ -607,6 +607,26 @@ html[data-app-mode="standalone"] body {
   html[data-app-mode="standalone"] .pfd-native-scroll::-webkit-scrollbar {
     display: none;
   }
+
+  html[data-app-mode="standalone"] {
+    scroll-padding-top: calc(64px + env(safe-area-inset-top));
+  }
+
+  html[data-app-mode="standalone"] [data-pfd-hero-section="true"] {
+    padding-top: calc(52px + env(safe-area-inset-top) + 12px);
+  }
+}
+
+.pfd-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pfd-no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @keyframes galaxyStarBloom {

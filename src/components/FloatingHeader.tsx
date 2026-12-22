@@ -428,7 +428,14 @@ export function FloatingHeader({
       trimmed === '/news' ||
       trimmed.startsWith('/news/')
     ) {
-      window.dispatchEvent(new CustomEvent('pfd-open-blog-notice'));
+      const targetUrl = /^https?:\/\//i.test(trimmed)
+        ? trimmed
+        : 'https://blog.prizefordice.com';
+      const a = document.createElement('a');
+      a.href = targetUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.click();
       return;
     }
     if (/^https?:\/\//i.test(trimmed)) {
