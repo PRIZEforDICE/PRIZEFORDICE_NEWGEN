@@ -216,8 +216,18 @@ export function Footer({
                 {settings.contactEmail || 'contact@prizefordice.com'}
               </a>
             </p>
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-3">
               <PWAInstallButton variant="footer" />
+              <a
+                href="/apps"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/apps');
+                }}
+                className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline whitespace-nowrap"
+              >
+                {isEn ? 'App download page' : 'หน้าดาวน์โหลดแอป'}
+              </a>
             </div>
           </div>
 

@@ -103,6 +103,7 @@ function getPageTitle(pathname: string, isEn: boolean): string {
     return isEn ? 'Extensions' : 'ส่วนเสริม & ชาร์ต';
   }
   if (pathname === '/search') return isEn ? 'Search' : 'ค้นหา';
+  if (pathname === '/apps' || pathname === '/app') return isEn ? 'Get App' : 'ดาวน์โหลดแอป';
   if (pathname === '/about') return isEn ? 'About' : 'เกี่ยวกับเว็บ';
   if (pathname === '/contact') return isEn ? 'Contact' : 'ติดต่อเรา';
   if (pathname === '/help') return isEn ? 'Help' : 'ช่วยเหลือ';

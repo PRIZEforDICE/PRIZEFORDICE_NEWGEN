@@ -245,6 +245,18 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         canonicalPath: '/copyright',
         breadcrumbLabel: 'Copyright Policy',
       };
+    case '/apps':
+    case '/app':
+      return {
+        title: 'APPS | PRIZE FOR DICE',
+        description:
+          'ดาวน์โหลดและติดตั้งแอป PRIZE FOR DICE สำหรับ iPhone, iPad, Android และคอมพิวเตอร์ ใช้งานเต็มจอเหมือนแอปจริง ฟรี ไม่เปลืองพื้นที่เครื่อง',
+        h1: 'ดาวน์โหลดแอป PRIZE FOR DICE',
+        lead: 'ติดตั้งแอป PRIZE FOR DICE บนหน้าจอโฮมเพื่อติดตามตารางงาน ผลงาน และอัปเดตของ DICE แบบเต็มจอ',
+        pageType: 'WebPage',
+        canonicalPath: '/apps',
+        breadcrumbLabel: 'Apps',
+      };
     case '/help':
       return {
         title: 'HELP & FAQ | PRIZE FOR DICE',

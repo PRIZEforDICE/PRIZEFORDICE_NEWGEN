@@ -133,6 +133,9 @@ const FanbasePage = lazyWithRetry(() =>
 const FanchantPage = lazyWithRetry(() =>
   import('./components/FanchantPage').then((m) => ({ default: m.FanchantPage }))
 );
+const AppsPage = lazyWithRetry(() =>
+  import('./components/AppsPage').then((m) => ({ default: m.AppsPage }))
+);
 const HelpPage = lazyWithRetry(() =>
   import('./components/HelpPage').then((m) => ({ default: m.HelpPage }))
 );
@@ -705,6 +708,8 @@ function AppContent() {
       pathname === '/disclaimer' ||
       pathname === '/copyright' ||
       pathname === '/copyright-policy' ||
+      pathname === '/apps' ||
+      pathname === '/app' ||
       pathname === '/help' ||
       pathname === '/status' ||
       pathname === '/search' ||
@@ -1086,6 +1091,15 @@ function AppContent() {
 
     if (pathname === '/contact') {
       return <ContactPage settings={siteSettings} onNavigate={(path) => navigateTo(path)} />;
+    }
+
+    if (pathname === '/apps' || pathname === '/app') {
+      return (
+        <AppsPage
+          websiteLogo={siteSettings.websiteLogo}
+          onNavigate={(path) => navigateTo(path)}
+        />
+      );
     }
 
     if (pathname === '/help') {
