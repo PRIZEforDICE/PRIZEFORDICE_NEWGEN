@@ -13,7 +13,6 @@ import {
   ExternalLink,
   List,
   MapPin,
-  Maximize2,
   Search,
   Smartphone,
   Sparkles,
@@ -313,17 +312,7 @@ export function ScheduleSection({
   );
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'Online' | 'Onsite'>('ALL');
   const [overviewPosterUrl, setOverviewPosterUrl] = useState<string | null>(null);
-  const [showOutdatedNoticeModal, setShowOutdatedNoticeModal] = useState<boolean>(() => isFullPage);
   const { isArmed, handleBlockAction } = useTouchBlockPreview(`${viewMode}-${isFullPage ? 'full' : 'home'}`);
-
-  useEffect(() => {
-    if (!showOutdatedNoticeModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowOutdatedNoticeModal(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showOutdatedNoticeModal]);
 
   const minScheduleTotal = useMemo(() => {
     const defaultMin = DEFAULT_MIN_SCHEDULE_YEAR * 12 + DEFAULT_MIN_SCHEDULE_MONTH_INDEX;
@@ -867,30 +856,6 @@ export function ScheduleSection({
         transition={{ duration: 0.3 }}
         className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-5"
       >
-        {/* Outdated Schedule Notice Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-amber-400/50 dark:border-amber-400/35 bg-amber-50/85 dark:bg-amber-950/35 backdrop-blur-md px-4 py-3.5 text-amber-950 dark:text-amber-100 shadow-[0_10px_30px_-18px_rgba(217,119,6,0.35)]"
-        >
-          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/25 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300">
-            <Bell className="h-4 w-4" />
-          </span>
-          <div className="min-w-0 space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              {isEn ? 'Schedule Notice' : 'แจ้งเตือนตารางงาน · Schedule Notice'}
-            </p>
-            <p className="text-xs sm:text-sm font-medium leading-relaxed">
-              น้องเว็บไพรซ์ยังไม่ได้อัปเดตตารางของน้องไดซ์ให้เป็นปัจจุบัน ขออภัยด้วยนะค้าบ เดี๋ยวน้องเว็บไพรซ์จะรีบเร่งดำเนินการให้ค้าบ :D
-            </p>
-            <p className="text-xs text-amber-800/85 dark:text-amber-200/80 leading-relaxed">
-              Nong Web Prize hasn’t updated DICE’s schedule to the latest version yet. We sincerely apologize and will get it updated as soon as possible! :D
-            </p>
-          </div>
-        </motion.div>
-
         {/* Header Bar */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
@@ -1622,100 +1587,7 @@ export function ScheduleSection({
                         </div>
                       )}
 
-                      {activeMonth.ymKey === '2026-12' && (() => {
-                        const logoFallback = '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
-                        const customDecPosters: Array<{ id: string; src: string; label: string }> = [];
-                        const seenSrc = new Set<string>();
-                        for (const ev of monthEvents) {
-                          const src = (ev.posterImage || '').trim();
-                          if (!src || src.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png') || seenSrc.has(src)) {
-                            continue;
-                          }
-                          seenSrc.add(src);
-                          customDecPosters.push({
-                            id: ev.id,
-                            src,
-                            label: ev.title,
-                          });
-                          if (customDecPosters.length >= 2) break;
-                        }
-                        const decPosters =
-                          customDecPosters.length > 0
-                            ? customDecPosters
-                            : [
-                                {
-                                  id: 'dec-1',
-                                  src: logoFallback,
-                                  label: isEn ? 'Schedule 1/2 (04–06 DEC)' : 'ตารางรวม 1/2 (04–06 ธ.ค.)',
-                                },
-                                {
-                                  id: 'dec-2',
-                                  src: logoFallback,
-                                  label: isEn ? 'Schedule 2/2 (12, 30–31 DEC)' : 'ตารางรวม 2/2 (12, 30–31 ธ.ค.)',
-                                },
-                              ];
-                        return (
-                          <div className="rounded-3xl pfd-glass-surface p-4 space-y-2.5">
-                            <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
-                              {isEn ? 'December Official Schedule Posters' : 'โปสเตอร์ตารางงานรวมเดือนธันวาคม (1/2 · 2/2)'}
-                            </p>
-                            <div className="grid grid-cols-2 gap-2.5">
-                              {decPosters.map((poster) => {
-                                const isLogo = poster.src.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png');
-                                return (
-                                  <button
-                                    key={poster.id}
-                                    type="button"
-                                    onClick={() => setOverviewPosterUrl(poster.src)}
-                                    className="group flex flex-col rounded-2xl overflow-hidden pfd-glass-card cursor-pointer text-left"
-                                  >
-                                    <div
-                                      className={`w-full aspect-[4/3] overflow-hidden bg-white/55 dark:bg-white/[0.04] flex items-center justify-center ${
-                                        isLogo ? 'p-3' : ''
-                                      }`}
-                                    >
-                                      <img
-                                        key={poster.src}
-                                        src={
-                                          isLogo
-                                            ? resolveOptimizedImageUrl(poster.src, 800)
-                                            : resolveAppAssetUrl(poster.src)
-                                        }
-                                        alt={poster.label}
-                                        loading="lazy"
-                                        decoding="async"
-                                        onError={(e) => {
-                                          const el = e.currentTarget;
-                                          const fallback = isLogo
-                                            ? resolveAppAssetUrl(poster.src)
-                                            : resolveOptimizedImageUrl(poster.src, 800);
-                                          if (el.dataset.fb !== '1' && fallback && el.src !== fallback) {
-                                            el.dataset.fb = '1';
-                                            el.src = fallback;
-                                          }
-                                        }}
-                                        style={(() => {
-                                          const ps = cmsStore.getSiteSettings().mediaSizing?.posterScale ?? 100;
-                                          return ps !== 100 ? { transform: `scale(${Math.max(0.6, Math.min(1.4, ps / 100))})` } : undefined;
-                                        })()}
-                                        className={`w-full h-full block transition-transform duration-300 group-hover:scale-[1.02] ${
-                                          isLogo || cmsStore.getSiteSettings().mediaSizing?.posterObjectFit === 'contain'
-                                            ? `object-contain ${isLogo ? 'dark:invert' : ''}`
-                                            : 'object-cover'
-                                        }`}
-                                      />
-                                    </div>
-                                    <span className="w-full min-h-[34px] px-2.5 py-1.5 bg-white/45 dark:bg-white/[0.04] border-t border-white/60 dark:border-white/10 text-[#4930A8] dark:text-[#D5C9FF] text-[10px] font-semibold inline-flex items-center justify-center gap-1">
-                                      <Maximize2 className="w-3 h-3 shrink-0" />
-                                      <span className="truncate">{poster.label}</span>
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })()}
+
                     </div>
                   )}
                 </div>
@@ -2207,60 +2079,6 @@ export function ScheduleSection({
                 }}
                 className="max-h-[88dvh] max-w-[92vw] w-auto h-auto rounded-2xl object-contain shadow-2xl"
               />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </ModalPortal>
-      <ModalPortal isLocked={Boolean(isFullPage && showOutdatedNoticeModal)}>
-        <AnimatePresence>
-          {isFullPage && showOutdatedNoticeModal && (
-            <motion.div
-              key="schedule-outdated-notice-modal"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              onClick={() => setShowOutdatedNoticeModal(false)}
-              className="fixed inset-0 z-[105] flex items-center justify-center bg-black/45 backdrop-blur-md p-4"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="schedule-outdated-notice-title"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-sm rounded-3xl border border-white/80 dark:border-white/15 bg-white/92 dark:bg-[#171424]/92 backdrop-blur-2xl p-6 sm:p-7 text-center shadow-[0_30px_80px_-20px_rgba(32,20,76,0.35)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.75)] space-y-4"
-              >
-                <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 dark:bg-amber-400/18 text-amber-600 dark:text-amber-300">
-                  <Bell className="h-6 w-6" />
-                </span>
-                <div className="space-y-2.5">
-                  <p
-                    id="schedule-outdated-notice-title"
-                    className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-300"
-                  >
-                    {isEn ? 'Schedule Notice' : 'แจ้งเตือนตารางงาน · Schedule Notice'}
-                  </p>
-                  <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#22212A] dark:text-[#F4F3F8]">
-                    น้องเว็บไพรซ์ยังไม่ได้อัปเดตตารางของน้องไดซ์ให้เป็นปัจจุบัน ขออภัยด้วยนะค้าบ เดี๋ยวน้องเว็บไพรซ์จะรีบเร่งดำเนินการให้ค้าบ :D
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#6E6A7D] dark:text-[#ABA6BC] leading-relaxed">
-                    Nong Web Prize hasn’t updated DICE’s schedule to the latest version yet. We sincerely apologize and will get it updated as soon as possible! :D
-                  </p>
-                </div>
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowOutdatedNoticeModal(false)}
-                    className="w-full sm:w-auto min-w-[148px] px-6 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5A39EB] text-white text-sm font-semibold transition-colors shadow-[0_10px_24px_-10px_rgba(109,74,255,0.65)] cursor-pointer"
-                  >
-                    {isEn ? 'Got it!' : 'รับทราบค้าบ'}
-                  </button>
-                </div>
-              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
