@@ -130,7 +130,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
       style={bannerSizing.maxHeight > 0 ? { maxHeight: `${bannerSizing.maxHeight}px` } : undefined}
-      className="relative w-full pt-[72px] pb-3 px-3 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
+      className="relative w-full pt-[max(72px,calc(62px+env(safe-area-inset-top)))] pb-3 px-3 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F3ECFF]/55 via-white/30 to-[#EBF5FF]/55 dark:from-[#16112B]/60 dark:via-[#100C1E]/45 dark:to-[#181534]/60 select-none touch-pan-y"
     >
       <h1 className="sr-only">
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ

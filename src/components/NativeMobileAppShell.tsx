@@ -1,0 +1,962 @@
+import { AnimatePresence, motion, type PanInfo } from 'motion/react';
+import {
+  Activity,
+  ArrowUpRight,
+  Bell,
+  BookOpen,
+  Calendar,
+  Check,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  Cookie,
+  Disc3,
+  Edit3,
+  Globe,
+  HelpCircle,
+  Home,
+  Info,
+  LayoutGrid,
+  Mail,
+  Map,
+  Megaphone,
+  Moon,
+  Newspaper,
+  Puzzle,
+  Search,
+  Shield,
+  Sun,
+  Users,
+  X,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useAdminAuth } from '../context/AdminAuthContext';
+import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
+import { cmsStore } from '../services/cmsStore';
+import { loadEnTranslationsModule } from '../services/contentRepository';
+import {
+  LOCKED_COPYRIGHT,
+  NewsItem,
+  NotificationCenterConfig,
+  ScheduleEvent,
+  SiteSettings,
+  SystemNoticeItem,
+  TodayUpdateItem,
+} from '../types/cms';
+import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
+import { buildNotificationFeed } from '../utils/notifications';
+import { useBodyScrollLock } from './ModalPortal';
+
+interface NativeMobileAppShellProps {
+  currentPath: string;
+  settings: SiteSettings;
+  todayUpdates?: TodayUpdateItem[];
+  news?: NewsItem[];
+  schedules?: ScheduleEvent[];
+  systemNotices?: SystemNoticeItem[];
+  notificationConfig?: NotificationCenterConfig;
+  isDark: boolean;
+  onToggleTheme: () => void;
+  onOpenSearch: () => void;
+  onNavigatePage: (href: string, targetId?: string) => void;
+  onOpenAdmin: () => void;
+}
+
+const READ_NOTIF_STORAGE_KEY = 'pfd_read_notifications_v1';
+const SPLASH_SEEN_KEY = 'pfd_native_splash_seen_v1';
+
+function triggerHaptic(ms = 6) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(ms);
+    }
+  } catch {
+    // Ignore unsupported vibration APIs
+  }
+}
+
+function readStoredNotifIds(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(READ_NOTIF_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredNotifIds(ids: string[]) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(READ_NOTIF_STORAGE_KEY, JSON.stringify(ids.slice(-80)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function getPageTitle(pathname: string, isEn: boolean): string {
+  if (pathname === '/schedule' || pathname.startsWith('/schedule/')) {
+    return isEn ? 'Schedule' : 'ตารางงาน';
+  }
+  if (pathname === '/works/music') return isEn ? 'Music' : 'ผลงานเพลง';
+  if (pathname === '/works/albums') return isEn ? 'Albums' : 'อัลบั้ม';
+  if (pathname === '/works' || pathname.startsWith('/works/')) return isEn ? 'Works' : 'ผลงาน';
+  if (pathname === '/dice/members') return isEn ? 'DICE Members' : 'สมาชิก DICE';
+  if (pathname === '/dice/information' || pathname === '/dice/history' || pathname === '/information') {
+    return isEn ? 'DICE History' : 'ประวัติและข้อมูล';
+  }
+  if (pathname === '/dice/about' || pathname === '/dice/meaning') {
+    return isEn ? 'About DICE' : 'ความหมายของ DICE';
+  }
+  if (pathname === '/dice' || pathname.startsWith('/dice/')) return 'DICE';
+  if (pathname === '/roadmap') return isEn ? 'DICE Roadmap' : 'เส้นทางของ DICE';
+  if (pathname === '/prize-guide') return isEn ? 'PRIZE Guide' : 'คู่มือไพรซ์';
+  if (pathname === '/fanbase' || pathname === '/fanbases') return isEn ? 'Fanbases' : 'ฐานแฟนคลับ';
+  if (pathname === '/fanchant') return isEn ? 'Fanchant' : 'แฟนแชนท์';
+  if (pathname === '/extension' || pathname.startsWith('/extension/')) {
+    return isEn ? 'Extensions' : 'ส่วนเสริม & ชาร์ต';
+  }
+  if (pathname === '/search') return isEn ? 'Search' : 'ค้นหา';
+  if (pathname === '/about') return isEn ? 'About' : 'เกี่ยวกับเว็บ';
+  if (pathname === '/contact') return isEn ? 'Contact' : 'ติดต่อเรา';
+  if (pathname === '/help') return isEn ? 'Help' : 'ช่วยเหลือ';
+  if (pathname === '/status') return isEn ? 'Status' : 'สถานะระบบ';
+  if (pathname === '/terms' || pathname === '/terms-of-service') return isEn ? 'Terms' : 'ข้อกำหนด';
+  if (pathname === '/privacy' || pathname === '/privacy-policy') return isEn ? 'Privacy' : 'ความเป็นส่วนตัว';
+  if (pathname === '/disclaimer') return isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิด';
+  if (pathname === '/copyright' || pathname === '/copyright-policy') return isEn ? 'Copyright' : 'ลิขสิทธิ์';
+  if (pathname === '/blog' || pathname === '/news') return 'BLOG';
+  return 'PRIZE FOR DICE';
+}
+
+export function NativeMobileAppShell({
+  currentPath,
+  settings,
+  todayUpdates = [],
+  news = [],
+  schedules = [],
+  systemNotices = [],
+  notificationConfig,
+  isDark,
+  onToggleTheme,
+  onOpenSearch,
+  onNavigatePage,
+  onOpenAdmin,
+}: NativeMobileAppShellProps) {
+  const { lang, setLang, isEn, preloadLanguage } = useLanguage();
+  const { adminUser } = useAdminAuth();
+
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem(SPLASH_SEEN_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isLangExpanded, setIsLangExpanded] = useState(false);
+  const [readNotifIds, setReadNotifIds] = useState<string[]>(() => readStoredNotifIds());
+
+  useBodyScrollLock(isMoreOpen || isNotifOpen);
+
+  useEffect(() => {
+    if (!showSplash) return;
+    try {
+      window.sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+    } catch {
+      // Ignore sessionStorage errors
+    }
+    const timer = window.setTimeout(() => {
+      setShowSplash(false);
+    }, 620);
+    return () => window.clearTimeout(timer);
+  }, [showSplash]);
+
+  useEffect(() => {
+    setIsMoreOpen(false);
+    setIsNotifOpen(false);
+    setIsLangExpanded(false);
+  }, [currentPath]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMoreOpen(false);
+        setIsNotifOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const isNotifBellEnabled = notificationConfig?.enabled ?? true;
+  const notifHeaderTitle = isEn
+    ? notificationConfig?.headerTitleEn?.trim() || 'Updates & Reminders'
+    : notificationConfig?.headerTitle?.trim() || 'แจ้งเตือนและอัปเดตล่าสุด';
+
+  const notifications = useMemo(
+    () =>
+      buildNotificationFeed({
+        config: notificationConfig,
+        todayUpdates,
+        schedules,
+        news,
+        systemNotices,
+        isEn,
+      }),
+    [notificationConfig, todayUpdates, news, schedules, systemNotices, isEn]
+  );
+
+  const readSet = useMemo(() => new Set(readNotifIds), [readNotifIds]);
+  const unreadCount = useMemo(
+    () => notifications.filter((item) => !readSet.has(item.id)).length,
+    [notifications, readSet]
+  );
+
+  const markNotifRead = (id: string) => {
+    setReadNotifIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      writeStoredNotifIds(next);
+      return next;
+    });
+  };
+
+  const markAllNotifsRead = () => {
+    const allIds = Array.from(new Set([...readNotifIds, ...notifications.map((n) => n.id)]));
+    setReadNotifIds(allIds);
+    writeStoredNotifIds(allIds);
+  };
+
+  const isHome = currentPath === '/';
+  const pageTitle = getPageTitle(currentPath, isEn);
+  const rawLogoSrc =
+    settings.websiteLogo || '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png';
+
+  const handleTabPress = (targetPath: string) => {
+    triggerHaptic(6);
+    setIsMoreOpen(false);
+    setIsNotifOpen(false);
+
+    const isSameTab =
+      targetPath === '/'
+        ? currentPath === '/'
+        : currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+
+    if (isSameTab) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    onNavigatePage(targetPath);
+  };
+
+  const handleSheetNavigate = (href: string, targetId?: string) => {
+    triggerHaptic(5);
+    setIsMoreOpen(false);
+    setIsNotifOpen(false);
+    onNavigatePage(href, targetId);
+  };
+
+  const handleBack = () => {
+    triggerHaptic(5);
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      onNavigatePage('/');
+    }
+  };
+
+  const handleSheetDragEnd =
+    (closeFn: () => void) => (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      if (info.offset.y > 90 || info.velocity.y > 520) {
+        closeFn();
+      }
+    };
+
+  const activeTabId = useMemo(() => {
+    if (isMoreOpen) return 'more';
+    if (currentPath === '/') return 'home';
+    if (currentPath === '/schedule' || currentPath.startsWith('/schedule/')) return 'schedule';
+    if (currentPath === '/works' || currentPath.startsWith('/works/')) return 'works';
+    if (
+      currentPath === '/dice' ||
+      currentPath.startsWith('/dice/') ||
+      currentPath === '/information'
+    ) {
+      return 'dice';
+    }
+    return 'more';
+  }, [currentPath, isMoreOpen]);
+
+  const primaryMenuItems = [
+    {
+      href: '/blog',
+      icon: Newspaper,
+      title: 'BLOG',
+      subtitle: isEn ? 'Articles & news (coming soon)' : 'บทความและข่าวสาร (เร็วๆ นี้)',
+    },
+    {
+      href: '/roadmap',
+      icon: Map,
+      title: isEn ? 'DICE Roadmap' : 'เส้นทางของ DICE',
+      subtitle: isEn ? '2026–2027 journey & milestones' : 'แผนกิจกรรมปี 2026–2027',
+    },
+    {
+      href: '/prize-guide',
+      icon: BookOpen,
+      title: isEn ? 'PRIZE Guide' : 'คู่มือไพรซ์',
+      subtitle: isEn ? 'Starter guide for new fans' : 'คู่มือรู้จักและติดตาม DICE',
+    },
+    {
+      href: '/fanbase',
+      icon: Users,
+      title: isEn ? 'Fanbases' : 'ฐานแฟนคลับ',
+      subtitle: isEn ? 'Community & fanbase directory' : 'รวมบ้านแฟนเบสของวง',
+    },
+    {
+      href: '/fanchant',
+      icon: Megaphone,
+      title: isEn ? 'Fanchant' : 'แฟนแชนท์',
+      subtitle: isEn ? 'Cheer guides for live shows' : 'รวมบทเชียร์หน้าเวที',
+    },
+    {
+      href: '/extension',
+      icon: Puzzle,
+      title: isEn ? 'Extensions & Charts' : 'ส่วนเสริม & ชาร์ต',
+      subtitle: isEn ? 'DICE Chart & MV view counter' : 'ชาร์ตเพลงและยอดวิว MV',
+    },
+    {
+      href: '/search',
+      icon: Search,
+      title: isEn ? 'Search Everything' : 'ค้นหาทั้งหมด',
+      subtitle: isEn ? 'Schedules, works & info' : 'ค้นหาตารางงาน ผลงาน และข้อมูล',
+    },
+  ];
+
+  const supportMenuItems = [
+    { href: '/about', icon: Info, label: isEn ? 'About' : 'เกี่ยวกับเว็บ' },
+    { href: '/contact', icon: Mail, label: isEn ? 'Contact' : 'ติดต่อเรา' },
+    { href: '/help', icon: HelpCircle, label: isEn ? 'Help' : 'ช่วยเหลือ' },
+    { href: '/status', icon: Activity, label: isEn ? 'System Status' : 'สถานะระบบ' },
+    { href: '/privacy', icon: Shield, label: isEn ? 'Privacy Policy' : 'นโยบายความเป็นส่วนตัว' },
+  ];
+
+  return (
+    <div className="lg:hidden">
+      {/* Brief Cold-Launch Native Splash Screen */}
+      <AnimatePresence>
+        {showSplash && (
+          <motion.div
+            key="pfd-native-splash"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.04 }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            aria-hidden="true"
+            className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[linear-gradient(155deg,#F3EEFF_0%,#FAF8FF_45%,#EEF5FF_100%)] dark:bg-[linear-gradient(155deg,#0B0914_0%,#141026_55%,#0C1020_100%)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.86, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-center gap-4"
+            >
+              <div className="w-20 h-20 rounded-[22px] bg-white dark:bg-[#191529] shadow-[0_22px_48px_-16px_rgba(109,74,255,0.45)] border border-white/80 dark:border-white/15 overflow-hidden flex items-center justify-center p-2">
+                <img
+                  src="/pwa-192x192.png"
+                  alt="PRIZE FOR DICE"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <p className="text-sm font-bold tracking-[0.14em] text-[#22212A] dark:text-[#F4F3F8]">
+                PRIZE FOR DICE
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Edge-to-Edge Native Top App Bar (52px + safe-area-inset-top) */}
+      <header
+        aria-label={isEn ? 'App header' : 'แถบหัวแอป'}
+        className="fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/82 dark:bg-[#110E1B]/84 backdrop-blur-2xl backdrop-saturate-150 border-b border-black/[0.06] dark:border-white/[0.08]"
+      >
+        <div className="h-[52px] px-2.5 flex items-center justify-between gap-2">
+          {/* Left Slot: Brand Logo (Home) or Back Chevron (Sub-page) */}
+          <div className="flex items-center min-w-0 flex-1">
+            {isHome ? (
+              <button
+                type="button"
+                onClick={() => handleTabPress('/')}
+                aria-label="PRIZE FOR DICE"
+                className="pfd-native-tap flex items-center min-h-[44px] px-1.5 rounded-xl cursor-pointer"
+              >
+                <img
+                  src={resolveTrimmedLogoUrl(rawLogoSrc, 600)}
+                  alt="PRIZE FOR DICE"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    const direct = resolveAppAssetUrl(rawLogoSrc);
+                    if (el.dataset.fb !== '1' && direct && el.src !== direct) {
+                      el.dataset.fb = '1';
+                      el.src = direct;
+                    }
+                  }}
+                  className="h-[26px] w-auto max-w-[148px] object-contain dark:invert"
+                />
+              </button>
+            ) : (
+              <div className="flex items-center min-w-0 w-full gap-1">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  aria-label={isEn ? 'Go back' : 'ย้อนกลับ'}
+                  className="pfd-native-tap inline-flex items-center justify-center w-[42px] h-[42px] rounded-xl text-[#22212A] dark:text-[#F4F3F8] active:bg-black/[0.06] dark:active:bg-white/[0.1] shrink-0 cursor-pointer"
+                >
+                  <ChevronLeft className="w-[22px] h-[22px]" strokeWidth={2.2} />
+                </button>
+                <h1 className="text-[16px] font-bold tracking-tight text-[#1D1B26] dark:text-[#F5F4FA] truncate">
+                  {pageTitle}
+                </h1>
+              </div>
+            )}
+          </div>
+
+          {/* Right Slot: Compact Native Action Icons */}
+          <div className="flex items-center gap-0.5 shrink-0 text-[#1F1D29] dark:text-[#F4F3F8]">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(5);
+                onOpenSearch();
+              }}
+              aria-label={isEn ? 'Search' : 'ค้นหา'}
+              className="pfd-native-tap inline-flex items-center justify-center w-[40px] h-[40px] rounded-xl active:bg-black/[0.06] dark:active:bg-white/[0.1] cursor-pointer"
+            >
+              <Search className="w-[19px] h-[19px]" strokeWidth={2} />
+            </button>
+
+            {isNotifBellEnabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(5);
+                  setIsMoreOpen(false);
+                  setIsNotifOpen(true);
+                }}
+                aria-label={
+                  isEn
+                    ? `Notifications (${unreadCount} unread)`
+                    : `การแจ้งเตือน (${unreadCount} รายการใหม่)`
+                }
+                className="pfd-native-tap relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-xl active:bg-black/[0.06] dark:active:bg-white/[0.1] cursor-pointer"
+              >
+                <Bell className="w-[19px] h-[19px]" strokeWidth={2} />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#6D4AFF] text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Edge-to-Edge Native Fixed Bottom Tab Bar (60px + safe-area-inset-bottom) */}
+      <nav
+        aria-label={isEn ? 'Bottom navigation' : 'แถบนำทางด้านล่าง'}
+        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/86 dark:bg-[#110E1B]/88 backdrop-blur-2xl backdrop-saturate-150 border-t border-black/[0.07] dark:border-white/[0.09]"
+      >
+        <div className="grid grid-cols-5 h-[60px] items-center px-1">
+          {[
+            {
+              id: 'home',
+              label: isEn ? 'Home' : 'หน้าแรก',
+              icon: Home,
+              onPress: () => handleTabPress('/'),
+            },
+            {
+              id: 'schedule',
+              label: isEn ? 'Schedule' : 'ตารางงาน',
+              icon: Calendar,
+              onPress: () => handleTabPress('/schedule'),
+            },
+            {
+              id: 'works',
+              label: isEn ? 'Works' : 'ผลงาน',
+              icon: Disc3,
+              onPress: () => handleTabPress('/works'),
+            },
+            {
+              id: 'dice',
+              label: 'DICE',
+              icon: Users,
+              onPress: () => handleTabPress('/dice'),
+            },
+            {
+              id: 'more',
+              label: isEn ? 'More' : 'เพิ่มเติม',
+              icon: LayoutGrid,
+              onPress: () => {
+                triggerHaptic(6);
+                setIsNotifOpen(false);
+                setIsMoreOpen((prev) => !prev);
+              },
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTabId === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={tab.onPress}
+                aria-current={isActive ? 'page' : undefined}
+                className="pfd-native-tap relative flex flex-col items-center justify-center h-full min-h-[44px] gap-0.5 cursor-pointer"
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="pfd-native-tab-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className="absolute top-1.5 w-11 h-7 rounded-full bg-[#EFEAFF] dark:bg-[#2A204C]"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon
+                  className={`relative z-10 w-[20px] h-[20px] transition-colors ${
+                    isActive
+                      ? 'text-[#6D4AFF] dark:text-[#C4B5FF]'
+                      : 'text-[#6D697E] dark:text-[#9A95AD]'
+                  }`}
+                  strokeWidth={isActive ? 2.35 : 1.9}
+                />
+                <span
+                  className={`relative z-10 text-[10px] leading-tight tracking-tight truncate max-w-full px-0.5 transition-colors ${
+                    isActive
+                      ? 'font-bold text-[#4930A8] dark:text-[#E2D9FF]'
+                      : 'font-medium text-[#6D697E] dark:text-[#9A95AD]'
+                  }`}
+                >
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Native "More" Bottom Sheet */}
+      <AnimatePresence>
+        {isMoreOpen && (
+          <div className="fixed inset-0 z-50 flex flex-col justify-end">
+            <motion.div
+              key="native-more-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setIsMoreOpen(false)}
+              className="absolute inset-0 bg-black/45 backdrop-blur-xs"
+            />
+            <motion.div
+              key="native-more-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label={isEn ? 'App menu' : 'เมนูเพิ่มเติม'}
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.5 }}
+              onDragEnd={handleSheetDragEnd(() => setIsMoreOpen(false))}
+              className="relative z-10 max-h-[86dvh] flex flex-col rounded-t-[28px] bg-[#F7F6FC] dark:bg-[#13101D] border-t border-white/70 dark:border-white/12 shadow-[0_-16px_48px_-12px_rgba(17,15,25,0.38)] pb-[max(1rem,env(safe-area-inset-bottom))]"
+            >
+              {/* Grab Handle */}
+              <div className="pt-2.5 pb-1.5 flex justify-center shrink-0 touch-none">
+                <span className="w-10 h-1 rounded-full bg-[#D5CEE8] dark:bg-[#3A3354]" />
+              </div>
+
+              {/* Sheet Header */}
+              <div className="px-5 pb-3 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#1D1830] border border-[#E5DFFA] dark:border-[#2F274A] overflow-hidden shrink-0 flex items-center justify-center p-1">
+                    <img
+                      src="/pwa-192x192.png"
+                      alt="PRIZE FOR DICE"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-bold text-[#1D1B26] dark:text-[#F5F4FA] truncate">
+                      PRIZE FOR DICE
+                    </p>
+                    <p className="text-[11px] text-[#66627A] dark:text-[#A6A0BC] truncate">
+                      {isEn ? 'Mobile App Menu' : 'เมนูแอปทั้งหมด'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMoreOpen(false)}
+                  aria-label={isEn ? 'Close menu' : 'ปิดเมนู'}
+                  className="pfd-native-tap w-9 h-9 rounded-full bg-[#EAE5FA] dark:bg-[#241D3E] text-[#4930A8] dark:text-[#D5C9FF] flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Sheet Body */}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-3 space-y-4">
+                {/* Quick Settings Row: Theme + Language */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(6);
+                      onToggleTheme();
+                    }}
+                    className="pfd-native-tap min-h-[48px] px-3.5 rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] flex items-center gap-2.5 text-left cursor-pointer"
+                  >
+                    <span className="w-8 h-8 rounded-xl bg-[#F2EEFF] dark:bg-[#282047] flex items-center justify-center shrink-0">
+                      {isDark ? (
+                        <Sun className="w-4 h-4 text-amber-500" />
+                      ) : (
+                        <Moon className="w-4 h-4 text-[#6D4AFF]" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-[#6B677E] dark:text-[#A29CB8]">
+                        {isEn ? 'Appearance' : 'ธีมหน้าจอ'}
+                      </p>
+                      <p className="text-xs font-bold text-[#1F1D29] dark:text-[#F4F3F8] truncate">
+                        {isDark
+                          ? isEn
+                            ? 'Dark Mode'
+                            : 'โหมดมืด'
+                          : isEn
+                            ? 'Light Mode'
+                            : 'โหมดสว่าง'}
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(6);
+                      void loadEnTranslationsModule();
+                      void import('./AutoTranslateEngine').catch(() => null);
+                      void cmsStore.hydrateTranslations();
+                      setIsLangExpanded((prev) => !prev);
+                    }}
+                    aria-expanded={isLangExpanded}
+                    className={`pfd-native-tap min-h-[48px] px-3.5 rounded-2xl border flex items-center gap-2.5 text-left cursor-pointer transition-colors ${
+                      isLangExpanded
+                        ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white'
+                        : 'bg-white dark:bg-[#1B1729] border-[#EAE6F5] dark:border-[#2A2440] text-[#1F1D29] dark:text-[#F4F3F8]'
+                    }`}
+                  >
+                    <span
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                        isLangExpanded
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#F2EEFF] dark:bg-[#282047] text-[#6D4AFF] dark:text-[#B9A7FF]'
+                      }`}
+                    >
+                      <Globe className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p
+                        className={`text-[10px] ${
+                          isLangExpanded
+                            ? 'text-white/80'
+                            : 'text-[#6B677E] dark:text-[#A29CB8]'
+                        }`}
+                      >
+                        {isEn ? 'Language' : 'ภาษา'}
+                      </p>
+                      <p className="text-xs font-bold truncate">
+                        {LANGUAGE_OPTIONS.find((opt) => opt.code === lang)?.nativeLabel ||
+                          lang.toUpperCase()}
+                      </p>
+                    </div>
+                  </button>
+                </div>
+
+                {isLangExpanded && (
+                  <div className="grid grid-cols-2 gap-1.5 p-2 rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440]">
+                    {LANGUAGE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onFocus={() => preloadLanguage(opt.code)}
+                        onClick={() => {
+                          triggerHaptic(5);
+                          setLang(opt.code);
+                          setIsLangExpanded(false);
+                          setIsMoreOpen(false);
+                        }}
+                        className={`pfd-native-tap min-h-[40px] px-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-1 cursor-pointer ${
+                          lang === opt.code
+                            ? 'bg-[#6D4AFF] text-white'
+                            : 'bg-[#F5F3FC] dark:bg-[#241E3A] text-[#22212A] dark:text-[#F4F3F8]'
+                        }`}
+                      >
+                        <span className="truncate">{opt.nativeLabel}</span>
+                        {lang === opt.code ? (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <span className="text-[10px] opacity-70">{opt.shortLabel}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Primary Feature Rows (iOS Inset Grouped List style) */}
+                <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
+                  {primaryMenuItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.href}
+                        type="button"
+                        onClick={() => handleSheetNavigate(item.href)}
+                        className="pfd-native-tap w-full min-h-[56px] px-4 py-2.5 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                      >
+                        <span className="w-9 h-9 rounded-xl bg-[#F3EFFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C0B0FF] flex items-center justify-center shrink-0">
+                          <Icon className="w-[18px] h-[18px]" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13.5px] font-semibold text-[#1F1D29] dark:text-[#F4F3F8] truncate">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-[#6D697E] dark:text-[#A19BB8] truncate">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Support & Info Group */}
+                <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
+                  {supportMenuItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.href}
+                        type="button"
+                        onClick={() => handleSheetNavigate(item.href)}
+                        className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                      >
+                        <Icon className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                        <span className="text-[13px] font-medium text-[#22212A] dark:text-[#EFEBF8] flex-1 truncate">
+                          {item.label}
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      window.dispatchEvent(new Event('pfd-open-cookie-settings'));
+                    }}
+                    className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                  >
+                    <Cookie className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                    <span className="text-[13px] font-medium text-[#22212A] dark:text-[#EFEBF8] flex-1 truncate">
+                      {isEn ? 'Cookie Settings' : 'จัดการคุกกี้'}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      onOpenAdmin();
+                    }}
+                    className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
+                  >
+                    <Edit3 className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                    <span className="text-[13px] font-medium text-[#4930A8] dark:text-[#D5C9FF] flex-1 truncate">
+                      {adminUser
+                        ? isEn
+                          ? 'Open Live Admin Editor'
+                          : 'เปิดหน้าต่างแก้ไขเว็บสด (Admin)'
+                        : isEn
+                          ? 'Admin Window'
+                          : 'หน้าต่างแอดมิน'}
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
+                  </button>
+                </div>
+
+                {/* Social Links & Quiet Copyright */}
+                <div className="pt-1 pb-2 text-center space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {settings.socialLinks.map((social) => (
+                      <a
+                        key={social.label}
+                        href={social.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="pfd-native-tap inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF]"
+                      >
+                        <span>{social.label}</span>
+                        <ArrowUpRight className="w-3 h-3 opacity-70" />
+                      </a>
+                    ))}
+                  </div>
+                  <p className="text-[10.5px] text-[#7D7890] dark:text-[#908AA6]">
+                    {LOCKED_COPYRIGHT}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Native Notifications Bottom Sheet */}
+      <AnimatePresence>
+        {isNotifBellEnabled && isNotifOpen && (
+          <div className="fixed inset-0 z-50 flex flex-col justify-end">
+            <motion.div
+              key="native-notif-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setIsNotifOpen(false)}
+              className="absolute inset-0 bg-black/45 backdrop-blur-xs"
+            />
+            <motion.div
+              key="native-notif-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label={notifHeaderTitle}
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.5 }}
+              onDragEnd={handleSheetDragEnd(() => setIsNotifOpen(false))}
+              className="relative z-10 max-h-[82dvh] flex flex-col rounded-t-[28px] bg-white dark:bg-[#15121F] border-t border-white/70 dark:border-white/12 shadow-[0_-16px_48px_-12px_rgba(17,15,25,0.38)] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            >
+              <div className="pt-2.5 pb-1 flex justify-center shrink-0 touch-none">
+                <span className="w-10 h-1 rounded-full bg-[#D5CEE8] dark:bg-[#3A3354]" />
+              </div>
+
+              <div className="px-4 pb-3 pt-1 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-bold text-[#1D1B26] dark:text-[#F4F3F8] truncate">
+                    {notifHeaderTitle}
+                  </p>
+                  <p className="text-[11px] text-[#66627A] dark:text-[#A6A0BC] tabular-nums">
+                    {unreadCount > 0
+                      ? isEn
+                        ? `${unreadCount} unread updates`
+                        : `${unreadCount} รายการที่ยังไม่ได้อ่าน`
+                      : isEn
+                        ? 'All caught up'
+                        : 'อ่านครบทุกรายการแล้ว'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(5);
+                        markAllNotifsRead();
+                      }}
+                      className="pfd-native-tap inline-flex items-center gap-1 px-3 h-9 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" />
+                      <span>{isEn ? 'Read all' : 'อ่านทั้งหมด'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsNotifOpen(false)}
+                    aria-label={isEn ? 'Close notifications' : 'ปิดการแจ้งเตือน'}
+                    className="pfd-native-tap w-9 h-9 rounded-full bg-[#F3F1FA] dark:bg-[#241E3A] text-[#5B576C] dark:text-[#C5BFD9] flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+                {notifications.length === 0 ? (
+                  <div className="py-12 px-6 text-center text-xs text-[#6B677E] dark:text-[#A29CB8]">
+                    {isEn ? 'No notifications right now.' : 'ยังไม่มีการแจ้งเตือนในขณะนี้'}
+                  </div>
+                ) : (
+                  notifications.map((item) => {
+                    const isUnread = !readSet.has(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          markNotifRead(item.id);
+                          handleSheetNavigate(item.href, item.targetId);
+                        }}
+                        className={`pfd-native-tap w-full px-4 py-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
+                          isUnread
+                            ? 'bg-[#F8F5FF] dark:bg-[#1E1834]/75'
+                            : 'bg-transparent active:bg-[#F5F3FC] dark:active:bg-[#1E1A2D]'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold">
+                            <span className="text-[#6D4AFF] dark:text-[#C1B1FF]">
+                              {item.badge}
+                            </span>
+                            {item.meta && (
+                              <>
+                                <span aria-hidden="true" className="text-[#BDB7D0]">
+                                  ·
+                                </span>
+                                <span className="text-[#6D697E] dark:text-[#A19BB8] tabular-nums truncate">
+                                  {item.meta}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <p
+                            className={`text-[13px] leading-snug text-[#1F1D29] dark:text-[#F4F3F8] ${
+                              isUnread ? 'font-bold' : 'font-medium'
+                            }`}
+                          >
+                            {item.title}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-[#B1AAC6] dark:text-[#5F5878] shrink-0 mt-1" />
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

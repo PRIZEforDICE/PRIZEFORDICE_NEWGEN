@@ -60,16 +60,43 @@ export default defineConfig(() => {
         manifest: {
           id: '/',
           name: 'PRIZE FOR DICE',
-          short_name: 'PRIZE FOR DICE',
+          short_name: 'PRIZE DICE',
           description:
-            'PRIZE FOR DICE - เว็บไซต์ที่จัดทำขึ้นเพื่อประชาสัมพันธ์ข่าวสาร ตารางงาน และผลงานของวง DICE เพื่อให้แฟนคลับและผู้ที่สนใจรู้จัก DICE มากขึ้น',
+            'PRIZE FOR DICE - แอปสำหรับติดตามข่าวสาร ตารางงาน และผลงานของวง DICE',
           start_url: '/',
           scope: '/',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
           orientation: 'portrait',
-          theme_color: '#900DEC',
-          background_color: '#900DEC',
+          theme_color: '#F3EEFF',
+          background_color: '#F3EEFF',
           lang: 'th',
+          shortcuts: [
+            {
+              name: 'ตารางงาน DICE',
+              short_name: 'ตารางงาน',
+              url: '/schedule',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'ผลงาน & อัลบั้ม',
+              short_name: 'ผลงาน',
+              url: '/works',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'สมาชิก DICE',
+              short_name: 'DICE',
+              url: '/dice/members',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'ค้นหาข้อมูล',
+              short_name: 'ค้นหา',
+              url: '/search',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
           icons: [
             {
               src: '/pwa-192x192.png',

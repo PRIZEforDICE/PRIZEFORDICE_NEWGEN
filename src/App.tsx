@@ -22,6 +22,7 @@ import type { DiceSubPage } from './components/DicePages';
 import { FloatingHeader } from './components/FloatingHeader';
 import { HeroBanner } from './components/HeroBanner';
 import { LanguageLoadingOverlay } from './components/LanguageLoadingOverlay';
+import { NativeMobileAppShell } from './components/NativeMobileAppShell';
 
 function isChunkLoadError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err || '');
@@ -77,7 +78,7 @@ import { TodayUpdateSection } from './components/TodayUpdateSection';
 import { ProtectedAdminRoute } from './components/admin/ProtectedAdminRoute';
 import { isGalleryRoutePath, isLittleGalaxyRoutePath } from './config/features';
 import { useAdminAuth } from './context/AdminAuthContext';
-import { PWAInstallProvider } from './context/PWAInstallContext';
+import { PWAInstallProvider, usePWAContext } from './context/PWAInstallContext';
 
 const FeatureMaintenancePage = lazyWithRetry(() =>
   import('./components/FeatureMaintenancePage').then((m) => ({
@@ -433,6 +434,7 @@ class RouteErrorBoundary extends Component<
 
 function AppContent() {
   const { lang } = useLanguage();
+  const { isStandalone } = usePWAContext();
   const { status: adminStatus, adminUser } = useAdminAuth();
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname)
@@ -812,7 +814,20 @@ function AppContent() {
     } else {
       root.classList.remove('dark');
     }
+    const themeColor = isDark ? '#0D0C12' : '#F3EEFF';
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = themeColor;
+    });
   }, [isDark, pathname]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (isStandalone) {
+      document.documentElement.dataset.appMode = 'standalone';
+    } else {
+      delete document.documentElement.dataset.appMode;
+    }
+  }, [isStandalone]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -1408,34 +1423,70 @@ function AppContent() {
         <div className="relative min-h-screen bg-[linear-gradient(135deg,#F3EEFF_0%,#FAF9FF_38%,#EEF6FF_72%,#FFF2F8_100%)] dark:bg-[linear-gradient(135deg,#0B0914_0%,#110E1E_45%,#0B1324_80%,#170D1D_100%)] text-[#22212A] dark:text-[#F4F3F8] flex flex-col">
           <DiceBackgroundDecor />
 
-          <FloatingHeader
-            currentPath={pathname}
-            websiteLogo={siteSettings.websiteLogo}
-            mediaSizing={siteSettings.mediaSizing}
-            menuItems={navigation.menuItems}
-            megaColumns={navigation.megaMenuColumns}
-            spotlights={navigation.megaMenuSpotlights}
-            todayUpdates={homepage.todayUpdates}
-            news={news}
-            schedules={schedules}
-            systemNotices={systemNotices}
-            notificationConfig={notificationConfig}
-            isDark={isDark}
-            onToggleTheme={handleToggleTheme}
-            onOpenSearch={() => navigateTo('/search')}
-            onNavigatePage={navigateTo}
-          />
+          <div className={isStandalone ? 'hidden lg:block' : undefined}>
+            <FloatingHeader
+              currentPath={pathname}
+              websiteLogo={siteSettings.websiteLogo}
+              mediaSizing={siteSettings.mediaSizing}
+              menuItems={navigation.menuItems}
+              megaColumns={navigation.megaMenuColumns}
+              spotlights={navigation.megaMenuSpotlights}
+              todayUpdates={homepage.todayUpdates}
+              news={news}
+              schedules={schedules}
+              systemNotices={systemNotices}
+              notificationConfig={notificationConfig}
+              isDark={isDark}
+              onToggleTheme={handleToggleTheme}
+              onOpenSearch={() => navigateTo('/search')}
+              onNavigatePage={navigateTo}
+            />
+          </div>
 
-          <main className="relative flex-1">
+          {isStandalone && (
+            <NativeMobileAppShell
+              currentPath={pathname}
+              settings={siteSettings}
+              todayUpdates={homepage.todayUpdates}
+              news={news}
+              schedules={schedules}
+              systemNotices={systemNotices}
+              notificationConfig={notificationConfig}
+              isDark={isDark}
+              onToggleTheme={handleToggleTheme}
+              onOpenSearch={() => navigateTo('/search')}
+              onNavigatePage={navigateTo}
+              onOpenAdmin={handleOpenInlineAdminWindow}
+            />
+          )}
+
+          <main
+            className={`relative flex-1 ${
+              isStandalone
+                ? `pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0 ${
+                    pathname !== '/' ||
+                    !(homepage.heroBanners.length > 0 && homepage.sections.some((s) => s.id === 'hero'))
+                      ? 'pt-[env(safe-area-inset-top)] lg:pt-0'
+                      : ''
+                  }`
+                : ''
+            }`}
+          >
             <Suspense fallback={<div className="min-h-[60vh]" />}>
               <RouteErrorBoundary resetKey={pathname} onResetHome={handleNavigateHome}>
                 <motion.div
                   key={pathname}
                   data-live-section={pathname !== '/' ? 'page-content' : undefined}
                   data-live-label={pathname !== '/' ? 'เนื้อหาหน้านี้ (แก้ไขสด)' : undefined}
-                  initial={hasNavigatedRef.current ? { opacity: 0, y: 12 } : false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  initial={
+                    hasNavigatedRef.current
+                      ? isStandalone
+                        ? { opacity: 0, x: 14 }
+                        : { opacity: 0, y: 12 }
+                      : false
+                  }
+                  animate={isStandalone ? { opacity: 1, x: 0 } : { opacity: 1, y: 0 }}
+                  transition={{ duration: isStandalone ? 0.24 : 0.34, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {renderPublicPage()}
                 </motion.div>
@@ -1443,7 +1494,11 @@ function AppContent() {
             </Suspense>
           </main>
 
-          <div data-live-section="footer" data-live-label="Footer & ข้อมูลเว็บไซต์">
+          <div
+            data-live-section="footer"
+            data-live-label="Footer & ข้อมูลเว็บไซต์"
+            className={isStandalone ? 'hidden lg:block' : undefined}
+          >
             <Suspense fallback={null}>
               <Footer
                 settings={siteSettings}

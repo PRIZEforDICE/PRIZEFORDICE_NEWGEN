@@ -80,7 +80,7 @@ export function CookieConsentBanner({ onNavigate }: CookieConsentBannerProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-4 z-30 pointer-events-none flex justify-center"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] [[data-app-mode=standalone]_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:[[data-app-mode=standalone]_&]:bottom-4 inset-x-4 z-30 pointer-events-none flex justify-center"
         >
           <div className="pointer-events-auto w-full max-w-4xl rounded-2xl bg-white/76 dark:bg-[#15131E]/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 dark:border-white/15 shadow-[0_20px_50px_-12px_rgba(109,74,255,0.24),inset_0_1px_0_rgba(255,255,255,0.88)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] p-4 sm:p-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

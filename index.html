@@ -8,11 +8,29 @@
       name="description"
       content="เว็บไซต์แฟนคลับ PRIZE FOR DICE รวบรวมบทความ BLOG ตารางงาน DICE (#DICESCHEDULE) ประวัติสมาชิกทั้ง 10 คน ผลงานเพลง และคลังภาพวงไดซ์ (SONRAY MUSIC)"
     />
-    <meta name="theme-color" content="#900DEC" />
+    <meta name="theme-color" content="#F3EEFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D0C12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F3EEFF" id="pfd-theme-color" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="PRIZE FOR DICE" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PRIZE DICE" />
+    <meta name="format-detection" content="telephone=no" />
+    <script>
+      (function () {
+        try {
+          var isStandalone =
+            (window.matchMedia &&
+              (window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: fullscreen)').matches ||
+                window.matchMedia('(display-mode: minimal-ui)').matches)) ||
+            Boolean(window.navigator && window.navigator.standalone);
+          if (isStandalone) {
+            document.documentElement.dataset.appMode = 'standalone';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
