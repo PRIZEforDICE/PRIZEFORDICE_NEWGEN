@@ -9,9 +9,7 @@ import {
   ChevronDown,
   Compass,
   Disc3,
-  Edit3,
   Globe,
-  HelpCircle,
   Home,
   Info,
   LayoutDashboard,
@@ -23,7 +21,6 @@ import {
   Newspaper,
   Puzzle,
   Search,
-  Settings,
   Sparkles,
   Sun,
   UserCheck,
@@ -31,7 +28,6 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useAdminAuth } from '../context/AdminAuthContext';
 import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { useMemberAuth } from '../context/MemberAuthContext';
 import { cmsStore } from '../services/cmsStore';
@@ -47,7 +43,7 @@ import {
   SystemNoticeItem,
   TodayUpdateItem,
 } from '../types/cms';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
+import { getAdaptiveLogoClass, resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import {
   buildNotificationFeed,
   readStoredNotifIds,
@@ -175,7 +171,6 @@ export function FloatingHeader({
 }: FloatingHeaderProps) {
   const { lang, setLang, isEn, preloadLanguage } = useLanguage();
   const { memberUser, signOut } = useMemberAuth();
-  const { adminUser } = useAdminAuth();
   const [isMegaOpen, setIsMegaOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMobileLangOpen, setIsMobileLangOpen] = useState(false);
@@ -521,7 +516,7 @@ export function FloatingHeader({
                       }
                     }}
                     style={{ height: `${logoH}px` }}
-                    className="w-auto max-w-[144px] sm:max-w-[172px] object-contain dark:invert transition-[height] duration-300"
+                    className={`w-auto max-w-[144px] sm:max-w-[172px] object-contain transition-[height] duration-300 ${getAdaptiveLogoClass(rawLogoSrc)}`}
                   />
                 );
               })()}
@@ -868,50 +863,13 @@ export function FloatingHeader({
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#EFEAFF]/80 dark:hover:bg-[#2A214B]/75 hover:text-[#4930A8] dark:hover:text-[#D5C9FF] transition-colors cursor-pointer"
                     >
                       <Mail className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
-                      <span>{isEn ? 'Contact' : 'ติดต่อ'}</span>
-                    </button>
-
-                    {/* Help Page Link inside Profile Dropdown */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsProfileMenuOpen(false);
-                        handleLinkClick('/help');
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#EFEAFF]/80 dark:hover:bg-[#2A214B]/75 hover:text-[#4930A8] dark:hover:text-[#D5C9FF] transition-colors cursor-pointer"
-                    >
-                      <HelpCircle className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
-                      <span>{isEn ? 'Help' : 'ช่วยเหลือ'}</span>
+                      <span>{isEn ? 'Contact' : 'ติดต่อเรา'}</span>
                     </button>
 
                     <PWAInstallButton
                       variant="dropdown-item"
                       onAfterClick={() => setIsProfileMenuOpen(false)}
                     />
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsProfileMenuOpen(false);
-                        window.dispatchEvent(
-                          new CustomEvent(
-                            adminUser ? 'pfd-open-live-admin' : 'pfd-open-inline-admin-auth'
-                          )
-                        );
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] bg-[#F3EFFF]/75 dark:bg-[#231B3E]/75 hover:bg-[#EAE2FF] dark:hover:bg-[#2D2350] transition-colors cursor-pointer"
-                    >
-                      <Edit3 className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
-                      <span className="truncate">
-                        {adminUser
-                          ? isEn
-                            ? 'Live Admin Editor'
-                            : 'หน้าต่างแก้ไขเว็บสด (Admin)'
-                          : isEn
-                            ? 'Admin Window'
-                            : 'หน้าต่างแอดมิน (แก้ไขหน้าเว็บ)'}
-                      </span>
-                    </button>
 
                     {memberUser && (
                       <>
@@ -1000,19 +958,6 @@ export function FloatingHeader({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {adminUser && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsNotifOpen(false);
-                        handleLinkClick('/admin?section=notifications');
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 min-h-[40px] sm:min-h-[32px] rounded-xl border border-[#DFD8F5] dark:border-[#3A315A] bg-[#FAF8FF] dark:bg-[#221C3A] text-xs sm:text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Settings className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Edit' : 'แก้ไข'}</span>
-                    </button>
-                  )}
 
                   {unreadCount > 0 && (
                     <button
@@ -1206,10 +1151,10 @@ export function FloatingHeader({
                     ))}
                   </div>
 
-                  {/* Clean Info & Support Utility Bar (Separated from main content columns) */}
+                  {/* Clean Info Utility Bar (Only essential About & Contact links) */}
                   <div className="pt-4 mt-5 border-t border-[#F2EFF9] dark:border-[#221E33] flex items-center justify-between gap-4">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5B576C] dark:text-[#B4AFC9]">
-                      {isEn ? 'Info & Support' : 'ข้อมูลเว็บไซต์และช่วยเหลือ'}
+                      {isEn ? 'Info' : 'ข้อมูลเว็บไซต์'}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -1224,14 +1169,7 @@ export function FloatingHeader({
                         onClick={() => handleLinkClick('/contact')}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#545066] dark:text-[#C5C0D8] hover:text-[#6D4AFF] dark:hover:text-[#D5C9FF] hover:bg-[#F6F4FC] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
                       >
-                        {isEn ? 'Contact' : 'ติดต่อ'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleLinkClick('/help')}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#545066] dark:text-[#C5C0D8] hover:text-[#6D4AFF] dark:hover:text-[#D5C9FF] hover:bg-[#F6F4FC] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
-                      >
-                        {isEn ? 'Help' : 'ช่วยเหลือ'}
+                        {isEn ? 'Contact' : 'ติดต่อเรา'}
                       </button>
                     </div>
                   </div>
@@ -1462,7 +1400,7 @@ export function FloatingHeader({
                     );
                   })}
 
-                  {/* Info & Support Accordion */}
+                  {/* Info Accordion (About & Contact only) */}
                   <div>
                     <button
                       type="button"
@@ -1480,10 +1418,10 @@ export function FloatingHeader({
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
-                            {isEn ? 'Info & Support' : 'ข้อมูลเว็บและช่วยเหลือ'}
+                            {isEn ? 'Info' : 'ข้อมูลเว็บไซต์'}
                           </p>
                           <p className="text-[10px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
-                            {isEn ? 'About · Contact · Help' : 'เกี่ยวกับเว็บ · ติดต่อ · คู่มือช่วยเหลือ'}
+                            {isEn ? 'About · Contact' : 'เกี่ยวกับเว็บ · ติดต่อเรา'}
                           </p>
                         </div>
                       </div>
@@ -1495,7 +1433,7 @@ export function FloatingHeader({
                     </button>
 
                     {openMobileCategory === 'info-support' && (
-                      <div className="px-3 pb-3 pt-1 bg-white/75 dark:bg-[#14111F]/70 grid grid-cols-3 gap-1.5">
+                      <div className="px-3 pb-3 pt-1 bg-white/75 dark:bg-[#14111F]/70 grid grid-cols-2 gap-1.5">
                         <a
                           href="/about"
                           onClick={(e) => {
@@ -1506,7 +1444,7 @@ export function FloatingHeader({
                           }}
                           className="min-h-[40px] px-2 rounded-xl bg-[#F8F6FC] dark:bg-[#1D192B] text-xs font-medium text-[#22212A] dark:text-[#E8E5F5] hover:text-[#6D4AFF] flex items-center justify-center cursor-pointer truncate"
                         >
-                          {isEn ? 'About' : 'เกี่ยวกับ'}
+                          {isEn ? 'About' : 'เกี่ยวกับเว็บ'}
                         </a>
                         <a
                           href="/contact"
@@ -1518,19 +1456,7 @@ export function FloatingHeader({
                           }}
                           className="min-h-[40px] px-2 rounded-xl bg-[#F8F6FC] dark:bg-[#1D192B] text-xs font-medium text-[#22212A] dark:text-[#E8E5F5] hover:text-[#6D4AFF] flex items-center justify-center cursor-pointer truncate"
                         >
-                          {isEn ? 'Contact' : 'ติดต่อ'}
-                        </a>
-                        <a
-                          href="/help"
-                          onClick={(e) => {
-                            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                              e.preventDefault();
-                              handleLinkClick('/help');
-                            }
-                          }}
-                          className="min-h-[40px] px-2 rounded-xl bg-[#F8F6FC] dark:bg-[#1D192B] text-xs font-medium text-[#22212A] dark:text-[#E8E5F5] hover:text-[#6D4AFF] flex items-center justify-center cursor-pointer truncate"
-                        >
-                          {isEn ? 'Help' : 'ช่วยเหลือ'}
+                          {isEn ? 'Contact' : 'ติดต่อเรา'}
                         </a>
                       </div>
                     )}
@@ -1545,30 +1471,6 @@ export function FloatingHeader({
                     ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
                     : 'เพื่อให้ใช้งานได้สะดวกยิ่งขึ้น ทางเราจะปิดใช้งานระบบเข้าสู่ระบบเพื่อให้ทุกคนสามารถเข้าใช้งานได้ทุกส่วนของเว็บไซต์'}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileOpen(false);
-                    window.dispatchEvent(
-                      new CustomEvent(
-                        adminUser ? 'pfd-open-live-admin' : 'pfd-open-inline-admin-auth'
-                      )
-                    );
-                  }}
-                  className="w-full min-h-[42px] px-3 rounded-2xl pfd-glass-btn text-[#4930A8] dark:text-[#DFD5FF] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Edit3 className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
-                  <span className="truncate">
-                    {adminUser
-                      ? isEn
-                        ? 'Open Live Admin Editor'
-                        : 'เปิดหน้าต่างแก้ไขเว็บสด (Admin)'
-                      : isEn
-                        ? 'Admin Window (Edit Live)'
-                        : 'หน้าต่างแอดมิน (แก้ไขหน้าเว็บหลัก)'}
-                  </span>
-                </button>
 
                 <PWAInstallButton
                   variant="mobile-drawer"

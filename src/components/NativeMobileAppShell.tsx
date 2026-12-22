@@ -1,6 +1,5 @@
-import { AnimatePresence, motion, type PanInfo } from 'motion/react';
+import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react';
 import {
-  Activity,
   ArrowUpRight,
   Bell,
   BookOpen,
@@ -9,11 +8,9 @@ import {
   CheckCheck,
   ChevronLeft,
   ChevronRight,
-  Cookie,
   Disc3,
-  Edit3,
+  FileText,
   Globe,
-  HelpCircle,
   Home,
   Info,
   LayoutGrid,
@@ -24,14 +21,13 @@ import {
   Newspaper,
   Puzzle,
   Search,
-  Settings,
   Shield,
   Sun,
   Users,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useAdminAuth } from '../context/AdminAuthContext';
 import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { cmsStore } from '../services/cmsStore';
 import { loadEnTranslationsModule } from '../services/contentRepository';
@@ -45,6 +41,7 @@ import {
   TodayUpdateItem,
 } from '../types/cms';
 import {
+  getAdaptiveLogoClass,
   resolveAppAssetUrl,
   resolveOptimizedImageUrl,
   resolveTrimmedLogoUrl,
@@ -69,7 +66,6 @@ interface NativeMobileAppShellProps {
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onNavigatePage: (href: string, targetId?: string) => void;
-  onOpenAdmin: () => void;
 }
 
 const SPLASH_SEEN_KEY = 'pfd_native_splash_seen_v1';
@@ -131,10 +127,8 @@ export function NativeMobileAppShell({
   onToggleTheme,
   onOpenSearch,
   onNavigatePage,
-  onOpenAdmin,
 }: NativeMobileAppShellProps) {
   const { lang, setLang, isEn, preloadLanguage } = useLanguage();
-  const { adminUser } = useAdminAuth();
 
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -148,8 +142,39 @@ export function NativeMobileAppShell({
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isLangExpanded, setIsLangExpanded] = useState(false);
   const [readNotifIds, setReadNotifIds] = useState<string[]>(() => readStoredNotifIds());
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine !== false : true
+  );
+  const moreDragControls = useDragControls();
+  const notifDragControls = useDragControls();
 
   useBodyScrollLock(isMoreOpen || isNotifOpen);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      void cmsStore.hydrateFromServer({ force: true });
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (!showSplash) return;
@@ -160,7 +185,7 @@ export function NativeMobileAppShell({
     }
     const timer = window.setTimeout(() => {
       setShowSplash(false);
-    }, 620);
+    }, 450);
     return () => window.clearTimeout(timer);
   }, [showSplash]);
 
@@ -254,7 +279,9 @@ export function NativeMobileAppShell({
 
   const handleBack = () => {
     triggerHaptic(5);
-    if (window.history.length > 1) {
+    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
+      window.history.back();
+    } else if (window.history.length > 2) {
       window.history.back();
     } else {
       onNavigatePage('/');
@@ -331,8 +358,7 @@ export function NativeMobileAppShell({
   const supportMenuItems = [
     { href: '/about', icon: Info, label: isEn ? 'About' : 'เกี่ยวกับเว็บ' },
     { href: '/contact', icon: Mail, label: isEn ? 'Contact' : 'ติดต่อเรา' },
-    { href: '/help', icon: HelpCircle, label: isEn ? 'Help' : 'ช่วยเหลือ' },
-    { href: '/status', icon: Activity, label: isEn ? 'System Status' : 'สถานะระบบ' },
+    { href: '/terms', icon: FileText, label: isEn ? 'Terms' : 'ข้อกำหนดการใช้งาน' },
     { href: '/privacy', icon: Shield, label: isEn ? 'Privacy Policy' : 'นโยบายความเป็นส่วนตัว' },
   ];
 
@@ -344,8 +370,8 @@ export function NativeMobileAppShell({
           <motion.div
             key="pfd-native-splash"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.04 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 1.03, pointerEvents: 'none' }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             aria-hidden="true"
             className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[linear-gradient(155deg,#F3EEFF_0%,#FAF8FF_45%,#EEF5FF_100%)] dark:bg-[linear-gradient(155deg,#0B0914_0%,#141026_55%,#0C1020_100%)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
@@ -373,17 +399,21 @@ export function NativeMobileAppShell({
       {/* Edge-to-Edge Native Top App Bar (52px + safe-area-inset-top) */}
       <header
         aria-label={isEn ? 'App header' : 'แถบหัวแอป'}
-        className="fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/82 dark:bg-[#110E1B]/84 backdrop-blur-2xl backdrop-saturate-150 border-b border-black/[0.06] dark:border-white/[0.08]"
+        className={`fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/94 dark:bg-[#0F0C18]/94 backdrop-blur-xl transition-[border-color,box-shadow] duration-200 border-b ${
+          isScrolled
+            ? 'border-black/[0.08] dark:border-white/[0.1] shadow-[0_6px_20px_-14px_rgba(20,16,38,0.28)] dark:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.72)]'
+            : 'border-black/[0.05] dark:border-white/[0.06]'
+        }`}
       >
-        <div className="h-[52px] px-2.5 flex items-center justify-between gap-2">
+        <div className="relative h-[52px] px-2 flex items-center justify-between gap-2">
           {/* Left Slot: Brand Logo (Home) or Back Chevron (Sub-page) */}
-          <div className="flex items-center min-w-0 flex-1">
+          <div className="flex items-center shrink-0 z-10">
             {isHome ? (
               <button
                 type="button"
                 onClick={() => handleTabPress('/')}
                 aria-label="PRIZE FOR DICE"
-                className="pfd-native-tap flex items-center min-h-[44px] px-1.5 rounded-xl cursor-pointer"
+                className="pfd-native-tap flex items-center min-h-[44px] px-2 rounded-xl cursor-pointer"
               >
                 <img
                   src={resolveTrimmedLogoUrl(rawLogoSrc, 600)}
@@ -396,28 +426,30 @@ export function NativeMobileAppShell({
                       el.src = direct;
                     }
                   }}
-                  className="h-[26px] w-auto max-w-[148px] object-contain dark:invert"
+                  className={`h-[25px] w-auto max-w-[144px] object-contain ${getAdaptiveLogoClass(rawLogoSrc)}`}
                 />
               </button>
             ) : (
-              <div className="flex items-center min-w-0 w-full gap-1">
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  aria-label={isEn ? 'Go back' : 'ย้อนกลับ'}
-                  className="pfd-native-tap inline-flex items-center justify-center w-[42px] h-[42px] rounded-xl text-[#22212A] dark:text-[#F4F3F8] active:bg-black/[0.06] dark:active:bg-white/[0.1] shrink-0 cursor-pointer"
-                >
-                  <ChevronLeft className="w-[22px] h-[22px]" strokeWidth={2.2} />
-                </button>
-                <h1 className="text-[16px] font-bold tracking-tight text-[#1D1B26] dark:text-[#F5F4FA] truncate">
-                  {pageTitle}
-                </h1>
-              </div>
+              <button
+                type="button"
+                onClick={handleBack}
+                aria-label={isEn ? 'Go back' : 'ย้อนกลับ'}
+                className="pfd-native-tap inline-flex items-center justify-center w-[44px] h-[44px] rounded-xl text-[#1D1B26] dark:text-[#F4F3F8] active:bg-black/[0.06] dark:active:bg-white/[0.1] shrink-0 cursor-pointer"
+              >
+                <ChevronLeft className="w-[23px] h-[23px]" strokeWidth={2.2} />
+              </button>
             )}
           </div>
 
+          {/* Centered Native Page Title on Sub-Pages */}
+          {!isHome && (
+            <h1 className="pointer-events-none absolute inset-x-[92px] text-center text-[15.5px] font-bold tracking-tight text-[#1D1B26] dark:text-[#F5F4FA] truncate">
+              {pageTitle}
+            </h1>
+          )}
+
           {/* Right Slot: Compact Native Action Icons */}
-          <div className="flex items-center gap-0.5 shrink-0 text-[#1F1D29] dark:text-[#F4F3F8]">
+          <div className="flex items-center gap-0.5 shrink-0 z-10 text-[#1F1D29] dark:text-[#F4F3F8]">
             <button
               type="button"
               onClick={() => {
@@ -425,7 +457,7 @@ export function NativeMobileAppShell({
                 onOpenSearch();
               }}
               aria-label={isEn ? 'Search' : 'ค้นหา'}
-              className="pfd-native-tap inline-flex items-center justify-center w-[40px] h-[40px] rounded-xl active:bg-black/[0.06] dark:active:bg-white/[0.1] cursor-pointer"
+              className="pfd-native-tap inline-flex items-center justify-center w-[42px] h-[42px] rounded-xl active:bg-black/[0.06] dark:active:bg-white/[0.1] cursor-pointer"
             >
               <Search className="w-[19px] h-[19px]" strokeWidth={2} />
             </button>
@@ -444,11 +476,11 @@ export function NativeMobileAppShell({
                     ? `Notifications (${unreadCount} unread)`
                     : `การแจ้งเตือน (${unreadCount} รายการใหม่)`
                 }
-                className="pfd-native-tap relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-xl active:bg-black/[0.06] dark:active:bg-white/[0.1] cursor-pointer"
+                className="pfd-native-tap relative inline-flex items-center justify-center w-[42px] h-[42px] rounded-xl active:bg-black/[0.06] dark:active:bg-white/[0.1] cursor-pointer"
               >
                 <Bell className="w-[19px] h-[19px]" strokeWidth={2} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#6D4AFF] text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums">
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#6D4AFF] text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums shadow-sm">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -456,12 +488,34 @@ export function NativeMobileAppShell({
             )}
           </div>
         </div>
+
+        {/* Quiet Offline Status Strip */}
+        <AnimatePresence>
+          {!isOnline && (
+            <motion.div
+              key="pfd-offline-strip"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden border-t border-amber-200/70 dark:border-amber-500/20 bg-amber-50/95 dark:bg-amber-950/85"
+            >
+              <div className="px-4 py-1.5 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">
+                  {isEn
+                    ? 'Offline mode · Showing saved data'
+                    : 'ไม่มีอินเทอร์เน็ต · แสดงข้อมูลล่าสุดที่บันทึกไว้'}
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Edge-to-Edge Native Fixed Bottom Tab Bar (60px + safe-area-inset-bottom) */}
       <nav
         aria-label={isEn ? 'Bottom navigation' : 'แถบนำทางด้านล่าง'}
-        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/86 dark:bg-[#110E1B]/88 backdrop-blur-2xl backdrop-saturate-150 border-t border-black/[0.07] dark:border-white/[0.09]"
+        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#0F0C18]/95 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08] shadow-[0_-4px_20px_-14px_rgba(20,16,38,0.22)] dark:shadow-[0_-6px_24px_-14px_rgba(0,0,0,0.68)]"
       >
         <div className="grid grid-cols-5 h-[60px] items-center px-1">
           {[
@@ -564,47 +618,54 @@ export function NativeMobileAppShell({
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 36 }}
               drag="y"
+              dragControls={moreDragControls}
+              dragListener={false}
               dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0, bottom: 0.5 }}
+              dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={handleSheetDragEnd(() => setIsMoreOpen(false))}
-              className="relative z-10 max-h-[86dvh] flex flex-col rounded-t-[28px] bg-[#F7F6FC] dark:bg-[#13101D] border-t border-white/70 dark:border-white/12 shadow-[0_-16px_48px_-12px_rgba(17,15,25,0.38)] pb-[max(1rem,env(safe-area-inset-bottom))]"
+              className="relative z-10 max-h-[86dvh] flex flex-col rounded-t-[28px] bg-[#F6F5FA] dark:bg-[#120F1C] border-t border-black/[0.06] dark:border-white/10 shadow-[0_-16px_48px_-12px_rgba(17,15,25,0.4)] pb-[max(1rem,env(safe-area-inset-bottom))]"
             >
-              {/* Grab Handle */}
-              <div className="pt-2.5 pb-1.5 flex justify-center shrink-0 touch-none">
-                <span className="w-10 h-1 rounded-full bg-[#D5CEE8] dark:bg-[#3A3354]" />
-              </div>
-
-              {/* Sheet Header */}
-              <div className="px-5 pb-3 flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#1D1830] border border-[#E5DFFA] dark:border-[#2F274A] overflow-hidden shrink-0 flex items-center justify-center p-1">
-                    <img
-                      src="/pwa-192x192.png"
-                      alt="PRIZE FOR DICE"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-bold text-[#1D1B26] dark:text-[#F5F4FA] truncate">
-                      PRIZE FOR DICE
-                    </p>
-                    <p className="text-[11px] text-[#66627A] dark:text-[#A6A0BC] truncate">
-                      {isEn ? 'Mobile App Menu' : 'เมนูแอปทั้งหมด'}
-                    </p>
-                  </div>
+              {/* Grab Handle + Header (Swipe-to-Dismiss Zone) */}
+              <div
+                onPointerDown={(e) => moreDragControls.start(e)}
+                className="touch-none select-none shrink-0"
+              >
+                <div className="pt-2.5 pb-1.5 flex justify-center">
+                  <span className="w-10 h-1 rounded-full bg-[#D0C9E2] dark:bg-[#3A3354]" />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMoreOpen(false)}
-                  aria-label={isEn ? 'Close menu' : 'ปิดเมนู'}
-                  className="pfd-native-tap w-9 h-9 rounded-full bg-[#EAE5FA] dark:bg-[#241D3E] text-[#4930A8] dark:text-[#D5C9FF] flex items-center justify-center shrink-0 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+
+                <div className="px-5 pb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#1D1830] border border-[#E5DFFA] dark:border-[#2F274A] overflow-hidden shrink-0 flex items-center justify-center p-1">
+                      <img
+                        src="/pwa-192x192.png"
+                        alt="PRIZE FOR DICE"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-bold text-[#1D1B26] dark:text-[#F5F4FA] truncate">
+                        PRIZE FOR DICE
+                      </p>
+                      <p className="text-[11px] text-[#66627A] dark:text-[#A6A0BC] truncate">
+                        {isEn ? 'Mobile App Menu' : 'เมนูแอปทั้งหมด'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsMoreOpen(false)}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    aria-label={isEn ? 'Close menu' : 'ปิดเมนู'}
+                    className="pfd-native-tap w-9 h-9 rounded-full bg-[#EAE5FA] dark:bg-[#241D3E] text-[#4930A8] dark:text-[#D5C9FF] flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Scrollable Sheet Body */}
-              <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-3 space-y-4">
+              <div className="pfd-native-scroll flex-1 overflow-y-auto overscroll-contain px-4 pb-3 space-y-4">
                 {/* Quick Settings Row: Theme + Language */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
@@ -739,7 +800,7 @@ export function NativeMobileAppShell({
                   })}
                 </div>
 
-                {/* Support & Info Group */}
+                {/* Essential Info & Legal Links */}
                 <div className="rounded-2xl bg-white dark:bg-[#1B1729] border border-[#EAE6F5] dark:border-[#2A2440] divide-y divide-[#F0ECF8] dark:divide-[#26213A] overflow-hidden">
                   {supportMenuItems.map((item) => {
                     const Icon = item.icon;
@@ -758,40 +819,6 @@ export function NativeMobileAppShell({
                       </button>
                     );
                   })}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreOpen(false);
-                      window.dispatchEvent(new Event('pfd-open-cookie-settings'));
-                    }}
-                    className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
-                  >
-                    <Cookie className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
-                    <span className="text-[13px] font-medium text-[#22212A] dark:text-[#EFEBF8] flex-1 truncate">
-                      {isEn ? 'Cookie Settings' : 'จัดการคุกกี้'}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreOpen(false);
-                      onOpenAdmin();
-                    }}
-                    className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F5F2FF] dark:active:bg-[#251E3E] cursor-pointer"
-                  >
-                    <Edit3 className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
-                    <span className="text-[13px] font-medium text-[#4930A8] dark:text-[#D5C9FF] flex-1 truncate">
-                      {adminUser
-                        ? isEn
-                          ? 'Open Live Admin Editor'
-                          : 'เปิดหน้าต่างแก้ไขเว็บสด (Admin)'
-                        : isEn
-                          ? 'Admin Window'
-                          : 'หน้าต่างแอดมิน'}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
-                  </button>
                 </div>
 
                 {/* Social Links & Quiet Copyright */}
@@ -843,70 +870,68 @@ export function NativeMobileAppShell({
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 36 }}
               drag="y"
+              dragControls={notifDragControls}
+              dragListener={false}
               dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0, bottom: 0.5 }}
+              dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={handleSheetDragEnd(() => setIsNotifOpen(false))}
-              className="relative z-10 max-h-[82dvh] flex flex-col rounded-t-[28px] bg-white dark:bg-[#15121F] border-t border-white/70 dark:border-white/12 shadow-[0_-16px_48px_-12px_rgba(17,15,25,0.38)] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              className="relative z-10 max-h-[82dvh] flex flex-col rounded-t-[28px] bg-white dark:bg-[#14111E] border-t border-black/[0.06] dark:border-white/10 shadow-[0_-16px_48px_-12px_rgba(17,15,25,0.4)] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             >
-              <div className="pt-2.5 pb-1 flex justify-center shrink-0 touch-none">
-                <span className="w-10 h-1 rounded-full bg-[#D5CEE8] dark:bg-[#3A3354]" />
-              </div>
-
-              <div className="px-4 pb-3 pt-1 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
-                <div className="min-w-0">
-                  <p className="text-[15px] font-bold text-[#1D1B26] dark:text-[#F4F3F8] truncate">
-                    {notifHeaderTitle}
-                  </p>
-                  <p className="text-[11px] text-[#66627A] dark:text-[#A6A0BC] tabular-nums">
-                    {unreadCount > 0
-                      ? isEn
-                        ? `${unreadCount} unread updates`
-                        : `${unreadCount} รายการที่ยังไม่ได้อ่าน`
-                      : isEn
-                        ? 'You are all caught up'
-                        : 'อ่านครบทุกรายการแล้ว'}
-                  </p>
+              {/* Grab Handle + Header (Swipe-to-Dismiss Zone) */}
+              <div
+                onPointerDown={(e) => notifDragControls.start(e)}
+                className="touch-none select-none shrink-0"
+              >
+                <div className="pt-2.5 pb-1 flex justify-center">
+                  <span className="w-10 h-1 rounded-full bg-[#D0C9E2] dark:bg-[#3A3354]" />
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {adminUser && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(5);
-                        handleSheetNavigate('/admin?section=notifications');
-                      }}
-                      className="pfd-native-tap inline-flex items-center gap-1 px-2.5 h-9 rounded-full border border-[#DFD8F5] dark:border-[#3A315A] bg-[#FAF8FF] dark:bg-[#221C3A] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer"
-                    >
-                      <Settings className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Edit' : 'แก้ไข'}</span>
-                    </button>
-                  )}
-                  {unreadCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(5);
-                        markAllNotifsRead();
-                      }}
-                      className="pfd-native-tap inline-flex items-center gap-1 px-3 h-9 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer"
-                    >
-                      <CheckCheck className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Mark all' : 'อ่านทั้งหมด'}</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setIsNotifOpen(false)}
-                    aria-label={isEn ? 'Close notifications' : 'ปิดการแจ้งเตือน'}
-                    className="pfd-native-tap w-9 h-9 rounded-full bg-[#F3F1FA] dark:bg-[#241E3A] text-[#5B576C] dark:text-[#C5BFD9] flex items-center justify-center cursor-pointer"
+                <div className="px-4 pb-3 pt-1 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-bold text-[#1D1B26] dark:text-[#F4F3F8] truncate">
+                      {notifHeaderTitle}
+                    </p>
+                    <p className="text-[11px] text-[#66627A] dark:text-[#A6A0BC] tabular-nums">
+                      {unreadCount > 0
+                        ? isEn
+                          ? `${unreadCount} unread updates`
+                          : `${unreadCount} รายการที่ยังไม่ได้อ่าน`
+                        : isEn
+                          ? 'You are all caught up'
+                          : 'อ่านครบทุกรายการแล้ว'}
+                    </p>
+                  </div>
+
+                  <div
+                    className="flex items-center gap-1.5 shrink-0"
+                    onPointerDown={(e) => e.stopPropagation()}
                   >
-                    <X className="w-4 h-4" />
-                  </button>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(5);
+                          markAllNotifsRead();
+                        }}
+                        className="pfd-native-tap inline-flex items-center gap-1 px-3 h-9 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>{isEn ? 'Mark all' : 'อ่านทั้งหมด'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsNotifOpen(false)}
+                      aria-label={isEn ? 'Close notifications' : 'ปิดการแจ้งเตือน'}
+                      className="pfd-native-tap w-9 h-9 rounded-full bg-[#F3F1FA] dark:bg-[#241E3A] text-[#5B576C] dark:text-[#C5BFD9] flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+              <div className="pfd-native-scroll flex-1 overflow-y-auto overscroll-contain divide-y divide-black/[0.05] dark:divide-white/[0.07]">
                 {notifications.length === 0 ? (
                   <div className="py-12 px-6 text-center text-xs text-[#6B677E] dark:text-[#A29CB8]">
                     {isEn ? 'No new updates right now.' : 'ยังไม่มีรายการอัปเดตใหม่ในขณะนี้'}

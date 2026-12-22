@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { LOCKED_COPYRIGHT, MegaMenuColumn, SiteSettings } from '../types/cms';
-import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
+import { getAdaptiveLogoClass, resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PWAInstallButton } from './PWAInstallControls';
 
@@ -112,10 +112,6 @@ export function Footer({
     { href: '/contact', label: isEn ? 'Contact' : 'ติดต่อเรา' },
     { href: '/terms', label: isEn ? 'Terms' : 'ข้อกำหนดการใช้งาน' },
     { href: '/privacy', label: isEn ? 'Privacy' : 'นโยบายความเป็นส่วนตัว' },
-    { href: '/disclaimer', label: isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิดชอบ' },
-    { href: '/copyright', label: isEn ? 'Copyright' : 'นโยบายลิขสิทธิ์' },
-    { href: '/help', label: isEn ? 'Help' : 'ช่วยเหลือ' },
-    { href: '/status', label: isEn ? 'Status' : 'สถานะเว็บ' },
   ];
 
   return (
@@ -171,7 +167,7 @@ export function Footer({
                   }
                 }}
                 style={{ height: `${websiteLogoH}px` }}
-                className="w-auto max-w-[160px] object-contain dark:invert transition-[height] duration-300"
+                className={`w-auto max-w-[160px] object-contain transition-[height] duration-300 ${getAdaptiveLogoClass(settings.websiteLogo)}`}
               />
               <span
                 aria-hidden="true"
@@ -197,7 +193,7 @@ export function Footer({
                   }
                 }}
                 style={{ height: `${artistLogoH}px` }}
-                className="w-auto max-w-[156px] object-contain dark:invert transition-[height] duration-300"
+                className={`w-auto max-w-[156px] object-contain transition-[height] duration-300 ${getAdaptiveLogoClass(settings.artistLogo)}`}
               />
             </div>
             <DicePrismStrip
@@ -361,7 +357,7 @@ export function Footer({
             </div>
           </div>
 
-          {/* Row 2: Consolidated Uncluttered Legal, Utility & Cookie Row + Disclaimer */}
+          {/* Row 2: Essential Legal & Info Links + Quiet Disclaimer */}
           <div className="pt-3.5 border-t border-[#ECE8F4] dark:border-[#211D30] space-y-2.5">
             <nav
               aria-label={isEn ? 'Footer legal links' : 'ลิงก์ข้อมูลเว็บไซต์และนโยบาย'}
@@ -386,26 +382,6 @@ export function Footer({
                   </a>
                 </span>
               ))}
-              <span aria-hidden="true" className="mx-2 text-[#C8C2D8] dark:text-[#3A3452]">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new Event('pfd-open-cookie-settings'))}
-                className="hover:text-[#6D4AFF] dark:hover:text-[#C5B6FF] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {isEn ? 'Cookie Settings' : 'จัดการคุกกี้'}
-              </button>
-              <span aria-hidden="true" className="mx-2 text-[#C8C2D8] dark:text-[#3A3452]">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="text-[11px] font-medium text-[#777584]/70 dark:text-[#9691A8]/70 hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                Admin
-              </button>
             </nav>
 
             <p className="text-[11px] leading-[1.65] text-[#7A758E] dark:text-[#958FA8] max-w-4xl">

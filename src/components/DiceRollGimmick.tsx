@@ -51,21 +51,21 @@ function DiceFacePips({
       : 'ring-sky-200/75 shadow-[0_0_16px_rgba(255,255,255,0.95),0_0_28px_rgba(14,165,233,0.85)]';
 
   return (
-    <div className="relative grid grid-cols-3 grid-rows-3 gap-2 w-full h-full p-4 sm:p-5 select-none">
+    <div className="relative grid grid-cols-3 grid-rows-3 gap-1.5 w-full h-full p-3 select-none">
       {/* Precision inner chamfer bevel */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-2 rounded-[18px] border transition-colors duration-300 ${
+        className={`pointer-events-none absolute inset-1.5 rounded-[14px] border transition-colors duration-300 ${
           isActive ? 'border-white/60' : 'border-white/25'
         }`}
       />
       {/* Diagonal glass specular reflection */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[24px] bg-gradient-to-br from-white/35 via-transparent to-black/20"
+        className="pointer-events-none absolute inset-0 rounded-[18px] bg-gradient-to-br from-white/35 via-transparent to-black/20"
       />
       {/* Engraved micro corner numeral */}
-      <span className="pointer-events-none absolute top-2.5 left-3 text-[8px] font-mono font-bold tracking-widest text-white/65 tabular-nums">
+      <span className="pointer-events-none absolute top-1.5 left-2 text-[7px] font-mono font-bold tracking-widest text-white/65 tabular-nums">
         0{face}
       </span>
 
@@ -75,14 +75,14 @@ function DiceFacePips({
           <div key={idx} className="relative z-10 flex items-center justify-center">
             {lit && (
               <span
-                className={`w-3.5 h-3.5 rounded-full transition-[transform,background-color,box-shadow] duration-200 flex items-center justify-center ${
+                className={`w-2.5 h-2.5 rounded-full transition-[transform,background-color,box-shadow] duration-200 flex items-center justify-center ${
                   isActive
                     ? `bg-white ${pipRing} scale-105 ring-2`
-                    : 'bg-white/92 shadow-[0_0_8px_rgba(255,255,255,0.65)] ring-1 ring-white/35'
+                    : 'bg-white/92 shadow-[0_0_6px_rgba(255,255,255,0.65)] ring-1 ring-white/35'
                 }`}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
+                  className={`w-1 h-1 rounded-full ${
                     variant === 'violet' ? 'bg-[#EFEAFF]' : 'bg-sky-100'
                   }`}
                 />
@@ -116,9 +116,9 @@ function InteractiveCube({
   variant: 'violet' | 'cyan';
   delay?: number;
 }) {
-  const cubeSize = 148;
+  const cubeSize = 104;
   const half = cubeSize / 2;
-  const coreSize = 70;
+  const coreSize = 48;
   const coreHalf = coreSize / 2;
 
   const targetRotation = CUBE_ROTATIONS[faceNumber] ?? CUBE_ROTATIONS[1];
@@ -130,18 +130,18 @@ function InteractiveCube({
 
   const coreFaceCls =
     variant === 'violet'
-      ? 'from-[#C4B1FF]/80 via-[#6D4AFF]/70 to-[#D946EF]/75 border-[#EFEAFF]/70 shadow-[0_0_24px_rgba(109,74,255,0.6)]'
-      : 'from-[#7DD3FC]/80 via-[#0EA5E9]/70 to-[#F43F5E]/70 border-sky-100/70 shadow-[0_0_24px_rgba(14,165,233,0.6)]';
+      ? 'from-[#C4B1FF]/80 via-[#6D4AFF]/70 to-[#D946EF]/75 border-[#EFEAFF]/70 shadow-[0_0_18px_rgba(109,74,255,0.6)]'
+      : 'from-[#7DD3FC]/80 via-[#0EA5E9]/70 to-[#F43F5E]/70 border-sky-100/70 shadow-[0_0_18px_rgba(14,165,233,0.6)]';
 
   const activeFaceCls =
     variant === 'violet'
-      ? 'bg-gradient-to-br from-[#6D4AFF]/92 via-[#5635E0]/90 to-[#C026D3]/88 border-2 border-white/85 shadow-[inset_0_0_24px_rgba(255,255,255,0.35),0_22px_48px_-10px_rgba(109,74,255,0.55)]'
-      : 'bg-gradient-to-br from-[#0EA5E9]/92 via-[#2563EB]/88 to-[#F43F5E]/86 border-2 border-white/85 shadow-[inset_0_0_24px_rgba(255,255,255,0.35),0_22px_48px_-10px_rgba(14,165,233,0.52)]';
+      ? 'bg-gradient-to-br from-[#6D4AFF]/92 via-[#5635E0]/90 to-[#C026D3]/88 border-2 border-white/85 shadow-[inset_0_0_18px_rgba(255,255,255,0.35),0_14px_30px_-8px_rgba(109,74,255,0.52)]'
+      : 'bg-gradient-to-br from-[#0EA5E9]/92 via-[#2563EB]/88 to-[#F43F5E]/86 border-2 border-white/85 shadow-[inset_0_0_18px_rgba(255,255,255,0.35),0_14px_30px_-8px_rgba(14,165,233,0.48)]';
 
   const passiveFaceCls =
     variant === 'violet'
-      ? 'bg-gradient-to-br from-[#5B3CE6]/88 via-[#3B239A]/90 to-[#86198F]/82 border border-white/40 shadow-[inset_0_0_16px_rgba(213,201,255,0.22),0_16px_34px_-10px_rgba(73,48,168,0.45)]'
-      : 'bg-gradient-to-br from-[#0284C7]/88 via-[#1D4ED8]/88 to-[#BE123C]/80 border border-white/40 shadow-[inset_0_0_16px_rgba(186,230,253,0.25),0_16px_34px_-10px_rgba(14,165,233,0.4)]';
+      ? 'bg-gradient-to-br from-[#5B3CE6]/88 via-[#3B239A]/90 to-[#86198F]/82 border border-white/40 shadow-[inset_0_0_12px_rgba(213,201,255,0.22),0_10px_22px_-8px_rgba(73,48,168,0.42)]'
+      : 'bg-gradient-to-br from-[#0284C7]/88 via-[#1D4ED8]/88 to-[#BE123C]/80 border border-white/40 shadow-[inset_0_0_12px_rgba(186,230,253,0.25),0_10px_22px_-8px_rgba(14,165,233,0.38)]';
 
   const ringBorderCls =
     variant === 'violet' ? 'border-[#6D4AFF]/45' : 'border-sky-500/45';
@@ -149,145 +149,147 @@ function InteractiveCube({
     variant === 'violet' ? 'border-[#6D4AFF]/75' : 'border-sky-400/75';
   const shadowColor =
     variant === 'violet'
-      ? 'radial-gradient(ellipse at center, rgba(109,74,255,0.5) 0%, rgba(217,70,239,0.18) 55%, transparent 82%)'
-      : 'radial-gradient(ellipse at center, rgba(14,165,233,0.48) 0%, rgba(244,63,94,0.16) 55%, transparent 82%)';
+      ? 'radial-gradient(ellipse at center, rgba(109,74,255,0.48) 0%, rgba(217,70,239,0.16) 55%, transparent 82%)'
+      : 'radial-gradient(ellipse at center, rgba(14,165,233,0.46) 0%, rgba(244,63,94,0.14) 55%, transparent 82%)';
 
   return (
-    <div
-      className="relative w-[176px] sm:w-[196px] h-[245px] flex flex-col items-center justify-center"
-      style={{ perspective: '1000px' }}
-    >
-      {/* Orbital Floor Pedestal Ring */}
+    <div className="relative w-[72px] h-[78px] sm:w-[100px] sm:h-[112px] lg:w-[126px] lg:h-[146px] flex items-center justify-center shrink-0">
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 w-48 h-48 flex items-center justify-center"
-        style={{ transform: 'rotateX(74deg)' }}
+        className="relative w-[132px] h-[156px] flex flex-col items-center justify-center shrink-0 scale-[0.58] sm:scale-[0.78] lg:scale-[0.96] origin-center"
+        style={{ perspective: '900px' }}
       >
-        <motion.div
-          animate={{ rotate: variant === 'violet' ? 360 : -360 }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-          className={`w-44 h-44 rounded-full border border-dashed ${ringBorderCls} flex items-center justify-center`}
+        {/* Orbital Floor Pedestal Ring */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1 w-36 h-36 flex items-center justify-center"
+          style={{ transform: 'rotateX(74deg)' }}
         >
-          <div className={`w-32 h-32 rounded-full border ${ringBorderCls}`} />
-        </motion.div>
-      </div>
+          <motion.div
+            animate={{ rotate: variant === 'violet' ? 360 : -360 }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+            className={`w-32 h-32 rounded-full border border-dashed ${ringBorderCls} flex items-center justify-center`}
+          >
+            <div className={`w-24 h-24 rounded-full border ${ringBorderCls}`} />
+          </motion.div>
+        </div>
 
-      {/* Expanding Shockwave Pulse */}
-      <motion.div
-        key={`pulse-${variant}-${pulseKey}`}
-        initial={{ scale: 0.4, opacity: 0.85 }}
-        animate={{ scale: 2.1, opacity: 0 }}
-        transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
-        style={{ transform: 'rotateX(74deg)' }}
-        className={`pointer-events-none absolute bottom-10 w-32 h-32 rounded-full border-2 ${shockwaveCls}`}
-      />
-
-      {/* Parabolic Jump + Floating Physics Wrapper */}
-      <motion.div
-        animate={
-          isRolling
-            ? { y: [0, -54, 5, -12, 0], scale: [1, 1.07, 0.97, 1.02, 1] }
-            : { y: variant === 'violet' ? [0, -7, 0] : [-4, 4, -4] }
-        }
-        transition={
-          isRolling
-            ? {
-                duration: 0.85,
-                delay,
-                times: [0, 0.35, 0.65, 0.82, 1],
-                ease: [0.22, 1, 0.36, 1],
-              }
-            : { duration: variant === 'violet' ? 4.2 : 4.8, repeat: Infinity, ease: 'easeInOut' }
-        }
-        style={{ transformStyle: 'preserve-3d' }}
-        className="relative -mt-4"
-      >
+        {/* Expanding Shockwave Pulse */}
         <motion.div
-          animate={{
-            rotateX: finalRotateX,
-            rotateY: finalRotateY,
-          }}
-          transition={
-            isDraggingCube
-              ? { type: 'spring', stiffness: 320, damping: 28, mass: 0.4 }
-              : { type: 'spring', stiffness: 76, damping: 13, mass: 1.05, delay }
+          key={`pulse-${variant}-${pulseKey}`}
+          initial={{ scale: 0.4, opacity: 0.8 }}
+          animate={{ scale: 1.9, opacity: 0 }}
+          transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transform: 'rotateX(74deg)' }}
+          className={`pointer-events-none absolute bottom-6 w-24 h-24 rounded-full border-2 ${shockwaveCls}`}
+        />
+
+        {/* Parabolic Jump + Floating Physics Wrapper */}
+        <motion.div
+          animate={
+            isRolling
+              ? { y: [0, -38, 4, -8, 0], scale: [1, 1.07, 0.97, 1.02, 1] }
+              : { y: variant === 'violet' ? [0, -5, 0] : [-3, 3, -3] }
           }
-          style={{
-            width: `${cubeSize}px`,
-            height: `${cubeSize}px`,
-            transformStyle: 'preserve-3d',
-          }}
-          className="relative"
+          transition={
+            isRolling
+              ? {
+                  duration: 0.85,
+                  delay,
+                  times: [0, 0.35, 0.65, 0.82, 1],
+                  ease: [0.22, 1, 0.36, 1],
+                }
+              : { duration: variant === 'violet' ? 4.2 : 4.8, repeat: Infinity, ease: 'easeInOut' }
+          }
+          style={{ transformStyle: 'preserve-3d' }}
+          className="relative -mt-2"
         >
-          {/* Suspended Inner Glowing Crystal Core */}
-          <div
-            aria-hidden="true"
+          <motion.div
+            animate={{
+              rotateX: finalRotateX,
+              rotateY: finalRotateY,
+            }}
+            transition={
+              isDraggingCube
+                ? { type: 'spring', stiffness: 320, damping: 28, mass: 0.4 }
+                : { type: 'spring', stiffness: 76, damping: 13, mass: 1.05, delay }
+            }
             style={{
-              width: `${coreSize}px`,
-              height: `${coreSize}px`,
-              left: `${(cubeSize - coreSize) / 2}px`,
-              top: `${(cubeSize - coreSize) / 2}px`,
+              width: `${cubeSize}px`,
+              height: `${cubeSize}px`,
               transformStyle: 'preserve-3d',
             }}
-            className="pointer-events-none absolute"
+            className="relative"
           >
+            {/* Suspended Inner Glowing Crystal Core */}
+            <div
+              aria-hidden="true"
+              style={{
+                width: `${coreSize}px`,
+                height: `${coreSize}px`,
+                left: `${(cubeSize - coreSize) / 2}px`,
+                top: `${(cubeSize - coreSize) / 2}px`,
+                transformStyle: 'preserve-3d',
+              }}
+              className="pointer-events-none absolute"
+            >
+              {[
+                `translateZ(${coreHalf}px)`,
+                `rotateY(180deg) translateZ(${coreHalf}px)`,
+                `rotateY(90deg) translateZ(${coreHalf}px)`,
+                `rotateY(-90deg) translateZ(${coreHalf}px)`,
+                `rotateX(90deg) translateZ(${coreHalf}px)`,
+                `rotateX(-90deg) translateZ(${coreHalf}px)`,
+              ].map((tr, i) => (
+                <div
+                  key={i}
+                  style={{ transform: tr }}
+                  className={`absolute inset-0 rounded-lg bg-gradient-to-br border ${coreFaceCls}`}
+                />
+              ))}
+            </div>
+
+            {/* Outer 6 Precision Die Faces */}
             {[
-              `translateZ(${coreHalf}px)`,
-              `rotateY(180deg) translateZ(${coreHalf}px)`,
-              `rotateY(90deg) translateZ(${coreHalf}px)`,
-              `rotateY(-90deg) translateZ(${coreHalf}px)`,
-              `rotateX(90deg) translateZ(${coreHalf}px)`,
-              `rotateX(-90deg) translateZ(${coreHalf}px)`,
-            ].map((tr, i) => (
-              <div
-                key={i}
-                style={{ transform: tr }}
-                className={`absolute inset-0 rounded-xl bg-gradient-to-br border ${coreFaceCls}`}
-              />
-            ))}
-          </div>
-
-          {/* Outer 6 Precision Die Faces */}
-          {[
-            { face: 1, transform: `translateZ(${half}px)` },
-            { face: 6, transform: `rotateY(180deg) translateZ(${half}px)` },
-            { face: 3, transform: `rotateY(90deg) translateZ(${half}px)` },
-            { face: 4, transform: `rotateY(-90deg) translateZ(${half}px)` },
-            { face: 2, transform: `rotateX(90deg) translateZ(${half}px)` },
-            { face: 5, transform: `rotateX(-90deg) translateZ(${half}px)` },
-          ].map((side) => {
-            const isActiveFace = side.face === faceNumber;
-            return (
-              <div
-                key={side.face}
-                style={{ transform: side.transform, backfaceVisibility: 'hidden' }}
-                className={`absolute inset-0 rounded-[24px] transition-shadow duration-300 ${
-                  isActiveFace ? activeFaceCls : passiveFaceCls
-                }`}
-              >
-                <DiceFacePips face={side.face} isActive={isActiveFace} variant={variant} />
-              </div>
-            );
-          })}
+              { face: 1, transform: `translateZ(${half}px)` },
+              { face: 6, transform: `rotateY(180deg) translateZ(${half}px)` },
+              { face: 3, transform: `rotateY(90deg) translateZ(${half}px)` },
+              { face: 4, transform: `rotateY(-90deg) translateZ(${half}px)` },
+              { face: 2, transform: `rotateX(90deg) translateZ(${half}px)` },
+              { face: 5, transform: `rotateX(-90deg) translateZ(${half}px)` },
+            ].map((side) => {
+              const isActiveFace = side.face === faceNumber;
+              return (
+                <div
+                  key={side.face}
+                  style={{ transform: side.transform, backfaceVisibility: 'hidden' }}
+                  className={`absolute inset-0 rounded-[18px] transition-shadow duration-300 ${
+                    isActiveFace ? activeFaceCls : passiveFaceCls
+                  }`}
+                >
+                  <DiceFacePips face={side.face} isActive={isActiveFace} variant={variant} />
+                </div>
+              );
+            })}
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      {/* Dynamic Ground Glow Shadow */}
-      <motion.div
-        aria-hidden="true"
-        animate={
-          isRolling
-            ? { scale: [1, 0.58, 1.08, 0.85, 1], opacity: [0.72, 0.28, 0.82, 0.55, 0.72] }
-            : { scale: [1, 0.92, 1], opacity: [0.68, 0.52, 0.68] }
-        }
-        transition={
-          isRolling
-            ? { duration: 0.85, delay, times: [0, 0.35, 0.65, 0.82, 1] }
-            : { duration: 4.4, repeat: Infinity, ease: 'easeInOut' }
-        }
-        className="pointer-events-none absolute bottom-7 w-36 h-5 rounded-full"
-        style={{ background: shadowColor }}
-      />
+        {/* Dynamic Ground Glow Shadow */}
+        <motion.div
+          aria-hidden="true"
+          animate={
+            isRolling
+              ? { scale: [1, 0.58, 1.08, 0.85, 1], opacity: [0.72, 0.28, 0.82, 0.55, 0.72] }
+              : { scale: [1, 0.92, 1], opacity: [0.68, 0.52, 0.68] }
+          }
+          transition={
+            isRolling
+              ? { duration: 0.85, delay, times: [0, 0.35, 0.65, 0.82, 1] }
+              : { duration: 4.4, repeat: Infinity, ease: 'easeInOut' }
+          }
+          className="pointer-events-none absolute bottom-4 w-24 h-4 rounded-full"
+          style={{ background: shadowColor }}
+        />
+      </div>
     </div>
   );
 }
@@ -455,7 +457,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
   return (
     <section
       aria-label="INTERACTIVE DICE STAGE"
-      className="pfd-cv-section relative w-full overflow-hidden bg-gradient-to-br from-white/25 via-transparent to-sky-100/20 dark:from-[#120E20]/35 dark:via-transparent dark:to-[#0F1729]/35 text-[#22212A] dark:text-[#F4F3F8] py-10 sm:py-20 lg:py-24 border-y border-white/60 dark:border-white/10"
+      className="pfd-cv-section relative w-full overflow-hidden bg-gradient-to-br from-white/25 via-transparent to-sky-100/20 dark:from-[#120E20]/35 dark:via-transparent dark:to-[#0F1729]/35 text-[#22212A] dark:text-[#F4F3F8] py-7 sm:py-12 lg:py-14 border-y border-white/60 dark:border-white/10"
     >
       {/* Unified Prismatic Ambient Lighting (Pure radial gradients — smooth scroll) */}
       <div
@@ -489,27 +491,27 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 space-y-6 sm:space-y-9">
-        {/* Clean Editorial Header + Tactile Colorful Pip Face Dock */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
-              <DiceMark className="w-4 h-4" pips={faceA} colorful />
-              <DiceMark className="w-4 h-4" pips={faceB} colorful />
-              <span>{pageContent.eyebrow}</span>
+      <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
+        {/* Clean Editorial Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={faceA} colorful />
+              <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={faceB} colorful />
+              <span className="truncate">{pageContent.eyebrow}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
               {pageContent.heading}
             </h2>
             {pageContent.subtitle && (
-              <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+              <p className="hidden sm:block text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.6] max-w-[65ch]">
                 {pageContent.subtitle}
               </p>
             )}
           </div>
 
           {/* Random Roll Pool Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl pfd-glass-btn text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF]">
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl pfd-glass-btn text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] shrink-0">
             <Dices className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
             <span className="tabular-nums">
               {isEn
@@ -519,143 +521,143 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
           </div>
         </div>
 
-        {/* Main Stage Split: Two 3D Grab-and-Spin Prism Dice + Harmonized Spotlight Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Stage: Dual 3D Prism Dice */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center space-y-5">
-            <div
-              onPointerDown={handleStagePointerDown}
-              onPointerMove={handleStagePointerMove}
-              onPointerUp={handleStagePointerUp}
-              onPointerCancel={handleStagePointerCancel}
-              onPointerLeave={() => {
-                if (pointerRafRef.current !== null) {
-                  window.cancelAnimationFrame(pointerRafRef.current);
-                  pointerRafRef.current = null;
+        {/* Paired Main Stage: Compact Dual 3D Dice + Harmonized Highlight Card side-by-side */}
+        <div className="grid grid-cols-12 gap-2.5 sm:gap-5 lg:gap-6 items-stretch">
+          {/* Left Stage: Compact Dual 3D Prism Dice paired with the card */}
+          <div className="col-span-5 lg:col-span-5 min-w-0 flex">
+            <div className="w-full rounded-2xl sm:rounded-3xl pfd-glass-surface p-2.5 sm:p-4 lg:p-5 flex flex-col items-center justify-between gap-2 sm:gap-3.5">
+              <div
+                onPointerDown={handleStagePointerDown}
+                onPointerMove={handleStagePointerMove}
+                onPointerUp={handleStagePointerUp}
+                onPointerCancel={handleStagePointerCancel}
+                onPointerLeave={() => {
+                  if (pointerRafRef.current !== null) {
+                    window.cancelAnimationFrame(pointerRafRef.current);
+                    pointerRafRef.current = null;
+                  }
+                  pendingPointerRef.current = null;
+                  setHoverTilt({ x: 0, y: 0 });
+                  if (isDraggingCube) {
+                    setIsDraggingCube(false);
+                    dragStartRef.current = null;
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleRoll();
+                  }
+                }}
+                aria-label={
+                  isEn
+                    ? 'Drag to spin both 3D dice or click to roll'
+                    : 'ลากค้างเพื่อหมุนดูลูกเต๋า 2 ลูกแบบ 3 มิติ หรือคลิกเพื่อทอย'
                 }
-                pendingPointerRef.current = null;
-                setHoverTilt({ x: 0, y: 0 });
-                if (isDraggingCube) {
-                  setIsDraggingCube(false);
-                  dragStartRef.current = null;
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleRoll();
-                }
-              }}
-              aria-label={
-                isEn
-                  ? 'Drag to spin both 3D dice or click to roll'
-                  : 'ลากค้างเพื่อหมุนดูลูกเต๋า 2 ลูกแบบ 3 มิติ หรือคลิกเพื่อทอย'
-              }
-              className={`relative w-full max-w-[460px] py-4 px-2 rounded-3xl pfd-glass-surface flex flex-col items-center justify-center select-none touch-none ${
-                isDraggingCube ? 'cursor-grabbing' : 'cursor-grab'
-              } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]`}
-            >
-              {/* Dual Dice Row */}
-              <div className="flex items-center justify-center gap-2 sm:gap-5">
-                <InteractiveCube
-                  faceNumber={faceA}
-                  spinTurns={spinTurns}
-                  dragAngles={dragAngles}
-                  hoverTilt={hoverTilt}
-                  isRolling={isRolling}
-                  isDraggingCube={isDraggingCube}
-                  pulseKey={pulseKey}
-                  variant="violet"
-                  delay={0}
-                />
-                <InteractiveCube
-                  faceNumber={faceB}
-                  spinTurns={spinTurns}
-                  dragAngles={{ x: -dragAngles.x * 0.85, y: dragAngles.y + 18 }}
-                  hoverTilt={{ x: hoverTilt.x, y: -hoverTilt.y }}
-                  isRolling={isRolling}
-                  isDraggingCube={isDraggingCube}
-                  pulseKey={pulseKey}
-                  variant="cyan"
-                  delay={0.07}
-                />
-              </div>
-
-              {/* Dual Roll Live Result Bar */}
-              <div className="mt-1 inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-2xl pfd-glass-subtle text-xs font-semibold">
-                <span className="inline-flex items-center gap-1.5 text-[#6D4AFF] dark:text-[#B9A7FF]">
-                  <DiceMark className="w-4 h-4" pips={faceA} colorful />
-                  <span className="tabular-nums">DICE 1: {faceA}</span>
-                </span>
-                <span className="text-[#9E98B3]">+</span>
-                <span className="inline-flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
-                  <DiceMark className="w-4 h-4" pips={faceB} colorful />
-                  <span className="tabular-nums">DICE 2: {faceB}</span>
-                </span>
-                <span className="text-[#9E98B3]">=</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-[#6D4AFF] via-[#D946EF] to-[#0EA5E9] text-white font-bold tabular-nums">
-                  {totalSum}
-                </span>
-                {isSpecialRoll && (
-                  <span className="text-[11px] font-bold text-rose-500 dark:text-rose-400">
-                    {faceA === faceB ? '★ DOUBLE!' : '★ LUCKY 7!'}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Primary Roll CTA + Drag Hint */}
-            <div className="text-center space-y-2">
-              <button
-                type="button"
-                onClick={handleRoll}
-                className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#6D4AFF]/90 via-[#8B5CF6]/90 to-[#0EA5E9]/90 hover:opacity-95 text-white text-sm font-bold shadow-[0_14px_34px_-8px_rgba(109,74,255,0.55)] transition-transform active:scale-95 cursor-pointer"
+                className={`relative w-full flex-1 flex flex-col items-center justify-center select-none touch-none ${
+                  isDraggingCube ? 'cursor-grabbing' : 'cursor-grab'
+                } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-2xl`}
               >
-                <Dices className="w-4 h-4" />
-                <span>{isEn ? 'ROLL 2 DICE' : 'ทอยลูกเต๋า 2 ลูก · ROLL 2 DICE'}</span>
-                <Sparkles className="w-3.5 h-3.5" />
-              </button>
-              <p className="flex items-center justify-center gap-1.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
-                <Move3d className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
-                <span>
-                  {isEn
-                    ? 'Drag the dice to inspect both cubes in 3D or tap to roll'
-                    : 'จับลากที่ลูกเต๋าเพื่อหมุนดูทั้ง 2 ลูกแบบ 3 มิติ หรือคลิกเพื่อทอยพร้อมกัน'}
-                </span>
-              </p>
+                {/* Dual Dice Cluster: compact stack on narrow phones, side-by-side from sm+ */}
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-4 py-1">
+                  <InteractiveCube
+                    faceNumber={faceA}
+                    spinTurns={spinTurns}
+                    dragAngles={dragAngles}
+                    hoverTilt={hoverTilt}
+                    isRolling={isRolling}
+                    isDraggingCube={isDraggingCube}
+                    pulseKey={pulseKey}
+                    variant="violet"
+                    delay={0}
+                  />
+                  <InteractiveCube
+                    faceNumber={faceB}
+                    spinTurns={spinTurns}
+                    dragAngles={{ x: -dragAngles.x * 0.85, y: dragAngles.y + 18 }}
+                    hoverTilt={{ x: hoverTilt.x, y: -hoverTilt.y }}
+                    isRolling={isRolling}
+                    isDraggingCube={isDraggingCube}
+                    pulseKey={pulseKey}
+                    variant="cyan"
+                    delay={0.07}
+                  />
+                </div>
+
+                {/* Compact Roll Result Bar */}
+                <div className="mt-1 inline-flex flex-wrap items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl pfd-glass-subtle text-[10px] sm:text-xs font-semibold max-w-full">
+                  <span className="inline-flex items-center gap-1 text-[#6D4AFF] dark:text-[#B9A7FF]">
+                    <DiceMark className="w-3 h-3 sm:w-3.5 sm:h-3.5" pips={faceA} colorful />
+                    <span className="tabular-nums">{faceA}</span>
+                  </span>
+                  <span className="text-[#9E98B3]">+</span>
+                  <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400">
+                    <DiceMark className="w-3 h-3 sm:w-3.5 sm:h-3.5" pips={faceB} colorful />
+                    <span className="tabular-nums">{faceB}</span>
+                  </span>
+                  <span className="text-[#9E98B3]">=</span>
+                  <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-gradient-to-r from-[#6D4AFF] via-[#D946EF] to-[#0EA5E9] text-white font-bold tabular-nums">
+                    {totalSum}
+                  </span>
+                  {isSpecialRoll && (
+                    <span className="w-full sm:w-auto text-center text-[9px] sm:text-[10.5px] font-bold text-rose-500 dark:text-rose-400">
+                      {faceA === faceB ? '★ DOUBLE!' : '★ LUCKY 7!'}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Compact Roll Button paired inside the dice card */}
+              <div className="w-full flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleRoll}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#6D4AFF]/92 via-[#8B5CF6]/92 to-[#0EA5E9]/92 hover:opacity-95 text-white text-[11px] sm:text-xs font-bold shadow-[0_10px_24px_-8px_rgba(109,74,255,0.5)] transition-transform active:scale-95 cursor-pointer"
+                >
+                  <Dices className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{isEn ? 'ROLL DICE' : 'ทอยลูกเต๋า'}</span>
+                  <Sparkles className="hidden sm:inline w-3 h-3 shrink-0" />
+                </button>
+                <p className="hidden sm:flex items-center justify-center gap-1 text-[10.5px] text-[#5B576C] dark:text-[#B4AFC9] text-center">
+                  <Move3d className="w-3 h-3 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                  <span className="truncate">
+                    {isEn ? 'Drag to spin 3D or tap to roll' : 'ลากหมุนดู 3D หรือกดเพื่อทอย'}
+                  </span>
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Right Stage: Harmonized Spotlight Reveal Card */}
-          <div className="lg:col-span-6">
+          {/* Right Stage: Matched Harmonized Spotlight Reveal Card */}
+          <div className="col-span-7 lg:col-span-7 min-w-0 flex">
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
-                initial={{ opacity: 0, y: 16, scale: 0.985 }}
+                initial={{ opacity: 0, y: 12, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -12, scale: 0.985 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="relative rounded-3xl pfd-glass-surface p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch overflow-hidden"
+                exit={{ opacity: 0, y: -10, scale: 0.985 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="relative w-full rounded-2xl sm:rounded-3xl pfd-glass-surface p-3 sm:p-5 lg:p-6 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 lg:gap-5 items-stretch overflow-hidden"
               >
                 {/* Top Prismatic Face Accent Bar */}
                 <div
                   aria-hidden="true"
-                  className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${activeSpectrum.gradient}`}
+                  className={`absolute top-0 inset-x-0 h-1 sm:h-1.5 bg-gradient-to-r ${activeSpectrum.gradient}`}
                 />
 
                 {/* Subtle matching corner aura */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full opacity-15"
+                  className="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full opacity-15"
                   style={{
                     background: `radial-gradient(circle, ${activeSpectrum.hex} 0%, transparent 70%)`,
                   }}
                 />
 
                 {current.accentImage && (
-                  <div className="md:col-span-5 aspect-[4/3] md:aspect-auto md:min-h-[260px] rounded-2xl overflow-hidden border border-white/75 dark:border-white/15 bg-white/50 dark:bg-[#0C0818]/65 relative group">
+                  <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[190px] rounded-xl sm:rounded-2xl overflow-hidden border border-white/75 dark:border-white/15 bg-white/50 dark:bg-[#0C0818]/65 relative group">
                     <SmartMedia
                       src={current.accentImage}
                       alt={current.title}
@@ -668,51 +670,51 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                 <div
                   className={`${
                     current.accentImage ? 'md:col-span-7' : 'md:col-span-12'
-                  } relative z-10 flex flex-col justify-between space-y-5 pt-1`}
+                  } relative z-10 min-w-0 flex flex-col justify-between gap-2.5 sm:gap-4 pt-0.5`}
                 >
-                  <div className="space-y-3">
-                    <div className={`flex items-center gap-2.5 text-xs font-semibold tracking-wider ${activeSpectrum.text}`}>
-                      <DiceMark className="w-4 h-4" pips={faceA} colorful />
+                  <div className="space-y-1.5 sm:space-y-2.5 min-w-0">
+                    <div className={`flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-semibold tracking-wider ${activeSpectrum.text}`}>
+                      <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={faceA} colorful />
                       <span className="tabular-nums">FACE 0{faceA}</span>
                       <span aria-hidden="true" className="opacity-35">
                         ·
                       </span>
-                      <span>{current.category}</span>
+                      <span className="truncate">{current.category}</span>
                     </div>
 
-                    <h3 className="text-2xl sm:text-3xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] [text-wrap:balance]">
+                    <h3 className="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] line-clamp-2 [text-wrap:balance]">
                       {current.title}
                     </h3>
 
-                    <p className="text-sm sm:text-[15px] text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75]">
+                    <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.7] line-clamp-2 sm:line-clamp-3">
                       {current.note}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-4">
+                  <div className="pt-2.5 sm:pt-3.5 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-2">
                     {current.targetPath.startsWith('http') ? (
                       <a
                         href={current.targetPath}
                         target="_blank"
                         rel="noreferrer"
-                        className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r ${activeSpectrum.gradient} hover:opacity-92 text-white text-xs sm:text-sm font-bold shadow-md transition-opacity cursor-pointer`}
+                        className={`inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r ${activeSpectrum.gradient} hover:opacity-92 text-white text-[11px] sm:text-xs font-bold shadow-md transition-opacity cursor-pointer max-w-full min-w-0`}
                       >
-                        <span>{current.ctaLabel}</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <span className="truncate">{current.ctaLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       </a>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onNavigate(current.targetPath)}
-                        className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r ${activeSpectrum.gradient} hover:opacity-92 text-white text-xs sm:text-sm font-bold shadow-md transition-opacity cursor-pointer`}
+                        className={`inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r ${activeSpectrum.gradient} hover:opacity-92 text-white text-[11px] sm:text-xs font-bold shadow-md transition-opacity cursor-pointer max-w-full min-w-0`}
                       >
-                        <span>{current.ctaLabel}</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <span className="truncate">{current.ctaLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       </button>
                     )}
 
-                    <span className="text-xs font-mono tabular-nums text-[#5B576C] dark:text-[#B4AFC9]">
-                      {String(safeIndex + 1).padStart(2, '0')} / {String(activePicks.length).padStart(2, '0')}
+                    <span className="text-[10px] sm:text-xs font-mono tabular-nums text-[#5B576C] dark:text-[#B4AFC9] shrink-0">
+                      {String(safeIndex + 1).padStart(2, '0')}/{String(activePicks.length).padStart(2, '0')}
                     </span>
                   </div>
                 </div>

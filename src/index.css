@@ -541,6 +541,8 @@ body {
   html,
   body {
     overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
   }
@@ -549,6 +551,8 @@ body {
 html[data-app-mode="standalone"],
 html[data-app-mode="standalone"] body {
   overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
 }
@@ -556,6 +560,9 @@ html[data-app-mode="standalone"] body {
 @media (max-width: 1023px) {
   html[data-app-mode="standalone"] {
     scrollbar-width: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    font-synthesis-weight: none;
   }
 
   html[data-app-mode="standalone"]::-webkit-scrollbar,
@@ -581,9 +588,24 @@ html[data-app-mode="standalone"] body {
     -webkit-touch-callout: none;
   }
 
+  html[data-app-mode="standalone"] .pfd-native-tap {
+    transition: transform 110ms var(--pfd-ease-spring), opacity 110ms ease;
+    will-change: transform;
+  }
+
   html[data-app-mode="standalone"] .pfd-native-tap:active {
-    transform: scale(0.94);
-    transition: transform 90ms var(--pfd-ease-spring);
+    transform: scale(0.95);
+    opacity: 0.86;
+  }
+
+  html[data-app-mode="standalone"] .pfd-native-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+
+  html[data-app-mode="standalone"] .pfd-native-scroll::-webkit-scrollbar {
+    display: none;
   }
 }
 

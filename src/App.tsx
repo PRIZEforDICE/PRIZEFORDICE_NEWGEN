@@ -816,11 +816,17 @@ function AppContent() {
     } else {
       root.classList.remove('dark');
     }
-    const themeColor = isDark ? '#0D0C12' : '#F3EEFF';
+    const themeColor = isStandalone
+      ? isDark
+        ? '#0F0C18'
+        : '#FFFFFF'
+      : isDark
+        ? '#0D0C12'
+        : '#F3EEFF';
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
       meta.content = themeColor;
     });
-  }, [isDark, pathname]);
+  }, [isDark, isStandalone, pathname]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -1458,7 +1464,6 @@ function AppContent() {
               onToggleTheme={handleToggleTheme}
               onOpenSearch={() => navigateTo('/search')}
               onNavigatePage={navigateTo}
-              onOpenAdmin={handleOpenInlineAdminWindow}
             />
           )}
 
@@ -1483,12 +1488,12 @@ function AppContent() {
                   initial={
                     hasNavigatedRef.current
                       ? isStandalone
-                        ? { opacity: 0, x: 14 }
+                        ? { opacity: 0, y: 6 }
                         : { opacity: 0, y: 12 }
                       : false
                   }
-                  animate={isStandalone ? { opacity: 1, x: 0 } : { opacity: 1, y: 0 }}
-                  transition={{ duration: isStandalone ? 0.24 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: isStandalone ? 0.18 : 0.34, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {renderPublicPage()}
                 </motion.div>

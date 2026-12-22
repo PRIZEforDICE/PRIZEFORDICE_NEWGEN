@@ -13,7 +13,6 @@ import {
   Globe,
   Hash,
   Heart,
-  HelpCircle,
   Home,
   Image as ImageIcon,
   Layers,
@@ -3454,20 +3453,6 @@ export function GallerySection({
               >
                 <FileText className="w-4 h-4 shrink-0" />
                 {!compact && <span className="truncate">{isEn ? 'Terms of Service' : 'เงื่อนไขการใช้งาน'}</span>}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileSidebarOpen(false);
-                  onNavigate?.('/help');
-                }}
-                title={isEn ? 'Help' : 'ช่วยเหลือ'}
-                aria-label={isEn ? 'Help' : 'ช่วยเหลือ'}
-                className={utilityButtonClass}
-              >
-                <HelpCircle className="w-4 h-4 shrink-0" />
-                {!compact && <span className="truncate">{isEn ? 'Help' : 'ช่วยเหลือ'}</span>}
               </button>
 
               <button

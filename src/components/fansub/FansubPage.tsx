@@ -18,7 +18,6 @@ import {
   Plus,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   Subtitles,
   User,
   Wrench,
@@ -1131,17 +1130,6 @@ export function FansubPage({
                           type="button"
                           onClick={() => {
                             setIsProfileMenuOpen(false);
-                            onNavigate('/admin?section=fansub');
-                          }}
-                          className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#E5E3F0] hover:bg-[#1C182B] flex items-center gap-2 cursor-pointer"
-                        >
-                          <SlidersHorizontal className="w-3.5 h-3.5 text-[#8B6EFF]" />
-                          <span>Manage FANSUB</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsProfileMenuOpen(false);
                             void signOut();
                           }}
                           className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#A19DB2] hover:bg-[#1C182B] hover:text-white cursor-pointer"
@@ -1160,18 +1148,6 @@ export function FansubPage({
                           className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#E5E3F0] hover:bg-[#1C182B] cursor-pointer"
                         >
                           Member Account
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsProfileMenuOpen(false);
-                            setLoginError(null);
-                            setIsAdminModalOpen(true);
-                          }}
-                          className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#B9A7FF] hover:bg-[#1C182B] flex items-center gap-2 cursor-pointer"
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>Admin Sign In</span>
                         </button>
                       </>
                     )}
@@ -1238,18 +1214,6 @@ export function FansubPage({
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>{isEn ? 'Back to Home' : 'กลับหน้าหลัก PRIZE FOR DICE'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginError(null);
-                      setIsAdminModalOpen(true);
-                    }}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#1C182B] border border-[#282438] hover:border-[#6D4AFF] text-xs font-bold tracking-wide text-[#F4F3F8] transition-colors cursor-pointer sm:ml-auto"
-                  >
-                    <Lock className="w-3.5 h-3.5 text-[#8B6EFF]" />
-                    <span>{isEn ? 'Admin Sign In' : 'เข้าสู่ระบบแอดมิน'}</span>
                   </button>
                 </div>
               </div>
@@ -1643,14 +1607,6 @@ export function FansubPage({
                       Public visitors see the Maintenance screen.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/admin?section=fansub')}
-                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-[11px] font-semibold cursor-pointer"
-                  >
-                    <SlidersHorizontal className="w-3 h-3" />
-                    <span>Manage FANSUB</span>
-                  </button>
                 </div>
               </div>
             )}

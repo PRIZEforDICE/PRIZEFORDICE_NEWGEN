@@ -40,7 +40,7 @@ import { DiceInformationTimeline } from './DiceInformationTimeline';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { SmartMedia } from './SmartMedia';
-import { resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
+import { getAdaptiveLogoClass, resolveAppAssetUrl, resolveOptimizedImageUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 
 export type DiceSubPage = 'hub' | 'members' | 'about' | 'information';
 
@@ -275,7 +275,7 @@ export function DicePages({
                     el.src = direct;
                   }
                 }}
-                className="w-full h-full object-contain"
+                className={`w-full h-full object-contain ${getAdaptiveLogoClass(artistLogo)}`}
               />
             </div>
             <div className="space-y-1.5 sm:space-y-2 min-w-0">

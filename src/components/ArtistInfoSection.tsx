@@ -22,7 +22,7 @@ import {
   OFFICIAL_SONRAY_EMAILS,
 } from '../data/artists';
 import { ArtistMember, MEMBER_HASHTAGS, OFFICIAL_DICE_TAGS } from '../types/cms';
-import { resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
+import { getAdaptiveLogoClass, resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { SmartMedia } from './SmartMedia';
@@ -112,7 +112,7 @@ export function ArtistInfoSection({
                     el.src = direct;
                   }
                 }}
-                className="w-full h-full object-contain dark:invert"
+                className={`w-full h-full object-contain ${getAdaptiveLogoClass(artistLogo)}`}
               />
             </div>
             <div className="space-y-1.5 sm:space-y-2 min-w-0">

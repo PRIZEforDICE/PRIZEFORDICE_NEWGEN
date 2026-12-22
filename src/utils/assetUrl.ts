@@ -136,3 +136,19 @@ export function resolveTrimmedLogoUrl(src?: string | null, maxWidth = 800): stri
   return resolveOptimizedImageUrl(src, maxWidth);
 }
 
+/**
+ * Returns Tailwind classes so DICE / PRIZE FOR DICE wordmarks always appear
+ * crisp pure white in dark mode and high-contrast dark in light mode:
+ * - For white-on-solid-black assets (e.g. DICE_26f69836.png), blends black out
+ *   with mix-blend-screen in dark mode and inverts cleanly in light mode.
+ * - For dark/black transparent assets, forces pure white in dark mode.
+ */
+export function getAdaptiveLogoClass(src?: string | null): string {
+  const val = (src || '').trim();
+  if (/DICE_26f69836\.png/i.test(val)) {
+    return 'invert mix-blend-multiply dark:invert-0 dark:mix-blend-screen';
+  }
+  return 'dark:brightness-0 dark:invert';
+}
+
+

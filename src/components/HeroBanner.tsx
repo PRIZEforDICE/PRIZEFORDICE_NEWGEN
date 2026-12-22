@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { cmsStore } from '../services/cmsStore';
 import { HeroBannerItem } from '../types/cms';
 import {
+  getAdaptiveLogoClass,
   resolveAppAssetUrl,
   resolveOptimizedImageSrcSet,
   resolveOptimizedImageUrl,
@@ -240,7 +241,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                           img.src = directUrl;
                         }
                       }}
-                      className="w-full h-full max-w-[185px] sm:max-w-[340px] lg:max-w-[460px] max-h-[108px] sm:max-h-[210px] lg:max-h-[290px] object-contain object-center dark:invert transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      className={`w-full h-full max-w-[185px] sm:max-w-[340px] lg:max-w-[460px] max-h-[108px] sm:max-h-[210px] lg:max-h-[290px] object-contain object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] ${getAdaptiveLogoClass(banner.image)}`}
                     />
                   </div>
                 ) : (
