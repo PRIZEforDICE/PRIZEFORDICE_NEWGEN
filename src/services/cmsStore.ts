@@ -263,16 +263,34 @@ function normalizeDicetubeUrl(url: string | undefined): string {
   return raw;
 }
 
+function normalizeBlogUrl(raw?: string): string | undefined {
+  if (!raw) return raw;
+  const trimmed = raw.trim();
+  if (/^https?:\/\/blog\.prizefordice\.com(?:\/.*)?$/i.test(trimmed)) {
+    const suffix = trimmed.replace(/^https?:\/\/blog\.prizefordice\.com/i, '');
+    return !suffix || suffix === '/' ? '/blog' : suffix.startsWith('/blog') ? suffix : `/blog${suffix}`;
+  }
+  if (trimmed === '/blog-test') return '/blog';
+  if (trimmed.startsWith('/blog-test/')) return trimmed.replace(/^\/blog-test/, '/blog');
+  return raw;
+}
+
 function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
   if (!Array.isArray(rawMenus)) return [];
   return [...rawMenus]
     .filter((m): m is NavMenuItem => Boolean(m && typeof m === 'object' && m.id))
-    .map((m, idx) => ({
-      ...m,
-      href: normalizeDicetubeUrl(m.href) || m.href,
-      order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
-      isVisible: m.isVisible !== false,
-    }))
+    .map((m, idx) => {
+      const nextHref =
+        m.id === 'nav-blog'
+          ? '/blog'
+          : normalizeBlogUrl(normalizeDicetubeUrl(m.href) || m.href) || m.href;
+      return {
+        ...m,
+        href: nextHref,
+        order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
+        isVisible: m.isVisible !== false,
+      };
+    })
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 }
 
@@ -1282,10 +1300,12 @@ export const cmsStore = {
       const m = overlay[item.id];
       const normalizedLink =
         item.linkUrl === '/blog' ||
+        item.linkUrl === '/blog-test' ||
         item.linkUrl === '/news' ||
         item.linkUrl?.startsWith('/blog?') ||
-        item.linkUrl?.startsWith('/news/')
-          ? 'https://blog.prizefordice.com'
+        item.linkUrl?.startsWith('/news/') ||
+        (typeof item.linkUrl === 'string' && /blog\.prizefordice\.com/i.test(item.linkUrl))
+          ? '/blog'
           : item.linkUrl;
       return m
         ? { ...item, linkUrl: normalizedLink, likesCount: m.likesCount, viewsCount: m.viewsCount }
@@ -1703,7 +1723,9 @@ export const cmsStore = {
                   const normalizedHref =
                     lnk.id === 'mm-w-dicetube' || /^https?:\/\/dicetube\.prizefordice\.com/i.test(String(lnk.href || ''))
                       ? normalizeDicetubeUrl(lnk.href) || '/dicetube'
-                      : lnk.href;
+                      : lnk.id === 'mm-exp-blog'
+                        ? '/blog'
+                        : normalizeBlogUrl(lnk.href) || lnk.href;
                   return normalizedHref !== lnk.href ? { ...lnk, href: normalizedHref } : lnk;
                 })
               : [],
@@ -1728,11 +1750,13 @@ export const cmsStore = {
     readArray<MegaMenuSpotlight>(KEYS.spotlights, megaMenuSpotlights).map((sp) => {
       if (
         sp.targetSection === '/blog' ||
+        sp.targetSection === '/blog-test' ||
         sp.targetSection === '/news' ||
         sp.targetSection?.startsWith('/blog?') ||
-        sp.targetSection?.startsWith('/news/')
+        sp.targetSection?.startsWith('/news/') ||
+        (typeof sp.targetSection === 'string' && /blog\.prizefordice\.com/i.test(sp.targetSection))
       ) {
-        return { ...sp, targetSection: 'https://blog.prizefordice.com' };
+        return { ...sp, targetSection: '/blog' };
       }
       const normalizedTarget = normalizeDicetubeUrl(sp.targetSection);
       return normalizedTarget !== sp.targetSection ? { ...sp, targetSection: normalizedTarget } : sp;

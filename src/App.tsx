@@ -87,10 +87,26 @@ const FeatureMaintenancePage = lazyWithRetry(() =>
   }))
 );
 const DiceTubeApp = lazyWithRetry(() => import('./dicetube/DiceTubeApp'));
+const BlogTestApp = lazyWithRetry(() => import('./blogtest/BlogTestApp'));
 
 function isDiceTubeRoutePath(pathname: string): boolean {
   const clean = (pathname || '/').split('?')[0];
   return clean === '/dicetube' || clean.startsWith('/dicetube/');
+}
+
+function isBlogRoutePath(pathname: string): boolean {
+  const clean = (pathname || '/').split('?')[0];
+  return (
+    clean === '/blog' ||
+    clean.startsWith('/blog/') ||
+    clean === '/blog-test' ||
+    clean.startsWith('/blog-test/')
+  );
+}
+
+function isLegacyBlogTestPath(pathname: string): boolean {
+  const clean = (pathname || '/').split('?')[0];
+  return clean === '/blog-test' || clean.startsWith('/blog-test/');
 }
 import {
   buildScheduleItemSeoMeta,
@@ -211,16 +227,11 @@ import {
 import { ScheduleEvent, WorkItem, WorkSectionSlug } from './types/cms';
 
 const WORK_SECTION_SLUGS: WorkSectionSlug[] = ['music', 'albums'];
-const BLOG_EXTERNAL_URL = 'https://blog.prizefordice.com';
+const BLOG_INTERNAL_PATH = '/blog';
 const FANSUB_EXTERNAL_URL = 'https://fansub.prizefordice.com';
 
 function isBlogExternalPath(pathname: string): boolean {
-  return (
-    pathname === '/blog' ||
-    pathname.startsWith('/blog/') ||
-    pathname === '/news' ||
-    pathname.startsWith('/news/')
-  );
+  return pathname === '/news' || pathname.startsWith('/news/');
 }
 
 function isBlogTargetUrl(raw: string): boolean {
@@ -230,7 +241,8 @@ function isBlogTargetUrl(raw: string): boolean {
     return true;
   }
   const pathOnly = trimmed.split('?')[0].split('#')[0];
-  return isBlogExternalPath(normalizePath(pathOnly));
+  const norm = normalizePath(pathOnly);
+  return norm === '/blog' || norm.startsWith('/blog/') || norm === '/blog-test' || norm.startsWith('/blog-test/') || isBlogExternalPath(norm);
 }
 
 function isFansubExternalPath(pathname: string): boolean {
@@ -677,7 +689,7 @@ function AppContent() {
     : null;
 
   useEffect(() => {
-    if (isDiceTubeRoutePath(pathname)) return;
+    if (isDiceTubeRoutePath(pathname) || isBlogRoutePath(pathname)) return;
     const normalizePathSeg = (p: string, prefix: string) => {
       if (!p.startsWith(prefix)) return null;
       const raw = p.slice(prefix.length).trim();
@@ -732,6 +744,7 @@ function AppContent() {
       pathname.startsWith('/dice/') ||
       pathname === '/information' ||
       isDiceTubeRoutePath(pathname) ||
+      isBlogRoutePath(pathname) ||
       isLittleGalaxyRoutePath(pathname) ||
       isGalleryRoutePath(pathname) ||
       isFansubExternalPath(pathname) ||
@@ -814,7 +827,7 @@ function AppContent() {
   }, [pathname, activeEvent, schedules]);
 
   useEffect(() => {
-    if (isDiceTubeRoutePath(pathname)) return;
+    if (isDiceTubeRoutePath(pathname) || isBlogRoutePath(pathname)) return;
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
@@ -853,8 +866,13 @@ function AppContent() {
   useEffect(() => {
     if (isFansubExternalPath(pathname)) {
       window.location.replace(FANSUB_EXTERNAL_URL);
+    } else if (isLegacyBlogTestPath(pathname)) {
+      const next = pathname.replace(/^\/blog-test/, '/blog') + window.location.search;
+      window.history.replaceState({}, '', next);
+      setPathname(pathname.replace(/^\/blog-test/, '/blog'));
     } else if (isBlogExternalPath(pathname)) {
-      window.location.replace(BLOG_EXTERNAL_URL);
+      window.history.replaceState({}, '', BLOG_INTERNAL_PATH);
+      setPathname(BLOG_INTERNAL_PATH);
     }
   }, [pathname]);
 
@@ -902,12 +920,16 @@ function AppContent() {
     (nextTarget: string, targetItemId?: string) => {
       const trimmed = nextTarget.trim();
       if (isBlogTargetUrl(trimmed)) {
-        const targetUrl = /^https?:\/\//i.test(trimmed) ? trimmed : BLOG_EXTERNAL_URL;
-        const a = document.createElement('a');
-        a.href = targetUrl;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.click();
+        const nextPath =
+          trimmed.startsWith('/blog') && !trimmed.startsWith('/blog-test')
+            ? trimmed
+            : trimmed.startsWith('/blog-test')
+              ? trimmed.replace(/^\/blog-test/, '/blog')
+              : BLOG_INTERNAL_PATH;
+        const browserUrl = toBrowserHistoryPath(nextPath);
+        window.history.pushState({}, '', browserUrl);
+        setPathname(normalizePath(nextPath.split('?')[0]));
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         return;
       }
       if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
@@ -1039,7 +1061,7 @@ function AppContent() {
     if (pathname === '/search') {
       return (
         <SearchPage
-          onSelectNews={() => navigateTo(BLOG_EXTERNAL_URL)}
+          onSelectNews={() => navigateTo(BLOG_INTERNAL_PATH)}
           onSelectSchedule={(item) => navigateTo('/schedule', item.id)}
           onSelectWork={(item) => navigateTo(`/works/${item.categorySlug}`, item.id)}
           onNavigate={(path) => navigateTo(path)}
@@ -1399,6 +1421,16 @@ function AppContent() {
         >
           <DiceTubeApp onNavigateMainSite={(p) => navigateTo(p)} />
         </Suspense>
+      ) : isBlogRoutePath(pathname) ? (
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-white text-[#111111] flex items-center justify-center text-xs font-bold tracking-[0.22em] uppercase">
+              LOADING BLOG...
+            </div>
+          }
+        >
+          <BlogTestApp onNavigateMainSite={(p) => navigateTo(p)} />
+        </Suspense>
       ) : shouldShowMaintenanceScreen ? (
         <Suspense fallback={<div className="min-h-screen bg-[#0D0C12]" />}>
           <MaintenanceScreen
@@ -1513,7 +1545,7 @@ function AppContent() {
                 isOpen={isSearchOpen}
                 onClose={() => setIsSearchOpen(false)}
                 onSelectNews={() => {
-                  navigateTo(BLOG_EXTERNAL_URL);
+                  navigateTo(BLOG_INTERNAL_PATH);
                 }}
                 onSelectSchedule={(item) => {
                   navigateTo('/schedule', item.id);

@@ -100,7 +100,7 @@ export function EventPosterCard({ event, onPreviewPoster }: EventPosterCardProps
           />
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-wider text-[#E5DCFF]">
-              #DICESCHEDULE
+              DICE SCHEDULE
             </p>
             <p className="text-[11px] text-white/75 truncate">{monthLabel}</p>
           </div>

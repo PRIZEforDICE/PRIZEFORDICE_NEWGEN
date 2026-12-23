@@ -425,17 +425,18 @@ export function FloatingHeader({
       /blog\.prizefordice\.com/i.test(trimmed) ||
       trimmed === '/blog' ||
       trimmed.startsWith('/blog/') ||
+      trimmed === '/blog-test' ||
+      trimmed.startsWith('/blog-test/') ||
       trimmed === '/news' ||
       trimmed.startsWith('/news/')
     ) {
-      const targetUrl = /^https?:\/\//i.test(trimmed)
-        ? trimmed
-        : 'https://blog.prizefordice.com';
-      const a = document.createElement('a');
-      a.href = targetUrl;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.click();
+      const targetPath =
+        trimmed.startsWith('/blog') && !trimmed.startsWith('/blog-test')
+          ? trimmed
+          : trimmed.startsWith('/blog-test')
+            ? trimmed.replace(/^\/blog-test/, '/blog')
+            : '/blog';
+      onNavigatePage(targetPath, targetId);
       return;
     }
     if (/^https?:\/\//i.test(trimmed)) {

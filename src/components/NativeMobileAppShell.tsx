@@ -501,14 +501,13 @@ export function NativeMobileAppShell({
 
   const primaryMenuItems = [
     {
-      href: 'https://blog.prizefordice.com',
-      external: true,
+      href: '/blog',
       icon: Newspaper,
       tint: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300',
       title: 'BLOG',
       subtitle: isEn
-        ? 'Articles & news · blog.prizefordice.com'
-        : 'บทความและข่าวสาร · blog.prizefordice.com',
+        ? 'Articles, stories & lyrics'
+        : 'บทความ เรื่องราว และเนื้อเพลง DICE',
     },
     {
       href: '/roadmap',
@@ -1057,11 +1056,7 @@ export function NativeMobileAppShell({
                               {item.subtitle}
                             </p>
                           </div>
-                          {item.external ? (
-                            <ArrowUpRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
-                          ) : (
-                            <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
-                          )}
+                          <ChevronRight className="w-4 h-4 text-[#A9A3BD] dark:text-[#665F7E] shrink-0" />
                         </button>
                       );
                     })}

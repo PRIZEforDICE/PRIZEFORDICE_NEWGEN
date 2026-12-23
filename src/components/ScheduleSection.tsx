@@ -293,7 +293,7 @@ export function ScheduleSection({
   const locale = getLanguageOption(lang).locale;
   const today = useMemo(() => getTodayInfo(locale), [locale]);
   const pageContent = usePageContent('schedule', {
-    eyebrow: '#DICESCHEDULE',
+    eyebrow: isEn ? 'DICE SCHEDULE' : 'ตารางงาน DICE',
     heading: isEn ? "DICE Schedule — P'PRIZE Calendar" : 'ตารางงานของน้องไดซ์',
     subtitle: isFullPage
       ? isEn
@@ -864,10 +864,10 @@ export function ScheduleSection({
                 <DiceMark className="w-4 h-4" pips={3} colorful />
                 <span>
                   {isFullPage
-                    ? `#DICESCHEDULE · ${activeMonth.label.toUpperCase()}`
+                    ? activeMonth.label.toUpperCase()
                     : isEn
-                      ? '#DICESCHEDULE · TODAY'
-                      : '#DICESCHEDULE · ตารางงานวันนี้'}
+                      ? 'TODAY'
+                      : 'ตารางงานวันนี้'}
                 </span>
               </span>
               <span aria-hidden="true" className="text-[#5B576C] dark:text-[#B4AFC9]">
@@ -1215,7 +1215,7 @@ export function ScheduleSection({
                       <span>
                         {isEn
                           ? 'DICE Past Events Archive'
-                          : 'คลังประวัติตารางงานที่ผ่านมา (#DICESCHEDULE Archive)'}
+                          : 'คลังประวัติตารางงานที่ผ่านมา'}
                       </span>
                     </h3>
                     <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
@@ -1605,7 +1605,7 @@ export function ScheduleSection({
                     {/* Right Panel Top Bar */}
                     <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/45 dark:bg-white/[0.04]">
                       <span className="text-xs font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
-                        #DICESCHEDULE · {String(selectedDay).padStart(2, '0')} {activeMonth.shortLabel}
+                        {String(selectedDay).padStart(2, '0')} {activeMonth.shortLabel}
                         {activeMonth.ymKey === today.ymKey && selectedDay === today.dayOfMonth && (
                           <span className="ml-1.5 text-amber-700 dark:text-amber-300">
                             {isEn ? '(TODAY)' : '(วันนี้)'}
@@ -1992,7 +1992,7 @@ export function ScheduleSection({
                   <div className="sm:hidden w-10 h-1 bg-[#D6D2E3] dark:bg-[#3A3452] rounded-full mx-auto mt-2.5" />
                   <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
                     <span className="text-xs font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
-                      #DICESCHEDULE · {selectedEvent.dayNumber} {selectedEvent.monthShort} (
+                      {selectedEvent.dayNumber} {selectedEvent.monthShort} (
                       {selectedEvent.weekdayShort})
                     </span>
                     <button

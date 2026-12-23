@@ -113,7 +113,7 @@ export const defaultTodayUpdates: TodayUpdateItem[] = [
     viewsCount: 940,
     image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
     imageAlt: 'TODAY UPDATE DICE Showcase',
-    linkUrl: 'https://blog.prizefordice.com',
+    linkUrl: '/blog',
   },
   {
     id: 'tu-2',
@@ -145,7 +145,7 @@ export const defaultTodayUpdates: TodayUpdateItem[] = [
     viewsCount: 2180,
     image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
     imageAlt: 'DICE FANCON The DICEcovery in Taipei',
-    linkUrl: 'https://blog.prizefordice.com',
+    linkUrl: '/blog',
   },
 ];
 

@@ -387,6 +387,14 @@ export function isKnownSpaRoute(rawPath: string, cmsState?: Record<string, unkno
   if (pathname.startsWith('/extension/dice-chart/') && pathname.length > '/extension/dice-chart/'.length) {
     return true;
   }
+  if (
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/') ||
+    pathname === '/blog-test' ||
+    pathname.startsWith('/blog-test/')
+  ) {
+    return true;
+  }
   if (pathname.startsWith('/admin/') && pathname.length > '/admin/'.length) {
     return true;
   }

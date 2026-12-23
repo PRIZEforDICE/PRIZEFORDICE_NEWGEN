@@ -42,6 +42,7 @@ import { registerDiceChartRoutes } from './serverDiceChart.ts';
 import { registerDicetubeRoutes } from './serverDicetube.ts';
 import { registerMvCounterRoutes } from './serverMvCounter.ts';
 import { registerFansubRoutes } from './serverFansub.ts';
+import { registerBlogTestRoutes } from './serverBlogTest.ts';
 import { FEATURE_FLAGS } from './src/config/features.ts';
 const MEDIA_MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_MEDIA_EXTENSIONS = new Set([
@@ -1489,9 +1490,12 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
         (tu.linkUrl === '/gallery' ||
           tu.linkUrl === '/news' ||
           tu.linkUrl === '/blog' ||
+          tu.linkUrl === '/blog-test' ||
           (typeof tu.linkUrl === 'string' &&
-            (tu.linkUrl.startsWith('/news/') || tu.linkUrl.startsWith('/blog?'))))
-          ? { ...tu, linkUrl: 'https://blog.prizefordice.com' }
+            (tu.linkUrl.startsWith('/news/') ||
+              tu.linkUrl.startsWith('/blog?') ||
+              /blog\.prizefordice\.com/i.test(tu.linkUrl))))
+          ? { ...tu, linkUrl: '/blog' }
           : tu
       ),
     };
@@ -1502,6 +1506,11 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
       .filter((m) => m && typeof m === 'object' && m.id)
       .map((m, idx) => ({
         ...m,
+        href:
+          m.id === 'nav-blog' ||
+          (typeof m.href === 'string' && /blog\.prizefordice\.com/i.test(m.href))
+            ? '/blog'
+            : m.href,
         order: typeof m.order === 'number' && Number.isFinite(m.order) ? m.order : idx + 1,
         isVisible: m.isVisible !== false,
       }))
@@ -1515,10 +1524,13 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
       spotlights: (nextState.spotlights as Array<Record<string, unknown>>).map((sp) =>
         sp &&
         (sp.targetSection === '/blog' ||
+          sp.targetSection === '/blog-test' ||
           sp.targetSection === '/news' ||
           (typeof sp.targetSection === 'string' &&
-            (sp.targetSection.startsWith('/news/') || sp.targetSection.startsWith('/blog?'))))
-          ? { ...sp, targetSection: 'https://blog.prizefordice.com' }
+            (sp.targetSection.startsWith('/news/') ||
+              sp.targetSection.startsWith('/blog?') ||
+              /blog\.prizefordice\.com/i.test(sp.targetSection))))
+          ? { ...sp, targetSection: '/blog' }
           : sp
       ),
     };
@@ -1552,8 +1564,13 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
           if (lnk.id === 'mm-p-fansub' || lnk.href === '/fansub' || lnk.href === '/extension/fansub') {
             return { ...lnk, href: 'https://fansub.prizefordice.com' };
           }
-          if (lnk.id === 'mm-exp-blog' || lnk.href === '/blog') {
-            return { ...lnk, label: 'BLOG', href: 'https://blog.prizefordice.com' };
+          if (
+            lnk.id === 'mm-exp-blog' ||
+            lnk.href === '/blog' ||
+            lnk.href === '/blog-test' ||
+            (typeof lnk.href === 'string' && /blog\.prizefordice\.com/i.test(lnk.href))
+          ) {
+            return { ...lnk, label: 'BLOG', href: '/blog' };
           }
           if (
             lnk.id === 'mm-w-dicetube' ||
@@ -2579,13 +2596,13 @@ async function startServer() {
       res.redirect(302, 'https://fansub.prizefordice.com');
       return;
     }
-    if (
-      cleanReqPath === '/blog' ||
-      cleanReqPath.startsWith('/blog/') ||
-      cleanReqPath === '/news' ||
-      cleanReqPath.startsWith('/news/')
-    ) {
-      res.redirect(302, 'https://blog.prizefordice.com');
+    if (cleanReqPath === '/blog-test' || cleanReqPath.startsWith('/blog-test/')) {
+      const next = cleanReqPath.replace(/^\/blog-test/, '/blog') + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
+      res.redirect(302, next);
+      return;
+    }
+    if (cleanReqPath === '/news' || cleanReqPath.startsWith('/news/')) {
+      res.redirect(302, '/blog');
       return;
     }
     next();
@@ -8595,6 +8612,8 @@ async function startServer() {
     dataDir: path.resolve(__dirname, 'data'),
   });
 
+  registerBlogTestRoutes(app);
+
   app.use('/backend', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'BACKEND_ENDPOINT_NOT_FOUND' });
   });
@@ -8674,13 +8693,12 @@ async function startServer() {
         vite.middlewares(req, res, next);
         return;
       }
-      if (
-        pathname === '/blog' ||
-        pathname.startsWith('/blog/') ||
-        pathname === '/news' ||
-        pathname.startsWith('/news/')
-      ) {
-        res.redirect(302, 'https://blog.prizefordice.com');
+      if (pathname === '/blog-test' || pathname.startsWith('/blog-test/')) {
+        res.redirect(302, pathname.replace(/^\/blog-test/, '/blog'));
+        return;
+      }
+      if (pathname === '/news' || pathname.startsWith('/news/')) {
+        res.redirect(302, '/blog');
         return;
       }
       try {
@@ -8937,13 +8955,12 @@ async function startServer() {
           return;
         }
 
-        if (
-          pathname === '/blog' ||
-          pathname.startsWith('/blog/') ||
-          pathname === '/news' ||
-          pathname.startsWith('/news/')
-        ) {
-          res.redirect(302, 'https://blog.prizefordice.com');
+        if (pathname === '/blog-test' || pathname.startsWith('/blog-test/')) {
+          res.redirect(302, pathname.replace(/^\/blog-test/, '/blog'));
+          return;
+        }
+        if (pathname === '/news' || pathname.startsWith('/news/')) {
+          res.redirect(302, '/blog');
           return;
         }
 

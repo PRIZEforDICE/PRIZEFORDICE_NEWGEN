@@ -54,10 +54,9 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
     },
     {
       id: 'blog',
-      href: 'https://blog.prizefordice.com',
+      href: '/blog',
       label: 'BLOG',
       icon: Newspaper,
-      external: true,
       tileClass:
         'bg-amber-50 dark:bg-amber-950/45 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/30',
     },
@@ -103,28 +102,6 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       <div className="pfd-no-scrollbar flex items-start gap-2.5 overflow-x-auto px-3.5 snap-x snap-mandatory scroll-px-3.5">
         {shortcuts.map((item) => {
           const Icon = item.icon;
-          if (item.external) {
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => triggerHaptic(5)}
-                className="pfd-native-tap snap-start shrink-0 w-[64px] flex flex-col items-center gap-1.5 py-1 cursor-pointer"
-              >
-                <span
-                  className={`w-[50px] h-[50px] rounded-[16px] border flex items-center justify-center shadow-[0_6px_16px_-10px_rgba(32,20,76,0.22)] ${item.tileClass}`}
-                >
-                  <Icon className="w-[21px] h-[21px]" strokeWidth={2} />
-                </span>
-                <span className="text-[11px] font-semibold text-[#2A2736] dark:text-[#ECEAF5] leading-tight truncate max-w-full text-center">
-                  {item.label}
-                </span>
-              </a>
-            );
-          }
-
           return (
             <button
               key={item.id}

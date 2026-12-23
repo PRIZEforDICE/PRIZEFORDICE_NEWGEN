@@ -2,7 +2,7 @@ import { MegaMenuColumn, MegaMenuSpotlight, NavMenuItem } from '../types/cms';
 
 export const navMenuItems: NavMenuItem[] = [
   { id: 'nav-home', label: 'หน้าหลัก', href: '/', order: 1, isVisible: true, hasMegaMenu: false },
-  { id: 'nav-blog', label: 'BLOG', href: 'https://blog.prizefordice.com', order: 2, isVisible: true, hasMegaMenu: false },
+  { id: 'nav-blog', label: 'BLOG', href: '/blog', order: 2, isVisible: true, hasMegaMenu: false },
   { id: 'nav-schedule', label: 'ตารางงาน', href: '/schedule', order: 3, isVisible: true, hasMegaMenu: false },
   { id: 'nav-prize-guide', label: 'คู่มือพี่ไพรซ์', href: '/prize-guide', order: 4, isVisible: true, hasMegaMenu: false },
   { id: 'nav-works', label: 'ผลงาน', href: '/works', order: 5, isVisible: true, hasMegaMenu: false },
@@ -19,7 +19,7 @@ export const megaMenuColumns: MegaMenuColumn[] = [
     hasSubLinks: true,
     links: [
       { id: 'mm-exp-home', label: 'หน้าหลัก', href: '/', isVisible: true },
-      { id: 'mm-exp-blog', label: 'BLOG', href: 'https://blog.prizefordice.com', isVisible: true },
+      { id: 'mm-exp-blog', label: 'BLOG', href: '/blog', isVisible: true },
       { id: 'mm-exp-schedule', label: 'ตารางงาน', href: '/schedule', isVisible: true },
       { id: 'mm-exp-roadmap', label: 'ROADMAP', href: '/roadmap', isVisible: true },
       { id: 'mm-exp-search', label: 'ค้นหา', href: '/search', isVisible: true },
@@ -94,7 +94,7 @@ export const megaMenuSpotlights: MegaMenuSpotlight[] = [
     date: '25 พ.ย. 2569',
     title: 'DICEBLUE ALL MEMBERS ร่วมงาน ELLE MEN Style Awards',
     thumbnail: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
-    targetSection: 'https://blog.prizefordice.com',
+    targetSection: '/blog',
     targetId: 'news-5',
   },
   {
