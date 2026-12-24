@@ -1,6 +1,6 @@
 export function FeatureMaintenancePage() {
   return (
-    <main className="min-h-screen bg-white dark:bg-[#0D0C12] text-[#22212A] dark:text-[#F4F3F8] p-6 sm:p-10">
+    <main className="min-h-screen bg-white dark:bg-[#0C1411] text-[#241C18] dark:text-[#F4F3F8] p-6 sm:p-10">
       <div className="space-y-4 text-sm sm:text-base leading-relaxed">
         <div className="space-y-1">
           <p>เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว</p>

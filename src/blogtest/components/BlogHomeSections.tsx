@@ -13,20 +13,7 @@ import {
 } from './BlogPrimitives';
 
 const IMAGE_HOVER_CLASS =
-  'transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] group-data-[armed=true]:scale-[1.06]';
-
-function SparkleAuthorAvatar() {
-  return (
-    <span
-      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#60A5FA] via-[#8B5CF6] to-[#C084FC] inline-flex items-center justify-center shrink-0 shadow-[0_4px_16px_rgba(124,58,237,0.35)]"
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="white">
-        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-      </svg>
-    </span>
-  );
-}
+  'transition-transform duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045] group-data-[armed=true]:scale-[1.045]';
 
 function AdminInlineButton({
   show,
@@ -43,7 +30,7 @@ function AdminInlineButton({
         e.stopPropagation();
         onClick();
       }}
-      className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111111]/85 text-white text-[10px] font-semibold tracking-wider hover:bg-[#7C3AED] transition-colors cursor-pointer"
+      className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#1F1A17]/90 text-[#F7F3EC] text-[10px] font-semibold tracking-wider hover:bg-[#A52B35] transition-colors cursor-pointer"
     >
       <PencilLine className="w-3 h-3" />
       แก้ไข
@@ -75,7 +62,59 @@ function segmentWords(text: string): string[] {
   return clean.split(/(\s+)/).filter(Boolean);
 }
 
-// Marquee rows use unified geometric dice-inspired SVG wordmarks across every word.
+function SectionHeading({
+  folio,
+  title,
+  actionLabel,
+  onAction,
+  tone = 'light',
+}: {
+  folio: string;
+  title: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  tone?: 'light' | 'dark';
+}) {
+  const isDark = tone === 'dark';
+  return (
+    <div
+      className={`pb-5 mb-8 border-b flex flex-col sm:flex-row sm:items-end justify-between gap-4 ${
+        isDark ? 'border-[#EAE2D3]/18' : 'border-[#CFC4B2]'
+      }`}
+    >
+      <div className="space-y-1.5">
+        <p
+          className={`bt-font-en text-[11px] font-semibold uppercase tracking-[0.2em] ${
+            isDark ? 'text-[#C9A96E]' : 'text-[#A52B35]'
+          }`}
+        >
+          {folio}
+        </p>
+        <h2
+          className={`bt-font-serif text-[clamp(2rem,3.6vw,3.1rem)] font-semibold tracking-[-0.015em] leading-[1.06] ${
+            isDark ? 'text-[#F7F2E8]' : 'text-[#1F1A17]'
+          }`}
+        >
+          {title}
+        </h2>
+      </div>
+      {actionLabel && onAction && (
+        <button
+          type="button"
+          onClick={onAction}
+          className={`group inline-flex items-center gap-2 pb-1 border-b text-[11.5px] font-semibold bt-font-en uppercase tracking-[0.14em] transition-colors shrink-0 w-fit cursor-pointer ${
+            isDark
+              ? 'border-[#C9A96E]/60 text-[#F5EFE5] hover:text-[#C9A96E] hover:border-[#C9A96E]'
+              : 'border-[#1F1A17]/40 text-[#1F1A17] hover:text-[#A52B35] hover:border-[#A52B35]'
+          }`}
+        >
+          <span>{actionLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function BlogHomeView({
   articles,
@@ -151,168 +190,224 @@ export function BlogHomeView({
   const scrollCarousel = (dir: -1 | 1) => {
     const el = discTrackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(340, el.clientWidth * 0.65), behavior: 'smooth' });
+    el.scrollBy({ left: dir * Math.max(320, el.clientWidth * 0.6), behavior: 'smooth' });
   };
 
   return (
-    <div className="bg-white text-[#111111] flex-1 pt-[78px] sm:pt-[88px] lg:pt-[94px]">
-      {/* SECTION 1: THE LATEST (NO visible heading or kicker!) */}
-      {latestLead && (
-        <section
-          aria-label="The Latest"
-          className="w-full px-4 sm:px-5 lg:px-6 xl:px-7 pb-12 sm:pb-22"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 xl:gap-6 items-stretch">
-            {/* Left Lead Card (lg:col-span-6, dark overlay, top-left title + sparkle avatar) */}
+    <div className="bg-[#F7F3EC] text-[#1F1A17] flex-1 pt-[64px] sm:pt-[70px]">
+      {/* ACT 1: ARCHIVAL BROADSHEET MASTHEAD & FRONT PAGE */}
+      <section aria-label="The Latest" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-10 pb-16 sm:pb-24">
+        {/* Broadsheet Masthead */}
+        <header className="mb-8 sm:mb-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#D8CFC0] text-[10.5px] sm:text-[11px] bt-font-en font-medium uppercase tracking-[0.18em] text-[#6B6056]">
+            <span>Winter &amp; Christmas Issue · Dec 2026</span>
+            <span className="hidden sm:inline text-[#B0935A]" aria-hidden="true">✦</span>
+            <span>PRIZE FOR DICE · Archival Journal</span>
+          </div>
+
+          <div className="py-6 sm:py-8 text-center">
+            <h1 className="bt-font-display text-[clamp(2.6rem,7vw,5.4rem)] font-semibold tracking-[-0.025em] leading-[0.98] text-[#1F1A17]">
+              The <span className="italic text-[#A52B35]">PRIZE</span> Journal
+            </h1>
+            <p className="mt-2.5 bt-font-serif italic text-[16px] sm:text-[20px] text-[#5C5147] tracking-[0.01em]">
+              Essays, Discography, Interviews &amp; Collected Stories on DICE
+            </p>
+          </div>
+
+          <div className="border-t-[1.5px] border-t-[#1F1A17] border-b border-b-[#CFC4B2] h-[5px]" aria-hidden="true" />
+        </header>
+
+        {/* Front Page 3-Tier Asymmetric Split */}
+        {latestLead && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Dominant Cover Story (7 cols) — Unobscured Plate + Clean Editorial Caption */}
             <article
               data-blog-card-id={latestLead.id}
               onClick={() => onOpenArticle(latestLead)}
-              className="lg:col-span-6 group relative min-h-[440px] sm:min-h-[680px] lg:min-h-[calc(100svh-104px)] xl:min-h-[780px] rounded-[24px] sm:rounded-[28px] overflow-hidden isolate bg-[#171226] cursor-pointer active:scale-[0.99] transition-transform"
+              className="lg:col-span-7 group relative cursor-pointer"
             >
-              <SafeEditorialImage
-                src={latestLead.imageUrl}
-                alt={latestLead.imageAlt || latestLead.title}
-                loading="eager"
-                className={`absolute inset-0 w-full h-full object-cover object-bottom ${IMAGE_HOVER_CLASS}`}
-              />
-              <div
-                className="absolute inset-0 bg-gradient-to-b from-black/94 via-black/82 via-62% to-black/28 pointer-events-none"
-                aria-hidden="true"
-              />
-              <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(latestLead)} />
+              <div className="relative aspect-[16/10.5] sm:aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#D4C8B6] bg-[#16261F]">
+                <SafeEditorialImage
+                  src={latestLead.imageUrl}
+                  alt={latestLead.imageAlt || latestLead.title}
+                  loading="eager"
+                  className={`object-cover object-center ${IMAGE_HOVER_CLASS}`}
+                />
+                <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(latestLead)} />
+              </div>
 
-              <div className="relative z-10 h-full flex flex-col justify-start p-5 sm:p-10 lg:p-12 xl:p-14">
-                <span className="sm:hidden inline-flex w-fit items-center px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-bold tracking-[0.14em] text-white uppercase mb-3">
-                  FEATURED · ธ.ค. 2026
-                </span>
-                <h1 className="text-[22px] sm:text-3xl lg:text-[clamp(2.35rem,3.2vw,3.45rem)] font-bold text-white leading-[1.3] max-w-[18ch] text-balance drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
+              <div className="pt-5 sm:pt-6 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2 bt-font-en text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#A52B35]">
+                  <span>Cover Story</span>
+                  <span className="text-[#B8AC9A]" aria-hidden="true">·</span>
+                  <span className="text-[#6B6056]">{latestLead.category}</span>
+                  <span className="text-[#B8AC9A]" aria-hidden="true">·</span>
+                  <span className="text-[#6B6056] tabular-nums">{latestLead.date}</span>
+                </div>
+                <h2 className="text-[22px] sm:text-[28px] lg:text-[32px] font-bold text-[#1F1A17] group-hover:text-[#A52B35] transition-colors leading-[1.28] text-balance max-w-[30ch]">
                   <SequentialUnderlineText text={latestLead.title} thickness="thick" />
-                </h1>
-
-                <div className="mt-5 sm:mt-7 flex items-center gap-3">
-                  <SparkleAuthorAvatar />
-                  <div className="flex flex-col">
-                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-white">
-                      {latestLead.author}
-                    </span>
-                    <span className="text-[11px] text-white/85 tabular-nums">
-                      {latestLead.date}
-                    </span>
-                  </div>
+                </h2>
+                <p className="text-[14.5px] sm:text-[15.5px] text-[#5C5147] leading-[1.68] max-w-[62ch]">
+                  {latestLead.excerpt}
+                </p>
+                <div className="pt-1 flex items-center justify-between gap-4 border-t border-[#E2D9CB] mt-3">
+                  <span className="pt-3 text-[12px] text-[#6B6056] tabular-nums">
+                    <span className="font-semibold text-[#1F1A17]">{latestLead.author}</span>
+                    <span className="mx-2" aria-hidden="true">·</span>
+                    <span>{latestLead.readTime}</span>
+                  </span>
+                  <span className="pt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#A52B35] group-hover:text-[#1F1A17] transition-colors">
+                    อ่านเรื่องเต็ม
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </span>
                 </div>
               </div>
             </article>
 
-            {/* Right 2×2 Grid — compact app-like 2-column grid on mobile too */}
-            <div className="lg:col-span-6 grid grid-cols-2 gap-x-3 sm:gap-x-4 lg:gap-x-5 gap-y-5 sm:gap-y-8 lg:gap-y-10 content-between">
-              {latestGrid.map((card) => (
-                <article
-                  key={card.id}
-                  data-blog-card-id={card.id}
-                  onClick={() => onOpenArticle(card)}
-                  className="group relative flex flex-col cursor-pointer rounded-[18px] sm:rounded-[24px] active:scale-[0.985] transition-transform"
+            {/* Right Headline Dispatch Index (5 cols) */}
+            <aside className="lg:col-span-5 flex flex-col">
+              <div className="flex items-center justify-between pb-3 border-b border-[#1F1A17]">
+                <span className="bt-font-en text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1F1A17]">
+                  Latest Dispatches
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/blog/the-latest')}
+                  className="bt-font-en text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A52B35] hover:text-[#1F1A17] transition-colors cursor-pointer"
                 >
-                  <div className="relative aspect-[4/4.5] sm:aspect-[4/3.6] w-full rounded-[16px] sm:rounded-[24px] overflow-hidden isolate bg-[#171226]">
+                  View All
+                </button>
+              </div>
+
+              <div className="divide-y divide-[#D8CFC0] border-b border-[#D8CFC0]">
+                {latestGrid.map((card, idx) => (
+                  <article
+                    key={card.id}
+                    data-blog-card-id={card.id}
+                    onClick={() => onOpenArticle(card)}
+                    className="group relative py-5 flex items-start gap-4 cursor-pointer"
+                  >
+                    <span className="bt-font-serif italic text-[28px] leading-none text-[#A52B35]/80 w-8 shrink-0 pt-0.5 tabular-nums">
+                      0{idx + 2}
+                    </span>
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7A6C5E]">
+                        {card.category} · {card.date}
+                      </p>
+                      <h3 className="text-[15px] sm:text-[16px] font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors line-clamp-3">
+                        <SequentialUnderlineText text={card.title} />
+                      </h3>
+                      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#5C5147] group-hover:text-[#A52B35] transition-colors pt-0.5">
+                        อ่านต่อ
+                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                    <div className="relative w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
+                      <SafeEditorialImage
+                        src={card.imageUrl}
+                        alt={card.imageAlt || card.title}
+                        className={`object-top ${IMAGE_HOVER_CLASS}`}
+                      />
+                      <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(card)} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </aside>
+          </div>
+        )}
+      </section>
+
+      {/* ACT 2: DEEP PINE DARKROOM BAND — DISCOGRAPHY & LYRICS */}
+      {discographyItems.length > 0 && (
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.06 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full bg-[#101F19] text-[#F5EFE5] border-y border-[#C9A96E]/28 py-16 sm:py-24"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 mb-10 border-b border-[#EAE2D3]/16">
+              <div className="space-y-1.5">
+                <p className="bt-font-en text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A96E]">
+                  Section II · Sound &amp; Lyrics Archive
+                </p>
+                <h2 className="bt-font-serif text-[clamp(2.1rem,4vw,3.4rem)] font-semibold leading-[1.04] text-[#F7F2E8]">
+                  DICE’s <span className="italic text-[#D8BC86]">Discography</span> &amp; Lyrics
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(-1)}
+                  className="hidden sm:flex w-10 h-10 rounded-[2px] border border-[#C9A96E]/35 items-center justify-center text-[#F5EFE5] hover:bg-[#C9A96E] hover:text-[#101F19] transition-colors cursor-pointer"
+                  aria-label="เลื่อนซ้าย"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel(1)}
+                  className="hidden sm:flex w-10 h-10 rounded-[2px] border border-[#C9A96E]/35 items-center justify-center text-[#F5EFE5] hover:bg-[#C9A96E] hover:text-[#101F19] transition-colors cursor-pointer"
+                  aria-label="เลื่อนขวา"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/blog/discography')}
+                  className="ml-1 pb-1 border-b border-[#C9A96E]/65 text-[11.5px] font-semibold bt-font-en uppercase tracking-[0.14em] text-[#F5EFE5] hover:text-[#D8BC86] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  All Tracks ({discographyItems.length})
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={discTrackRef}
+              className="flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
+            >
+              {discographyItems.map((track, idx) => (
+                <article
+                  key={track.id}
+                  data-blog-card-id={track.id}
+                  onClick={() => onOpenArticle(track)}
+                  className="group relative w-[74vw] sm:w-[290px] lg:w-[310px] shrink-0 snap-start flex flex-col cursor-pointer"
+                >
+                  <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-[2px] border border-[#EAE2D3]/18 bg-[#1A2D25]">
                     <SafeEditorialImage
-                      src={card.imageUrl}
-                      alt={card.imageAlt || card.title}
-                      className={`object-top ${IMAGE_HOVER_CLASS}`}
+                      src={track.imageUrl}
+                      alt={track.imageAlt || track.title}
+                      className={`object-cover ${IMAGE_HOVER_CLASS}`}
                     />
-                    <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(card)} />
+                    <div
+                      className="absolute inset-0 bg-gradient-to-t from-[#0B1410]/85 via-transparent to-transparent pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(track)} />
+                    <span className="absolute bottom-3 left-3.5 bt-font-serif italic text-[13px] tracking-[0.06em] text-[#E6D1A5] tabular-nums">
+                      Track {String(idx + 1).padStart(2, '0')}
+                    </span>
                   </div>
-                  <h3 className="mt-2.5 sm:mt-4 text-[13px] sm:text-[18.5px] lg:text-[20px] xl:text-[21.5px] font-bold text-[#111111] group-hover:text-[#7C3AED] transition-colors duration-700 leading-[1.38] line-clamp-3 sm:line-clamp-none">
-                    <SequentialUnderlineText text={card.title} />
-                  </h3>
-                  <span className="mt-1.5 sm:mt-2.5 inline-flex items-center gap-1 text-[11.5px] sm:text-[13px] font-medium text-[#7C3AED] sm:text-[#111111]/85 group-hover:text-[#7C3AED] transition-colors">
-                    อ่านต่อ
-                    <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
+
+                  <div className="pt-4 space-y-1">
+                    <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A96E] truncate">
+                      {track.songMeta?.album || track.category} · {track.date}
+                    </p>
+                    <h3 className="text-[16.5px] font-semibold leading-[1.36] text-[#F7F2E8] group-hover:text-[#D8BC86] transition-colors line-clamp-2">
+                      <SequentialUnderlineText text={track.title} />
+                    </h3>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* SECTION 2: DICE's Discography & Lyrics (Dark Overlay Portrait Carousel) */}
-      {discographyItems.length > 0 && (
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.08 }}
-          transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full px-4 sm:px-5 lg:px-6 xl:px-7 py-10 sm:py-18 border-t border-neutral-200/75"
-        >
-          <div className="flex items-center justify-between gap-3 mb-5 sm:mb-8">
-            <h2 className="text-[20px] sm:text-[34px] font-bold tracking-tight text-[#111111] leading-tight">
-              DICE’s Discography &amp; Lyrics
-            </h2>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(-1)}
-                className="hidden sm:flex w-10 h-10 rounded-[10px] border border-neutral-200/90 bg-white items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
-                aria-label="เลื่อนซ้าย"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(1)}
-                className="hidden sm:flex w-10 h-10 rounded-[10px] border border-neutral-200/90 bg-white items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
-                aria-label="เลื่อนขวา"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/blog/discography')}
-                className="inline-flex items-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full sm:rounded-[10px] border border-neutral-200/90 bg-white text-[11px] sm:text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                ดูทั้งหมด
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={discTrackRef}
-            className="flex gap-3 sm:gap-4 lg:gap-5 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar snap-x snap-mandatory py-1 -mx-4 px-4 sm:mx-0 sm:px-0"
-          >
-            {discographyItems.map((track) => (
-              <article
-                key={track.id}
-                data-blog-card-id={track.id}
-                onClick={() => onOpenArticle(track)}
-                className="group relative w-[74vw] sm:w-[410px] lg:w-[calc((100%-36px)/2.95)] xl:w-[calc((100%-54px)/3.2)] min-w-[260px] max-w-[560px] aspect-[3/4.05] sm:aspect-[3/4.15] shrink-0 snap-start rounded-[22px] sm:rounded-[28px] overflow-hidden isolate bg-[#18181B] ring-1 ring-black/[0.06] cursor-pointer active:scale-[0.985] transition-transform"
-              >
-                <SafeEditorialImage
-                  src={track.imageUrl}
-                  alt={track.imageAlt || track.title}
-                  className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER_CLASS}`}
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-transparent pointer-events-none"
-                  aria-hidden="true"
-                />
-                <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(track)} />
-                <div className="relative z-10 h-full flex flex-col justify-end p-5 sm:p-8 lg:p-9 space-y-1.5 sm:space-y-2.5">
-                  <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80">
-                    {track.songMeta?.album || track.category}
-                  </span>
-                  <h3 className="text-lg sm:text-[22px] lg:text-[24px] font-bold text-white leading-[1.38]">
-                    <SequentialUnderlineText text={track.title} />
-                  </h3>
-                  <span className="text-xs text-white/75 tabular-nums pt-0.5 block">
-                    {track.date}
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
         </motion.section>
       )}
 
-      {/* SECTION 3: ScrollStoryMarqueeSection + Overlapping Story Grid */}
+      {/* ACT 3: KINETIC DICE WORDMARK RIBBON & STORY MONOGRAPH SPREAD */}
       <ScrollStoryMarqueeSection
         storyItems={storyItems}
         isAdminMode={isAdminMode}
@@ -321,139 +416,181 @@ export function BlogHomeView({
         onNavigate={onNavigate}
       />
 
-      {/* SECTION 4: THE CRITIC & INTERVIEW (PURE WHITE #FFFFFF BACKGROUND) */}
+      {/* ACT 4: LITERARY SALON — THE CRITIC & INTERVIEW */}
       <motion.section
-        initial={{ opacity: 0, y: 18 }}
+        initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full px-3 sm:px-5 lg:px-6 xl:px-7 py-14 sm:py-18 border-t border-neutral-200/75 bg-white"
+        viewport={{ once: true, amount: 0.06 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full bg-[#FCF9F4] border-y border-[#D8CFC0] py-16 sm:py-24"
       >
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <h2 className="text-2xl sm:text-[34px] font-bold tracking-tight text-[#111111]">
-            THE CRITIC &amp; INTERVIEW
-          </h2>
-          <button
-            type="button"
-            onClick={() =>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <SectionHeading
+            folio="Section IV · Essays & Dialogues"
+            title="The Critic & Interview"
+            actionLabel="Browse Archive"
+            onAction={() =>
               onNavigate(
                 ciTab === 'THE INTERVIEW'
                   ? '/blog/the-critic-and-interview?tab=interview'
                   : '/blog/the-critic-and-interview'
               )
             }
-            className="px-4 py-2 rounded-[10px] border border-neutral-200/90 bg-white text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            ดูทั้งหมด
-          </button>
-        </div>
+          />
 
-        {/* Centered rounded-[10px] Tabs with smooth layoutId indicator */}
-        <div className="flex items-center justify-center gap-2 mb-10 flex-wrap">
-          {(['THE CRITIC', 'THE INTERVIEW'] as const).map((tab) => {
-            const active = ciTab === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setCiTab(tab)}
-                className={`relative px-5 py-2.5 rounded-[10px] text-xs tracking-wide uppercase transition-colors cursor-pointer ${
-                  active
-                    ? 'text-white font-semibold'
-                    : 'bg-neutral-100/85 text-neutral-600 hover:bg-neutral-200/80 hover:text-[#111111]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="bt-home-ci-tab"
-                    transition={{ type: 'spring', stiffness: 440, damping: 36 }}
-                    className="absolute inset-0 rounded-[10px] bg-[#111111] shadow-sm"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{tab}</span>
-              </button>
-            );
-          })}
-        </div>
+          {/* Underline Tab Rail */}
+          <div className="flex items-center gap-7 border-b border-[#DED5C7] mb-10">
+            {(['THE CRITIC', 'THE INTERVIEW'] as const).map((tab) => {
+              const active = ciTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setCiTab(tab)}
+                  className={`relative pb-3.5 bt-font-en text-[12px] uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'text-[#1F1A17] font-semibold'
+                      : 'text-[#786C5F] hover:text-[#1F1A17] font-medium'
+                  }`}
+                >
+                  {tab}
+                  {active && (
+                    <motion.span
+                      layoutId="bt-journal-ci-tab"
+                      transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#A52B35]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={ciTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {/* Top 3-Column Asymmetric Row (3 + 6 + 3) */}
-            <AsymmetricThreeRow
-              left={ciPool[1]}
-              center={ciPool[0]}
-              right={ciPool[2]}
-              isAdminMode={isAdminMode}
-              onOpenArticle={onOpenArticle}
-              onEditArticle={onEditArticle}
-            />
-
-            {/* Bottom 4-Column Uniform Row */}
-            {ciPool.slice(3, 7).length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 pt-10 lg:pt-12">
-                {ciPool.slice(3, 7).map((item) => (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={ciTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-12"
+            >
+              {/* Top Feature Split (7 + 5) */}
+              {ciPool[0] && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                   <article
-                    key={item.id}
-                    data-blog-card-id={item.id}
-                    onClick={() => onOpenArticle(item)}
-                    className="group relative flex flex-col cursor-pointer"
+                    data-blog-card-id={ciPool[0].id}
+                    onClick={() => onOpenArticle(ciPool[0])}
+                    className="lg:col-span-7 group cursor-pointer"
                   >
-                    <div className="relative aspect-[4/3.45] w-full rounded-[24px] overflow-hidden isolate bg-neutral-100">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
                       <SafeEditorialImage
-                        src={item.imageUrl}
-                        alt={item.imageAlt || item.title}
+                        src={ciPool[0].imageUrl}
+                        alt={ciPool[0].imageAlt || ciPool[0].title}
                         className={IMAGE_HOVER_CLASS}
                       />
-                      <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(item)} />
+                      <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(ciPool[0])} />
                     </div>
-                    <div className="pt-4 space-y-1.5">
-                      <h3 className="text-[16px] sm:text-[17.5px] font-bold leading-[1.42] text-[#111111] group-hover:text-[#7C3AED] transition-colors">
-                        <SequentialUnderlineText text={item.title} />
+                    <div className="pt-5 space-y-2 max-w-[60ch]">
+                      <p className="bt-font-en text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#A52B35]">
+                        {ciPool[0].category} · {ciPool[0].date}
+                      </p>
+                      <h3 className="text-[22px] sm:text-[28px] font-bold leading-[1.28] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
+                        <SequentialUnderlineText text={ciPool[0].title} thickness="thick" />
                       </h3>
-                      <p className="text-xs text-neutral-500 tabular-nums">
-                        {item.author} · {item.date}
+                      <p className="text-[14.5px] text-[#5C5147] leading-[1.68] line-clamp-2">
+                        {ciPool[0].excerpt}
+                      </p>
+                      <p className="text-[12px] text-[#7A6C5E] tabular-nums pt-0.5">
+                        {ciPool[0].author} · {ciPool[0].readTime}
                       </p>
                     </div>
                   </article>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+
+                  <div className="lg:col-span-5 divide-y divide-[#DED5C7] border-t lg:border-t-0 lg:border-l border-[#DED5C7] lg:pl-10">
+                    {ciPool.slice(1, 4).map((item) => (
+                      <article
+                        key={item.id}
+                        data-blog-card-id={item.id}
+                        onClick={() => onOpenArticle(item)}
+                        className="group py-5 first:pt-5 lg:first:pt-0 flex items-start gap-4 cursor-pointer"
+                      >
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.15em] text-[#A52B35]">
+                            {item.category} · {item.date}
+                          </p>
+                          <h4 className="text-[16px] font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
+                            <SequentialUnderlineText text={item.title} />
+                          </h4>
+                          <p className="text-[12px] text-[#7A6C5E] line-clamp-2">{item.excerpt}</p>
+                        </div>
+                        <div className="relative w-24 sm:w-28 aspect-[4/3] shrink-0 overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
+                          <SafeEditorialImage
+                            src={item.imageUrl}
+                            alt={item.imageAlt || item.title}
+                            className={IMAGE_HOVER_CLASS}
+                          />
+                          <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(item)} />
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Bottom 4-Column Contact Sheet */}
+              {ciPool.slice(4, 8).length > 0 && (
+                <div className="pt-8 border-t border-[#DED5C7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+                  {ciPool.slice(4, 8).map((item) => (
+                    <article
+                      key={item.id}
+                      data-blog-card-id={item.id}
+                      onClick={() => onOpenArticle(item)}
+                      className="group flex flex-col cursor-pointer"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
+                        <SafeEditorialImage
+                          src={item.imageUrl}
+                          alt={item.imageAlt || item.title}
+                          className={IMAGE_HOVER_CLASS}
+                        />
+                        <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(item)} />
+                      </div>
+                      <div className="pt-3.5 space-y-1.5">
+                        <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A6C5E]">
+                          {item.category} · {item.date}
+                        </p>
+                        <h3 className="text-[15.5px] font-bold leading-[1.4] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
+                          <SequentialUnderlineText text={item.title} />
+                        </h3>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </motion.section>
 
-      {/* SECTION 5: ALL THINGS DICE (PURE WHITE #FFFFFF BACKGROUND) */}
+      {/* ACT 5: CURATED ANTHOLOGY — ALL THINGS DICE */}
       <motion.section
-        initial={{ opacity: 0, y: 18 }}
+        initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full px-3 sm:px-5 lg:px-6 xl:px-7 py-14 sm:py-18 border-t border-neutral-200/75 bg-white"
+        viewport={{ once: true, amount: 0.06 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24"
       >
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <h2 className="text-2xl sm:text-[34px] font-bold tracking-tight text-[#111111]">
-            ALL THINGS DICE
-          </h2>
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate(`/blog/all-things-dice?cat=${encodeURIComponent(atTab)}`)
-            }
-            className="px-4 py-2 rounded-[10px] border border-neutral-200/90 bg-white text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            ดูทั้งหมด
-          </button>
-        </div>
+        <SectionHeading
+          folio="Section V · Curated Anthology"
+          title="All Things DICE"
+          actionLabel="Open Collection"
+          onAction={() => onNavigate(`/blog/all-things-dice?cat=${encodeURIComponent(atTab)}`)}
+        />
 
-        {/* Centered rounded-[10px] Tabs — horizontal swipe on mobile */}
-        <div className="flex items-center sm:justify-center gap-2 mb-8 sm:mb-10 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5 sm:flex-wrap">
+        {/* Underline Category Rail */}
+        <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar border-b border-[#D8CFC0] mb-10 -mx-4 px-4 sm:mx-0 sm:px-0">
           {allThingsTabs.map((tab) => {
             const active = atTab === tab;
             return (
@@ -461,21 +598,21 @@ export function BlogHomeView({
                 key={tab}
                 type="button"
                 onClick={() => setAtTab(tab)}
-                className={`relative px-4 sm:px-5 py-2 sm:py-2.5 rounded-full sm:rounded-[10px] text-[11px] sm:text-xs tracking-wide uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`relative pb-3.5 bt-font-en text-[11.5px] uppercase tracking-[0.13em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'text-white font-semibold'
-                    : 'bg-neutral-100/85 text-neutral-600 hover:bg-neutral-200/80 hover:text-[#111111]'
+                    ? 'text-[#1F1A17] font-semibold'
+                    : 'text-[#786C5F] hover:text-[#1F1A17] font-medium'
                 }`}
               >
+                {tab}
                 {active && (
                   <motion.span
-                    layoutId="bt-home-at-tab"
+                    layoutId="bt-journal-at-tab"
                     transition={{ type: 'spring', stiffness: 440, damping: 36 }}
-                    className="absolute inset-0 rounded-full sm:rounded-[10px] bg-[#111111] shadow-sm"
+                    className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#1B3B2E]"
                     aria-hidden="true"
                   />
                 )}
-                <span className="relative z-10">{tab}</span>
               </button>
             );
           })}
@@ -487,9 +624,9 @@ export function BlogHomeView({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
           >
-            <AsymmetricThreeRow
+            <EditorialTriptych
               left={atPool[1]}
               center={atPool[0]}
               right={atPool[2]}
@@ -501,16 +638,16 @@ export function BlogHomeView({
         </AnimatePresence>
       </motion.section>
 
-      {/* SECTION 6: ManifestoQuoteSection */}
+      {/* ACT 6: FRAMED PULL-QUOTE MANIFESTO */}
       <ManifestoQuoteSection quote={settings.manifestoQuote} />
 
-      {/* SECTION 7: ExpandingBottomBanner */}
+      {/* CLOSING EDITION BANNER */}
       <ExpandingBottomBanner settings={settings} />
     </div>
   );
 }
 
-function AsymmetricThreeRow({
+function EditorialTriptych({
   left,
   center,
   right,
@@ -528,15 +665,14 @@ function AsymmetricThreeRow({
   if (!left && !center && !right) return null;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
-      {/* Left light card */}
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
       {left ? (
         <article
           data-blog-card-id={left.id}
           onClick={() => onOpenArticle(left)}
-          className="lg:col-span-3 group relative flex flex-col cursor-pointer"
+          className="lg:col-span-3 group flex flex-col cursor-pointer"
         >
-          <div className="relative aspect-[4/3.8] w-full rounded-[24px] overflow-hidden isolate bg-neutral-100">
+          <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
             <SafeEditorialImage
               src={left.imageUrl}
               alt={left.imageAlt || left.title}
@@ -544,14 +680,14 @@ function AsymmetricThreeRow({
             />
             <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(left)} />
           </div>
-          <div className="pt-4 space-y-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7C3AED]">
+          <div className="pt-4 space-y-1.5">
+            <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A52B35]">
               {left.category}
-            </span>
-            <h3 className="text-[17px] sm:text-[18.5px] font-bold leading-[1.42] text-[#111111] group-hover:text-[#7C3AED] transition-colors">
+            </p>
+            <h3 className="text-[17px] font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
               <SequentialUnderlineText text={left.title} />
             </h3>
-            <p className="text-xs text-neutral-500 tabular-nums">
+            <p className="text-[12px] text-[#7A6C5E] tabular-nums">
               {left.author} · {left.date}
             </p>
           </div>
@@ -560,12 +696,11 @@ function AsymmetricThreeRow({
         <div className="lg:col-span-3" />
       )}
 
-      {/* Center tall dark overlay card */}
       {center ? (
         <article
           data-blog-card-id={center.id}
           onClick={() => onOpenArticle(center)}
-          className="lg:col-span-6 group relative min-h-[480px] sm:min-h-[600px] lg:min-h-[660px] rounded-[28px] overflow-hidden isolate bg-[#171226] cursor-pointer"
+          className="lg:col-span-6 group relative min-h-[400px] sm:min-h-[500px] rounded-[2px] border border-[#CFC4B2] overflow-hidden isolate bg-[#101F19] cursor-pointer"
         >
           <SafeEditorialImage
             src={center.imageUrl}
@@ -573,18 +708,18 @@ function AsymmetricThreeRow({
             className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER_CLASS}`}
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#0C1712]/90 via-[#0C1712]/30 to-transparent pointer-events-none"
             aria-hidden="true"
           />
           <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(center)} />
-          <div className="relative z-10 h-full flex flex-col justify-end p-7 sm:p-10 lg:p-12 space-y-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80">
-              {center.category}
-            </span>
-            <h3 className="text-2xl sm:text-[32px] lg:text-[36px] font-bold text-white leading-[1.28] text-balance">
+          <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-10 space-y-2.5">
+            <p className="bt-font-en text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E6D1A5]">
+              Featured · {center.category}
+            </p>
+            <h3 className="text-2xl sm:text-[32px] font-bold text-[#FAF6EE] leading-[1.26] text-balance">
               <SequentialUnderlineText text={center.title} thickness="thick" />
             </h3>
-            <p className="text-xs text-white/80 tabular-nums pt-1">
+            <p className="text-xs text-[#DDD4C6] tabular-nums">
               {center.author} · {center.date}
             </p>
           </div>
@@ -593,14 +728,13 @@ function AsymmetricThreeRow({
         <div className="lg:col-span-6" />
       )}
 
-      {/* Right light card */}
       {right ? (
         <article
           data-blog-card-id={right.id}
           onClick={() => onOpenArticle(right)}
-          className="lg:col-span-3 group relative flex flex-col cursor-pointer"
+          className="lg:col-span-3 group flex flex-col cursor-pointer"
         >
-          <div className="relative aspect-[4/3.8] w-full rounded-[24px] overflow-hidden isolate bg-neutral-100">
+          <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
             <SafeEditorialImage
               src={right.imageUrl}
               alt={right.imageAlt || right.title}
@@ -608,14 +742,14 @@ function AsymmetricThreeRow({
             />
             <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(right)} />
           </div>
-          <div className="pt-4 space-y-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7C3AED]">
+          <div className="pt-4 space-y-1.5">
+            <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A52B35]">
               {right.category}
-            </span>
-            <h3 className="text-[17px] sm:text-[18.5px] font-bold leading-[1.42] text-[#111111] group-hover:text-[#7C3AED] transition-colors">
+            </p>
+            <h3 className="text-[17px] font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
               <SequentialUnderlineText text={right.title} />
             </h3>
-            <p className="text-xs text-neutral-500 tabular-nums">
+            <p className="text-[12px] text-[#7A6C5E] tabular-nums">
               {right.author} · {right.date}
             </p>
           </div>
@@ -675,8 +809,8 @@ function ScrollStoryMarqueeSection({
       currentVel += (targetVel - currentVel) * Math.min(1, dt * 22);
       targetVel *= Math.exp(-dt * 6.5);
 
-      const speed1 = -58 - currentVel * 1.2;
-      const speed2 = 76 + currentVel * 1.5;
+      const speed1 = -52 - currentVel * 1.1;
+      const speed2 = 68 + currentVel * 1.35;
 
       const w1 = (row1Ref.current?.scrollWidth || 2000) / 2;
       const w2 = (row2SolidRef.current?.scrollWidth || 2400) / 2;
@@ -722,29 +856,28 @@ function ScrollStoryMarqueeSection({
   const archiveRows = storyItems.slice(3, 8);
 
   const row1Item = (
-    <span className="inline-flex items-center gap-[0.38em] pr-[0.55em] shrink-0 text-[clamp(1.25rem,3vw,2.65rem)] leading-none">
-      <PrizeWordmarkSvg variant="solid" solidColor="#71717A" />
-      <ForDiceWordmarkSvg variant="solid" solidColor="#71717A" />
-      <DiceWordmarkSvg variant="solid" solidColor="#71717A" />
-      <SpinningPrismEmblem variant="solid" className="mx-[0.18em]" />
+    <span className="inline-flex items-center gap-[0.38em] pr-[0.55em] shrink-0 text-[clamp(1.2rem,2.6vw,2.35rem)] leading-none">
+      <PrizeWordmarkSvg variant="solid" solidColor="#8C7E6E" />
+      <ForDiceWordmarkSvg variant="solid" solidColor="#8C7E6E" />
+      <DiceWordmarkSvg variant="solid" solidColor="#8C7E6E" />
+      <SpinningPrismEmblem variant="solid" className="mx-[0.16em]" />
     </span>
   );
 
   const row2Chunk = (variant: 'solid' | 'outlined') => (
-    <span className="inline-flex items-center gap-[0.34em] pr-[0.34em] shrink-0 text-[clamp(2.35rem,7.8vw,7.4rem)] leading-none">
-      <AlwaysDiceWordmarkSvg variant={variant} solidColor="#111111" />
-      <ForDiceWordmarkSvg variant={variant} solidColor="#111111" />
-      <DiceWordmarkSvg variant={variant} solidColor="#7C3AED" />
+    <span className="inline-flex items-center gap-[0.34em] pr-[0.34em] shrink-0 text-[clamp(2.3rem,7.2vw,6.6rem)] leading-none">
+      <AlwaysDiceWordmarkSvg variant={variant} solidColor="#1B3B2E" />
+      <ForDiceWordmarkSvg variant={variant} solidColor="#1F1A17" />
+      <DiceWordmarkSvg variant={variant} solidColor="#A52B35" />
       <SpinningPrismEmblem variant={variant} reverse={variant === 'outlined'} className="mx-[0.12em]" />
     </span>
   );
 
   return (
-    <section className="relative bg-transparent text-[#111111] overflow-x-clip overflow-y-visible pt-10 sm:pt-14 pb-16 sm:pb-28">
-      {/* Marquee Stage */}
+    <section className="relative bg-[#F7F3EC] text-[#1F1A17] overflow-x-clip overflow-y-visible pt-14 sm:pt-20 pb-16 sm:pb-24">
+      {/* Kinetic Dice Wordmark Ribbon */}
       <div className="relative select-none" data-no-translate>
-        {/* Row 1 (Solid #71717A dice-style letters moving LEFT): PRIZE FOR DICE */}
-        <div className="overflow-hidden text-[#71717A]">
+        <div className="overflow-hidden border-y border-[#DED5C7] py-3.5 bg-[#F2ECE2]/60">
           <div ref={row1Ref} className="flex w-max will-change-transform items-center">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i}>{row1Item}</div>
@@ -752,10 +885,8 @@ function ScrollStoryMarqueeSection({
           </div>
         </div>
 
-        {/* Row 2 Stage — solid & outlined layers share the EXACT same relative box for 100% pixel-perfect registration */}
-        <div className="relative mt-5 sm:mt-8 lg:mt-10">
-          {/* Layer 1 (Solid Black ALWAYS + Black FOR + Purple DICE behind Story Grid cards) */}
-          <div className="relative overflow-hidden py-2 pb-[clamp(3.2rem,6.5vw,6rem)] z-0">
+        <div className="relative mt-6 sm:mt-8">
+          <div className="relative overflow-hidden py-2 pb-[clamp(2.8rem,5.5vw,4.8rem)] z-0">
             <div ref={row2SolidRef} className="flex w-max will-change-transform items-center">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i}>{row2Chunk('solid')}</div>
@@ -763,10 +894,9 @@ function ScrollStoryMarqueeSection({
             </div>
           </div>
 
-          {/* Layer 2 (White-stroked hollow overlay overlapping top of Story Grid cards) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 overflow-hidden py-2 pb-[clamp(3.2rem,6.5vw,6rem)] [filter:drop-shadow(0_1px_2px_rgba(17,17,17,0.42))] [backface-visibility:hidden] [contain:layout_style]"
+            className="pointer-events-none absolute inset-0 z-20 overflow-hidden py-2 pb-[clamp(2.8rem,5.5vw,4.8rem)] [filter:drop-shadow(0_1px_1.5px_rgba(31,26,23,0.35))] [backface-visibility:hidden] [contain:layout_style]"
           >
             <div ref={row2OutlineRef} className="flex w-max will-change-transform items-center">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -777,86 +907,97 @@ function ScrollStoryMarqueeSection({
         </div>
       </div>
 
-      {/* Overlapping Story Grid (NO "THE STORY" heading!) */}
-      <div className="relative z-10 -mt-[clamp(5rem,10vw,9.25rem)] w-full px-3 sm:px-5 lg:px-6 xl:px-7">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 xl:gap-9 items-start">
-          {/* Left: Lead Story + 2 Dark Overlay Sub-cards */}
-          <div className="lg:col-span-6 space-y-4 lg:space-y-5">
+      {/* Overlapping Monograph Story Spread */}
+      <div className="relative z-10 -mt-[clamp(3.2rem,6vw,5.5rem)] max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left: Featured Cover Plate (unobscured) + 2 Sub plates */}
+          <div className="lg:col-span-6 space-y-8">
             {lead && (
               <article
                 data-blog-card-id={lead.id}
                 onClick={() => onOpenArticle(lead)}
-                className="group relative aspect-[4/4.6] rounded-[28px] overflow-hidden isolate bg-[#171226] shadow-[0_18px_48px_rgba(17,17,17,0.08)] cursor-pointer"
+                className="group cursor-pointer"
               >
-                <SafeEditorialImage
-                  src={lead.imageUrl}
-                  alt={lead.imageAlt || lead.title}
-                  className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER_CLASS}`}
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/15 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(lead)} />
-                <div className="relative z-10 h-full flex flex-col justify-end p-7 sm:p-10 space-y-2.5">
-                  <h2 className="text-2xl sm:text-[30px] lg:text-[34px] font-semibold text-white leading-[1.3]">
+                <div className="relative aspect-[16/10.5] w-full rounded-[2px] border border-[#CFC4B2] overflow-hidden isolate bg-[#12231C]">
+                  <SafeEditorialImage
+                    src={lead.imageUrl}
+                    alt={lead.imageAlt || lead.title}
+                    className={`w-full h-full object-cover ${IMAGE_HOVER_CLASS}`}
+                  />
+                  <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(lead)} />
+                </div>
+                <div className="pt-4 space-y-1.5">
+                  <p className="bt-font-en text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#A52B35]">
+                    Section III · Feature Story · {lead.date}
+                  </p>
+                  <h2 className="text-xl sm:text-[26px] font-bold text-[#1F1A17] group-hover:text-[#A52B35] transition-colors leading-[1.3]">
                     <SequentialUnderlineText text={lead.title} thickness="thick" />
                   </h2>
-                  <p className="text-xs text-white/80 tabular-nums">
-                    {lead.author} · {lead.date}
+                  <p className="text-xs text-[#6B6056] tabular-nums">
+                    {lead.author}
                   </p>
                 </div>
               </article>
             )}
 
-            <div className="grid grid-cols-2 gap-4 lg:gap-5">
+            <div className="grid grid-cols-2 gap-5">
               {subs.map((card) => (
                 <article
                   key={card.id}
                   data-blog-card-id={card.id}
                   onClick={() => onOpenArticle(card)}
-                  className="group relative aspect-[4/3.9] rounded-[24px] overflow-hidden isolate bg-[#18181B] cursor-pointer"
+                  className="group cursor-pointer"
                 >
-                  <SafeEditorialImage
-                    src={card.imageUrl}
-                    alt={card.imageAlt || card.title}
-                    className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER_CLASS}`}
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(card)} />
-                  <div className="relative z-10 h-full flex flex-col justify-end p-5 sm:p-6 space-y-1.5">
-                    <h3 className="text-sm sm:text-[16.5px] lg:text-[18px] font-semibold text-white leading-[1.35]">
+                  <div className="relative aspect-[4/3.6] rounded-[2px] border border-[#D8CFC0] overflow-hidden isolate bg-[#E8E0D4]">
+                    <SafeEditorialImage
+                      src={card.imageUrl}
+                      alt={card.imageAlt || card.title}
+                      className={IMAGE_HOVER_CLASS}
+                    />
+                    <AdminInlineButton show={isAdminMode} onClick={() => onEditArticle(card)} />
+                  </div>
+                  <div className="pt-3 space-y-1">
+                    <h3 className="text-[14px] sm:text-[15.5px] font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
                       <SequentialUnderlineText text={card.title} />
                     </h3>
-                    <span className="text-[11px] text-white/80">{card.author}</span>
+                    <span className="text-[11px] text-[#7A6C5E] block">{card.author}</span>
                   </div>
                 </article>
               ))}
             </div>
           </div>
 
-          {/* Right: Clean White Archive List */}
-          <div className="lg:col-span-6 lg:pt-24">
-            <div className="divide-y divide-neutral-200/90 border-b border-neutral-200/90">
-              {archiveRows.map((row) => (
+          {/* Right: Editorial Reading Index */}
+          <div className="lg:col-span-6 lg:pt-20">
+            <div className="flex items-center justify-between pb-3 border-b border-[#1F1A17]">
+              <span className="bt-font-en text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1F1A17]">
+                From the Archive
+              </span>
+              <span className="bt-font-serif italic text-[14px] text-[#6B6056]">Selected Essays</span>
+            </div>
+
+            <div className="divide-y divide-[#D8CFC0] border-b border-[#D8CFC0]">
+              {archiveRows.map((row, idx) => (
                 <article
                   key={row.id}
                   data-blog-card-id={row.id}
                   onClick={() => onOpenArticle(row)}
-                  className="group py-6 sm:py-7 flex items-center justify-between gap-5 sm:gap-6 cursor-pointer"
+                  className="group py-5 sm:py-6 flex items-center justify-between gap-5 cursor-pointer"
                 >
-                  <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
-                    <h3 className="text-[14.5px] sm:text-[18px] lg:text-[19.5px] font-medium leading-[1.42] text-[#111111] group-hover:text-[#7C3AED] transition-colors">
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2.5 text-[10.5px] bt-font-en font-semibold uppercase tracking-[0.14em] text-[#7A6C5E]">
+                      <span className="bt-font-serif italic text-[15px] text-[#A52B35]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{row.date}</span>
+                    </div>
+                    <h3 className="text-[15px] sm:text-[18px] font-semibold leading-[1.4] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
                       <SequentialUnderlineText text={row.title} />
                     </h3>
-                    <p className="text-[11px] sm:text-xs text-neutral-500 tabular-nums">
-                      {row.author} · {row.date}
-                    </p>
+                    <p className="text-[11.5px] text-[#7A6C5E]">{row.author}</p>
                   </div>
-                  <div className="w-28 sm:w-56 lg:w-64 xl:w-72 aspect-[4/3] rounded-[14px] sm:rounded-[18px] overflow-hidden shrink-0 bg-neutral-100 relative">
+                  <div className="w-24 sm:w-44 aspect-[4/3] rounded-[2px] border border-[#D8CFC0] overflow-hidden shrink-0 bg-[#E8E0D4] relative">
                     <SafeEditorialImage
                       src={row.imageUrl}
                       alt={row.imageAlt || row.title}
@@ -867,13 +1008,14 @@ function ScrollStoryMarqueeSection({
               ))}
             </div>
 
-            <div className="pt-8">
+            <div className="pt-7">
               <button
                 type="button"
                 onClick={() => onNavigate('/blog/all-things-dice')}
-                className="px-5 py-2.5 rounded-[10px] border border-neutral-200/90 bg-white text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+                className="group inline-flex items-center gap-2 pb-1 border-b border-[#1F1A17] bt-font-en text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#1F1A17] hover:text-[#A52B35] hover:border-[#A52B35] transition-colors cursor-pointer"
               >
-                อ่านเรื่องราวทั้งหมด
+                <span>อ่านเรื่องราวทั้งหมด</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </div>
           </div>
@@ -887,7 +1029,7 @@ function ManifestoQuoteSection({ quote }: { quote: string }) {
   const ref = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 0.86', 'end 0.42'],
+    offset: ['start 0.88', 'end 0.44'],
   });
   const lineScale = useTransform(scrollYProgress, [0, 0.4], [0.35, 1]);
 
@@ -901,14 +1043,23 @@ function ManifestoQuoteSection({ quote }: { quote: string }) {
   let running = 0;
 
   return (
-    <section ref={ref} className="bg-white pt-6 pb-12 sm:pb-20 px-4 sm:px-6 overflow-x-clip">
-      <div className="flex flex-col items-center">
+    <section
+      ref={ref}
+      className="bg-[#FCF9F4] border-t border-[#D8CFC0] py-20 sm:py-28 px-4 sm:px-6 overflow-x-clip"
+    >
+      <div className="max-w-[980px] mx-auto flex flex-col items-center">
         <motion.div
           style={{ scaleY: lineScale, transformOrigin: 'top center' }}
-          className="w-px h-24 sm:h-32 bg-[#111111] mb-12 sm:mb-16"
+          className="w-px h-16 sm:h-20 bg-[#B0935A] mb-10"
         />
 
-        <blockquote className="max-w-[1040px] mx-auto text-center font-medium text-[clamp(1.55rem,3.4vw,3.15rem)] leading-[1.55] tracking-[-0.015em] text-[#111111]">
+        <div className="flex items-center gap-4 mb-8 text-[#A52B35]" aria-hidden="true">
+          <span className="h-px w-12 bg-[#D8CFC0]" />
+          <span className="bt-font-serif italic text-xl">“</span>
+          <span className="h-px w-12 bg-[#D8CFC0]" />
+        </div>
+
+        <blockquote className="text-center font-medium text-[clamp(1.45rem,3.1vw,2.75rem)] leading-[1.6] tracking-[-0.015em] text-[#1F1A17]">
           {allTokens.map((lineTokens, lineIdx) => (
             <div key={lineIdx}>
               {lineTokens.map((token, tIdx) => {
@@ -922,13 +1073,17 @@ function ManifestoQuoteSection({ quote }: { quote: string }) {
                     token={token}
                     progress={scrollYProgress}
                     range={[start, end]}
-                    baseOpacity={isFirst ? 0.35 : 0.16}
+                    baseOpacity={isFirst ? 0.4 : 0.22}
                   />
                 );
               })}
             </div>
           ))}
         </blockquote>
+
+        <p className="mt-10 bt-font-en text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A6C5E]">
+          Editorial Note · PRIZE FOR DICE
+        </p>
       </div>
     </section>
   );
@@ -959,31 +1114,29 @@ function ExpandingBottomBanner({ settings }: { settings: BlogSiteSettings }) {
     target: ref,
     offset: ['start end', 'end end'],
   });
-  const scale = useTransform(scrollYProgress, [0, 0.85, 1], [0.64, 1, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.55, 1], [0.2, 1, 1]);
+  const scale = useTransform(scrollYProgress, [0, 0.85, 1], [0.84, 1, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.55, 1], [0.45, 1, 1]);
 
   return (
-    <div ref={ref} className="relative h-[160svh] w-full bg-transparent overflow-x-clip">
-      <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center px-4">
-        <motion.div
-          style={{ scale, opacity }}
-          className="text-center flex flex-col items-center gap-4 sm:gap-6 will-change-transform"
-        >
-          <p className="text-xs sm:text-[13px] tracking-[0.2em] text-neutral-500 flex items-center gap-3">
-            <span className="inline-block w-8 sm:w-12 h-px bg-neutral-300" />
-            <span>{settings.bannerKicker}</span>
-            <span className="inline-block w-8 sm:w-12 h-px bg-neutral-300" />
-          </p>
+    <div ref={ref} className="relative py-24 sm:py-32 w-full bg-[#F7F3EC] border-t border-[#D8CFC0] overflow-x-clip flex items-center justify-center px-4">
+      <motion.div
+        style={{ scale, opacity }}
+        className="text-center flex flex-col items-center gap-4 sm:gap-5 will-change-transform max-w-[1200px]"
+      >
+        <p className="bt-font-en text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-[#7A6C5E] flex items-center gap-4">
+          <span className="inline-block w-10 sm:w-14 h-px bg-[#C9B99F]" />
+          <span>{settings.bannerKicker}</span>
+          <span className="inline-block w-10 sm:w-14 h-px bg-[#C9B99F]" />
+        </p>
 
-          <p className="font-extrabold text-[#111111] text-[clamp(1.5rem,7vw,6.8rem)] leading-[1.04] tracking-[-0.03em] whitespace-nowrap">
-            {settings.bannerHeadline}
-          </p>
+        <p className="bt-font-serif font-semibold text-[#1F1A17] text-[clamp(2.2rem,6vw,5.4rem)] leading-[1.02] tracking-[-0.02em] text-balance">
+          {settings.bannerHeadline}
+        </p>
 
-          <p className="font-bold text-[#111111] text-[clamp(1.25rem,5.4vw,5.4rem)] leading-[1.15] whitespace-nowrap">
-            สวัสดีครับพวกเรา <span className="text-[#7C3AED]">DICE</span>
-          </p>
-        </motion.div>
-      </div>
+        <p className="font-bold text-[#1B3B2E] text-[clamp(1.25rem,3.6vw,3.1rem)] leading-[1.2]">
+          สวัสดีครับพวกเรา <span className="bt-font-display italic text-[#A52B35]">DICE</span>
+        </p>
+      </motion.div>
     </div>
   );
 }

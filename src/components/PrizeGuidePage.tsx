@@ -316,16 +316,16 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
   };
 
   return (
-    <div className="w-full bg-transparent text-[#22212A] dark:text-[#F4F3F8]">
+    <div className="w-full bg-transparent text-[#241C18] dark:text-[#F4F3F8]">
       {/* 1. Editorial Hero Section — Clean Typographic Canvas */}
-      <section className="pt-24 sm:pt-32 pb-12 sm:pb-16 border-b border-[#E6E3EF] dark:border-[#282438] bg-transparent">
+      <section className="pt-24 sm:pt-32 pb-12 sm:pb-16 border-b border-[#E3D7C7] dark:border-[#263B32] bg-transparent">
         <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
           <div className="max-w-3xl space-y-5 sm:space-y-6">
-            <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#A52B35] dark:text-[#DEC084]">
               คู่มือแฟนคลับ
             </p>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#22212A] dark:text-[#F4F3F8] leading-[1.22] tracking-tight [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#241C18] dark:text-[#F4F3F8] leading-[1.22] tracking-tight [text-wrap:balance]">
               ยินดีต้อนรับสู่คู่มือ PRIZE FOR DICE
             </h1>
 
@@ -338,7 +338,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('guide-dice-faq')}
-                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-sm sm:text-[15px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0C12]"
+                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-sm sm:text-[15px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0C1411]"
               >
                 <MessageCircleQuestion className="w-4 h-4 shrink-0" />
                 <span>คำถามที่พบบ่อย</span>
@@ -347,7 +347,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('guide-menus')}
-                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-md border border-white/75 dark:border-white/15 text-[#22212A] dark:text-[#F4F3F8] hover:border-[#6D4AFF] hover:text-[#5734E6] dark:hover:text-[#C5B4FF] text-sm sm:text-[15px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0C12] shadow-xs"
+                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md border border-white/75 dark:border-white/15 text-[#241C18] dark:text-[#F4F3F8] hover:border-[#A52B35] hover:text-[#8A222B] dark:hover:text-[#C5B4FF] text-sm sm:text-[15px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0C1411] shadow-xs"
               >
                 <span>ดูแผนผังเว็บไซต์</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -356,7 +356,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('guide-official-channels')}
-                className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 px-2 sm:px-3 py-2 text-sm sm:text-[15px] font-semibold text-[#5734E6] dark:text-[#C5B4FF] hover:text-[#6D4AFF] hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-lg"
+                className="min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 px-2 sm:px-3 py-2 text-sm sm:text-[15px] font-semibold text-[#8A222B] dark:text-[#C5B4FF] hover:text-[#A52B35] hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] rounded-lg"
               >
                 <Headphones className="w-4 h-4 shrink-0" />
                 <span>สอบถาม DICE &amp; ค่าย SONRAY</span>
@@ -364,7 +364,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             </div>
 
             {isEn && (
-              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
+              <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2]">
                 Official User Guide presented in Thai by Nong Web-PRIZE.
               </p>
             )}
@@ -375,12 +375,12 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
       <div className="max-w-[1120px] mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-16 sm:space-y-24">
         {/* 2. DICE Introduction & Hot FAQ Accordion */}
         <section id="guide-dice-faq" className="scroll-mt-24 space-y-8 sm:space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#E6E3EF] dark:border-[#282438]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#E3D7C7] dark:border-[#263B32]">
             <div className="space-y-3 max-w-[65ch]">
-              <p className="text-xs sm:text-sm font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <p className="text-xs sm:text-sm font-semibold text-[#A52B35] dark:text-[#DEC084]">
                 คำถามยอดฮิตที่มีคนถามบ่อยที่สุด
               </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug [text-wrap:balance]">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#241C18] dark:text-[#F4F3F8] leading-snug [text-wrap:balance]">
                 รู้จักน้องไดซ์ (DICE) แบบเข้าใจง่ายใน 1 นาที
               </h2>
               <p className="text-[15px] sm:text-base text-[#524F5E] dark:text-[#C4BFD6] leading-[1.8]">
@@ -392,7 +392,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             <button
               type="button"
               onClick={toggleAllDiceFaqs}
-              className="min-h-[42px] self-start md:self-auto px-4 py-2 rounded-xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-md border border-white/75 dark:border-white/15 text-xs sm:text-sm font-semibold text-[#5734E6] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] shadow-xs"
+              className="min-h-[42px] self-start md:self-auto px-4 py-2 rounded-xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md border border-white/75 dark:border-white/15 text-xs sm:text-sm font-semibold text-[#8A222B] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] shadow-xs"
             >
               {allDiceExpanded ? 'พับคำตอบทั้งหมด' : 'เปิดอ่านครบทั้ง 5 ข้อ'}
             </button>
@@ -409,7 +409,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                   5 คน
                 </span>
               </div>
-              <p className="text-[11px] sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug sm:leading-relaxed">
+              <p className="text-[11px] sm:text-base font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-snug sm:leading-relaxed">
                 อเล็กซ์ · เจย์ · จีซัง · โอโบ · ชีส
               </p>
               <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#B8C2D6] leading-[1.5] sm:leading-[1.75]">
@@ -417,7 +417,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               </p>
             </article>
 
-            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#1B1319]/74 backdrop-blur-xl backdrop-saturate-150 border border-rose-200/80 dark:border-[#522434] shadow-[0_18px_44px_-18px_rgba(244,63,94,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
+            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#1B1319]/74 backdrop-blur-xl backdrop-saturate-150 border border-rose-200/80 dark:border-[#522434] shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
                 <h3 className="text-xs sm:text-lg font-bold text-rose-700 dark:text-rose-300 leading-snug">
                   DICERED · เส้นชีพจร
@@ -426,7 +426,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                   5 คน
                 </span>
               </div>
-              <p className="text-[11px] sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug sm:leading-relaxed">
+              <p className="text-[11px] sm:text-base font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-snug sm:leading-relaxed">
                 มิน · อาโป · แมดดอค · อ๊อตโต้ · เฟรม
               </p>
               <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#D2B8C2] leading-[1.5] sm:leading-[1.75]">
@@ -443,28 +443,28 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <div
                   key={faq.id}
-                  className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(109,74,255,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
+                  className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
                 >
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggleDiceFaq(faq.id)}
-                    className={`w-full min-h-[60px] px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF] ${
+                    className={`w-full min-h-[60px] px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A52B35] ${
                       isOpen
                         ? 'bg-[#F7F7FA] dark:bg-[#191625]'
                         : 'hover:bg-[#F7F7FA] dark:hover:bg-[#191625]'
                     }`}
                   >
                     <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-                      <span className="font-mono text-sm font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0 mt-0.5 sm:mt-0">
+                      <span className="font-mono text-sm font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0 mt-0.5 sm:mt-0">
                         {numLabel}
                       </span>
-                      <span className="text-[15px] sm:text-[17px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-[1.5]">
+                      <span className="text-[15px] sm:text-[17px] font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-[1.5]">
                         {faq.question}
                       </span>
                     </div>
                     <ChevronDown
-                      className={`w-5 h-5 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 transition-transform duration-200 ease-out ${
+                      className={`w-5 h-5 text-[#A52B35] dark:text-[#DEC084] shrink-0 transition-transform duration-200 ease-out ${
                         isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
                     />
@@ -476,7 +476,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 sm:px-6 py-4 sm:py-5 bg-[#F5F1FF]/55 dark:bg-[#1A162B] border-t border-[#E6E3EF] dark:border-[#282438]">
+                      <div className="px-5 sm:px-6 py-4 sm:py-5 bg-[#F5EAE4]/55 dark:bg-[#1A162B] border-t border-[#E3D7C7] dark:border-[#263B32]">
                         <p className="text-[15px] sm:text-base text-[#3D3A47] dark:text-[#D5D0E4] leading-[1.8] max-w-[68ch] sm:pl-9">
                           {faq.answer}
                         </p>
@@ -489,14 +489,14 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-            <p className="text-[15px] text-[#5B576C] dark:text-[#B4AFC9]">
+            <p className="text-[15px] text-[#62544A] dark:text-[#BEB3A2]">
               อยากรู้จักประวัติและช่องทางติดตามของน้องไดซ์แต่ละคนเพิ่มเติมไหมค้าบ?
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onNavigate('/dice/members')}
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] focus-visible:ring-offset-2"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] focus-visible:ring-offset-2"
               >
                 <Users className="w-4 h-4 shrink-0" />
                 <span>ดูสมาชิกทั้ง 10 คน</span>
@@ -504,7 +504,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('/dice/about')}
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-md border border-white/75 dark:border-white/15 text-[#5734E6] dark:text-[#D5C9FF] hover:border-[#6D4AFF] text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md border border-white/75 dark:border-white/15 text-[#8A222B] dark:text-[#EBD5A7] hover:border-[#A52B35] text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
               >
                 <span>อ่านเรื่องราวและยูนิตเพิ่มเติม</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -516,10 +516,10 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         {/* 3. Navigation Guide Section — แนะนำเมนูต่าง ๆ */}
         <section
           id="guide-menus"
-          className="scroll-mt-24 pt-12 sm:pt-16 border-t border-[#E6E3EF] dark:border-[#282438] space-y-8"
+          className="scroll-mt-24 pt-12 sm:pt-16 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-8"
         >
           <div className="space-y-2.5 max-w-[65ch]">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               แนะนำเมนูต่าง ๆ
             </h2>
             <p className="text-[15px] sm:text-base text-[#524F5E] dark:text-[#B4AFC7] leading-[1.75]">
@@ -554,14 +554,14 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                       );
                     }
                   }}
-                  className="group min-w-0 rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 hover:border-[#6D4AFF]/60 dark:hover:border-[#8B6EFF]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  className="group min-w-0 rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 hover:border-[#A52B35]/60 dark:hover:border-[#D24B57]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
                   <div className="space-y-2 sm:space-y-4 min-w-0">
-                    <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div className="space-y-1 sm:space-y-2 min-w-0">
-                      <h3 className="text-xs sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2">
+                      <h3 className="text-xs sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors line-clamp-2">
                         <span className="pfd-card-title">{item.title}</span>
                       </h3>
                       <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.5] sm:leading-[1.75] line-clamp-2 sm:line-clamp-none">
@@ -571,7 +571,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                   </div>
 
                   <div className="pt-2 border-t border-[#F3F1F7] dark:border-[#221E33]">
-                    <span className="min-h-[28px] sm:min-h-[40px] w-full inline-flex items-center justify-between text-[11px] sm:text-sm font-semibold text-[#5734E6] dark:text-[#C5B4FF] group-hover:text-[#6D4AFF] transition-colors duration-150">
+                    <span className="min-h-[28px] sm:min-h-[40px] w-full inline-flex items-center justify-between text-[11px] sm:text-sm font-semibold text-[#8A222B] dark:text-[#C5B4FF] group-hover:text-[#A52B35] transition-colors duration-150">
                       <span>ไปยังเมนู</span>
                       <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-150 group-hover:translate-x-0.5 shrink-0" />
                     </span>
@@ -583,9 +583,9 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         </section>
 
         {/* 4. Usage Steps — วิธีใช้งานเว็บไซต์ */}
-        <section className="pt-12 sm:pt-16 border-t border-[#E6E3EF] dark:border-[#282438] space-y-8">
+        <section className="pt-12 sm:pt-16 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-8">
           <div className="space-y-2.5 max-w-[65ch]">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               วิธีใช้งานเว็บไซต์
             </h2>
             <p className="text-[15px] sm:text-base text-[#524F5E] dark:text-[#B4AFC7] leading-[1.75]">
@@ -599,18 +599,18 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <article
                   key={step.stepNumber}
-                  className="min-w-0 last:col-span-2 md:last:col-span-1 rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 space-y-2 sm:space-y-4"
+                  className="min-w-0 last:col-span-2 md:last:col-span-1 rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 space-y-2 sm:space-y-4"
                 >
                   <div className="flex items-center justify-between gap-2 sm:gap-3">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <span className="font-mono text-[11px] sm:text-xs font-bold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                    <span className="font-mono text-[11px] sm:text-xs font-bold text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                       0{step.stepNumber}
                     </span>
                   </div>
                   <div className="space-y-1 sm:space-y-2">
-                    <h3 className="text-xs sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                    <h3 className="text-xs sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8] leading-snug">
                       {step.title}
                     </h3>
                     <p className="text-[11px] sm:text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.55] sm:leading-[1.75]">
@@ -624,9 +624,9 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         </section>
 
         {/* 5. Website FAQs — คำถามเกี่ยวกับการใช้งานเว็บไซต์ */}
-        <section className="pt-12 sm:pt-16 border-t border-[#E6E3EF] dark:border-[#282438] space-y-8">
+        <section className="pt-12 sm:pt-16 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-8">
           <div className="space-y-2.5 max-w-[65ch]">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               คำถามเกี่ยวกับการใช้งานเว็บไซต์
             </h2>
             <p className="text-[15px] sm:text-base text-[#524F5E] dark:text-[#B4AFC7] leading-[1.75]">
@@ -641,28 +641,28 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <div
                   key={faq.id}
-                  className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(109,74,255,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
+                  className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
                 >
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenWebFaqId((prev) => (prev === faq.id ? null : faq.id))}
-                    className={`w-full min-h-[60px] px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF] ${
+                    className={`w-full min-h-[60px] px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A52B35] ${
                       isOpen
                         ? 'bg-[#F7F7FA] dark:bg-[#191625]'
                         : 'hover:bg-[#F7F7FA] dark:hover:bg-[#191625]'
                     }`}
                   >
                     <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-                      <span className="font-mono text-sm font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0 mt-0.5 sm:mt-0">
+                      <span className="font-mono text-sm font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0 mt-0.5 sm:mt-0">
                         {numLabel}
                       </span>
-                      <span className="text-[15px] sm:text-[17px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-[1.5]">
+                      <span className="text-[15px] sm:text-[17px] font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-[1.5]">
                         {faq.question}
                       </span>
                     </div>
                     <ChevronDown
-                      className={`w-5 h-5 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 transition-transform duration-200 ease-out ${
+                      className={`w-5 h-5 text-[#A52B35] dark:text-[#DEC084] shrink-0 transition-transform duration-200 ease-out ${
                         isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
                     />
@@ -674,7 +674,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 sm:px-6 py-4 sm:py-5 bg-[#F5F1FF]/55 dark:bg-[#1A162B] border-t border-[#E6E3EF] dark:border-[#282438]">
+                      <div className="px-5 sm:px-6 py-4 sm:py-5 bg-[#F5EAE4]/55 dark:bg-[#1A162B] border-t border-[#E3D7C7] dark:border-[#263B32]">
                         <p className="text-[15px] sm:text-base text-[#3D3A47] dark:text-[#D5D0E4] leading-[1.8] max-w-[68ch] sm:pl-9">
                           {faq.answer}
                         </p>
@@ -690,10 +690,10 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         {/* 6. Official Channels & SONRAY MUSIC Contacts */}
         <section
           id="guide-official-channels"
-          className="scroll-mt-24 pt-12 sm:pt-16 border-t border-[#E6E3EF] dark:border-[#282438] space-y-8"
+          className="scroll-mt-24 pt-12 sm:pt-16 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-8"
         >
           <div className="space-y-2.5 max-w-[65ch]">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               ช่องทางติดตาม DICE &amp; ติดต่อ SONRAY MUSIC
             </h2>
             <p className="text-[15px] sm:text-base text-[#524F5E] dark:text-[#B4AFC7] leading-[1.75]">
@@ -704,22 +704,22 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* YouTube Channels */}
-            <div className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+            <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                   <Youtube className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <h3 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     YouTube Channels
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
+                  <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2]">
                     ช่อง YouTube ทางการสำหรับติดตาม MV และคอนเทนต์ของ DICE
                   </p>
                 </div>
               </div>
 
-              <div className="divide-y divide-[#E6E3EF]/60 dark:divide-white/10 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 overflow-hidden">
+              <div className="divide-y divide-[#E3D7C7]/60 dark:divide-white/10 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 overflow-hidden">
                 {YOUTUBE_CHANNELS.map((ch) => (
                   <a
                     key={ch.label}
@@ -729,33 +729,33 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     data-pfd-block={`guide-yt-${ch.label}`}
                     data-touch-armed={isArmed(`guide-yt-${ch.label}`) ? 'true' : undefined}
                     onClick={(e) => handleExternalLinkAction(`guide-yt-${ch.label}`, e)}
-                    className="group min-h-[58px] flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#F7F7FA] dark:hover:bg-[#191625] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF]"
+                    className="group min-h-[58px] flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#F7F7FA] dark:hover:bg-[#191625] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A52B35]"
                   >
                     <div className="min-w-0">
-                      <p className="text-[15px] font-semibold leading-[1.45] pb-[1px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                      <p className="text-[15px] font-semibold leading-[1.45] pb-[1px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors">
                         <span className="pfd-card-title">{ch.label}</span>
                       </p>
-                      <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] truncate">
+                      <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] truncate">
                         {ch.subtitle}
                       </p>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#777580] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="w-4 h-4 text-[#777580] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 ))}
               </div>
             </div>
 
             {/* Streaming Platforms */}
-            <div className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+            <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
                   <Headphones className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <h3 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     Streaming Platforms
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
+                  <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2]">
                     ฟังเพลงและสนับสนุนยอดสตรีมของน้องไดซ์ได้ทุกแพลตฟอร์ม
                   </p>
                 </div>
@@ -771,17 +771,17 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     data-pfd-block={`guide-stream-${platform.label}`}
                     data-touch-armed={isArmed(`guide-stream-${platform.label}`) ? 'true' : undefined}
                     onClick={(e) => handleExternalLinkAction(`guide-stream-${platform.label}`, e)}
-                    className="group min-h-[60px] flex items-center justify-between gap-2.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 px-4 py-3 hover:border-[#6D4AFF] dark:hover:border-[#8B6EFF] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+                    className="group min-h-[60px] flex items-center justify-between gap-2.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 px-4 py-3 hover:border-[#A52B35] dark:hover:border-[#D24B57] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
                   >
                     <div className="min-w-0">
-                      <p className="text-[15px] font-semibold leading-[1.45] pb-[1px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                      <p className="text-[15px] font-semibold leading-[1.45] pb-[1px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors">
                         <span className="pfd-card-title">{platform.label}</span>
                       </p>
-                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate">
+                      <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] truncate">
                         {platform.subtitle}
                       </p>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#777580] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="w-4 h-4 text-[#777580] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 ))}
               </div>
@@ -789,16 +789,16 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
           </div>
 
           {/* SONRAY MUSIC Emails */}
-          <div className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+          <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#5734E6] dark:text-[#D5C9FF] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#8A222B] dark:text-[#EBD5A7] flex items-center justify-center shrink-0">
                 <Mail className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                <h3 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
                   SONRAY MUSIC Emails
                 </h3>
-                <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
+                <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2]">
                   อีเมลสำหรับติดต่อโปรเจกต์แฟนคลับ ข้อมูลศิลปิน และงานธุรกิจกับค่าย SONRAY MUSIC
                 </p>
               </div>
@@ -813,28 +813,28 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     className="rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-1.5 min-w-0">
-                      <p className="text-xs sm:text-sm font-semibold text-[#5734E6] dark:text-[#C5B4FF]">
+                      <p className="text-xs sm:text-sm font-semibold text-[#8A222B] dark:text-[#C5B4FF]">
                         {item.department}
                       </p>
                       <a
                         href={`mailto:${item.email}`}
-                        className="block font-mono text-xs sm:text-[13px] text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] break-all underline decoration-[#DFD6FF] dark:decoration-[#3A305E] underline-offset-4"
+                        className="block font-mono text-xs sm:text-[13px] text-[#241C18] dark:text-[#F4F3F8] hover:text-[#A52B35] dark:hover:text-[#DEC084] break-all underline decoration-[#DFD0BC] dark:decoration-[#3A305E] underline-offset-4"
                       >
                         {item.email}
                       </a>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6E3EF]/80 dark:border-[#282438]">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E3D7C7]/80 dark:border-[#263B32]">
                       <a
                         href={`mailto:${item.email}`}
-                        className="min-h-[36px] inline-flex items-center text-xs sm:text-sm font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline whitespace-nowrap"
+                        className="min-h-[36px] inline-flex items-center text-xs sm:text-sm font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline whitespace-nowrap"
                       >
                         ส่งอีเมล
                       </a>
                       <button
                         type="button"
                         onClick={() => handleCopyEmail(item.email)}
-                        className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#191625] border border-[#E6E3EF] dark:border-[#302A47] text-xs font-medium text-[#22212A] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+                        className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#191625] border border-[#E3D7C7] dark:border-[#302A47] text-xs font-medium text-[#241C18] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
                       >
                         {isCopied ? (
                           <>
@@ -857,9 +857,9 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         </section>
 
         {/* 7. Terms & Contact */}
-        <section className="rounded-2xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-8 space-y-6">
+        <section className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-8 space-y-6">
           <div className="space-y-2 max-w-[65ch]">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               ข้อกำหนดและการติดต่อ
             </h2>
             <p className="text-[15px] sm:text-base text-[#524F5E] dark:text-[#C4BFD6] leading-[1.75]">
@@ -872,35 +872,35 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/terms')}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-[#1B172B] border border-[#E6E3EF] dark:border-[#322C4D] text-sm font-medium text-[#22212A] dark:text-[#D5C9FF] hover:border-[#6D4AFF] hover:text-[#5734E6] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#322C4D] text-sm font-medium text-[#241C18] dark:text-[#EBD5A7] hover:border-[#A52B35] hover:text-[#8A222B] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
             >
-              <FileText className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+              <FileText className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
               <span>ข้อกำหนดการใช้งาน (Terms of Service)</span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('/privacy')}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-[#1B172B] border border-[#E6E3EF] dark:border-[#322C4D] text-sm font-medium text-[#22212A] dark:text-[#D5C9FF] hover:border-[#6D4AFF] hover:text-[#5734E6] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#322C4D] text-sm font-medium text-[#241C18] dark:text-[#EBD5A7] hover:border-[#A52B35] hover:text-[#8A222B] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
             >
-              <ShieldCheck className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
               <span>นโยบายความเป็นส่วนตัว (Privacy Policy)</span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('/contact')}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-[#1B172B] border border-[#E6E3EF] dark:border-[#322C4D] text-sm font-medium text-[#22212A] dark:text-[#D5C9FF] hover:border-[#6D4AFF] hover:text-[#5734E6] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#322C4D] text-sm font-medium text-[#241C18] dark:text-[#EBD5A7] hover:border-[#A52B35] hover:text-[#8A222B] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
             >
-              <Mail className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+              <Mail className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
               <span>ติดต่อทีมงาน (Contact)</span>
             </button>
           </div>
         </section>
 
         {/* 8. Editorial Closing */}
-        <section className="rounded-2xl bg-[#F5F1FF]/65 dark:bg-[#171329]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-7 sm:p-10 text-center space-y-6">
-          <p className="text-[15px] sm:text-lg leading-[1.8] max-w-[60ch] mx-auto text-[#22212A] dark:text-[#ECE8FA]">
+        <section className="rounded-2xl bg-[#F5EAE4]/65 dark:bg-[#171329]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-7 sm:p-10 text-center space-y-6">
+          <p className="text-[15px] sm:text-lg leading-[1.8] max-w-[60ch] mx-auto text-[#241C18] dark:text-[#ECE8FA]">
             ขอบคุณพี่ไพรซ์ที่แวะมาอ่านคู่มือของน้องเว็บไพรซ์นะค้าบ หวังว่าพี่ ๆ จะสนุกกับการใช้งานเว็บไซต์
             PRIZE FOR DICE และได้เจอเรื่องราวดี ๆ ของน้องไดซ์กันเยอะ ๆ เลย 💜
           </p>
@@ -909,7 +909,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-sm sm:text-[15px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] focus-visible:ring-offset-2"
+              className="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-sm sm:text-[15px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] focus-visible:ring-offset-2"
             >
               <Home className="w-4 h-4 shrink-0" />
               <span>กลับสู่หน้าหลัก</span>

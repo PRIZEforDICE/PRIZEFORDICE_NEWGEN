@@ -181,7 +181,7 @@ export function GalaxySearchModal({
         aria-modal="true"
         aria-label={isEn ? 'Find a star in Little Galaxy' : 'ค้นหาดวงดาวใน Little Galaxy'}
         onClick={(e) => e.stopPropagation()}
-        className="galaxy-compose-unfold relative w-full max-w-[460px] max-h-[min(82dvh,600px)] flex flex-col rounded-3xl border border-[#C4B5FD]/25 bg-[#120A2A]/95 text-[#F8F6FF] shadow-[0_20px_76px_rgba(6,3,20,0.78),0_0_54px_rgba(109,74,255,0.24)] overflow-hidden"
+        className="galaxy-compose-unfold relative w-full max-w-[460px] max-h-[min(82dvh,600px)] flex flex-col rounded-3xl border border-[#DEC084]/25 bg-[#120A2A]/95 text-[#FBF5EE] shadow-[0_20px_76px_rgba(6,3,20,0.78),0_0_54px_rgba(165,43,53,0.24)] overflow-hidden"
       >
         {/* Header & Segmented Tabs */}
         <div className="px-5 pt-5 pb-3.5 border-b border-white/10 space-y-3">
@@ -192,7 +192,7 @@ export function GalaxySearchModal({
                 onClick={() => setActiveTab('search')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === 'search'
-                    ? 'bg-[#6D4AFF] text-white shadow-xs'
+                    ? 'bg-[#A52B35] text-white shadow-xs'
                     : 'text-[#DDD6FE]/75 hover:text-white'
                 }`}
               >
@@ -204,7 +204,7 @@ export function GalaxySearchModal({
                 onClick={() => setActiveTab('my-stars')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === 'my-stars'
-                    ? 'bg-[#6D4AFF] text-white shadow-xs'
+                    ? 'bg-[#A52B35] text-white shadow-xs'
                     : 'text-[#DDD6FE]/75 hover:text-white'
                 }`}
               >
@@ -231,17 +231,17 @@ export function GalaxySearchModal({
           {activeTab === 'search' ? (
             <>
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-[#C4B5FD]/55 absolute left-3.5 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#DEC084]/55 absolute left-3.5 pointer-events-none" />
                 <input
                   ref={inputRef}
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={isEn ? 'Type star name...' : 'พิมพ์ชื่อดาว...'}
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.06] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-[#C4B5FD]/45 focus:outline-none focus:ring-1 focus:ring-[#9E87FF]/70"
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.06] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-[#DEC084]/45 focus:outline-none focus:ring-1 focus:ring-[#9E87FF]/70"
                 />
                 {searching ? (
-                  <Loader2 className="w-4 h-4 text-[#C4B5FD] animate-spin absolute right-3.5 pointer-events-none" />
+                  <Loader2 className="w-4 h-4 text-[#DEC084] animate-spin absolute right-3.5 pointer-events-none" />
                 ) : query ? (
                   <button
                     type="button"
@@ -250,14 +250,14 @@ export function GalaxySearchModal({
                       inputRef.current?.focus();
                     }}
                     aria-label={isEn ? 'Clear search' : 'ล้างคำค้นหา'}
-                    className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#C4B5FD]/70 hover:text-white absolute right-2.5 cursor-pointer"
+                    className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#DEC084]/70 hover:text-white absolute right-2.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-[#C4B5FD]/65">
+              <div className="flex items-center justify-between text-[11px] text-[#DEC084]/65">
                 <span className="tabular-nums">
                   {trimmedQuery
                     ? isEn
@@ -275,7 +275,7 @@ export function GalaxySearchModal({
               </div>
             </>
           ) : (
-            <p className="text-[11px] text-[#C4B5FD]/75 leading-relaxed">
+            <p className="text-[11px] text-[#DEC084]/75 leading-relaxed">
               {isEn
                 ? 'Stars created on this device or linked to your PRIZE account. Tap any star to warp right to it.'
                 : 'รวบรวมดาวที่คุณส่งขึ้นมาจากเครื่องนี้และบัญชีสมาชิก กดที่ดาวเพื่อวาร์ปไปดูในวงโคจรทันที'}
@@ -298,7 +298,7 @@ export function GalaxySearchModal({
                       : 'ไม่พบดาวที่ตรงกับคำค้นหานี้'}
                 </p>
                 {!searching && (
-                  <p className="text-xs text-[#C4B5FD]/60">
+                  <p className="text-xs text-[#DEC084]/60">
                     {isEn
                       ? 'Try a shorter part of the star name.'
                       : 'ลองค้นหาด้วยชื่อสั้น ๆ ดูนะ'}
@@ -315,22 +315,22 @@ export function GalaxySearchModal({
                     onClick={() => onSelectStar(star)}
                     className="w-full text-left px-5 py-3 hover:bg-white/[0.07] active:bg-white/[0.11] transition-colors flex items-center gap-3 cursor-pointer group"
                   >
-                    <div className="w-8 h-8 rounded-xl border border-[#DDD6FE]/25 bg-[#6D4AFF]/25 text-[#EDE9FE] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl border border-[#DDD6FE]/25 bg-[#A52B35]/25 text-[#EDE9FE] flex items-center justify-center shrink-0">
                       <Dices className="w-4 h-4" />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs sm:text-[13px] font-medium text-[#F8F6FF] truncate">
+                      <div className="text-xs sm:text-[13px] font-medium text-[#FBF5EE] truncate">
                         {star.senderName}
                       </div>
                       {dateLabel && (
-                        <div className="text-[11px] text-[#C4B5FD]/55 tabular-nums">
+                        <div className="text-[11px] text-[#DEC084]/55 tabular-nums">
                           {dateLabel}
                         </div>
                       )}
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#C4B5FD]/75 group-hover:text-white shrink-0 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#DEC084]/75 group-hover:text-white shrink-0 whitespace-nowrap">
                       <Compass className="w-3 h-3" />
                       <span>{isEn ? 'Jump' : 'วาร์ปไปดู'}</span>
                     </span>
@@ -343,21 +343,21 @@ export function GalaxySearchModal({
           <div className="flex-1 overflow-y-auto divide-y divide-white/[0.07]">
             {myStarsLoading && myStars.length === 0 ? (
               <div className="px-5 py-10 text-center space-y-2">
-                <Loader2 className="w-5 h-5 text-[#C4B5FD] animate-spin mx-auto" />
+                <Loader2 className="w-5 h-5 text-[#DEC084] animate-spin mx-auto" />
                 <p className="text-xs text-[#EDE9FE]/80">
                   {isEn ? 'Finding your stars in the galaxy...' : 'กำลังค้นหาดาวของคุณในกาแล็กซี...'}
                 </p>
               </div>
             ) : myStars.length === 0 ? (
               <div className="px-5 py-10 text-center space-y-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#6D4AFF]/20 border border-[#C4B5FD]/25 text-[#DDD6FE] flex items-center justify-center mx-auto">
+                <div className="w-10 h-10 rounded-2xl bg-[#A52B35]/20 border border-[#DEC084]/25 text-[#DDD6FE] flex items-center justify-center mx-auto">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-[#F8F6FF]">
+                  <p className="text-sm font-medium text-[#FBF5EE]">
                     {isEn ? 'No saved stars yet' : 'ยังไม่มีดาวที่คุณส่งไว้ในเครื่องนี้'}
                   </p>
-                  <p className="text-xs text-[#C4B5FD]/65 leading-relaxed">
+                  <p className="text-xs text-[#DEC084]/65 leading-relaxed">
                     {isEn
                       ? 'Send a star message to DICE and it will appear right here for quick access.'
                       : 'ลองฝากข้อความดวงดาวถึงน้องไดซ์สักดวง แล้วจะสามารถกลับมาดูได้จากตรงนี้ทันทีค่ะ'}
@@ -367,7 +367,7 @@ export function GalaxySearchModal({
                   <button
                     type="button"
                     onClick={onOpenCompose}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6D4AFF] hover:bg-[#7E5FFF] text-xs font-medium text-white shadow-sm cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#A52B35] hover:bg-[#7E5FFF] text-xs font-medium text-white shadow-sm cursor-pointer transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{isEn ? 'Send Your First Star' : 'ฝากดาวดวงแรก'}</span>
@@ -384,17 +384,17 @@ export function GalaxySearchModal({
                     onClick={() => onSelectStar(star)}
                     className="w-full text-left px-5 py-3.5 hover:bg-white/[0.07] active:bg-white/[0.11] transition-colors flex items-center gap-3 cursor-pointer group"
                   >
-                    <div className="w-9 h-9 rounded-xl border border-[#FDE68A]/35 bg-[#6D4AFF]/30 text-[#FDE68A] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl border border-[#FDE68A]/35 bg-[#A52B35]/30 text-[#FDE68A] flex items-center justify-center shrink-0">
                       <Sparkles className="w-4 h-4" />
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs sm:text-[13px] font-medium text-[#F8F6FF] truncate">
+                        <span className="text-xs sm:text-[13px] font-medium text-[#FBF5EE] truncate">
                           {star.senderName}
                         </span>
                         {dateLabel && (
-                          <span className="text-[10px] text-[#C4B5FD]/55 tabular-nums shrink-0">
+                          <span className="text-[10px] text-[#DEC084]/55 tabular-nums shrink-0">
                             {dateLabel}
                           </span>
                         )}
@@ -404,7 +404,7 @@ export function GalaxySearchModal({
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#C4B5FD]/80 group-hover:text-white shrink-0 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#DEC084]/80 group-hover:text-white shrink-0 whitespace-nowrap">
                       <Compass className="w-3 h-3" />
                       <span>{isEn ? 'Warp' : 'วาร์ปไปดู'}</span>
                     </span>

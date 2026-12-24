@@ -51,7 +51,7 @@ class GalaxyCanvasErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#04020D] text-[#F8F6FF] px-6 text-center gap-3 z-10">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#04020D] text-[#FBF5EE] px-6 text-center gap-3 z-10">
           <p className="text-sm text-[#DDD6FE]/85">
             {this.props.isEn
               ? 'The starfield paused briefly. Tap below to restore the view.'
@@ -63,7 +63,7 @@ class GalaxyCanvasErrorBoundary extends Component<
               this.setState({ hasError: false });
               this.props.onRetry();
             }}
-            className="px-4 py-2 rounded-full bg-[#6D4AFF]/80 hover:bg-[#7E5FFF] text-xs font-medium text-white cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#A52B35]/80 hover:bg-[#7E5FFF] text-xs font-medium text-white cursor-pointer"
           >
             {this.props.isEn ? 'Reload Starfield' : 'โหลดกาแล็กซีใหม่'}
           </button>
@@ -492,7 +492,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
 
   return (
     <div
-      className={`relative w-screen h-[100dvh] overflow-hidden bg-[#04020D] text-[#F8F6FF] select-none transition-[transform,opacity] duration-450 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`relative w-screen h-[100dvh] overflow-hidden bg-[#04020D] text-[#FBF5EE] select-none transition-[transform,opacity] duration-450 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isExiting
           ? 'opacity-0 scale-[1.03] pointer-events-none'
           : 'galaxy-page-enter opacity-100 scale-100'
@@ -548,9 +548,9 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
           title={isEn ? 'Switch language (TH / EN)' : 'เปลี่ยนภาษา (TH / EN)'}
           className="h-8 px-2.5 rounded-full border border-white/12 bg-[#0D0721]/80 hover:bg-[#190F3B]/92 inline-flex items-center gap-1 text-[11px] font-medium tracking-wide text-[#EDE9FE]/85 hover:text-white transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
         >
-          <span className={!isEn ? 'text-white' : 'text-[#C4B5FD]/50'}>TH</span>
+          <span className={!isEn ? 'text-white' : 'text-[#DEC084]/50'}>TH</span>
           <span className="text-white/25">/</span>
-          <span className={isEn ? 'text-white' : 'text-[#C4B5FD]/50'}>EN</span>
+          <span className={isEn ? 'text-white' : 'text-[#DEC084]/50'}>EN</span>
         </button>
 
         <button
@@ -576,7 +576,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
           }
           className={`h-8 px-2.5 sm:px-3 rounded-full border inline-flex items-center gap-1.5 text-[11px] transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
             soundEnabled
-              ? 'border-[#C4B5FD]/40 bg-[#4C31BA]/85 text-[#F8F6FF]'
+              ? 'border-[#DEC084]/40 bg-[#4C31BA]/85 text-[#FBF5EE]'
               : 'border-white/12 bg-[#0D0721]/80 text-[#DDD6FE]/75 hover:text-white'
           }`}
         >
@@ -609,7 +609,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
           }
           className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
             reducedMotion
-              ? 'border-[#C4B5FD]/45 bg-[#4C31BA]/85 text-white'
+              ? 'border-[#DEC084]/45 bg-[#4C31BA]/85 text-white'
               : 'border-white/12 bg-[#0D0721]/80 text-[#DDD6FE]/75 hover:text-white'
           }`}
         >
@@ -627,7 +627,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
       >
         <div className="galaxy-welcome-rise max-w-md space-y-4">
           <div className="relative inline-flex items-center justify-center mx-auto">
-            <div className="galaxy-soft-float relative inline-flex items-center justify-center w-11 h-11 rounded-2xl border border-[#DDD6FE]/35 bg-gradient-to-br from-[#6D4AFF]/35 to-[#2D1A66]/55 text-[#F8F6FF] shadow-[0_0_24px_rgba(167,139,250,0.35)]">
+            <div className="galaxy-soft-float relative inline-flex items-center justify-center w-11 h-11 rounded-2xl border border-[#DDD6FE]/35 bg-gradient-to-br from-[#A52B35]/35 to-[#2D1A66]/55 text-[#FBF5EE] shadow-[0_0_24px_rgba(167,139,250,0.35)]">
               <Dices className="w-5 h-5" />
             </div>
             <svg
@@ -640,11 +640,11 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
             </svg>
           </div>
 
-          <p className="text-[10px] tracking-[0.26em] uppercase text-[#C4B5FD]/72">
+          <p className="text-[10px] tracking-[0.26em] uppercase text-[#DEC084]/72">
             A Little Galaxy for DICE
           </p>
 
-          <h1 className="text-lg sm:text-xl md:text-2xl font-medium leading-[1.75] text-[#F8F6FF]/95">
+          <h1 className="text-lg sm:text-xl md:text-2xl font-medium leading-[1.75] text-[#FBF5EE]/95">
             {isEn ? (
               <>
                 In a universe this vast,
@@ -670,7 +670,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
             <button
               type="button"
               onClick={handleStartJourney}
-              className="px-6 py-2.5 rounded-full bg-[#6D4AFF]/65 hover:bg-[#7B5BFF]/85 border border-[#DDD6FE]/30 text-xs sm:text-[13px] font-medium text-white shadow-[0_0_28px_rgba(109,74,255,0.38)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer"
+              className="px-6 py-2.5 rounded-full bg-[#A52B35]/65 hover:bg-[#7B5BFF]/85 border border-[#DDD6FE]/30 text-xs sm:text-[13px] font-medium text-white shadow-[0_0_28px_rgba(165,43,53,0.38)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer"
             >
               {isEn ? 'Begin Journey' : 'เริ่มออกเดินทาง'}
             </button>
@@ -681,7 +681,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
       {/* Bottom Gentle Exploration Controls */}
       {hasStartedJourney && (
         <>
-          <div className="fixed bottom-[calc(4.3rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 text-[11px] text-[#C4B5FD]/50 whitespace-nowrap">
+          <div className="fixed bottom-[calc(4.3rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 text-[11px] text-[#DEC084]/50 whitespace-nowrap">
             <Compass className="w-3 h-3 opacity-75" />
             <span className="tabular-nums">
               {isEn ? `Explore 360° (${yawDeg}°)` : `หมุนดูได้ 360° (${yawDeg}°)`}
@@ -727,7 +727,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
             <button
               type="button"
               onClick={() => setIsComposeOpen(true)}
-              className="group pointer-events-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[#C4B5FD]/28 bg-[#140B30]/88 hover:bg-[#5E3DF0]/90 text-xs sm:text-[13px] font-normal text-[#F8F6FF]/95 hover:text-white shadow-[0_0_24px_rgba(109,74,255,0.24)] transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 cursor-pointer text-center"
+              className="group pointer-events-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[#DEC084]/28 bg-[#140B30]/88 hover:bg-[#5E3DF0]/90 text-xs sm:text-[13px] font-normal text-[#FBF5EE]/95 hover:text-white shadow-[0_0_24px_rgba(165,43,53,0.24)] transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 cursor-pointer text-center"
             >
               <Dices className="w-3.5 h-3.5 text-[#DDD6FE]/85 shrink-0 transition-transform duration-300 group-hover:rotate-12" />
               <span>
@@ -780,14 +780,14 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
 
       {/* Persistent Follow-Mode Bar (stays visible until user clicks Stop Following) */}
       {followingStar && (
-        <div className="fixed top-[max(3.6rem,calc(env(safe-area-inset-top)+2.7rem))] sm:top-5 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-1.5rem)] flex items-center gap-1.5 rounded-full border border-[#C4B5FD]/35 bg-[#140B30]/92 pl-3 pr-1.5 py-1 text-xs text-[#F8F6FF] shadow-[0_8px_28px_rgba(6,3,20,0.65)]">
+        <div className="fixed top-[max(3.6rem,calc(env(safe-area-inset-top)+2.7rem))] sm:top-5 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-1.5rem)] flex items-center gap-1.5 rounded-full border border-[#DEC084]/35 bg-[#140B30]/92 pl-3 pr-1.5 py-1 text-xs text-[#FBF5EE] shadow-[0_8px_28px_rgba(6,3,20,0.65)]">
           <button
             type="button"
             onClick={() => setSelectedStar(followingStar)}
             className="inline-flex items-center gap-1.5 min-w-0 max-w-[140px] sm:max-w-[210px] text-left cursor-pointer hover:text-white"
             title={isEn ? 'Open message on this star' : 'เปิดอ่านข้อความบนดาวดวงนี้'}
           >
-            <Compass className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0 animate-[spin_8s_linear_infinite]" />
+            <Compass className="w-3.5 h-3.5 text-[#DEC084] shrink-0 animate-[spin_8s_linear_infinite]" />
             <span className="truncate text-[11px] sm:text-xs font-medium text-[#EDE9FE]">
               {isEn ? `Following · ${followingStar.senderName}` : `กำลังตาม · ${followingStar.senderName}`}
             </span>
@@ -795,14 +795,14 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
           <button
             type="button"
             onClick={() => setSelectedStar(followingStar)}
-            className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium text-[#F8F6FF] transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+            className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium text-[#FBF5EE] transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
           >
             {isEn ? 'Read' : 'อ่านข้อความ'}
           </button>
           <button
             type="button"
             onClick={handleStopFollowing}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#6D4AFF]/75 hover:bg-[#7E5FFF] text-[11px] font-medium text-white transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#A52B35]/75 hover:bg-[#7E5FFF] text-[11px] font-medium text-white transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
           >
             <X className="w-3 h-3" />
             <span>{isEn ? 'Stop' : 'หยุดตาม'}</span>
@@ -867,7 +867,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="galaxy-compose-unfold relative w-full max-w-[380px] rounded-3xl border border-[#C4B5FD]/25 bg-[#120A2A]/95 px-6 py-6 text-center text-[#F8F6FF] shadow-[0_20px_70px_rgba(6,3,20,0.75),0_0_48px_rgba(109,74,255,0.22)] space-y-4"
+            className="galaxy-compose-unfold relative w-full max-w-[380px] rounded-3xl border border-[#DEC084]/25 bg-[#120A2A]/95 px-6 py-6 text-center text-[#FBF5EE] shadow-[0_20px_70px_rgba(6,3,20,0.75),0_0_48px_rgba(165,43,53,0.22)] space-y-4"
           >
             <button
               type="button"
@@ -878,12 +878,12 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
               <X className="w-3.5 h-3.5" />
             </button>
 
-            <div className="mx-auto w-11 h-11 rounded-2xl border border-[#DDD6FE]/35 bg-gradient-to-br from-[#6D4AFF]/45 to-[#2D1A66]/65 flex items-center justify-center text-[#F8F6FF]">
+            <div className="mx-auto w-11 h-11 rounded-2xl border border-[#DDD6FE]/35 bg-gradient-to-br from-[#A52B35]/45 to-[#2D1A66]/65 flex items-center justify-center text-[#FBF5EE]">
               <Dices className="w-5 h-5" />
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-base font-semibold text-[#F8F6FF]">
+              <h2 className="text-base font-semibold text-[#FBF5EE]">
                 {isEn ? 'Leave the galaxy and go back home?' : 'ต้องการออกจากกาแล็กซีใช่ไหมคะ?'}
               </h2>
               <p className="text-xs text-[#DDD6FE]/75 leading-relaxed">
@@ -904,7 +904,7 @@ export function LittleGalaxyPage({ onNavigateHome }: LittleGalaxyPageProps) {
               <button
                 type="button"
                 onClick={handleConfirmExit}
-                className="px-5 py-2 rounded-full bg-[#6D4AFF]/85 hover:bg-[#7E5FFF] border border-[#C4B5FD]/30 text-xs font-semibold text-white shadow-[0_0_24px_rgba(109,74,255,0.42)] transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#A52B35]/85 hover:bg-[#7E5FFF] border border-[#DEC084]/30 text-xs font-semibold text-white shadow-[0_0_24px_rgba(165,43,53,0.42)] transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
               >
                 {isEn ? 'Return Home' : 'ออกจากกาแล็กซี'}
               </button>

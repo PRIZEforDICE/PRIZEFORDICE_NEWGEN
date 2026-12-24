@@ -20,7 +20,7 @@ export function SilkScrollProgress({ active = true }: { active?: boolean }) {
       aria-hidden="true"
       data-scroll-progress="blog"
       style={{ scaleX: scrollYProgress, transformOrigin: 'left center' }}
-      className="fixed top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#7C3AED] via-[#A78BFA] to-[#7C3AED] z-[70] pointer-events-none"
+      className="fixed top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#A52B35] via-[#C9A66B] to-[#A52B35] z-[70] pointer-events-none"
     />
   );
 }
@@ -53,9 +53,9 @@ export class BlogErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-white text-[#111111] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-white text-[#241C18] flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-[28px] border border-black/10 bg-[#FAFAFA] p-8 text-center">
-            <p className="text-[11px] font-bold tracking-[0.22em] text-[#7C3AED] uppercase mb-3">
+            <p className="text-[11px] font-bold tracking-[0.22em] text-[#A52B35] uppercase mb-3">
               PRIZE FOR DICE · BLOG
             </p>
             <h1 className="text-xl font-bold mb-2">ไม่สามารถแสดงหน้านี้ได้ชั่วคราว</h1>
@@ -66,7 +66,7 @@ export class BlogErrorBoundary extends Component<
                 this.setState({ hasError: false, message: '' });
                 this.props.onReset?.();
               }}
-              className="px-6 py-2.5 rounded-full bg-[#111111] text-white text-sm font-semibold hover:bg-[#7C3AED] transition-colors cursor-pointer"
+              className="px-6 py-2.5 rounded-full bg-[#241C18] text-white text-sm font-semibold hover:bg-[#A52B35] transition-colors cursor-pointer"
             >
               ลองโหลดใหม่อีกครั้ง
             </button>
@@ -297,7 +297,7 @@ export function SpinningPrismEmblem({
             height="36"
             rx="7"
             transform="rotate(45 32 32)"
-            fill="#7C3AED"
+            fill="#A52B35"
           />
           <circle cx="32" cy="32" r="4.5" fill="#FFFFFF" />
         </svg>
@@ -310,7 +310,7 @@ export function SpinningPrismEmblem({
             height="36"
             rx="6"
             transform="rotate(45 32 32)"
-            stroke="#F3E8FF"
+            stroke="#F3E6C8"
             strokeWidth="2.9"
             vectorEffect="non-scaling-stroke"
           />
@@ -340,7 +340,7 @@ export function AlwaysWordmarkSvg({
         d={ALWAYS_PATH}
         fillRule="evenodd"
         clipRule="evenodd"
-        fill={variant === 'solid' ? '#111111' : 'none'}
+        fill={variant === 'solid' ? '#241C18' : 'none'}
         stroke={variant === 'outlined' ? 'rgba(255,255,255,0.98)' : 'none'}
         strokeWidth={variant === 'outlined' ? 2.55 : 0}
         vectorEffect={variant === 'outlined' ? 'non-scaling-stroke' : undefined}
@@ -362,7 +362,7 @@ const DICE_PATHS = {
 export function DiceWordmarkSvg({
   variant = 'solid',
   className = '',
-  solidColor = '#7C3AED',
+  solidColor = '#A52B35',
 }: {
   variant?: 'solid' | 'outlined';
   className?: string;
@@ -406,7 +406,7 @@ const PRIZE_PATHS = {
 export function PrizeWordmarkSvg({
   variant = 'solid',
   className = '',
-  solidColor = '#7C3AED',
+  solidColor = '#A52B35',
 }: {
   variant?: 'solid' | 'outlined';
   className?: string;
@@ -450,7 +450,7 @@ const ALWAYS_DICE_PATHS = {
 export function AlwaysDiceWordmarkSvg({
   variant = 'solid',
   className = '',
-  solidColor = '#111111',
+  solidColor = '#241C18',
 }: {
   variant?: 'solid' | 'outlined';
   className?: string;
@@ -489,7 +489,7 @@ const FOR_DICE_PATHS = {
 export function ForDiceWordmarkSvg({
   variant = 'solid',
   className = '',
-  solidColor = '#111111',
+  solidColor = '#241C18',
 }: {
   variant?: 'solid' | 'outlined';
   className?: string;
@@ -662,7 +662,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
       tokens.push(
-        <strong key={key++} className="font-semibold text-[#111111]">
+        <strong key={key++} className="font-semibold text-[#241C18]">
           {token.slice(2, -2)}
         </strong>
       );
@@ -691,7 +691,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
               href={href}
               target={href.startsWith('http') ? '_blank' : undefined}
               rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              className="text-[#7C3AED] underline underline-offset-4 hover:text-[#111111] transition-colors"
+              className="text-[#A52B35] underline underline-offset-4 hover:text-[#241C18] transition-colors"
             >
               {label}
             </a>
@@ -719,13 +719,19 @@ export function MarkdownRichBody({ content }: { content: string }) {
   const blocks = safeContent.split(/\n{2,}/);
 
   return (
-    <div className="space-y-6 text-[16px] md:text-[17px] leading-[1.85] text-[#27272A]">
+    <div className="space-y-7 text-[16.5px] md:text-[17.5px] leading-[1.9] text-[#2F2722]">
       {blocks.map((rawBlock, idx) => {
         const block = rawBlock.trim();
         if (!block) return null;
 
         if (block === '---') {
-          return <hr key={idx} className="my-10 border-t border-black/10" />;
+          return (
+            <div key={idx} className="my-12 flex items-center justify-center gap-4" aria-hidden="true">
+              <span className="h-px w-16 bg-[#D2C7B6]" />
+              <span className="w-1.5 h-1.5 rotate-45 bg-[#B0935A]" />
+              <span className="h-px w-16 bg-[#D2C7B6]" />
+            </div>
+          );
         }
 
         const imgMatch = /^!\[(.*?)\]\(([^)\s]+)\)$/.exec(block);
@@ -733,12 +739,12 @@ export function MarkdownRichBody({ content }: { content: string }) {
           const alt = imgMatch[1] || 'Editorial illustration';
           const url = imgMatch[2].trim();
           return (
-            <figure key={idx} className="my-8">
-              <div className="aspect-[16/10] w-full overflow-hidden rounded-[24px] border border-black/[0.06] bg-[#F4F4F5]">
+            <figure key={idx} className="my-10">
+              <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#ECE5D9]">
                 <SafeEditorialImage src={url} alt={alt} />
               </div>
               {alt && (
-                <figcaption className="mt-3 text-center text-xs tracking-wide text-[#71717A]">
+                <figcaption className="mt-3 bt-font-serif italic text-[14px] text-center text-[#6B6056]">
                   {alt}
                 </figcaption>
               )}
@@ -750,7 +756,7 @@ export function MarkdownRichBody({ content }: { content: string }) {
           return (
             <h2
               key={idx}
-              className="pt-4 text-[24px] md:text-[28px] font-bold tracking-[-0.02em] leading-[1.28] text-[#111111]"
+              className="pt-6 text-[24px] md:text-[30px] font-bold tracking-[-0.02em] leading-[1.28] text-[#1F1A17] border-t border-[#E1D8CA]"
             >
               {renderInlineMarkdown(block.slice(3))}
             </h2>
@@ -761,7 +767,7 @@ export function MarkdownRichBody({ content }: { content: string }) {
           return (
             <h3
               key={idx}
-              className="pt-2 text-[19px] md:text-[21px] font-semibold tracking-[-0.015em] leading-[1.35] text-[#111111]"
+              className="pt-2 text-[19px] md:text-[22px] font-semibold tracking-[-0.015em] leading-[1.35] text-[#1B3B2E]"
             >
               {renderInlineMarkdown(block.slice(4))}
             </h3>
@@ -776,7 +782,7 @@ export function MarkdownRichBody({ content }: { content: string }) {
           return (
             <blockquote
               key={idx}
-              className="my-8 border-l-2 border-[#7C3AED] bg-[#FAF8FF] px-6 py-5 rounded-r-[20px] text-[18px] md:text-[20px] font-medium leading-[1.65] text-[#18181B]"
+              className="my-10 py-8 px-4 sm:px-8 border-y border-[#C9B99F] text-center bt-font-serif italic text-[22px] md:text-[26px] leading-[1.52] text-[#1F1A17]"
             >
               {renderInlineMarkdown(quoteText)}
             </blockquote>
@@ -785,7 +791,7 @@ export function MarkdownRichBody({ content }: { content: string }) {
 
         if (block.startsWith('[center] ')) {
           return (
-            <p key={idx} className="text-center font-medium text-[#111111] py-2">
+            <p key={idx} className="text-center font-medium text-[#1F1A17] py-2">
               {renderInlineMarkdown(block.slice(9))}
             </p>
           );
@@ -793,7 +799,7 @@ export function MarkdownRichBody({ content }: { content: string }) {
 
         if (block.startsWith('[right] ')) {
           return (
-            <p key={idx} className="text-right text-sm text-[#52525B]">
+            <p key={idx} className="text-right text-sm text-[#6B6056]">
               {renderInlineMarkdown(block.slice(8))}
             </p>
           );
@@ -802,9 +808,9 @@ export function MarkdownRichBody({ content }: { content: string }) {
         const lines = block.split('\n').map((l) => l.trim());
         if (lines.every((l) => /^[-*]\s+/.test(l))) {
           return (
-            <ul key={idx} className="space-y-2.5 pl-5 list-disc marker:text-[#7C3AED]">
+            <ul key={idx} className="space-y-2.5 pl-5 list-disc marker:text-[#A52B35]">
               {lines.map((line, li) => (
-                <li key={li} className="leading-[1.8]">
+                <li key={li} className="leading-[1.82]">
                   {renderInlineMarkdown(line.replace(/^[-*]\s+/, ''))}
                 </li>
               ))}
@@ -814,9 +820,9 @@ export function MarkdownRichBody({ content }: { content: string }) {
 
         if (lines.every((l) => /^\d+\.\s+/.test(l))) {
           return (
-            <ol key={idx} className="space-y-2.5 pl-5 list-decimal marker:font-semibold marker:text-[#7C3AED]">
+            <ol key={idx} className="space-y-2.5 pl-5 list-decimal marker:font-semibold marker:text-[#A52B35]">
               {lines.map((line, li) => (
-                <li key={li} className="leading-[1.8]">
+                <li key={li} className="leading-[1.82]">
                   {renderInlineMarkdown(line.replace(/^\d+\.\s+/, ''))}
                 </li>
               ))}
@@ -825,7 +831,12 @@ export function MarkdownRichBody({ content }: { content: string }) {
         }
 
         return (
-          <p key={idx} className="leading-[1.88] whitespace-pre-line">
+          <p
+            key={idx}
+            className={`leading-[1.9] whitespace-pre-line ${
+              idx === 0 ? 'text-[17.5px] md:text-[18.5px] text-[#1F1A17] font-medium' : ''
+            }`}
+          >
             {renderInlineMarkdown(block)}
           </p>
         );

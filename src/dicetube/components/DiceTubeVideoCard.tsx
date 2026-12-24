@@ -39,7 +39,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
     : `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
 
   return (
-    <article className="group flex flex-col rounded-2xl p-2 bg-white/62 dark:bg-[#18122a]/68 border border-white/75 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_22px_-16px_rgba(76,29,149,0.2)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_26px_-16px_rgba(0,0,0,0.5)] hover:bg-white/82 dark:hover:bg-[#201836]/82 hover:-translate-y-0.5 transition-[transform,background-color] duration-150 [contain:layout_style]">
+    <article className="group flex flex-col rounded-2xl p-2 bg-white/62 dark:bg-[#18122a]/68 border border-white/75 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_22px_-16px_rgba(31,66,52,0.2)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_26px_-16px_rgba(0,0,0,0.5)] hover:bg-white/82 dark:hover:bg-[#201836]/82 hover:-translate-y-0.5 transition-[transform,background-color] duration-150 [contain:layout_style]">
       <div
         role="button"
         tabIndex={0}
@@ -50,7 +50,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
             onSelect(video.id);
           }
         }}
-        className={`relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-purple-200/75 via-fuchsia-100/60 to-indigo-100/70 dark:from-[#211838] dark:via-[#1b142d] dark:to-[#161224] cursor-pointer ${
+        className={`relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#ECD9CF]/75 via-[#F3DFDA]/60 to-[#E1EBE5]/70 dark:from-[#1B2C25] dark:via-[#15241E] dark:to-[#101B17] cursor-pointer ${
           compactShort ? 'aspect-[9/16]' : 'aspect-video'
         }`}
       >
@@ -106,7 +106,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
           aria-label={isSaved ? copy.saved : copy.save}
           className={`absolute top-2 right-2 w-8 h-8 rounded-full inline-flex items-center justify-center border border-white/30 transition-opacity duration-150 cursor-pointer ${
             isSaved
-              ? 'bg-purple-600 text-white opacity-100'
+              ? 'bg-[#A52B35] text-white opacity-100'
               : 'bg-black/65 text-white opacity-0 group-hover:opacity-100 focus:opacity-100'
           }`}
         >
@@ -148,17 +148,17 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="w-9 h-9 rounded-full object-cover shrink-0 bg-purple-100 dark:bg-white/10 ring-1 ring-white/60 dark:ring-white/15"
+              className="w-9 h-9 rounded-full object-cover shrink-0 bg-[#F5EAE4] dark:bg-white/10 ring-1 ring-white/60 dark:ring-white/15"
             />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="text-[13.5px] sm:text-sm font-semibold leading-snug text-[#1a1230] dark:text-white line-clamp-2 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+            <h3 className="text-[13.5px] sm:text-sm font-semibold leading-snug text-[#241C18] dark:text-white line-clamp-2 group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors">
               {video.title}
             </h3>
-            <p className="text-xs text-[#544675] dark:text-purple-200/75 truncate">
+            <p className="text-xs text-[#62544A] dark:text-[#DFD2BE]/75 truncate">
               {video.channelHandle}
             </p>
-            <p className="text-[11.5px] font-mono tabular-nums text-[#635584] dark:text-purple-200/65 truncate">
+            <p className="text-[11.5px] font-mono tabular-nums text-[#6F6156] dark:text-[#DFD2BE]/65 truncate">
               {viewStr} {copy.views}
               {relDate ? ` · ${relDate}` : ''}
             </p>

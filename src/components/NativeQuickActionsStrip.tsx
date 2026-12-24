@@ -34,7 +34,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Schedule' : 'ตารางงาน',
       icon: Calendar,
       tileClass:
-        'bg-[#F1ECFF] dark:bg-[#251D44] text-[#6D4AFF] dark:text-[#C8B8FF] border-[#E4DBFF] dark:border-[#3A2E66]',
+        'bg-[#F8EAE6] dark:bg-[#2F1A1D] text-[#A52B35] dark:text-[#F09BA3] border-[#E7C9C4] dark:border-[#5D2E34]',
     },
     {
       id: 'works',
@@ -42,7 +42,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Works' : 'ผลงาน',
       icon: Disc3,
       tileClass:
-        'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30',
+        'bg-[#EBF2EE] dark:bg-[#172B23] text-[#1F4234] dark:text-[#96CBB3] border-[#C8D8CE] dark:border-[#2C4E40]',
     },
     {
       id: 'dice',
@@ -50,7 +50,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: 'DICE',
       icon: Users,
       tileClass:
-        'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300 border-sky-200/80 dark:border-sky-500/30',
+        'bg-[#F8F1E2] dark:bg-[#2B2418] text-[#8F7035] dark:text-[#E5C98B] border-[#E4D3B2] dark:border-[#54462A]',
     },
     {
       id: 'blog',
@@ -58,7 +58,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: 'BLOG',
       icon: Newspaper,
       tileClass:
-        'bg-amber-50 dark:bg-amber-950/45 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/30',
+        'bg-[#F6EBE4] dark:bg-[#2D1E19] text-[#9A342B] dark:text-[#EFA594] border-[#E4C9BD] dark:border-[#56332A]',
     },
     {
       id: 'guide',
@@ -66,7 +66,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Guide' : 'คู่มือไพรซ์',
       icon: BookOpen,
       tileClass:
-        'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30',
+        'bg-[#E9F1EC] dark:bg-[#152821] text-[#244E3D] dark:text-[#94CEB6] border-[#C5D8CD] dark:border-[#2B4E41]',
     },
     {
       id: 'fanchant',
@@ -74,7 +74,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Fanchant' : 'แฟนแชนท์',
       icon: Megaphone,
       tileClass:
-        'bg-fuchsia-50 dark:bg-fuchsia-950/45 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-200/80 dark:border-fuchsia-500/30',
+        'bg-[#F6E8E8] dark:bg-[#2C191C] text-[#9B2938] dark:text-[#EEA0AA] border-[#E3C4C8] dark:border-[#542D33]',
     },
     {
       id: 'roadmap',
@@ -82,7 +82,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Roadmap' : 'เส้นทาง',
       icon: Map,
       tileClass:
-        'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-500/30',
+        'bg-[#F4EEE2] dark:bg-[#262219] text-[#7D6638] dark:text-[#DEC084] border-[#DDD0B8] dark:border-[#4B402B]',
     },
     {
       id: 'extension',
@@ -90,7 +90,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Charts' : 'ชาร์ตเพลง',
       icon: Puzzle,
       tileClass:
-        'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200/80 dark:border-violet-500/30',
+        'bg-[#ECEFE9] dark:bg-[#1A2922] text-[#2C4B3B] dark:text-[#A3CBB5] border-[#CCD6C7] dark:border-[#304A3D]',
     },
   ];
 
@@ -112,12 +112,18 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
               }}
               className="pfd-native-tap snap-start shrink-0 w-[64px] flex flex-col items-center gap-1.5 py-1 cursor-pointer"
             >
-              <span
-                className={`w-[50px] h-[50px] rounded-[16px] border flex items-center justify-center shadow-[0_6px_16px_-10px_rgba(32,20,76,0.22)] ${item.tileClass}`}
-              >
-                <Icon className="w-[21px] h-[21px]" strokeWidth={2} />
+              <span className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 left-1/2 -translate-x-1/2 w-2.5 h-1.5 rounded-full bg-[#C9AE74] border border-[#8E713B]/60 z-10 shadow-xs"
+                />
+                <span
+                  className={`w-[52px] h-[52px] rounded-[16px] border-2 flex items-center justify-center shadow-[0_8px_18px_-10px_rgba(31,66,52,0.28)] ${item.tileClass}`}
+                >
+                  <Icon className="w-[21px] h-[21px]" strokeWidth={2.1} />
+                </span>
               </span>
-              <span className="text-[11px] font-semibold text-[#2A2736] dark:text-[#ECEAF5] leading-tight truncate max-w-full text-center">
+              <span className="text-[11px] font-bold text-[#1F4234] dark:text-[#F4ECE0] leading-tight truncate max-w-full text-center">
                 {item.label}
               </span>
             </button>

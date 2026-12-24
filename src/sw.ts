@@ -213,7 +213,7 @@ registerRoute(
 
     if (timedOut && !isNavigatorOffline) {
       return new Response(
-        '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2"><title>PRIZE FOR DICE</title><body style="font-family:sans-serif;text-align:center;padding:48px 20px;background:#0d0c12;color:#f4f3f8"><h1>กำลังเชื่อมต่อเซิร์ฟเวอร์...</h1><p>เซิร์ฟเวอร์กำลังเตรียมความพร้อมสักครู่ ระบบจะโหลดหน้าใหม่ให้อัตโนมัติ</p><button onclick="location.reload()" style="margin-top:12px;padding:10px 20px;border-radius:999px;border:0;background:#6f35b5;color:#fff;font-weight:600;cursor:pointer">โหลดหน้าใหม่</button></body></html>',
+        '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2"><title>PRIZE FOR DICE</title><body style="font-family:sans-serif;text-align:center;padding:48px 20px;background:#0C1411;color:#f4f3f8"><h1>กำลังเชื่อมต่อเซิร์ฟเวอร์...</h1><p>เซิร์ฟเวอร์กำลังเตรียมความพร้อมสักครู่ ระบบจะโหลดหน้าใหม่ให้อัตโนมัติ</p><button onclick="location.reload()" style="margin-top:12px;padding:10px 20px;border-radius:999px;border:0;background:#A52B35;color:#fff;font-weight:600;cursor:pointer">โหลดหน้าใหม่</button></body></html>',
         {
           status: 503,
           headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },

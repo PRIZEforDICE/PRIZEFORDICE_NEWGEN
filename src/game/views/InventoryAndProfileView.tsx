@@ -83,11 +83,11 @@ export function InventoryAndProfileView({
       <div className="space-y-5">
         <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
               <Backpack className="w-4 h-4" />
               <span>INVENTORY</span>
             </div>
-            <h2 className="text-xl font-bold text-[#22212A] dark:text-white">
+            <h2 className="text-xl font-bold text-[#241C18] dark:text-white">
               กระเป๋าไอเทมและของสะสมส่วนตัว
             </h2>
           </div>
@@ -106,8 +106,8 @@ export function InventoryAndProfileView({
                 onClick={() => setInvTab(k)}
                 className={`h-8 px-3 rounded-lg text-xs font-semibold cursor-pointer ${
                   invTab === k
-                    ? 'bg-[#6D4AFF] text-white'
-                    : 'bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF]'
+                    ? 'bg-[#A52B35] text-white'
+                    : 'bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7]'
                 }`}
               >
                 {label}
@@ -132,19 +132,19 @@ export function InventoryAndProfileView({
                 className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-4 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+                  <span className="text-[11px] font-bold uppercase text-[#A52B35] dark:text-[#DEC084]">
                     {f.category}
                   </span>
                   <span className="font-mono text-xs font-bold tabular-nums">
                     x{save.ownedFurniture[f.id]}
                   </span>
                 </div>
-                <h3 className="text-sm font-bold text-[#22212A] dark:text-white">{f.title}</h3>
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">{f.description}</p>
+                <h3 className="text-sm font-bold text-[#241C18] dark:text-white">{f.title}</h3>
+                <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">{f.description}</p>
                 <button
                   type="button"
                   onClick={() => setActiveZone('fan-space')}
-                  className="h-8 px-3 rounded-lg bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-semibold cursor-pointer"
+                  className="h-8 px-3 rounded-lg bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-semibold cursor-pointer"
                 >
                   ไปจัดวางใน My Fan Space
                 </button>
@@ -164,12 +164,12 @@ export function InventoryAndProfileView({
                   className="inline-block w-8 h-3 rounded-full"
                   style={{ backgroundColor: t.accentColor }}
                 />
-                <h3 className="text-sm font-bold text-[#22212A] dark:text-white">{t.name}</h3>
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">{t.seasonLabel}</p>
+                <h3 className="text-sm font-bold text-[#241C18] dark:text-white">{t.name}</h3>
+                <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">{t.seasonLabel}</p>
                 <button
                   type="button"
                   onClick={() => setActiveZone('cafe')}
-                  className="h-8 px-3 rounded-lg bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-semibold cursor-pointer"
+                  className="h-8 px-3 rounded-lg bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-semibold cursor-pointer"
                 >
                   ใช้งานใน DICE CAFE
                 </button>
@@ -185,8 +185,8 @@ export function InventoryAndProfileView({
     return (
       <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto space-y-6">
         <div className="flex items-center gap-2 pb-3 border-b border-[#ECE8F7] dark:border-[#2B2542]">
-          <Settings className="w-5 h-5 text-[#6D4AFF]" />
-          <h2 className="text-lg font-bold text-[#22212A] dark:text-white">
+          <Settings className="w-5 h-5 text-[#A52B35]" />
+          <h2 className="text-lg font-bold text-[#241C18] dark:text-white">
             ตั้งค่าการเล่นและกราฟิก (Settings & Controls)
           </h2>
         </div>
@@ -194,14 +194,14 @@ export function InventoryAndProfileView({
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-bold text-[#22212A] dark:text-white">เสียงเอฟเฟกต์และดนตรี</p>
-              <p className="text-xs text-[#777584]">เปิด/ปิดเสียงปุ่มกด ทอยเต๋า และจังหวะเพลงในเกม</p>
+              <p className="text-sm font-bold text-[#241C18] dark:text-white">เสียงเอฟเฟกต์และดนตรี</p>
+              <p className="text-xs text-[#6C5E53]">เปิด/ปิดเสียงปุ่มกด ทอยเต๋า และจังหวะเพลงในเกม</p>
             </div>
             <input
               type="checkbox"
               checked={save.settings.soundEnabled}
               onChange={(e) => updateSettings({ soundEnabled: e.target.checked })}
-              className="w-5 h-5 accent-[#6D4AFF] cursor-pointer"
+              className="w-5 h-5 accent-[#A52B35] cursor-pointer"
             />
           </div>
 
@@ -217,7 +217,7 @@ export function InventoryAndProfileView({
               step={0.05}
               value={save.settings.sfxVolume}
               onChange={(e) => updateSettings({ sfxVolume: Number(e.target.value) })}
-              className="w-full accent-[#6D4AFF]"
+              className="w-full accent-[#A52B35]"
             />
           </div>
 
@@ -233,12 +233,12 @@ export function InventoryAndProfileView({
               step={0.1}
               value={save.settings.cameraSensitivity}
               onChange={(e) => updateSettings({ cameraSensitivity: Number(e.target.value) })}
-              className="w-full accent-[#6D4AFF]"
+              className="w-full accent-[#A52B35]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#22212A] dark:text-white">
+            <label className="text-xs font-bold text-[#241C18] dark:text-white">
               คุณภาพการแสดงผล 3 มิติ (Graphics Quality)
             </label>
             <select
@@ -259,10 +259,10 @@ export function InventoryAndProfileView({
 
           <div className="flex items-center justify-between gap-4 pt-2 border-t border-[#ECE8F7] dark:border-[#2B2542]">
             <div>
-              <p className="text-sm font-bold text-[#22212A] dark:text-white">
+              <p className="text-sm font-bold text-[#241C18] dark:text-white">
                 โหมด 2D Interactive สำรอง
               </p>
-              <p className="text-xs text-[#777584]">
+              <p className="text-xs text-[#6C5E53]">
                 เปลี่ยนฉาก 3 มิติเป็นแผนผังการ์ดที่กดโต้ตอบได้ทันทีสำหรับอุปกรณ์ที่ต้องการความเบาสูงสุด
               </p>
             </div>
@@ -270,28 +270,28 @@ export function InventoryAndProfileView({
               type="checkbox"
               checked={save.settings.mode2DFallback}
               onChange={(e) => updateSettings({ mode2DFallback: e.target.checked })}
-              className="w-5 h-5 accent-[#6D4AFF] cursor-pointer"
+              className="w-5 h-5 accent-[#A52B35] cursor-pointer"
             />
           </div>
 
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-bold text-[#22212A] dark:text-white">
+              <p className="text-sm font-bold text-[#241C18] dark:text-white">
                 ลดการเคลื่อนไหว (Reduced Motion)
               </p>
-              <p className="text-xs text-[#777584]">ลดแอนิเมชันลอยตัวของโมเดล 3 มิติ</p>
+              <p className="text-xs text-[#6C5E53]">ลดแอนิเมชันลอยตัวของโมเดล 3 มิติ</p>
             </div>
             <input
               type="checkbox"
               checked={save.settings.reducedMotion}
               onChange={(e) => updateSettings({ reducedMotion: e.target.checked })}
-              className="w-5 h-5 accent-[#6D4AFF] cursor-pointer"
+              className="w-5 h-5 accent-[#A52B35] cursor-pointer"
             />
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#FAF8FF] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-4 space-y-2">
-          <p className="text-xs font-bold text-[#4930A8] dark:text-[#D5C9FF] flex items-center gap-1.5">
+        <div className="rounded-xl bg-[#FBF5EE] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-4 space-y-2">
+          <p className="text-xs font-bold text-[#1F4234] dark:text-[#EBD5A7] flex items-center gap-1.5">
             <Sliders className="w-3.5 h-3.5" />
             <span>คู่มือการควบคุม (Controls Guide)</span>
           </p>
@@ -317,7 +317,7 @@ export function InventoryAndProfileView({
               {save.nickname.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[#22212A] dark:text-white">{save.nickname}</h2>
+              <h2 className="text-lg font-bold text-[#241C18] dark:text-white">{save.nickname}</h2>
               <p className="text-xs font-mono text-[#7C7594] tabular-nums">
                 Guest ID: {save.guestId} · Lv.{save.level} ({save.xp}/{nextLevelXp} XP)
               </p>
@@ -327,7 +327,7 @@ export function InventoryAndProfileView({
           <button
             type="button"
             onClick={() => syncWithMemberAccount(memberToken)}
-            className="h-9 px-4 rounded-xl bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Cloud className="w-3.5 h-3.5" />
             <span>
@@ -340,8 +340,8 @@ export function InventoryAndProfileView({
           </button>
         </div>
 
-        <div className="h-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#262040] overflow-hidden">
-          <div className="h-full rounded-full bg-[#6D4AFF]" style={{ width: `${xpPct}%` }} />
+        <div className="h-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#262040] overflow-hidden">
+          <div className="h-full rounded-full bg-[#A52B35]" style={{ width: `${xpPct}%` }} />
         </div>
 
         {/* Customize Profile */}
@@ -364,7 +364,7 @@ export function InventoryAndProfileView({
                   updateProfile({ nickname: nicknameInput });
                   pushToast({ title: 'อัปเดตชื่อเล่นเรียบร้อย', tone: 'purple' });
                 }}
-                className="h-9 px-3 rounded-lg bg-[#6D4AFF] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="h-9 px-3 rounded-lg bg-[#A52B35] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
               </button>
@@ -382,7 +382,7 @@ export function InventoryAndProfileView({
                   type="button"
                   onClick={() => updateProfile({ avatarColor: hex })}
                   className={`w-7 h-7 rounded-lg border-2 cursor-pointer ${
-                    save.avatarColor === hex ? 'border-[#22212A] dark:border-white scale-110' : 'border-transparent'
+                    save.avatarColor === hex ? 'border-[#241C18] dark:border-white scale-110' : 'border-transparent'
                   }`}
                   style={{ backgroundColor: hex }}
                   aria-label={`Color ${hex}`}
@@ -426,8 +426,8 @@ export function InventoryAndProfileView({
             key={stat.label}
             className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-4"
           >
-            <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">{stat.label}</p>
-            <p className="text-xl font-bold font-mono text-[#22212A] dark:text-white tabular-nums mt-1">
+            <p className="text-[11px] text-[#6C5E53] dark:text-[#AFA392]">{stat.label}</p>
+            <p className="text-xl font-bold font-mono text-[#241C18] dark:text-white tabular-nums mt-1">
               {stat.val}
             </p>
           </div>
@@ -436,11 +436,11 @@ export function InventoryAndProfileView({
 
       {/* Save Backup / Import / Reset */}
       <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#22212A] dark:text-white">
-          <User className="w-4 h-4 text-[#6D4AFF]" />
+        <div className="flex items-center gap-2 text-sm font-bold text-[#241C18] dark:text-white">
+          <User className="w-4 h-4 text-[#A52B35]" />
           <span>จัดการข้อมูลเซฟ (Save Data Persistence)</span>
         </div>
-        <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+        <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">
           เกมบันทึกข้อมูลลงเบราว์เซอร์อัตโนมัติ (IndexedDB + Local Storage) คุณสามารถส่งออกไฟล์สำรองเพื่อนำไปเล่นต่อบนอุปกรณ์อื่นได้
         </p>
 
@@ -448,7 +448,7 @@ export function InventoryAndProfileView({
           <button
             type="button"
             onClick={handleExport}
-            className="h-9 px-4 rounded-xl bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>ส่งออก Save (.json)</span>
@@ -457,7 +457,7 @@ export function InventoryAndProfileView({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="h-9 px-4 rounded-xl bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>นำเข้า Save (.json)</span>
@@ -487,8 +487,8 @@ export function InventoryAndProfileView({
 
       {/* Reward Ledger */}
       <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#22212A] dark:text-white">
-          <History className="w-4 h-4 text-[#6D4AFF]" />
+        <div className="flex items-center gap-2 text-sm font-bold text-[#241C18] dark:text-white">
+          <History className="w-4 h-4 text-[#A52B35]" />
           <span>ประวัติการได้รับ XP & DICE Points ล่าสุด</span>
         </div>
         <div className="space-y-2 max-h-56 overflow-y-auto">
@@ -498,10 +498,10 @@ export function InventoryAndProfileView({
               className="flex items-center justify-between gap-2 text-xs py-2 border-b last:border-b-0 border-[#F0ECF9] dark:border-[#252038]"
             >
               <div className="min-w-0">
-                <p className="font-semibold text-[#22212A] dark:text-white truncate">{tx.source}</p>
+                <p className="font-semibold text-[#241C18] dark:text-white truncate">{tx.source}</p>
                 <p className="text-[10px] text-[#7C7594] truncate">{tx.note}</p>
               </div>
-              <span className="font-mono font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] whitespace-nowrap tabular-nums">
+              <span className="font-mono font-semibold text-[#A52B35] dark:text-[#DEC084] whitespace-nowrap tabular-nums">
                 {tx.xpDelta > 0 ? `+${tx.xpDelta} XP ` : ''}
                 {tx.pointsDelta >= 0 ? `+${tx.pointsDelta}` : tx.pointsDelta} Pts
               </span>
@@ -514,7 +514,7 @@ export function InventoryAndProfileView({
       {confirmResetOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171426] border border-rose-200 dark:border-rose-900 p-5 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-[#22212A] dark:text-white">
+            <h3 className="text-base font-bold text-[#241C18] dark:text-white">
               ยืนยันการรีเซ็ตข้อมูลเกม?
             </h3>
             <p className="text-xs text-[#6B6580] dark:text-[#A9A2C2]">

@@ -92,8 +92,8 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
     <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto space-y-5">
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ECE8F7] dark:border-[#2B2542]">
         <div className="flex items-center gap-2">
-          <Grid className="w-5 h-5 text-[#6D4AFF]" />
-          <h2 className="text-lg font-bold text-[#22212A] dark:text-white">DICE PUZZLE</h2>
+          <Grid className="w-5 h-5 text-[#A52B35]" />
+          <h2 className="text-lg font-bold text-[#241C18] dark:text-white">DICE PUZZLE</h2>
         </div>
         <button
           type="button"
@@ -107,8 +107,8 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
 
       {phase === 'intro' && (
         <div className="space-y-5">
-          <div className="rounded-xl bg-[#FAF8FF] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-4 space-y-2">
-            <h3 className="text-sm font-bold text-[#22212A] dark:text-white">วิธีการเล่น</h3>
+          <div className="rounded-xl bg-[#FBF5EE] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-4 space-y-2">
+            <h3 className="text-sm font-bold text-[#241C18] dark:text-white">วิธีการเล่น</h3>
             <p className="text-xs sm:text-sm text-[#6B6580] dark:text-[#A9A2C2] leading-relaxed">
               แตะชิ้นส่วนที่อยู่ติดกับช่องว่างเพื่อเลื่อนเรียงภาพอาร์ตเวิร์กลูกเต๋าให้สมบูรณ์ 100% ยิ่งตารางใหญ่ ยิ่งได้รับโบนัส XP และ DICE Points สูงขึ้น
             </p>
@@ -120,15 +120,15 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
                 key={sz}
                 type="button"
                 onClick={() => startPuzzle(sz)}
-                className="p-4 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] hover:border-[#6D4AFF] bg-[#F7F4FF] dark:bg-[#221C3C] text-left space-y-1 cursor-pointer"
+                className="p-4 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] hover:border-[#A52B35] bg-[#F7F4FF] dark:bg-[#221C3C] text-left space-y-1 cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#22212A] dark:text-white">
+                  <span className="text-sm font-bold text-[#241C18] dark:text-white">
                     {sz} × {sz} Grid
                   </span>
-                  <Play className="w-4 h-4 text-[#6D4AFF]" />
+                  <Play className="w-4 h-4 text-[#A52B35]" />
                 </div>
-                <p className="text-[11px] font-mono text-[#6D4AFF] dark:text-[#B9A7FF]">
+                <p className="text-[11px] font-mono text-[#A52B35] dark:text-[#DEC084]">
                   {sz === 3 ? 'Easy' : sz === 4 ? 'Normal' : 'Challenge'}
                 </p>
               </button>
@@ -148,14 +148,14 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
 
           <div className="flex flex-col sm:flex-row items-center gap-5 justify-center">
             <div
-              className="grid gap-1 p-2 rounded-2xl bg-[#EFEAFF] dark:bg-[#241D3E] border border-[#D9CEFF] dark:border-[#3A3060] w-72 h-72 sm:w-80 sm:h-80 shrink-0"
+              className="grid gap-1 p-2 rounded-2xl bg-[#F5EAE4] dark:bg-[#241D3E] border border-[#D9CEFF] dark:border-[#3A3060] w-72 h-72 sm:w-80 sm:h-80 shrink-0"
               style={{
                 gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
               }}
             >
               {board.map((val, idx) => {
                 if (val === emptyValue) {
-                  return <div key={idx} className="rounded-lg bg-[#E4DCFA]/60 dark:bg-[#171326]" />;
+                  return <div key={idx} className="rounded-lg bg-[#E4DCFA]/60 dark:bg-[#13201B]" />;
                 }
                 const origRow = Math.floor(val / gridSize);
                 const origCol = val % gridSize;
@@ -183,11 +183,11 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
 
             {artUrl && (
               <div className="space-y-1.5 text-center">
-                <p className="text-[11px] font-semibold text-[#777584]">ภาพตัวอย่าง</p>
+                <p className="text-[11px] font-semibold text-[#6C5E53]">ภาพตัวอย่าง</p>
                 <img
                   src={artUrl}
                   alt="Puzzle target reference"
-                  className="w-28 h-28 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] object-cover"
+                  className="w-28 h-28 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] object-cover"
                 />
               </div>
             )}
@@ -197,17 +197,17 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
 
       {phase === 'result' && (
         <div className="text-center py-6 space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F3EEFF] dark:bg-[#261E45] flex items-center justify-center text-[#6D4AFF]">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F5EAE4] dark:bg-[#261E45] flex items-center justify-center text-[#A52B35]">
             <Trophy className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-xl font-bold text-[#22212A] dark:text-white">
+            <h3 className="text-xl font-bold text-[#241C18] dark:text-white">
               ต่อภาพปริศนาสำเร็จแล้ว!
             </h3>
-            <p className="text-xs text-[#777584] dark:text-[#A19DB2] font-mono tabular-nums">
+            <p className="text-xs text-[#6C5E53] dark:text-[#AFA392] font-mono tabular-nums">
               ขนาด {gridSize}×{gridSize} · เลื่อนทั้งหมด {moves} ครั้ง
             </p>
-            <p className="text-sm font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+            <p className="text-sm font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
               ได้รับ +{earned.xp} XP · +{earned.pts} DICE Points
             </p>
           </div>
@@ -215,7 +215,7 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
             <button
               type="button"
               onClick={() => startPuzzle(gridSize)}
-              className="h-10 px-5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>เล่นอีกครั้ง</span>
@@ -223,7 +223,7 @@ export function PuzzleGame({ onExit }: { onExit: () => void }) {
             <button
               type="button"
               onClick={onExit}
-              className="h-10 px-5 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] text-xs font-semibold cursor-pointer"
+              className="h-10 px-5 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] text-xs font-semibold cursor-pointer"
             >
               กลับหน้า Arcade
             </button>

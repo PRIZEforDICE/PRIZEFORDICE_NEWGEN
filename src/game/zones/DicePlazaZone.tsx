@@ -79,7 +79,7 @@ export function DicePlazaZone() {
         x: 0,
         z: 0,
         radius: 4.2,
-        color: '#6D4AFF',
+        color: '#A52B35',
         onInteract: handleFountainInteract,
       },
       {
@@ -137,7 +137,7 @@ export function DicePlazaZone() {
         x: 0,
         z: -11.5,
         radius: 3.2,
-        color: '#6D4AFF',
+        color: '#A52B35',
         onInteract: () => setActiveZone('arcade'),
       },
       {
@@ -167,7 +167,7 @@ export function DicePlazaZone() {
         x: -7.5,
         z: 7.2,
         radius: 2.3,
-        color: '#B9A7FF',
+        color: '#DEC084',
         onInteract: () => handleOrbInteract('west'),
       },
       {
@@ -205,7 +205,7 @@ export function DicePlazaZone() {
 
     const centralTile = new THREE.Mesh(
       new THREE.CylinderGeometry(13.5, 13.5, 0.08, 40),
-      new THREE.MeshStandardMaterial({ color: '#FAF8FF', roughness: 0.72 })
+      new THREE.MeshStandardMaterial({ color: '#FBF5EE', roughness: 0.72 })
     );
     centralTile.position.y = -0.02;
     centralTile.receiveShadow = true;
@@ -255,7 +255,7 @@ export function DicePlazaZone() {
     }> = [
       { id: 'portal-fanspace', x: -10.5, z: -3.5, rotY: 0.9, color: '#8B5CF6', roof: 'gable' },
       { id: 'portal-collection', x: -5.8, z: -10.2, rotY: 0.45, color: '#A855F7', roof: 'prism' },
-      { id: 'portal-arcade', x: 0, z: -11.5, rotY: 0, color: '#6D4AFF', roof: 'dome' },
+      { id: 'portal-arcade', x: 0, z: -11.5, rotY: 0, color: '#A52B35', roof: 'dome' },
       { id: 'portal-adventure', x: 5.8, z: -10.2, rotY: -0.45, color: '#0EA5E9', roof: 'prism' },
       { id: 'portal-cafe', x: 10.5, z: -3.5, rotY: -0.9, color: '#EC4899', roof: 'gable' },
     ];
@@ -274,7 +274,7 @@ export function DicePlazaZone() {
     const orbWest = new THREE.Mesh(
       orbGeo,
       new THREE.MeshStandardMaterial({
-        color: '#B9A7FF',
+        color: '#DEC084',
         emissive: '#7C5CFF',
         emissiveIntensity: 0.45,
         roughness: 0.18,
@@ -352,7 +352,7 @@ export function DicePlazaZone() {
       {/* Compact Plaza Quick Zone Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-[#594F75] dark:text-[#CEC8E6]">
-          <Compass className="w-4 h-4 text-[#6D4AFF]" />
+          <Compass className="w-4 h-4 text-[#A52B35]" />
           <span className="font-semibold text-[#241F35] dark:text-white">DICE PLAZA</span>
           <span className="hidden sm:inline text-[#7C7594]">
             · เดินด้วย WASD / ลูกศร หรือแตะอาคารเพื่อเข้าแต่ละโซนได้ทันที
@@ -397,11 +397,11 @@ export function DicePlazaZone() {
       {/* Event / Mission Board Modal */}
       {modalMode && (
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD6FF] dark:border-[#342C54] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD0BC] dark:border-[#263B32] shadow-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-[#ECE8F7] dark:border-[#2B2542] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#6D4AFF]" />
-                <h3 className="text-base font-bold text-[#22212A] dark:text-white">
+                <Sparkles className="w-4 h-4 text-[#A52B35]" />
+                <h3 className="text-base font-bold text-[#241C18] dark:text-white">
                   {modalMode === 'events'
                     ? 'Event Announcement Board'
                     : 'Daily Mission Board'}
@@ -410,7 +410,7 @@ export function DicePlazaZone() {
               <button
                 type="button"
                 onClick={() => setModalMode(null)}
-                className="w-8 h-8 rounded-lg hover:bg-[#F3EEFF] dark:hover:bg-[#251F3E] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-[#F5EAE4] dark:hover:bg-[#251F3E] flex items-center justify-center cursor-pointer"
                 aria-label="ปิด"
               >
                 <X className="w-4 h-4" />
@@ -422,7 +422,7 @@ export function DicePlazaZone() {
                 publishedEvents.map((evt) => (
                   <div
                     key={evt.id}
-                    className="rounded-xl border border-[#ECE7FA] dark:border-[#2E2748] bg-[#FAF8FF] dark:bg-[#1E1A30] p-4 space-y-2"
+                    className="rounded-xl border border-[#ECE7FA] dark:border-[#2E2748] bg-[#FBF5EE] dark:bg-[#1E1A30] p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -435,7 +435,7 @@ export function DicePlazaZone() {
                         {evt.startDate} – {evt.endDate}
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-[#22212A] dark:text-white">
+                    <h4 className="text-sm font-bold text-[#241C18] dark:text-white">
                       {evt.title}
                     </h4>
                     <p className="text-xs text-[#6B6580] dark:text-[#A9A2C2] leading-relaxed">
@@ -447,7 +447,7 @@ export function DicePlazaZone() {
                         setModalMode(null);
                         setActiveZone(evt.zoneTarget);
                       }}
-                      className="mt-1 h-8 px-3 rounded-lg bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-semibold cursor-pointer"
+                      className="mt-1 h-8 px-3 rounded-lg bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-semibold cursor-pointer"
                     >
                       ไปยังโซนกิจกรรม
                     </button>
@@ -465,16 +465,16 @@ export function DicePlazaZone() {
                     return (
                       <div
                         key={m.id}
-                        className="rounded-xl border border-[#ECE7FA] dark:border-[#2E2748] bg-[#FAF8FF] dark:bg-[#1E1A30] p-4 flex items-center justify-between gap-3"
+                        className="rounded-xl border border-[#ECE7FA] dark:border-[#2E2748] bg-[#FBF5EE] dark:bg-[#1E1A30] p-4 flex items-center justify-between gap-3"
                       >
                         <div className="space-y-1 min-w-0">
-                          <p className="text-sm font-bold text-[#22212A] dark:text-white">
+                          <p className="text-sm font-bold text-[#241C18] dark:text-white">
                             {m.title}
                           </p>
                           <p className="text-xs text-[#6B6580] dark:text-[#A9A2C2]">
                             {m.description}
                           </p>
-                          <p className="text-[11px] font-mono text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+                          <p className="text-[11px] font-mono text-[#A52B35] dark:text-[#DEC084] tabular-nums">
                             ความคืบหน้า: {Math.min(st.progress, m.requirement)}/{m.requirement} · รางวัล +{m.rewardXp} XP, +{m.rewardPoints} Pts
                           </p>
                         </div>
@@ -486,8 +486,8 @@ export function DicePlazaZone() {
                             st.claimed
                               ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-default'
                               : st.completed
-                                ? 'bg-[#6D4AFF] hover:bg-[#5B39EE] text-white'
-                                : 'bg-[#EFEAFF] dark:bg-[#272142] text-[#8E86A8] cursor-not-allowed'
+                                ? 'bg-[#A52B35] hover:bg-[#5B39EE] text-white'
+                                : 'bg-[#F5EAE4] dark:bg-[#272142] text-[#8E86A8] cursor-not-allowed'
                           }`}
                         >
                           {st.claimed ? 'รับแล้ว' : st.completed ? 'รับรางวัล' : 'กำลังทำ'}
@@ -501,7 +501,7 @@ export function DicePlazaZone() {
                       setModalMode(null);
                       setActiveSubView('missions');
                     }}
-                    className="w-full h-9 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] text-xs font-semibold text-[#5B3DF5] dark:text-[#C4B5FD] hover:bg-[#F5F1FF] dark:hover:bg-[#221C3A] flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full h-9 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:bg-[#F5EAE4] dark:hover:bg-[#1B2D25] flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>ดูภารกิจทั้งหมดทุกหมวด</span>

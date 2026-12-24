@@ -86,8 +86,8 @@ export function DiceTubeSidebar({
                 isCompact ? 'justify-center px-0' : 'justify-between'
               } ${
                 active
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-[#2c1f4a] dark:text-purple-100 hover:bg-purple-100/70 dark:hover:bg-white/10'
+                  ? 'bg-[#A52B35] text-white shadow-sm'
+                  : 'text-[#2B221D] dark:text-[#EFE6D7] hover:bg-[#F5EAE4]/70 dark:hover:bg-white/10'
               }`}
             >
               <span className="inline-flex items-center gap-3 min-w-0">
@@ -97,7 +97,7 @@ export function DiceTubeSidebar({
               {!isCompact && typeof count === 'number' && (
                 <span
                   className={`font-mono text-[11px] tabular-nums ${
-                    active ? 'text-purple-100' : 'text-purple-600/80 dark:text-purple-300/70'
+                    active ? 'text-[#EFE6D7]' : 'text-[#A52B35]/80 dark:text-[#DEC084]/70'
                   }`}
                 >
                   {count}
@@ -108,10 +108,10 @@ export function DiceTubeSidebar({
         })}
       </nav>
 
-      <div className="border-t border-purple-200/50 dark:border-white/10 pt-4 space-y-1">
+      <div className="border-t border-[#DFB8B2]/50 dark:border-white/10 pt-4 space-y-1">
         {!isCompact && (
           <div className="flex items-center justify-between px-3 pb-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-purple-600/80 dark:text-purple-300/70">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A52B35]/80 dark:text-[#DEC084]/70">
               {copy.library}
             </p>
             {historyCount > 0 && (
@@ -142,8 +142,8 @@ export function DiceTubeSidebar({
                 isCompact ? 'justify-center px-0' : 'justify-between'
               } ${
                 active
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-[#2c1f4a] dark:text-purple-100 hover:bg-purple-100/70 dark:hover:bg-white/10'
+                  ? 'bg-[#A52B35] text-white shadow-sm'
+                  : 'text-[#2B221D] dark:text-[#EFE6D7] hover:bg-[#F5EAE4]/70 dark:hover:bg-white/10'
               }`}
             >
               <span className="inline-flex items-center gap-3 min-w-0">
@@ -153,7 +153,7 @@ export function DiceTubeSidebar({
               {!isCompact && count > 0 && (
                 <span
                   className={`font-mono text-[11px] tabular-nums ${
-                    active ? 'text-purple-100' : 'text-purple-600/80 dark:text-purple-300/70'
+                    active ? 'text-[#EFE6D7]' : 'text-[#A52B35]/80 dark:text-[#DEC084]/70'
                   }`}
                 >
                   {count}
@@ -164,7 +164,7 @@ export function DiceTubeSidebar({
         })}
       </div>
 
-      <div className="border-t border-purple-200/50 dark:border-white/10 pt-4 space-y-2">
+      <div className="border-t border-[#DFB8B2]/50 dark:border-white/10 pt-4 space-y-2">
         <button
           type="button"
           title={copy.terms}
@@ -176,8 +176,8 @@ export function DiceTubeSidebar({
             isCompact ? 'justify-center px-0' : ''
           } ${
             activeRoute === 'terms'
-              ? 'bg-purple-600 text-white'
-              : 'text-purple-800/80 dark:text-purple-200/80 hover:bg-purple-100/70 dark:hover:bg-white/10'
+              ? 'bg-[#A52B35] text-white'
+              : 'text-[#1F4234]/80 dark:text-[#DFD2BE]/80 hover:bg-[#F5EAE4]/70 dark:hover:bg-white/10'
           }`}
         >
           <FileText className="w-4 h-4 shrink-0" />
@@ -188,7 +188,7 @@ export function DiceTubeSidebar({
           type="button"
           title={copy.backToMainSite}
           onClick={onBackMainSite}
-          className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-purple-800/80 dark:text-purple-200/80 hover:bg-purple-100/70 dark:hover:bg-white/10 transition-colors cursor-pointer ${
+          className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-[#1F4234]/80 dark:text-[#DFD2BE]/80 hover:bg-[#F5EAE4]/70 dark:hover:bg-white/10 transition-colors cursor-pointer ${
             isCompact ? 'justify-center px-0' : ''
           }`}
         >
@@ -217,7 +217,7 @@ export function DiceTubeSidebar({
               onInstallClick();
               onCloseMobile();
             }}
-            className={`w-full flex items-center justify-center gap-2 rounded-full bg-purple-600/12 hover:bg-purple-600 hover:text-white dark:bg-white/10 dark:hover:bg-purple-600 border border-purple-300/60 dark:border-white/15 text-purple-800 dark:text-purple-100 text-xs font-bold py-2.5 transition-colors cursor-pointer ${
+            className={`w-full flex items-center justify-center gap-2 rounded-full bg-[#A52B35]/12 hover:bg-[#A52B35] hover:text-white dark:bg-white/10 dark:hover:bg-[#A52B35] border border-[#DFC9BE]/60 dark:border-white/15 text-[#1F4234] dark:text-[#EFE6D7] text-xs font-bold py-2.5 transition-colors cursor-pointer ${
               isCompact ? 'px-0' : 'px-3'
             }`}
           >
@@ -227,7 +227,7 @@ export function DiceTubeSidebar({
         )}
 
         {!isCompact && (
-          <p className="px-2 pt-2 text-[10px] leading-relaxed text-purple-700/60 dark:text-purple-300/50">
+          <p className="px-2 pt-2 text-[10px] leading-relaxed text-[#A52B35]/60 dark:text-[#DEC084]/50">
             {copy.localNote}
           </p>
         )}
@@ -254,17 +254,17 @@ export function DiceTubeSidebar({
         >
           <aside
             onClick={(e) => e.stopPropagation()}
-            className="w-72 max-w-[85vw] h-full bg-[#f4efff]/92 dark:bg-[#141022]/94 backdrop-blur-xl border-r border-white/70 dark:border-white/14 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+            className="w-72 max-w-[85vw] h-full bg-[#FBF7F0]/94 dark:bg-[#13201B]/94 backdrop-blur-xl border-r border-[#E3D7C7] dark:border-[#D4B77A]/18 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
-            <div className="h-16 px-4 flex items-center justify-between border-b border-purple-200/50 dark:border-white/10">
-              <span className="text-sm font-extrabold tracking-wide text-purple-900 dark:text-purple-100">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-[#DFB8B2]/50 dark:border-white/10">
+              <span className="text-sm font-extrabold tracking-wide text-[#1F4234] dark:text-[#EFE6D7]">
                 DICETUBE
               </span>
               <button
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close menu"
-                className="w-9 h-9 rounded-full inline-flex items-center justify-center text-[#2c1f4a] dark:text-purple-100 hover:bg-purple-200/60 dark:hover:bg-white/10"
+                className="w-9 h-9 rounded-full inline-flex items-center justify-center text-[#2B221D] dark:text-[#EFE6D7] hover:bg-[#ECD9CF]/60 dark:hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
               </button>

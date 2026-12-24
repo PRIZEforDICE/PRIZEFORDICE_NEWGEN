@@ -445,7 +445,7 @@ function getDiceStarSprite(
   const corona = octx.createRadialGradient(0, 0, size * 0.08, 0, 0, coronaR);
   corona.addColorStop(0, colors.corona);
   corona.addColorStop(0.45, 'rgba(139, 92, 246, 0.16)');
-  corona.addColorStop(1, 'rgba(109, 74, 255, 0)');
+  corona.addColorStop(1, 'rgba(165,43,53, 0)');
   octx.fillStyle = corona;
   octx.beginPath();
   octx.arc(0, 0, coronaR, 0, Math.PI * 2);
@@ -663,7 +663,7 @@ export function GalaxyCanvas({
   if (!worldRef.current) {
     // 1. Anchored twinkling foreground stars (static dust stars are pre-baked onto backdropCanvas)
     const fixedStars: FixedStar2D[] = [];
-    const palette = ['#FFFFFF', '#EDE9FE', '#DDD6FE', '#C4B5FD', '#F5D0FE'];
+    const palette = ['#FFFFFF', '#EDE9FE', '#DDD6FE', '#DEC084', '#F5D0FE'];
     for (let i = 0; i < 84; i++) {
       const s1 = Math.sin(i * 12.9898) * 43758.5453;
       const s2 = Math.sin(i * 78.233) * 19341.123;
@@ -726,7 +726,7 @@ export function GalaxyCanvas({
       '#DDD6FE',
       '#FBCFE8',
       '#BAE6FD',
-      '#C4B5FD',
+      '#DEC084',
       '#FDE68A',
       '#E9D5FF',
       '#FBCFE8',
@@ -800,7 +800,7 @@ export function GalaxyCanvas({
     cam.targetPitch = -0.34;
     cam.targetZoom = fitZoom;
 
-    const palette = ['#FFFFFF', '#EDE9FE', '#FBCFE8', '#FDE68A', '#C4B5FD'];
+    const palette = ['#FFFFFF', '#EDE9FE', '#FBCFE8', '#FDE68A', '#DEC084'];
     entryWaveRef.current = {
       startedAt: performance.now(),
       duration: 1500,
@@ -968,9 +968,9 @@ export function GalaxyCanvas({
           octx.fillRect(0, 0, bw, bh);
 
           const nebulaBlobs = [
-            { x: 204, y: 144, r: 264, c0: 'rgba(109, 74, 255, 0.16)', c1: 'rgba(20, 10, 48, 0)' },
+            { x: 204, y: 144, r: 264, c0: 'rgba(165,43,53, 0.16)', c1: 'rgba(20, 10, 48, 0)' },
             { x: 744, y: 444, r: 276, c0: 'rgba(139, 92, 246, 0.14)', c1: 'rgba(25, 12, 56, 0)' },
-            { x: 492, y: 288, r: 324, c0: 'rgba(73, 48, 168, 0.16)', c1: 'rgba(12, 6, 33, 0)' },
+            { x: 492, y: 288, r: 324, c0: 'rgba(31,66,52, 0.16)', c1: 'rgba(12, 6, 33, 0)' },
             { x: 732, y: 126, r: 204, c0: 'rgba(216, 180, 254, 0.08)', c1: 'rgba(30, 14, 62, 0)' },
             { x: 234, y: 468, r: 216, c0: 'rgba(192, 132, 252, 0.08)', c1: 'rgba(22, 10, 48, 0)' },
           ];
@@ -985,7 +985,7 @@ export function GalaxyCanvas({
           }
 
           // Pre-bake 130 ambient micro dust stars so per-frame starfield cost drops dramatically
-          const dustColors = ['#FFFFFF', '#EDE9FE', '#DDD6FE', '#C4B5FD'];
+          const dustColors = ['#FFFFFF', '#EDE9FE', '#DDD6FE', '#DEC084'];
           for (let i = 84; i < 214; i++) {
             const s1 = Math.sin(i * 12.9898) * 43758.5453;
             const s2 = Math.sin(i * 78.233) * 19341.123;
@@ -1020,7 +1020,7 @@ export function GalaxyCanvas({
           const disc = cctx.createRadialGradient(0, 0, 2, 0, 0, 118);
           disc.addColorStop(0, 'rgba(237, 233, 254, 0.34)');
           disc.addColorStop(0.55, 'rgba(139, 92, 246, 0.14)');
-          disc.addColorStop(1, 'rgba(109, 74, 255, 0)');
+          disc.addColorStop(1, 'rgba(165,43,53, 0)');
           cctx.fillStyle = disc;
           cctx.beginPath();
           cctx.arc(0, 0, 118, 0, Math.PI * 2);
@@ -1030,8 +1030,8 @@ export function GalaxyCanvas({
           const coreGlow = cctx.createRadialGradient(0, 0, 2, 0, 0, 170);
           coreGlow.addColorStop(0, 'rgba(255, 250, 255, 0.56)');
           coreGlow.addColorStop(0.24, 'rgba(196, 181, 253, 0.25)');
-          coreGlow.addColorStop(0.65, 'rgba(109, 74, 255, 0.08)');
-          coreGlow.addColorStop(1, 'rgba(109, 74, 255, 0)');
+          coreGlow.addColorStop(0.65, 'rgba(165,43,53, 0.08)');
+          coreGlow.addColorStop(1, 'rgba(165,43,53, 0)');
           cctx.fillStyle = coreGlow;
           cctx.beginPath();
           cctx.arc(0, 0, 170, 0, Math.PI * 2);
@@ -1400,7 +1400,7 @@ export function GalaxyCanvas({
         if (fade <= 0.02) continue;
 
         ctx.save();
-        ctx.strokeStyle = '#C4B5FD';
+        ctx.strokeStyle = '#DEC084';
         ctx.lineWidth = 0.8;
         ctx.globalAlpha = fade;
         ctx.beginPath();
@@ -1454,7 +1454,7 @@ export function GalaxyCanvas({
             const grad = ctx.createLinearGradient(curX, curY, tailX, tailY);
             grad.addColorStop(0, `rgba(255, 255, 255, ${0.85 * fade})`);
             grad.addColorStop(0.4, `rgba(216, 180, 254, ${0.45 * fade})`);
-            grad.addColorStop(1, 'rgba(109, 74, 255, 0)');
+            grad.addColorStop(1, 'rgba(165,43,53, 0)');
             ctx.save();
             ctx.strokeStyle = grad;
             ctx.lineWidth = 2;
@@ -1713,7 +1713,7 @@ export function GalaxyCanvas({
             const bloom = ctx.createRadialGradient(0, 0, 2, 0, 0, bloomR);
             bloom.addColorStop(0, `rgba(255, 255, 255, ${0.46 * fade})`);
             bloom.addColorStop(0.38, `rgba(196, 181, 253, ${0.28 * fade})`);
-            bloom.addColorStop(1, 'rgba(109, 74, 255, 0)');
+            bloom.addColorStop(1, 'rgba(165,43,53, 0)');
             ctx.fillStyle = bloom;
             ctx.beginPath();
             ctx.arc(0, 0, bloomR, 0, Math.PI * 2);

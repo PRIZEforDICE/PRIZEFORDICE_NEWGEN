@@ -252,7 +252,7 @@ export function SmartMedia({
         role="img"
         aria-label={alt}
         style={style}
-        className={`${className} bg-[#EAE5FA] dark:bg-[#1E1933] flex items-center justify-center min-h-[160px] p-4 text-center text-xs font-medium text-[#6C6782] dark:text-[#9D97B8]`}
+        className={`${className} bg-[#EAE5FA] dark:bg-[#1C2E27] flex items-center justify-center min-h-[160px] p-4 text-center text-xs font-medium text-[#6C6782] dark:text-[#9D97B8]`}
       >
         <span className="line-clamp-2">{alt || 'DICE Media'}</span>
       </div>

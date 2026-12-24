@@ -64,18 +64,18 @@ export function LanguageLoadingOverlay() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-xs rounded-3xl border border-white/85 dark:border-white/14 bg-white/92 dark:bg-[#171424]/92 p-6 sm:p-7 text-center shadow-[0_28px_70px_-20px_rgba(109,74,255,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_28px_70px_-20px_rgba(0,0,0,0.75)] space-y-4"
+            className="w-full max-w-xs rounded-3xl border border-white/85 dark:border-white/14 bg-white/92 dark:bg-[#13201B]/92 p-6 sm:p-7 text-center shadow-[0_28px_70px_-20px_rgba(165,43,53,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_28px_70px_-20px_rgba(0,0,0,0.75)] space-y-4"
           >
             <div className="relative mx-auto w-14 h-14 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-[2.5px] border-[#6D4AFF]/15 dark:border-[#B9A7FF]/20" />
-              <div className="absolute inset-0 rounded-full border-[2.5px] border-transparent border-t-[#6D4AFF] dark:border-t-[#B9A7FF] animate-spin" />
-              <span className="text-xs font-bold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <div className="absolute inset-0 rounded-full border-[2.5px] border-[#A52B35]/15 dark:border-[#DEC084]/20" />
+              <div className="absolute inset-0 rounded-full border-[2.5px] border-transparent border-t-[#A52B35] dark:border-t-[#DEC084] animate-spin" />
+              <span className="text-xs font-bold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
                 {opt.shortLabel}
               </span>
             </div>
 
             <div className="space-y-1">
-              <p className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+              <p className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
                 {copy.title}
               </p>
               <p className="text-[11px] sm:text-xs text-[#6D697C] dark:text-[#A9A4BC] leading-relaxed">
@@ -83,9 +83,9 @@ export function LanguageLoadingOverlay() {
               </p>
             </div>
 
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#6D4AFF]/12 dark:bg-white/10">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#A52B35]/12 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#6D4AFF] to-[#9B7BFF] transition-[width] duration-200 ease-out"
+                className="h-full rounded-full bg-gradient-to-r from-[#A52B35] to-[#9B7BFF] transition-[width] duration-200 ease-out"
                 style={{ width: `${safeProgress}%` }}
               />
             </div>

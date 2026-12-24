@@ -98,13 +98,13 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
       : null;
 
   return (
-    <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+          <h4 className="text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
             {mode === 'metric' ? metricTitle : isEn ? 'Chart Rank History' : 'ประวัติอันดับบนชาร์ต'}
           </h4>
-          <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+          <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">
             {series.length > 0
               ? isEn
                 ? `${series.length} recorded snapshots`
@@ -115,7 +115,7 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#F7F6FA] dark:bg-[#1B1826] p-0.5 text-xs font-medium">
+        <div className="inline-flex rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-[#F7F6FA] dark:bg-[#1B1826] p-0.5 text-xs font-medium">
           <button
             type="button"
             onClick={() => {
@@ -124,8 +124,8 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
             }}
             className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               mode === 'metric'
-                ? 'bg-white dark:bg-[#262235] text-[#22212A] dark:text-[#F4F3F8] shadow-xs font-semibold'
-                : 'text-[#777584] dark:text-[#A19DB2]'
+                ? 'bg-white dark:bg-[#262235] text-[#241C18] dark:text-[#F4F3F8] shadow-xs font-semibold'
+                : 'text-[#6C5E53] dark:text-[#AFA392]'
             }`}
           >
             {platform === 'youtube' ? (isEn ? 'Views' : 'ยอดวิว') : isEn ? 'Popularity' : 'Popularity'}
@@ -138,8 +138,8 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
             }}
             className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
               mode === 'rank'
-                ? 'bg-white dark:bg-[#262235] text-[#22212A] dark:text-[#F4F3F8] shadow-xs font-semibold'
-                : 'text-[#777584] dark:text-[#A19DB2]'
+                ? 'bg-white dark:bg-[#262235] text-[#241C18] dark:text-[#F4F3F8] shadow-xs font-semibold'
+                : 'text-[#6C5E53] dark:text-[#AFA392]'
             }`}
           >
             {isEn ? 'Rank' : 'อันดับ'}
@@ -148,8 +148,8 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
       </div>
 
       {!chartData ? (
-        <div className="h-44 rounded-xl border border-dashed border-[#E6E3EF] dark:border-[#282438] bg-[#FAF9FC] dark:bg-[#12101A] flex items-center justify-center px-4 text-center">
-          <p className="text-xs text-[#777584] dark:text-[#A19DB2] max-w-sm leading-relaxed">
+        <div className="h-44 rounded-xl border border-dashed border-[#E3D7C7] dark:border-[#263B32] bg-[#FAF9FC] dark:bg-[#12101A] flex items-center justify-center px-4 text-center">
+          <p className="text-xs text-[#6C5E53] dark:text-[#AFA392] max-w-sm leading-relaxed">
             {isEn
               ? 'Historical trend lines appear automatically after scheduled API syncs or Admin Manual Entry updates.'
               : 'กราฟประวัติจะปรากฏอัตโนมัติเมื่อระบบซิงก์ข้อมูลจาก API หรือแอดมินบันทึกข้อมูล Manual Entry'}
@@ -158,15 +158,15 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
       ) : (
         <div className="space-y-2.5">
           {activePoint && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF9FC] dark:bg-[#1B1826] border border-[#E6E3EF] dark:border-[#282438] text-xs">
-              <div className="flex items-center gap-2 text-[#5E5B6C] dark:text-[#C5C0D8]">
-                <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8] tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF9FC] dark:bg-[#1B1826] border border-[#E3D7C7] dark:border-[#263B32] text-xs">
+              <div className="flex items-center gap-2 text-[#5E5B6C] dark:text-[#CEC3B3]">
+                <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8] tabular-nums">
                   {mode === 'rank' ? `#${activePoint.val}` : activePoint.val.toLocaleString()}
                 </span>
                 <span>·</span>
                 <span>{formatShortDate(activePoint.pt.recordedAt, isEn)}</span>
               </div>
-              <span className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+              <span className="text-[11px] font-medium text-[#6C5E53] dark:text-[#AFA392]">
                 {activePoint.pt.entryType === 'manual' ? 'Manual Entry' : 'Official API'}
               </span>
             </div>
@@ -193,14 +193,14 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
                   x2={width - padR}
                   y2={tick.y}
                   stroke="currentColor"
-                  className="text-[#ECE9F4] dark:text-[#282438]"
+                  className="text-[#ECE9F4] dark:text-[#263B32]"
                   strokeDasharray="3 3"
                 />
                 <text
                   x={padL - 8}
                   y={tick.y + 4}
                   textAnchor="end"
-                  className="fill-[#777584] dark:fill-[#A19DB2] text-[10px] tabular-nums"
+                  className="fill-[#6C5E53] dark:fill-[#AFA392] text-[10px] tabular-nums"
                 >
                   {mode === 'rank' ? `#${tick.val}` : formatCompactNumber(tick.val)}
                 </text>
@@ -242,7 +242,7 @@ export function DiceChartGrowthChart({ platform, points, isEn }: DiceChartGrowth
                       x={c.x}
                       y={height - 10}
                       textAnchor="middle"
-                      className="fill-[#777584] dark:fill-[#A19DB2] text-[10px]"
+                      className="fill-[#6C5E53] dark:fill-[#AFA392] text-[10px]"
                     >
                       {formatShortDate(c.pt.recordedAt, isEn)}
                     </text>

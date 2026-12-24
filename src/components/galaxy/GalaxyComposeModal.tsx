@@ -72,14 +72,14 @@ export function GalaxyComposeModal({
       <div className="relative w-full max-w-[430px] flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="galaxy-compose-halo pointer-events-none absolute -inset-6 sm:-inset-8 rounded-[42px] border border-[#C4B5FD]/28 bg-[radial-gradient(circle,rgba(139,92,246,0.22)_0%,rgba(109,74,255,0)_70%)]"
+          className="galaxy-compose-halo pointer-events-none absolute -inset-6 sm:-inset-8 rounded-[42px] border border-[#DEC084]/28 bg-[radial-gradient(circle,rgba(139,92,246,0.22)_0%,rgba(165,43,53,0)_70%)]"
         />
 
         <div
           role="dialog"
           aria-modal="true"
           onClick={(e) => e.stopPropagation()}
-          className="galaxy-compose-unfold relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-[#C4B5FD]/25 bg-[#120A2A]/94 px-5 py-5 sm:px-7 sm:py-7 text-[#F8F6FF] shadow-[0_20px_76px_rgba(6,3,20,0.72),0_0_54px_rgba(109,74,255,0.24)]"
+          className="galaxy-compose-unfold relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-[#DEC084]/25 bg-[#120A2A]/94 px-5 py-5 sm:px-7 sm:py-7 text-[#FBF5EE] shadow-[0_20px_76px_rgba(6,3,20,0.72),0_0_54px_rgba(165,43,53,0.24)]"
         >
           <div
             aria-hidden="true"
@@ -104,7 +104,7 @@ export function GalaxyComposeModal({
               <div className="relative mx-auto w-28 h-28 flex items-center justify-center">
                 <div className="absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.34)_0%,transparent_70%)]" />
                 <div className="absolute inset-3 rounded-full border border-[#DDD6FE]/25 border-dashed animate-[spin_14s_linear_infinite]" />
-                <div className="galaxy-soft-float relative w-13 h-13 rounded-2xl border border-[#EDE9FE]/65 bg-gradient-to-br from-[#6D4AFF]/60 to-[#2D186B]/85 flex items-center justify-center shadow-[0_0_32px_rgba(185,167,255,0.75)]">
+                <div className="galaxy-soft-float relative w-13 h-13 rounded-2xl border border-[#EDE9FE]/65 bg-gradient-to-br from-[#A52B35]/60 to-[#2D186B]/85 flex items-center justify-center shadow-[0_0_32px_rgba(185,167,255,0.75)]">
                   <Dices className="w-6 h-6 text-white" />
                 </div>
                 <svg
@@ -126,7 +126,7 @@ export function GalaxyComposeModal({
               </div>
 
               <div className="space-y-1.5 galaxy-stagger-1">
-                <p className="text-[15px] sm:text-base font-medium leading-relaxed text-[#F8F6FF]">
+                <p className="text-[15px] sm:text-base font-medium leading-relaxed text-[#FBF5EE]">
                   {isEn
                     ? 'Your message has reached a star in the sky.'
                     : 'ข้อความของพี่ถูกส่งไปถึงดาวดวงหนึ่งแล้วนะ'}
@@ -142,7 +142,7 @@ export function GalaxyComposeModal({
                 <button
                   type="button"
                   onClick={() => completeLaunch(launchedStar)}
-                  className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#6D4AFF]/75 hover:bg-[#7E5FFF]/95 border border-[#C4B5FD]/35 text-xs sm:text-[13px] font-medium text-white shadow-[0_0_26px_rgba(109,74,255,0.42)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A52B35]/75 hover:bg-[#7E5FFF]/95 border border-[#DEC084]/35 text-xs sm:text-[13px] font-medium text-white shadow-[0_0_26px_rgba(165,43,53,0.42)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-12" />
                   <span>{isEn ? 'Launch Star into Orbit' : 'ส่งดาวขึ้นสู่วงโคจร'}</span>
@@ -152,11 +152,11 @@ export function GalaxyComposeModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="pr-8 space-y-1.5 galaxy-stagger-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] text-[#C4B5FD]/80">
+                <div className="inline-flex items-center gap-1.5 text-[11px] text-[#DEC084]/80">
                   <Dices className="w-3.5 h-3.5 galaxy-soft-float" />
                   <span>A Little Galaxy for DICE</span>
                 </div>
-                <h2 className="text-[15px] sm:text-base font-medium leading-relaxed text-[#F8F6FF]">
+                <h2 className="text-[15px] sm:text-base font-medium leading-relaxed text-[#FBF5EE]">
                   {isEn
                     ? 'If there is anything you would like to tell DICE, leave it upon this star.'
                     : 'ถ้ามีอะไรที่อยากบอกน้องไดซ์ ลองฝากมันไว้บนดาวดวงนี้ดูนะ'}
@@ -175,7 +175,7 @@ export function GalaxyComposeModal({
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder={isEn ? 'e.g. A Prize passing by...' : 'เช่น พี่ไพรซ์คนหนึ่ง...'}
-                  className="w-full rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2 text-sm text-white placeholder:text-[#C4B5FD]/35 focus:outline-none focus:ring-1 focus:ring-[#9E87FF]/60 transition-shadow"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2 text-sm text-white placeholder:text-[#DEC084]/35 focus:outline-none focus:ring-1 focus:ring-[#9E87FF]/60 transition-shadow"
                 />
               </div>
 
@@ -184,7 +184,7 @@ export function GalaxyComposeModal({
                   <label className="text-xs text-[#DDD6FE]/85">
                     {isEn ? 'Message for DICE' : 'ข้อความที่อยากฝากถึงน้องไดซ์'}
                   </label>
-                  <span className="text-[11px] font-mono text-[#C4B5FD]/50 tabular-nums">
+                  <span className="text-[11px] font-mono text-[#DEC084]/50 tabular-nums">
                     {message.length}/900
                   </span>
                 </div>
@@ -196,7 +196,7 @@ export function GalaxyComposeModal({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={isEn ? 'To all 10 members of DICE...' : 'ถึงน้องไดซ์ทั้ง 10 คน...'}
-                  className="w-full rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-[#C4B5FD]/35 focus:outline-none focus:ring-1 focus:ring-[#9E87FF]/60 transition-shadow"
+                  className="w-full rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-[#DEC084]/35 focus:outline-none focus:ring-1 focus:ring-[#9E87FF]/60 transition-shadow"
                 />
               </div>
 
@@ -213,14 +213,14 @@ export function GalaxyComposeModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3.5 py-1.5 rounded-full text-xs text-[#C4B5FD]/70 hover:text-white cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full text-xs text-[#DEC084]/70 hover:text-white cursor-pointer"
                 >
                   {isEn ? 'Cancel' : 'ยกเลิก'}
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#6D4AFF]/75 hover:bg-[#7E5FFF]/95 border border-[#C4B5FD]/25 text-xs font-medium text-white shadow-[0_0_24px_rgba(109,74,255,0.38)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer disabled:opacity-60"
+                  className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#A52B35]/75 hover:bg-[#7E5FFF]/95 border border-[#DEC084]/25 text-xs font-medium text-white shadow-[0_0_24px_rgba(165,43,53,0.38)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer disabled:opacity-60"
                 >
                   {busy ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

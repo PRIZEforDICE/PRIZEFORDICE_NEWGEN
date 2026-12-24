@@ -82,7 +82,7 @@ function ChapterHeading({
 }) {
   return (
     <header className="space-y-1.5">
-      <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+      <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#A52B35] dark:text-[#DEC084]">
         {label}
       </p>
       <h2 className="text-xl sm:text-[26px] font-bold tracking-tight text-[#1A1726] dark:text-[#F6F4FB] leading-snug">
@@ -101,7 +101,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
   const { isEn } = useLanguage();
 
   return (
-    <article className="max-w-3xl mx-auto rounded-3xl border border-white/75 dark:border-white/12 bg-white/82 dark:bg-[#15131E]/82 backdrop-blur-xl backdrop-saturate-150 shadow-[0_20px_50px_-24px_rgba(73,48,168,0.18)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.65)] px-6 sm:px-10 md:px-12 py-8 sm:py-12 divide-y divide-[#EBE6F5] dark:divide-[#28223A]">
+    <article className="max-w-3xl mx-auto rounded-3xl border border-white/75 dark:border-white/12 bg-white/82 dark:bg-[#13201B]/82 backdrop-blur-xl backdrop-saturate-150 shadow-[0_20px_50px_-24px_rgba(31,66,52,0.18)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.65)] px-6 sm:px-10 md:px-12 py-8 sm:py-12 divide-y divide-[#EBE6F5] dark:divide-[#28223A]">
       {/* 01 — ABOUT DICE */}
       <section className="pb-10 space-y-5">
         <ChapterHeading label="01 — ABOUT DICE" title="ทำความรู้จัก DICE" />
@@ -142,7 +142,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
       <section className="py-10 space-y-5">
         <ChapterHeading label="02 — THE MEANING OF DICE" title="ความหมายและตัวตนของ DICE" />
 
-        <blockquote className="pl-4 border-l-3 border-[#6D4AFF] text-[15px] sm:text-[17px] font-medium text-[#2A2247] dark:text-[#EAE4FF] leading-[1.85]">
+        <blockquote className="pl-4 border-l-3 border-[#A52B35] text-[15px] sm:text-[17px] font-medium text-[#2A2247] dark:text-[#EAE4FF] leading-[1.85]">
           ชื่อ DICE มีความหมายตรงตัวว่า “ลูกเต๋า” ซึ่งเป็นสัญลักษณ์ของความสนุก ความตื่นเต้น ความเป็นไปได้ และการก้าวไปข้างหน้า
         </blockquote>
 
@@ -272,7 +272,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
           </p>
           <p>
             ทั้ง 10 คนได้เริ่มต้นการเดินทางร่วมกันในฐานะศิลปินกลุ่มที่มีตัวตนและเส้นทางเป็นของตัวเอง ภายใต้ชื่อ{' '}
-            <strong className="font-bold text-[#5B3DF5] dark:text-[#C4B5FD]">DICE</strong>
+            <strong className="font-bold text-[#A52B35] dark:text-[#DEC084]">DICE</strong>
           </p>
         </div>
       </section>
@@ -315,7 +315,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
               19 มีนาคม 2024
             </strong>{' '}
             DICE เดบิวต์อย่างเป็นทางการด้วยซิงเกิลแรก{' '}
-            <strong className="font-bold text-[#5B3DF5] dark:text-[#C4B5FD]">Mona Lisa</strong>{' '}
+            <strong className="font-bold text-[#A52B35] dark:text-[#DEC084]">Mona Lisa</strong>{' '}
             พร้อมจัดงาน{' '}
             <strong className="font-semibold text-[#1A1726] dark:text-white">
               DICE DEBUT SHOWCASE ณ EMSPHERE
@@ -341,7 +341,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
         />
         <div className={BODY_CLASS}>
           <p>
-            <strong className="font-bold text-[#5B3DF5] dark:text-[#C4B5FD]">PRIZE (ไพรซ์)</strong>{' '}
+            <strong className="font-bold text-[#A52B35] dark:text-[#DEC084]">PRIZE (ไพรซ์)</strong>{' '}
             คือชื่อแฟนคลับอย่างเป็นทางการของ DICE มีความหมายถึงรางวัลและสิ่งที่มีคุณค่า
           </p>
           <p>
@@ -374,7 +374,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
               className="py-4 grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1.5 sm:gap-5"
             >
               <div className="space-y-0.5">
-                <p className="text-xs font-bold text-[#5B3DF5] dark:text-[#B9A7FF] tabular-nums">
+                <p className="text-xs font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
                   {single.date}
                 </p>
                 <p className="text-[11px] uppercase tracking-wider text-[#7A748F] dark:text-[#9D96B5]">
@@ -443,7 +443,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b-2 border-[#E3DCFA] dark:border-[#342B52] text-xs font-bold text-[#5B3DF5] dark:text-[#B9A7FF]">
+              <tr className="border-b-2 border-[#E3DCFA] dark:border-[#342B52] text-xs font-bold text-[#A52B35] dark:text-[#DEC084]">
                 <th className="py-2.5 pr-4 whitespace-nowrap w-[140px]">วันที่เผยแพร่</th>
                 <th className="py-2.5">ผลงาน</th>
               </tr>
@@ -454,11 +454,11 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
                   key={row.date}
                   className={
                     row.highlight
-                      ? 'font-bold text-[#4930A8] dark:text-[#E2D9FF]'
+                      ? 'font-bold text-[#1F4234] dark:text-[#E2D9FF]'
                       : 'text-[#242034] dark:text-[#E8E4F5]'
                   }
                 >
-                  <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                  <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-xs font-semibold text-[#A52B35] dark:text-[#DEC084]">
                     {row.date}
                   </td>
                   <td className="py-3 leading-relaxed">{row.title}</td>
@@ -471,7 +471,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
         <div className="pt-5 border-t border-[#F0ECF8] dark:border-[#241F36] space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
                 The First Album · 01 September 2025 · 9 Tracks
               </p>
               <h3 className="text-lg sm:text-xl font-bold text-[#1A1726] dark:text-white mt-0.5">
@@ -482,7 +482,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
               <button
                 type="button"
                 onClick={() => onNavigate('/works/albums')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#5B3DF5] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
               >
                 <span>{isEn ? 'View Albums' : 'ดูหน้าอัลบั้ม'}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -499,7 +499,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
                 key={track}
                 className="flex items-start gap-2.5 py-1 text-[#2A253A] dark:text-[#EAE6F7]"
               >
-                <span className="w-5 text-xs font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0 mt-1">
+                <span className="w-5 text-xs font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0 mt-1">
                   {idx + 1}.
                 </span>
                 <span className="leading-relaxed">{track}</span>
@@ -517,7 +517,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
           subtitle="06 SEPTEMBER 2025 · THUNDER DOME เมืองทองธานี"
         />
 
-        <p className="pl-4 border-l-3 border-[#6D4AFF] text-[15px] sm:text-base font-bold text-[#2A2247] dark:text-[#EAE4FF]">
+        <p className="pl-4 border-l-3 border-[#A52B35] text-[15px] sm:text-base font-bold text-[#2A2247] dark:text-[#EAE4FF]">
           DICE THE FIRST CONCERT : THE MYSTIC ROLL Presented by Gangnam Clinic
         </p>
 
@@ -567,7 +567,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b-2 border-[#E3DCFA] dark:border-[#342B52] text-xs font-bold text-[#5B3DF5] dark:text-[#B9A7FF]">
+                <tr className="border-b-2 border-[#E3DCFA] dark:border-[#342B52] text-xs font-bold text-[#A52B35] dark:text-[#DEC084]">
                   <th className="py-2.5 pr-4 whitespace-nowrap w-[140px]">วันที่เผยแพร่</th>
                   <th className="py-2.5">ผลงาน</th>
                 </tr>
@@ -575,7 +575,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
               <tbody className="divide-y divide-[#F0ECF8] dark:divide-[#241F36] text-sm">
                 {RELEASES_2026.map((row) => (
                   <tr key={row.date} className="text-[#242034] dark:text-[#E8E4F5]">
-                    <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                    <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-xs font-semibold text-[#A52B35] dark:text-[#DEC084]">
                       {row.date}
                     </td>
                     <td className="py-3 leading-relaxed">{row.title}</td>
@@ -595,7 +595,7 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
           subtitle="16 กรกฎาคม 2026"
         />
 
-        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-[#4B4561] dark:text-[#C5C0D8]">
+        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-[#4B4561] dark:text-[#CEC3B3]">
           <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-300">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
             แดง (DICERED)
@@ -606,8 +606,8 @@ export function DiceInformationTimeline({ onNavigate }: DiceInformationTimelineP
             น้ำเงิน (DICEBLUE)
           </span>
           <span aria-hidden="true">=</span>
-          <span className="inline-flex items-center gap-1.5 text-[#5B3DF5] dark:text-[#C4B5FD]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#6D4AFF]" />
+          <span className="inline-flex items-center gap-1.5 text-[#A52B35] dark:text-[#DEC084]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#A52B35]" />
             ม่วง (DICE)
           </span>
         </div>

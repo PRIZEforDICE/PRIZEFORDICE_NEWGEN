@@ -82,27 +82,27 @@ export function CookieConsentBanner({ onNavigate }: CookieConsentBannerProps) {
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] [[data-app-mode=standalone]_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:[[data-app-mode=standalone]_&]:bottom-4 inset-x-4 z-30 pointer-events-none flex justify-center"
         >
-          <div className="pointer-events-auto w-full max-w-4xl rounded-2xl bg-white/76 dark:bg-[#15131E]/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 dark:border-white/15 shadow-[0_20px_50px_-12px_rgba(109,74,255,0.24),inset_0_1px_0_rgba(255,255,255,0.88)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] p-4 sm:p-5">
+          <div className="pointer-events-auto w-full max-w-4xl rounded-2xl bg-[#FFFBF4]/88 dark:bg-[#13201B]/88 backdrop-blur-2xl backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[0_20px_50px_-12px_rgba(31,66,52,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(247,241,231,0.08)] p-4 sm:p-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-2xl bg-[#EFEAFF] dark:bg-[#241D3D] text-[#6D4AFF] dark:text-[#C5B6FF] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-2xl bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0 mt-0.5">
                   <Cookie className="w-4 h-4" />
                 </div>
                 <div className="space-y-1 text-xs min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                    <p className="font-bold text-[#241C18] dark:text-[#F4F3F8]">
                       {isEn ? 'Cookie Preferences' : 'เว็บไซต์นี้ใช้คุกกี้เพื่อประสบการณ์ใช้งานที่ดีขึ้น'}
                     </p>
                     <button
                       type="button"
                       onClick={() => handleAccept('essential')}
                       aria-label={isEn ? 'Dismiss cookie banner' : 'ปิดแถบคุกกี้'}
-                      className="md:hidden w-7 h-7 rounded-full inline-flex items-center justify-center bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 text-[#4930A8] dark:text-[#EFEAFF] cursor-pointer"
+                      className="md:hidden w-7 h-7 rounded-full inline-flex items-center justify-center bg-[#F5EAE4]/90 dark:bg-[#1D2F27]/90 text-[#1F4234] dark:text-[#F5EAE4] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-xs leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch]">
+                  <p className="text-xs leading-[1.7] text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch]">
                     {isEn
                       ? 'We use essential session cookies for PRIZE member sign-in, language/theme preferences, and site performance.'
                       : 'เราใช้คุกกี้ที่จำเป็นสำหรับการเข้าสู่ระบบ พี่ไพรซ์ จดจำการตั้งค่าภาษา/โหมดสี และปรับปรุงการใช้งานเว็บไซต์ โดยคุณสามารถอ่านรายละเอียดได้ที่ '}
@@ -110,7 +110,7 @@ export function CookieConsentBanner({ onNavigate }: CookieConsentBannerProps) {
                     <button
                       type="button"
                       onClick={() => onNavigate('/privacy')}
-                      className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                      className="font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
                     >
                       {isEn ? 'Privacy Policy' : 'นโยบายความเป็นส่วนตัว'}
                     </button>
@@ -122,15 +122,15 @@ export function CookieConsentBanner({ onNavigate }: CookieConsentBannerProps) {
                 <button
                   type="button"
                   onClick={() => handleAccept('essential')}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF] dark:bg-[#251D40] hover:bg-[#E4DBFF] dark:hover:bg-[#2E2450] text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[#DFD0BC]/90 dark:border-[#D4B77A]/28 bg-[#F5EAE4] dark:bg-[#1D2F27] hover:bg-[#E7D5CB] dark:hover:bg-[#243A31] text-xs font-semibold text-[#1F4234] dark:text-[#F7F1E7] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                   <span>{isEn ? 'Essential Only' : 'เฉพาะคุกกี้ที่จำเป็น'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAccept('all')}
-                  className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-[#6D4AFF] hover:bg-[#5B3DF5] border border-[#8E73FF]/50 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                  className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-[#A52B35] hover:bg-[#8A222B] border border-[#D4B77A]/40 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
                 >
                   {isEn ? 'Accept All' : 'อนุญาตคุกกี้ทั้งหมด'}
                 </button>

@@ -67,7 +67,7 @@ export function GalaxyMessageModal({ star, onClose }: GalaxyMessageModalProps) {
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="galaxy-star-bloom relative w-full max-w-[420px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-[#C4B5FD]/25 bg-[#100826]/92 px-5 py-5 sm:px-7 sm:py-7 text-[#F8F6FF] shadow-[0_18px_70px_rgba(6,3,20,0.68),0_0_52px_rgba(109,74,255,0.24)]"
+        className="galaxy-star-bloom relative w-full max-w-[420px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-[#DEC084]/25 bg-[#100826]/92 px-5 py-5 sm:px-7 sm:py-7 text-[#FBF5EE] shadow-[0_18px_70px_rgba(6,3,20,0.68),0_0_52px_rgba(165,43,53,0.24)]"
       >
         <div
           aria-hidden="true"
@@ -94,7 +94,7 @@ export function GalaxyMessageModal({ star, onClose }: GalaxyMessageModalProps) {
 
         <div className="flex items-center gap-2.5 mb-4">
           <div
-            className="galaxy-soft-float w-7 h-7 rounded-xl border border-[#DDD6FE]/35 bg-gradient-to-br from-[#6D4AFF]/35 to-[#311C6E]/60 p-1 grid grid-cols-3 grid-rows-3 gap-[1.5px] shadow-[0_0_12px_rgba(185,167,255,0.3)]"
+            className="galaxy-soft-float w-7 h-7 rounded-xl border border-[#DDD6FE]/35 bg-gradient-to-br from-[#A52B35]/35 to-[#311C6E]/60 p-1 grid grid-cols-3 grid-rows-3 gap-[1.5px] shadow-[0_0_12px_rgba(185,167,255,0.3)]"
             aria-hidden="true"
           >
             {Array.from({ length: 9 }).map((_, idx) => (
@@ -106,13 +106,13 @@ export function GalaxyMessageModal({ star, onClose }: GalaxyMessageModalProps) {
               />
             ))}
           </div>
-          <span className="text-[11px] tracking-[0.14em] text-[#C4B5FD]/72 font-normal">
+          <span className="text-[11px] tracking-[0.14em] text-[#DEC084]/72 font-normal">
             {isEn ? `Starlight Note · Face ${star.diceFace}` : `บันทึกแสงดาว · หน้า ${star.diceFace}`}
           </span>
         </div>
 
         {/* User-written fan message is always preserved in its original language */}
-        <p className="text-[15px] sm:text-base leading-[1.85] text-[#F8F6FF]/95 font-normal whitespace-pre-line">
+        <p className="text-[15px] sm:text-base leading-[1.85] text-[#FBF5EE]/95 font-normal whitespace-pre-line">
           {star.message}
         </p>
 
@@ -120,7 +120,7 @@ export function GalaxyMessageModal({ star, onClose }: GalaxyMessageModalProps) {
           <div>
             {/* Sender display name is always preserved as written */}
             <p className="text-[13px] font-medium text-[#EDE9FE]">{star.senderName}</p>
-            <p className="text-[11px] text-[#C4B5FD]/60 mt-0.5 tabular-nums">
+            <p className="text-[11px] text-[#DEC084]/60 mt-0.5 tabular-nums">
               {formatGalaxyDate(star.createdAt, isEn)}
             </p>
           </div>
@@ -128,7 +128,7 @@ export function GalaxyMessageModal({ star, onClose }: GalaxyMessageModalProps) {
           <button
             type="button"
             onClick={() => setShowReport((v) => !v)}
-            className="inline-flex items-center gap-1 text-[11px] text-[#C4B5FD]/45 hover:text-[#F8F6FF]/85 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] text-[#DEC084]/45 hover:text-[#FBF5EE]/85 transition-colors cursor-pointer"
           >
             <Flag className="w-3 h-3" />
             <span>{isEn ? 'Report' : 'แจ้งตรวจสอบ'}</span>
@@ -155,20 +155,20 @@ export function GalaxyMessageModal({ star, onClose }: GalaxyMessageModalProps) {
                   ? 'Describe the issue for moderators to review...'
                   : 'ระบุเหตุผลที่ไม่เหมาะสมเพื่อให้ทีมงานตรวจสอบ...'
               }
-              className="w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 py-2 text-xs text-white placeholder:text-[#C4B5FD]/40 focus:outline-none focus:ring-1 focus:ring-[#B9A7FF]/60"
+              className="w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 py-2 text-xs text-white placeholder:text-[#DEC084]/40 focus:outline-none focus:ring-1 focus:ring-[#DEC084]/60"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowReport(false)}
-                className="px-3 py-1 text-xs text-[#C4B5FD]/70 hover:text-white cursor-pointer"
+                className="px-3 py-1 text-xs text-[#DEC084]/70 hover:text-white cursor-pointer"
               >
                 {isEn ? 'Cancel' : 'ยกเลิก'}
               </button>
               <button
                 type="submit"
                 disabled={reportBusy}
-                className="px-3.5 py-1.5 rounded-full bg-[#6D4AFF]/75 hover:bg-[#7E5FFF]/90 text-xs font-medium text-white cursor-pointer disabled:opacity-60"
+                className="px-3.5 py-1.5 rounded-full bg-[#A52B35]/75 hover:bg-[#7E5FFF]/90 text-xs font-medium text-white cursor-pointer disabled:opacity-60"
               >
                 {reportBusy ? (isEn ? 'Sending...' : 'กำลังส่ง...') : isEn ? 'Submit Report' : 'ส่งรายงาน'}
               </button>

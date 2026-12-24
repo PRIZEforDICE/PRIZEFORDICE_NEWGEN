@@ -797,11 +797,11 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
     <section className="pt-20 sm:pt-28 pb-14 sm:pb-20">
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6 space-y-6 sm:space-y-8">
         {/* Top Navigation & Policy Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-[#E6E3EF] dark:border-[#282438]">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-[#E3D7C7] dark:border-[#263B32]">
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 backdrop-blur-md border border-[#DFD6FF]/85 dark:border-[#392E63] text-[11px] sm:text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF]/90 dark:hover:bg-[#2E2450]/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 backdrop-blur-md border border-[#DFD0BC]/85 dark:border-[#2B4439] text-[11px] sm:text-xs font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB]/90 dark:hover:bg-[#21362D]/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>{isEn ? 'Back to Home' : 'กลับหน้าหลัก'}</span>
@@ -810,7 +810,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
           <div
             role="tablist"
             aria-label={isEn ? 'Legal Documents' : 'เอกสารข้อกำหนดและนโยบาย'}
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[#EFEAFF]/75 dark:bg-[#251D40]/75 backdrop-blur-md border border-[#DFD6FF]/85 dark:border-[#392E63]"
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 backdrop-blur-md border border-[#DFD0BC]/85 dark:border-[#2B4439]"
           >
             <button
               type="button"
@@ -819,8 +819,8 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
               onClick={() => onNavigate('/disclaimer')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isDisclaimer
-                  ? 'bg-[#6D4AFF]/90 text-white shadow-xs'
-                  : 'text-[#4930A8]/80 dark:text-[#D5C9FF]/80 hover:text-[#4930A8] dark:hover:text-[#EFEAFF]'
+                  ? 'bg-[#A52B35]/90 text-white shadow-xs'
+                  : 'text-[#1F4234]/80 dark:text-[#EBD5A7]/80 hover:text-[#1F4234] dark:hover:text-[#F5EAE4]'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5" />
@@ -833,8 +833,8 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
               onClick={() => onNavigate('/terms')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isTerms
-                  ? 'bg-[#6D4AFF]/90 text-white shadow-xs'
-                  : 'text-[#4930A8]/80 dark:text-[#D5C9FF]/80 hover:text-[#4930A8] dark:hover:text-[#EFEAFF]'
+                  ? 'bg-[#A52B35]/90 text-white shadow-xs'
+                  : 'text-[#1F4234]/80 dark:text-[#EBD5A7]/80 hover:text-[#1F4234] dark:hover:text-[#F5EAE4]'
               }`}
             >
               <Scale className="w-3.5 h-3.5" />
@@ -847,8 +847,8 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
               onClick={() => onNavigate('/privacy')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isPrivacy
-                  ? 'bg-[#6D4AFF]/90 text-white shadow-xs'
-                  : 'text-[#4930A8]/80 dark:text-[#D5C9FF]/80 hover:text-[#4930A8] dark:hover:text-[#EFEAFF]'
+                  ? 'bg-[#A52B35]/90 text-white shadow-xs'
+                  : 'text-[#1F4234]/80 dark:text-[#EBD5A7]/80 hover:text-[#1F4234] dark:hover:text-[#F5EAE4]'
               }`}
             >
               <Shield className="w-3.5 h-3.5" />
@@ -861,8 +861,8 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
               onClick={() => onNavigate('/copyright')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isCopyright
-                  ? 'bg-[#6D4AFF]/90 text-white shadow-xs'
-                  : 'text-[#4930A8]/80 dark:text-[#D5C9FF]/80 hover:text-[#4930A8] dark:hover:text-[#EFEAFF]'
+                  ? 'bg-[#A52B35]/90 text-white shadow-xs'
+                  : 'text-[#1F4234]/80 dark:text-[#EBD5A7]/80 hover:text-[#1F4234] dark:hover:text-[#F5EAE4]'
               }`}
             >
               <Copyright className="w-3.5 h-3.5" />
@@ -884,30 +884,30 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
             <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2.5">
                 <DicePrismStrip size="xs" />
-                <span className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+                <span className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
                   PRIZEFORDICE.COM
                 </span>
               </div>
-              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8] leading-snug">
                 {title}
               </h1>
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                 {updatedLabel}
               </p>
             </div>
 
             <nav
               aria-label={isEn ? 'Table of contents' : 'สารบัญหัวข้อ'}
-              className="hidden lg:block pt-4 border-t border-[#E6E3EF] dark:border-[#282438] space-y-1.5"
+              className="hidden lg:block pt-4 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-1.5"
             >
               {sections.map((section) => (
                 <button
                   key={section.id}
                   type="button"
                   onClick={() => scrollToSection(section.id)}
-                  className="w-full text-left flex items-baseline gap-2.5 py-1 text-xs text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer"
+                  className="w-full text-left flex items-baseline gap-2.5 py-1 text-xs text-[#62544A] dark:text-[#BEB3A2] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-colors cursor-pointer"
                 >
-                  <span className="font-mono text-[11px] text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0">
                     {section.number}.
                   </span>
                   <span className="truncate">{section.title}</span>
@@ -915,31 +915,31 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
               ))}
             </nav>
 
-            <div className="pt-4 border-t border-[#E6E3EF] dark:border-[#282438] space-y-3">
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
+            <div className="pt-4 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-3">
+              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] leading-[1.7]">
                 {disclaimerText}
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('/contact')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 backdrop-blur-md text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF]/90 dark:hover:bg-[#2E2450]/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#DFD0BC]/85 dark:border-[#2B4439] bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 backdrop-blur-md text-xs font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB]/90 dark:hover:bg-[#21362D]/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Mail className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                <Mail className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                 <span>{isEn ? 'Contact PRIZEFORDICE' : 'ติดต่อผู้ดูแลเว็บไซต์'}</span>
               </button>
             </div>
           </aside>
 
           {/* Main Reading Column (65ch Optimal Measure) */}
-          <article className="lg:col-span-8 max-w-[65ch] rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-8 space-y-8">
+          <article className="lg:col-span-8 max-w-[65ch] rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-8 space-y-8">
             {sections.map((section) => (
               <section
                 key={section.id}
                 id={section.id}
                 className="scroll-mt-28 pb-7 border-b border-[#ECE9F4] dark:border-[#242034] last:border-b-0 space-y-3"
               >
-                <h2 className="text-lg sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-baseline gap-2.5">
-                  <span className="font-mono text-sm font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0">
+                <h2 className="text-lg sm:text-xl font-bold text-[#241C18] dark:text-[#F4F3F8] flex items-baseline gap-2.5">
+                  <span className="font-mono text-sm font-semibold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0">
                     {section.number}.
                   </span>
                   <span>{section.title}</span>
@@ -955,14 +955,14 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                 ))}
 
                 {section.bullets && section.bullets.length > 0 && (
-                  <ul className="space-y-2 pt-1 pl-5 list-disc marker:text-[#6D4AFF] dark:marker:text-[#B9A7FF]">
+                  <ul className="space-y-2 pt-1 pl-5 list-disc marker:text-[#A52B35] dark:marker:text-[#DEC084]">
                     {section.bullets.map((bullet, idx) => (
                       <li
                         key={idx}
                         className="text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4]"
                       >
                         {bullet.lead && (
-                          <strong className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mr-1.5">
+                          <strong className="font-semibold text-[#241C18] dark:text-[#F4F3F8] mr-1.5">
                             {bullet.lead}
                           </strong>
                         )}
@@ -988,16 +988,16 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                     <button
                       type="button"
                       onClick={() => onNavigate('/contact')}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <Mail className="w-3.5 h-3.5" />
                       <span>{isEn ? 'Report an Issue / Contact Us' : 'แจ้งปัญหา / ติดต่อผู้ดูแลเว็บไซต์'}</span>
                     </button>
                     <a
                       href="mailto:contact@prizefordice.com"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#FAF8FF] dark:bg-[#1E1832] text-xs font-semibold text-[#4930A8] dark:text-[#E7DEFF] hover:border-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FBF5EE] dark:bg-[#1E1832] text-xs font-semibold text-[#1F4234] dark:text-[#E7DEFF] hover:border-[#A52B35] transition-colors whitespace-nowrap shrink-0"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                       <span>contact@prizefordice.com</span>
                     </a>
                   </div>
@@ -1006,18 +1006,18 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
             ))}
 
             {/* Related Policy Cross-Links & Document Footer Note */}
-            <div className="pt-5 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
+            <div className="pt-5 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-4 text-xs text-[#62544A] dark:text-[#BEB3A2] leading-[1.7]">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-medium text-[#22212A] dark:text-[#F4F3F8]">
+                <span className="font-medium text-[#241C18] dark:text-[#F4F3F8]">
                   {isEn ? 'Related Documents:' : 'เอกสารนโยบายที่เกี่ยวข้อง:'}
                 </span>
                 {!isDisclaimer && (
                   <button
                     type="button"
                     onClick={() => onNavigate('/disclaimer')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#4930A8] dark:text-[#E7DEFF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#1F4234] dark:text-[#E7DEFF] hover:border-[#A52B35] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <AlertCircle className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                    <AlertCircle className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                     <span>{isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิดชอบ (Disclaimer)'}</span>
                   </button>
                 )}
@@ -1025,9 +1025,9 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                   <button
                     type="button"
                     onClick={() => onNavigate('/privacy')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#4930A8] dark:text-[#E7DEFF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#1F4234] dark:text-[#E7DEFF] hover:border-[#A52B35] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <Shield className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                    <Shield className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                     <span>{isEn ? 'Privacy Policy' : 'นโยบายความเป็นส่วนตัว (Privacy Policy)'}</span>
                   </button>
                 )}
@@ -1035,9 +1035,9 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                   <button
                     type="button"
                     onClick={() => onNavigate('/terms')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#4930A8] dark:text-[#E7DEFF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#1F4234] dark:text-[#E7DEFF] hover:border-[#A52B35] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <Scale className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                    <Scale className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                     <span>{isEn ? 'Terms of Service' : 'ข้อกำหนดการใช้งาน (Terms of Service)'}</span>
                   </button>
                 )}
@@ -1045,16 +1045,16 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                   <button
                     type="button"
                     onClick={() => onNavigate('/copyright')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#4930A8] dark:text-[#E7DEFF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#F7F4FF] dark:bg-[#1E1832] text-xs font-semibold text-[#1F4234] dark:text-[#E7DEFF] hover:border-[#A52B35] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <Copyright className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+                    <Copyright className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
                     <span>{isEn ? 'Copyright Policy' : 'นโยบายลิขสิทธิ์ (Copyright Policy)'}</span>
                   </button>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <p className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">{footerRightsText}</p>
+                <p className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">{footerRightsText}</p>
                 <p className="leading-relaxed">{disclaimerText}</p>
               </div>
             </div>

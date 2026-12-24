@@ -94,10 +94,10 @@ export function QuickAdminAuthModal({
           >
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
-                <p className="text-[10px] font-bold tracking-[0.22em] text-[#7C3AED] uppercase bt-font-en">
+                <p className="text-[10px] font-bold tracking-[0.22em] text-[#A52B35] uppercase bt-font-en">
                   PRIVATE CMS ACCESS
                 </p>
-                <h2 className="text-2xl font-bold text-[#111111] mt-1">เข้าสู่ระบบบรรณาธิการ</h2>
+                <h2 className="text-2xl font-bold text-[#241C18] mt-1">เข้าสู่ระบบบรรณาธิการ</h2>
               </div>
               <button
                 type="button"
@@ -122,7 +122,7 @@ export function QuickAdminAuthModal({
                     setError('');
                   }}
                   placeholder="name@prizefordice.com"
-                  className="w-full h-11 px-4 rounded-[14px] border border-black/15 focus:border-[#7C3AED] outline-none text-sm"
+                  className="w-full h-11 px-4 rounded-[14px] border border-black/15 focus:border-[#A52B35] outline-none text-sm"
                 />
               </div>
 
@@ -134,7 +134,7 @@ export function QuickAdminAuthModal({
 
               <button
                 type="submit"
-                className="w-full h-11 rounded-full bg-[#111111] text-white text-sm font-semibold hover:bg-[#7C3AED] transition-colors cursor-pointer"
+                className="w-full h-11 rounded-full bg-[#241C18] text-white text-sm font-semibold hover:bg-[#A52B35] transition-colors cursor-pointer"
               >
                 เข้าสู่หลังบ้าน CMS
               </button>
@@ -164,8 +164,8 @@ export function AdminFloatingBar({
 }) {
   return (
     <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] max-w-[95vw]">
-      <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#111111]/92 text-white backdrop-blur-xl shadow-2xl border border-white/15">
-        <span className="hidden sm:inline-block text-[11px] font-semibold text-[#C4B5FD] pl-2 pr-1">
+      <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#241C18]/92 text-white backdrop-blur-xl shadow-2xl border border-white/15">
+        <span className="hidden sm:inline-block text-[11px] font-semibold text-[#DEC084] pl-2 pr-1">
           {user.name}
         </span>
         <button
@@ -179,7 +179,7 @@ export function AdminFloatingBar({
         <button
           type="button"
           onClick={onNewArticle}
-          className="px-3.5 py-1.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 rounded-full bg-[#A52B35] hover:bg-[#6D28D9] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           เขียนบทความ
@@ -328,12 +328,12 @@ export function BlogAdminDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] pt-24 pb-16 px-5 md:px-10">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#241C18] pt-24 pb-16 px-5 md:px-10">
       <div className="max-w-[1440px] mx-auto space-y-8">
         {/* Top bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-black/10">
           <div>
-            <p className="text-[10px] font-bold tracking-[0.22em] text-[#7C3AED] uppercase bt-font-en">
+            <p className="text-[10px] font-bold tracking-[0.22em] text-[#A52B35] uppercase bt-font-en">
               PRIZE FOR DICE · EDITORIAL STUDIO ({snapshot.backendMode === 'pocketbase' ? 'POCKETBASE' : 'LOCAL PREVIEW'})
             </p>
             <h1 className="text-3xl font-extrabold tracking-[-0.02em] mt-1">
@@ -348,7 +348,7 @@ export function BlogAdminDashboard({
             <button
               type="button"
               onClick={() => setEditing('new')}
-              className="h-10 px-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold tracking-wide inline-flex items-center gap-1.5 hover:bg-[#6D28D9] transition-colors cursor-pointer"
+              className="h-10 px-5 rounded-full bg-[#A52B35] text-white text-xs font-bold tracking-wide inline-flex items-center gap-1.5 hover:bg-[#6D28D9] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               สร้างบทความใหม่
@@ -356,7 +356,7 @@ export function BlogAdminDashboard({
             <button
               type="button"
               onClick={onExitToSite}
-              className="h-10 px-4 rounded-full bg-white border border-black/12 text-xs font-semibold hover:border-[#7C3AED] transition-colors cursor-pointer"
+              className="h-10 px-4 rounded-full bg-white border border-black/12 text-xs font-semibold hover:border-[#A52B35] transition-colors cursor-pointer"
             >
               กลับหน้าเว็บ
             </button>
@@ -389,8 +389,8 @@ export function BlogAdminDashboard({
                 onClick={() => setTab(item.id as AdminTab)}
                 className={`shrink-0 h-10 px-4 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#111111] text-white'
-                    : 'bg-white border border-black/10 text-[#52525B] hover:border-[#7C3AED] hover:text-[#7C3AED]'
+                    ? 'bg-[#241C18] text-white'
+                    : 'bg-white border border-black/10 text-[#52525B] hover:border-[#A52B35] hover:text-[#A52B35]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export function BlogAdminDashboard({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <div className="rounded-[24px] bg-white border border-black/[0.08] p-6">
               <p className="text-xs text-[#71717A]">บทความที่เผยแพร่อยู่</p>
-              <p className="text-4xl font-extrabold mt-2 text-[#111111]">{visibleCount}</p>
+              <p className="text-4xl font-extrabold mt-2 text-[#241C18]">{visibleCount}</p>
             </div>
             <div className="rounded-[24px] bg-white border border-black/[0.08] p-6">
               <p className="text-xs text-[#71717A]">ซ่อนชั่วคราว</p>
@@ -417,7 +417,7 @@ export function BlogAdminDashboard({
             </div>
             <div className="rounded-[24px] bg-white border border-black/[0.08] p-6">
               <p className="text-xs text-[#71717A]">หมวดหมู่ทั้งหมด</p>
-              <p className="text-4xl font-extrabold mt-2 text-[#7C3AED]">
+              <p className="text-4xl font-extrabold mt-2 text-[#A52B35]">
                 {snapshot.categories.length}
               </p>
             </div>
@@ -431,7 +431,7 @@ export function BlogAdminDashboard({
               <button
                 type="button"
                 onClick={onExitToSite}
-                className="px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-[#7C3AED] transition-colors cursor-pointer shrink-0"
+                className="px-5 py-2.5 rounded-full bg-[#241C18] text-white text-xs font-semibold hover:bg-[#A52B35] transition-colors cursor-pointer shrink-0"
               >
                 ไปยังหน้าเว็บเพื่อแก้ไขสด
               </button>
@@ -457,7 +457,7 @@ export function BlogAdminDashboard({
                   </div>
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-[0.12em] uppercase bt-font-en">
-                      <span className="text-[#7C3AED]">{art.category}</span>
+                      <span className="text-[#A52B35]">{art.category}</span>
                       <span className="text-black/25">·</span>
                       <span className="text-[#71717A]">{art.date}</span>
                       {isDeleted && (
@@ -471,7 +471,7 @@ export function BlogAdminDashboard({
                         </span>
                       )}
                     </div>
-                    <p className="text-sm font-semibold text-[#111111] truncate">{art.title}</p>
+                    <p className="text-sm font-semibold text-[#241C18] truncate">{art.title}</p>
                     <p className="text-xs text-[#71717A] truncate">{art.excerpt}</p>
                   </div>
 
@@ -481,7 +481,7 @@ export function BlogAdminDashboard({
                         <button
                           type="button"
                           onClick={() => setEditing(art)}
-                          className="h-9 px-3.5 rounded-full border border-black/12 text-xs font-semibold hover:border-[#7C3AED] hover:text-[#7C3AED] inline-flex items-center gap-1.5 cursor-pointer"
+                          className="h-9 px-3.5 rounded-full border border-black/12 text-xs font-semibold hover:border-[#A52B35] hover:text-[#A52B35] inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <PencilLine className="w-3.5 h-3.5" />
                           แก้ไข
@@ -529,7 +529,7 @@ export function BlogAdminDashboard({
                       <button
                         type="button"
                         onClick={() => onRestoreArticle(art.id)}
-                        className="h-9 px-3.5 rounded-full bg-[#7C3AED] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="h-9 px-3.5 rounded-full bg-[#A52B35] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <ArchiveRestore className="w-3.5 h-3.5" />
                         กู้คืน
@@ -554,7 +554,7 @@ export function BlogAdminDashboard({
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="ชื่อหมวดหมู่ใหม่..."
-                className="flex-1 h-10 px-4 rounded-[12px] border border-black/15 text-sm outline-none focus:border-[#7C3AED]"
+                className="flex-1 h-10 px-4 rounded-[12px] border border-black/15 text-sm outline-none focus:border-[#A52B35]"
               />
               <select
                 value={newCatSection}
@@ -570,7 +570,7 @@ export function BlogAdminDashboard({
               </select>
               <button
                 type="submit"
-                className="h-10 px-5 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-[#7C3AED] transition-colors cursor-pointer"
+                className="h-10 px-5 rounded-full bg-[#241C18] text-white text-xs font-semibold hover:bg-[#A52B35] transition-colors cursor-pointer"
               >
                 เพิ่มหมวดหมู่
               </button>
@@ -582,10 +582,10 @@ export function BlogAdminDashboard({
                   key={cat.id}
                   className="rounded-[20px] bg-white border border-black/[0.08] p-5 space-y-1.5"
                 >
-                  <p className="text-[10px] font-bold tracking-[0.16em] text-[#7C3AED] uppercase bt-font-en">
+                  <p className="text-[10px] font-bold tracking-[0.16em] text-[#A52B35] uppercase bt-font-en">
                     {cat.section}
                   </p>
-                  <h3 className="text-base font-bold text-[#111111]">{cat.name}</h3>
+                  <h3 className="text-base font-bold text-[#241C18]">{cat.name}</h3>
                   <p className="text-xs text-[#71717A]">{cat.description}</p>
                 </div>
               ))}
@@ -598,7 +598,7 @@ export function BlogAdminDashboard({
             {snapshot.logs.map((log: BlogActivityLog) => (
               <div key={log.id} className="p-4 md:p-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#111111]">{log.targetTitle}</p>
+                  <p className="text-sm font-semibold text-[#241C18]">{log.targetTitle}</p>
                   <p className="text-xs text-[#71717A]">
                     {log.action.toUpperCase()} · {log.actor} ·{' '}
                     {new Date(log.timestamp).toLocaleString('th-TH')}
@@ -608,7 +608,7 @@ export function BlogAdminDashboard({
                   <button
                     type="button"
                     onClick={() => onRestoreArticle(log.targetId)}
-                    className="px-3 py-1.5 rounded-full bg-[#7C3AED]/10 text-[#7C3AED] text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-[#A52B35]/10 text-[#A52B35] text-xs font-semibold cursor-pointer"
                   >
                     กู้คืน
                   </button>
@@ -687,7 +687,7 @@ export function BlogAdminDashboard({
               </div>
               <button
                 type="submit"
-                className="h-10 px-6 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-[#7C3AED] transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="h-10 px-6 rounded-full bg-[#241C18] text-white text-xs font-semibold hover:bg-[#A52B35] transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 บันทึกการตั้งค่า
@@ -703,7 +703,7 @@ export function BlogAdminDashboard({
                 <button
                   type="button"
                   onClick={handleExportJson}
-                  className="w-full h-10 rounded-full border border-black/15 hover:border-[#7C3AED] hover:text-[#7C3AED] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-10 rounded-full border border-black/15 hover:border-[#A52B35] hover:text-[#A52B35] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   Export JSON Backup
@@ -711,7 +711,7 @@ export function BlogAdminDashboard({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-10 rounded-full bg-[#FAF8FF] border border-[#7C3AED]/25 text-[#7C3AED] hover:bg-[#7C3AED] hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full h-10 rounded-full bg-[#FBF5EE] border border-[#A52B35]/25 text-[#A52B35] hover:bg-[#A52B35] hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   Import JSON Backup
@@ -730,10 +730,10 @@ export function BlogAdminDashboard({
                 {snapshot.admins.map((adm) => (
                   <div key={adm.id} className="text-xs flex items-center justify-between">
                     <div>
-                      <p className="font-semibold text-[#111111]">{adm.name}</p>
+                      <p className="font-semibold text-[#241C18]">{adm.name}</p>
                       <p className="text-[#71717A]">{adm.email}</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FAF8FF] text-[#7C3AED] font-semibold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#FBF5EE] text-[#A52B35] font-semibold">
                       {adm.role}
                     </span>
                   </div>
@@ -905,7 +905,7 @@ function FullScreenArticleStudio({
                 type="button"
                 onClick={() => setMode(m)}
                 className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer bt-font-en ${
-                  mode === m ? 'bg-white text-[#111111] shadow-sm' : 'text-[#71717A]'
+                  mode === m ? 'bg-white text-[#241C18] shadow-sm' : 'text-[#71717A]'
                 }`}
               >
                 {m}
@@ -914,7 +914,7 @@ function FullScreenArticleStudio({
           </div>
           <button
             type="submit"
-            className="h-9 px-5 rounded-full bg-[#7C3AED] text-white text-xs font-bold hover:bg-[#6D28D9] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-5 rounded-full bg-[#A52B35] text-white text-xs font-bold hover:bg-[#6D28D9] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             บันทึก
@@ -976,7 +976,7 @@ function FullScreenArticleStudio({
               value={draft.excerpt}
               onChange={(e) => patch('excerpt', e.target.value)}
               placeholder="คำโปรยสั้น (Excerpt)..."
-              className="w-full p-3.5 rounded-[14px] border border-black/12 text-sm outline-none focus:border-[#7C3AED]"
+              className="w-full p-3.5 rounded-[14px] border border-black/12 text-sm outline-none focus:border-[#A52B35]"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1012,7 +1012,7 @@ function FullScreenArticleStudio({
                   type="button"
                   onClick={() => uploadInputRef.current?.click()}
                   disabled={uploading}
-                  className="text-xs font-semibold text-[#7C3AED] inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-[#A52B35] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
                   {uploading ? 'กำลังแปลงเป็น WebP...' : 'อัปโหลดรูป'}
@@ -1032,7 +1032,7 @@ function FullScreenArticleStudio({
                     type="button"
                     onClick={() => patch('imageUrl', img.url)}
                     className={`aspect-[4/3] rounded-[10px] overflow-hidden border-2 cursor-pointer ${
-                      draft.imageUrl === img.url ? 'border-[#7C3AED]' : 'border-transparent'
+                      draft.imageUrl === img.url ? 'border-[#A52B35]' : 'border-transparent'
                     }`}
                     title={img.label}
                   >
@@ -1047,7 +1047,7 @@ function FullScreenArticleStudio({
               value={draft.body}
               onChange={(e) => patch('body', e.target.value)}
               placeholder="เขียนเนื้อหาบทความด้วย Markdown (รองรับ ##, ###, >, -, 1., **bold**, ![alt](url), ---)..."
-              className="w-full p-4 rounded-[16px] border border-black/12 text-sm leading-relaxed font-mono outline-none focus:border-[#7C3AED]"
+              className="w-full p-4 rounded-[16px] border border-black/12 text-sm leading-relaxed font-mono outline-none focus:border-[#A52B35]"
             />
 
             <input
@@ -1068,7 +1068,7 @@ function FullScreenArticleStudio({
               mode === 'preview' ? 'lg:col-span-2 max-w-4xl mx-auto w-full' : ''
             } overflow-y-auto p-6 md:p-10 bg-[#FAFAFA]`}
           >
-            <p className="text-[10px] font-bold tracking-[0.2em] text-[#7C3AED] uppercase bt-font-en mb-2">
+            <p className="text-[10px] font-bold tracking-[0.2em] text-[#A52B35] uppercase bt-font-en mb-2">
               LIVE PREVIEW · {draft.category}
             </p>
             <h1 className="text-3xl font-extrabold mb-3 leading-tight">

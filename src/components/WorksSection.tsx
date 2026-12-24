@@ -129,28 +129,28 @@ export function WorksSection({
               <button
                 type="button"
                 onClick={() => onNavigateWorks('/works')}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Back to All Works' : 'กลับไปหน้ารวมเมนูผลงาน'}</span>
               </button>
             ) : (
-              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-fuchsia-600 dark:text-fuchsia-400">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
                 <DiceMark className="w-4 h-4" pips={4} colorful />
                 <span>{pageContent.eyebrow}</span>
               </p>
             )}
 
             {isFullPage ? (
-              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
                 {activeBlock ? activeBlock.label : pageContent.heading}
               </h1>
             ) : (
-              <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+              <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
                 {activeBlock ? activeBlock.label : pageContent.heading}
               </h2>
             )}
-            <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+            <p className="text-sm sm:text-base text-[#62544A] dark:text-[#BEB3A2] leading-[1.75] max-w-[65ch]">
               {activeBlock ? activeBlock.description : pageContent.subtitle}
             </p>
           </div>
@@ -165,7 +165,7 @@ export function WorksSection({
                     onNavigateWorks('/works');
                   }
                 }}
-                className="px-5 py-2.5 rounded-full pfd-glass-btn text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:border-[#6D4AFF] transition-colors cursor-pointer inline-flex items-center"
+                className="px-5 py-2.5 rounded-full pfd-glass-btn text-xs font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:border-[#A52B35] transition-colors cursor-pointer inline-flex items-center"
               >
                 {isEn ? 'All Song & Album →' : 'ดู All Song & Album →'}
               </a>
@@ -183,9 +183,9 @@ export function WorksSection({
                 const faceNum = ((idx % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6;
                 const palette = [
                   {
-                    top: 'from-[#6D4AFF] to-[#9D82FF]',
-                    iconBg: 'bg-[#F1ECFF] dark:bg-[#221B3A] text-[#6D4AFF] dark:text-[#D5C9FF] group-hover:bg-[#6D4AFF]',
-                    accent: 'text-[#6D4AFF] dark:text-[#B9A7FF]',
+                    top: 'from-[#A52B35] to-[#DEC084]',
+                    iconBg: 'bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#A52B35] dark:text-[#EBD5A7] group-hover:bg-[#A52B35]',
+                    accent: 'text-[#A52B35] dark:text-[#DEC084]',
                   },
                   {
                     top: 'from-[#0EA5E9] to-[#38BDF8]',
@@ -209,7 +209,7 @@ export function WorksSection({
                         );
                       }
                     }}
-                    className="group relative overflow-hidden text-left rounded-2xl sm:rounded-3xl pfd-glass-card hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-14px_rgba(109,74,255,0.24)] cursor-pointer min-w-0"
+                    className="group relative overflow-hidden text-left rounded-2xl sm:rounded-3xl pfd-glass-card hover:border-[#A52B35] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-14px_rgba(165,43,53,0.24)] cursor-pointer min-w-0"
                   >
                     <span
                       aria-hidden="true"
@@ -217,7 +217,7 @@ export function WorksSection({
                     />
 
                     {block.coverImage && (
-                      <div className="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#171326] border-b border-[#E6E3EF] dark:border-[#282438]">
+                      <div className="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#13201B] border-b border-[#E3D7C7] dark:border-[#263B32]">
                         <SmartMedia
                           src={block.coverImage}
                           alt={block.label}
@@ -234,7 +234,7 @@ export function WorksSection({
                           <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
-                          <span className="text-[10px] sm:text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums truncate">
+                          <span className="text-[10px] sm:text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2] tabular-nums truncate">
                             {count} {isEn ? (count === 1 ? 'item' : 'items') : 'รายการ'}
                           </span>
                           <DiceMark className="hidden sm:block w-4 h-4 shrink-0" pips={faceNum} colorful />
@@ -245,15 +245,15 @@ export function WorksSection({
                         <p className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider truncate ${palette.accent}`}>
                           {block.englishLabel}
                         </p>
-                        <h3 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors line-clamp-2">
+                        <h3 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#EBD5A7] transition-colors line-clamp-2">
                           <span className="pfd-card-title">{block.label}</span>
                         </h3>
-                        <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.75] line-clamp-2">
+                        <p className="text-[11px] sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.55] sm:leading-[1.75] line-clamp-2">
                           {block.description}
                         </p>
                       </div>
 
-                      <div className={`pt-2 sm:pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold ${palette.accent}`}>
+                      <div className={`pt-2 sm:pt-3 border-t border-[#E3D7C7] dark:border-[#263B32] flex items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold ${palette.accent}`}>
                         <span className="truncate">{isEn ? `View` : `ดูหมวดนี้`}</span>
                         <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </div>
@@ -273,7 +273,7 @@ export function WorksSection({
                 e.preventDefault();
                 handleBlockAction('works-dicetube-hero', () => onNavigateWorks(DICETUBE_URL));
               }}
-              className="group relative block overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-[#0F0B1D]/88 via-[#1C1239]/86 to-[#2D144E]/88 backdrop-blur-2xl backdrop-saturate-150 p-7 sm:p-9 text-white shadow-[0_24px_56px_-18px_rgba(73,48,168,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 transition-transform duration-200"
+              className="group relative block overflow-hidden rounded-3xl border border-[#DEC084]/30 bg-gradient-to-br from-[#0C1914]/95 via-[#163026]/92 to-[#3A161C]/92 backdrop-blur-2xl backdrop-saturate-150 p-7 sm:p-9 text-white shadow-[0_24px_56px_-18px_rgba(12,25,20,0.62),inset_0_1px_0_rgba(246,227,184,0.22)] hover:-translate-y-0.5 transition-transform duration-200"
             >
               {/* Ambient Cinema Light Blooms (pure radial gradients — zero blur-3xl) */}
               <div
@@ -281,7 +281,7 @@ export function WorksSection({
                 className="pointer-events-none absolute -top-24 -left-16 w-80 h-80 rounded-full opacity-70 group-hover:opacity-100 transition-opacity duration-300"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(109,74,255,0.38) 0%, transparent 70%)',
+                    'radial-gradient(circle, rgba(165,43,53,0.38) 0%, transparent 70%)',
                 }}
               />
               <div
@@ -289,12 +289,12 @@ export function WorksSection({
                 className="pointer-events-none absolute -bottom-24 right-8 w-96 h-96 rounded-full opacity-65 group-hover:opacity-100 transition-opacity duration-300"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(244,63,94,0.28) 0%, rgba(217,70,239,0.14) 45%, transparent 72%)',
+                    'radial-gradient(circle, rgba(212,183,122,0.24) 0%, rgba(165,43,53,0.16) 45%, transparent 72%)',
                 }}
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#6D4AFF] via-rose-500 to-amber-400"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe"
               />
 
               <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
@@ -305,7 +305,7 @@ export function WorksSection({
                       <span>DICE VIDEO PLATFORM</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
-                      <Film className="w-3.5 h-3.5 text-[#B9A7FF]" />
+                      <Film className="w-3.5 h-3.5 text-[#DEC084]" />
                       <span className="pfd-card-title">{isEn ? 'Official & Fan Archive Portal' : 'ศูนย์รวมคลังวิดีโอของ DICE'}</span>
                     </span>
                   </div>
@@ -353,14 +353,14 @@ export function WorksSection({
                 </div>
 
                 <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4 shrink-0">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-rose-500 via-fuchsia-500 to-[#6D4AFF] p-0.5 shadow-[0_14px_34px_-6px_rgba(244,63,94,0.65)] group-hover:scale-105 transition-transform duration-300">
-                    <div className="w-full h-full rounded-full bg-[#160F2B]/85 flex items-center justify-center">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-rose-500 via-[#B49A65] to-[#A52B35] p-0.5 shadow-[0_14px_34px_-6px_rgba(165,43,53,0.65)] group-hover:scale-105 transition-transform duration-300">
+                    <div className="w-full h-full rounded-full bg-[#102019]/90 flex items-center justify-center">
                       <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-white text-white ml-1" />
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1A1333] group-hover:bg-[#EFEAFF] text-xs font-bold shadow-md transition-colors whitespace-nowrap">
+                  <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FAF3E8] text-[#1F4234] group-hover:bg-white text-xs font-bold shadow-md transition-colors whitespace-nowrap">
                     <span>{isEn ? 'Watch on DICETUBE' : 'เข้าชม DICETUBE'}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#A52B35]" />
                   </span>
                 </div>
               </div>
@@ -377,8 +377,8 @@ export function WorksSection({
                   onClick={() => onNavigateWorks(block.href)}
                   className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     activeSlug === block.slug
-                      ? 'bg-[#6D4AFF]/90 border-[#6D4AFF] text-white shadow-xs'
-                      : 'pfd-glass-btn text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]'
+                      ? 'bg-[#A52B35]/90 border-[#A52B35] text-white shadow-xs'
+                      : 'pfd-glass-btn text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35]'
                   }`}
                 >
                   {block.label}
@@ -393,7 +393,7 @@ export function WorksSection({
                     e.preventDefault();
                     onNavigateWorks(DICETUBE_URL);
                   }}
-                  className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn hover:border-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                  className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn hover:border-[#A52B35] transition-colors whitespace-nowrap shrink-0"
                 >
                   <Play className="w-3 h-3 fill-rose-500 text-rose-500 shrink-0" />
                   <span className="relative flex items-center shrink-0">
@@ -432,7 +432,7 @@ export function WorksSection({
                       }`}
                     />
                   </span>
-                  <ExternalLink className="w-3 h-3 text-[#6D4AFF] dark:text-[#C5B6FF]" />
+                  <ExternalLink className="w-3 h-3 text-[#A52B35] dark:text-[#DEC084]" />
                 </a>
               )}
             </div>
@@ -445,7 +445,7 @@ export function WorksSection({
                   .map((imgUrl, idx) => (
                     <div
                       key={`${activeBlock.slug}-img-${idx}`}
-                      className="aspect-[16/9] rounded-2xl overflow-hidden border border-[#E6E3EF] dark:border-[#282438] bg-[#171326]"
+                      className="aspect-[16/9] rounded-2xl overflow-hidden border border-[#E3D7C7] dark:border-[#263B32] bg-[#13201B]"
                     >
                       <SmartMedia
                         src={imgUrl}
@@ -459,7 +459,7 @@ export function WorksSection({
 
             {/* Works Items Grid */}
             {filteredWorks.length === 0 ? (
-              <div className="rounded-2xl pfd-glass-surface p-12 text-center text-sm text-[#5B576C] dark:text-[#B4AFC9]">
+              <div className="rounded-2xl pfd-glass-surface p-12 text-center text-sm text-[#62544A] dark:text-[#BEB3A2]">
                 {isEn ? 'No items in this category yet.' : 'ยังไม่มีผลงานในหมวดหมู่นี้'}
               </div>
             ) : (
@@ -479,7 +479,7 @@ export function WorksSection({
                         e
                       )
                     }
-                    className="group rounded-2xl pfd-glass-card overflow-hidden flex flex-col cursor-pointer transition-[border-color,box-shadow] hover:border-[#6D4AFF]/55 hover:shadow-[0_20px_44px_-16px_rgba(109,74,255,0.24)] min-w-0"
+                    className="group rounded-2xl pfd-xmas-card overflow-hidden flex flex-col cursor-pointer transition-[border-color,box-shadow] hover:border-[#A52B35]/65 hover:shadow-[0_20px_44px_-16px_rgba(165,43,53,0.24)] min-w-0"
                   >
                     <div className="aspect-[4/3] w-full overflow-hidden">
                       <MediaPlate
@@ -495,32 +495,32 @@ export function WorksSection({
 
                     <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-4 min-w-0">
                       <div className="space-y-1 sm:space-y-2 min-w-0">
-                        <div className="flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs text-[#5B576C] dark:text-[#B4AFC9] min-w-0">
-                          <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] truncate">
+                        <div className="flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs text-[#62544A] dark:text-[#BEB3A2] min-w-0">
+                          <span className="font-semibold text-[#A52B35] dark:text-[#DEC084] truncate">
                             {work.category}
                           </span>
                           <span aria-hidden="true" className="hidden sm:inline">·</span>
                           <span className="hidden sm:inline tabular-nums shrink-0">{work.releaseDate}</span>
                         </div>
 
-                        <h3 className="text-[13px] sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2">
+                        <h3 className="text-[13px] sm:text-lg font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors line-clamp-2">
                           <span className="pfd-card-title">{work.title}</span>
                         </h3>
 
-                        <p className="text-[11px] sm:text-xs font-medium text-[#4930A8] dark:text-[#D5C9FF] truncate">
+                        <p className="text-[11px] sm:text-xs font-medium text-[#1F4234] dark:text-[#EBD5A7] truncate">
                           {work.subtitle}
                         </p>
 
-                        <p className="hidden sm:block text-sm text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 leading-[1.75]">
+                        <p className="hidden sm:block text-sm text-[#62544A] dark:text-[#BEB3A2] line-clamp-2 leading-[1.75]">
                           {work.description}
                         </p>
                       </div>
 
-                      <div className="pt-2 sm:pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-1 text-[10px] sm:text-xs">
-                        <span className="tabular-nums text-[#5B576C] dark:text-[#B4AFC9] truncate">
+                      <div className="pt-2 sm:pt-3 border-t border-[#E3D7C7] dark:border-[#263B32] flex items-center justify-between gap-1 text-[10px] sm:text-xs">
+                        <span className="tabular-nums text-[#62544A] dark:text-[#BEB3A2] truncate">
                           {work.durationOrFormat}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 sm:gap-1 font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0">
+                        <span className="inline-flex items-center gap-0.5 sm:gap-1 font-semibold text-[#A52B35] dark:text-[#DEC084] shrink-0">
                           <span className="hidden sm:inline">{isEn ? 'Details' : 'รายละเอียด'}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
                         </span>
@@ -542,19 +542,19 @@ export function WorksSection({
                   e.preventDefault();
                   handleBlockAction('works-dicetube-compact', () => onNavigateWorks(DICETUBE_URL));
                 }}
-                className="group relative block overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-r from-[#110C22]/88 via-[#1E143D]/86 to-[#2B144C]/88 backdrop-blur-2xl backdrop-saturate-150 p-5 sm:p-7 text-white shadow-[0_18px_44px_-16px_rgba(73,48,168,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] hover:-translate-y-0.5 transition-transform duration-200"
+                className="group relative block overflow-hidden rounded-3xl border border-[#DEC084]/30 bg-gradient-to-r from-[#0C1914]/95 via-[#163026]/92 to-[#3A161C]/92 backdrop-blur-2xl backdrop-saturate-150 p-5 sm:p-7 text-white shadow-[0_18px_44px_-16px_rgba(12,25,20,0.52),inset_0_1px_0_rgba(246,227,184,0.2)] hover:-translate-y-0.5 transition-transform duration-200"
               >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-12 -top-16 w-72 h-72 rounded-full opacity-70 group-hover:opacity-100 transition-opacity duration-300"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,63,94,0.28) 0%, rgba(217,70,239,0.12) 45%, transparent 72%)',
+                      'radial-gradient(circle, rgba(212,183,122,0.26) 0%, rgba(165,43,53,0.16) 45%, transparent 72%)',
                   }}
                 />
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-[#6D4AFF] text-white inline-flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-[#A52B35] text-white inline-flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
                       <Play className="w-5 h-5 fill-current ml-0.5" />
                     </div>
                     <div className="space-y-1.5">
@@ -590,9 +590,9 @@ export function WorksSection({
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1A1333] group-hover:bg-[#EFEAFF] text-xs font-bold shadow-sm transition-colors whitespace-nowrap shrink-0 self-start md:self-center">
+                  <span className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FAF3E8] text-[#1F4234] group-hover:bg-white text-xs font-bold shadow-sm transition-colors whitespace-nowrap shrink-0 self-start md:self-center">
                     <span>{isEn ? 'Open DICETUBE' : 'เปิดดู DICETUBE'}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#A52B35]" />
                   </span>
                 </div>
               </a>
@@ -611,7 +611,7 @@ export function WorksSection({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#22212A]/50 dark:bg-black/75 backdrop-blur-sm"
+              className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#241C18]/50 dark:bg-black/75 backdrop-blur-sm"
               onClick={() => onSelectWork(null)}
               role="dialog"
               aria-modal="true"
@@ -625,22 +625,22 @@ export function WorksSection({
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl pfd-glass-modal overflow-hidden"
             >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6E3EF] dark:border-[#282438] shrink-0">
-              <span className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E3D7C7] dark:border-[#263B32] shrink-0">
+              <span className="text-xs font-semibold text-[#A52B35] dark:text-[#DEC084]">
                 {selectedWork.category} · {selectedWork.releaseDate}
               </span>
               <button
                 type="button"
                 onClick={() => onSelectWork(null)}
                 aria-label={isEn ? 'Close work details' : 'ปิดรายละเอียดผลงาน'}
-                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#777584] hover:text-[#22212A] dark:hover:text-[#F4F3F8] cursor-pointer"
+                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6C5E53] hover:text-[#241C18] dark:hover:text-[#F4F3F8] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-5 overflow-y-auto">
-              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-[#171326]">
+              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-[#13201B]">
                 <MediaPlate
                   src={activeModalMedia ?? selectedWork.thumbnail}
                   alt={selectedWork.title}
@@ -653,7 +653,7 @@ export function WorksSection({
 
               {selectedWork.images && selectedWork.images.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2]">
                     {isEn ? 'Gallery Photos' : 'รูปภาพประกอบผลงาน'}
                   </p>
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -668,8 +668,8 @@ export function WorksSection({
                             onClick={() => setActiveModalMedia(url)}
                             className={`w-20 h-14 rounded-lg overflow-hidden border shrink-0 cursor-pointer transition-[border-color,opacity] ${
                               isSelectedImg
-                                ? 'border-[#6D4AFF] ring-2 ring-[#6D4AFF]/40'
-                                : 'border-[#E6E3EF] dark:border-[#282438] opacity-80 hover:opacity-100'
+                                ? 'border-[#A52B35] ring-2 ring-[#A52B35]/40'
+                                : 'border-[#E3D7C7] dark:border-[#263B32] opacity-80 hover:opacity-100'
                             }`}
                           >
                             <SmartMedia src={url} alt={`${selectedWork.title} ${idx + 1}`} className="w-full h-full object-cover" />
@@ -681,20 +681,20 @@ export function WorksSection({
               )}
 
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                <h3 className="text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
                   {selectedWork.title}
                 </h3>
-                <p className="text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF]">
+                <p className="text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7]">
                   {selectedWork.subtitle} · {selectedWork.relatedArtist}
                 </p>
-                <p className="text-sm leading-[1.75] text-[#5B576C] dark:text-[#B4AFC9]">
+                <p className="text-sm leading-[1.75] text-[#62544A] dark:text-[#BEB3A2]">
                   {selectedWork.description}
                 </p>
               </div>
 
               {selectedWork.tracklist && selectedWork.tracklist.length > 0 && (
                 <div className="rounded-xl pfd-glass-subtle p-4 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#4930A8] dark:text-[#D5C9FF]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#1F4234] dark:text-[#EBD5A7]">
                     <ListMusic className="w-4 h-4" />
                     <span>
                       {isEn
@@ -702,17 +702,17 @@ export function WorksSection({
                         : `รายชื่อเพลงทั้งหมด (${selectedWork.tracklist.length} เพลง)`}
                     </span>
                   </div>
-                  <div className="divide-y divide-[#E6E3EF]/70 dark:divide-white/10">
+                  <div className="divide-y divide-[#E3D7C7]/70 dark:divide-white/10">
                     {selectedWork.tracklist.map((track) => (
                       <div
                         key={track.number}
                         className="py-2 flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-5 h-5 rounded-md pfd-glass-subtle text-[11px] font-bold text-[#6D4AFF] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0 tabular-nums">
+                          <span className="w-5 h-5 rounded-md pfd-glass-subtle text-[11px] font-bold text-[#A52B35] dark:text-[#EBD5A7] inline-flex items-center justify-center shrink-0 tabular-nums">
                             {track.number}
                           </span>
-                          <span className="font-medium text-[#22212A] dark:text-[#F4F3F8] truncate">
+                          <span className="font-medium text-[#241C18] dark:text-[#F4F3F8] truncate">
                             {track.title}
                           </span>
                         </div>
@@ -721,7 +721,7 @@ export function WorksSection({
                             href={track.linkUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full pfd-glass-btn text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] shrink-0"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full pfd-glass-btn text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] shrink-0"
                           >
                             <span>{isEn ? 'Listen' : 'ฟังเพลง'}</span>
                             <ExternalLink className="w-3 h-3" />
@@ -733,15 +733,15 @@ export function WorksSection({
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+              <div className="pt-3 border-t border-[#E3D7C7] dark:border-[#263B32] flex flex-wrap items-center justify-between gap-4">
+                <p className="text-xs text-[#62544A] dark:text-[#BEB3A2]">
                   {selectedWork.credits.join(' · ')}
                 </p>
                 <a
                   href={selectedWork.externalUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B35F0] text-white text-xs font-semibold shadow-xs transition-colors"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#A52B35]/90 hover:bg-[#8E202A] text-white text-xs font-semibold shadow-xs transition-colors"
                 >
                   <span>
                     {isEn ? `Open on ${selectedWork.platformLabel}` : `เปิดบน ${selectedWork.platformLabel}`}

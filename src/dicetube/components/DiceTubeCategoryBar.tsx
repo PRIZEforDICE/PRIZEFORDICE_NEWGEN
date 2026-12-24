@@ -33,7 +33,7 @@ export function DiceTubeCategoryBar({
           type="button"
           onClick={() => scrollBy(-260)}
           aria-label="Scroll categories left"
-          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 text-purple-900 dark:text-purple-100 hover:bg-purple-600 hover:text-white hover:border-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
+          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 text-[#1F4234] dark:text-[#EFE6D7] hover:bg-[#A52B35] hover:text-white hover:border-[#A52B35] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -57,8 +57,8 @@ export function DiceTubeCategoryBar({
                 onClick={() => onSelectCategory(key)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#1a1230] dark:bg-white border-[#1a1230] dark:border-white text-white dark:text-[#1a1230] shadow-sm'
-                    : 'bg-white/66 dark:bg-white/[0.07] border-white/75 dark:border-white/14 text-[#2c1f4a] dark:text-purple-100 hover:bg-white/90 dark:hover:bg-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                    ? 'bg-[#241C18] dark:bg-white border-[#241C18] dark:border-white text-white dark:text-[#241C18] shadow-sm'
+                    : 'bg-white/66 dark:bg-white/[0.07] border-white/75 dark:border-white/14 text-[#2B221D] dark:text-[#EFE6D7] hover:bg-white/90 dark:hover:bg-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
                 }`}
               >
                 {copy.categories[key]}
@@ -71,7 +71,7 @@ export function DiceTubeCategoryBar({
           type="button"
           onClick={() => scrollBy(260)}
           aria-label="Scroll categories right"
-          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 text-purple-900 dark:text-purple-100 hover:bg-purple-600 hover:text-white hover:border-purple-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
+          className="hidden sm:inline-flex w-8 h-8 rounded-full shrink-0 items-center justify-center bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 text-[#1F4234] dark:text-[#EFE6D7] hover:bg-[#A52B35] hover:text-white hover:border-[#A52B35] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -79,12 +79,12 @@ export function DiceTubeCategoryBar({
 
       {/* Sort dropdown */}
       <label className="relative inline-flex items-center shrink-0 self-end sm:self-center">
-        <ArrowUpDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-300 absolute left-3 pointer-events-none" />
+        <ArrowUpDown className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084] absolute left-3 pointer-events-none" />
         <select
           value={sortOrder}
           onChange={(e) => onSortChange(e.target.value as DiceTubeSortOrder)}
           aria-label="Sort videos"
-          className="h-9 pl-8 pr-7 rounded-full text-xs font-semibold bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#1e1535] dark:text-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer"
+          className="h-9 pl-8 pr-7 rounded-full text-xs font-semibold bg-white/72 dark:bg-white/[0.08] border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#241C18] dark:text-[#F7F1E7] focus:outline-none focus:ring-2 focus:ring-[#A52B35]/30 cursor-pointer"
         >
           <option value="newest">{copy.sortNewest}</option>
           <option value="oldest">{copy.sortOldest}</option>

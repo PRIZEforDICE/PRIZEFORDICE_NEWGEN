@@ -109,7 +109,7 @@ function getNoticeTypeBadge(type: SystemNoticeType, isEn: boolean) {
         label: isEn ? 'Update' : 'อัปเดตระบบ',
         icon: Sparkles,
         className:
-          'bg-[#EFEAFF] dark:bg-[#2A214B] border-[#6D4AFF]/25 text-[#4930A8] dark:text-[#D5C9FF]',
+          'bg-[#F5EAE4] dark:bg-[#21362D] border-[#A52B35]/25 text-[#1F4234] dark:text-[#EBD5A7]',
       };
     default:
       return {
@@ -126,7 +126,7 @@ function getChangelogCategoryBadge(category: ChangelogEntry['category'], isEn: b
     case 'release':
       return {
         label: isEn ? 'Release' : 'เวอร์ชันใหม่',
-        className: 'bg-[#6D4AFF] text-white border-[#6D4AFF]',
+        className: 'bg-[#A52B35] text-white border-[#A52B35]',
       };
     case 'security':
       return {
@@ -143,7 +143,7 @@ function getChangelogCategoryBadge(category: ChangelogEntry['category'], isEn: b
       return {
         label: isEn ? 'Feature' : 'ฟีเจอร์ใหม่',
         className:
-          'bg-[#EFEAFF] dark:bg-[#2A214B] text-[#4930A8] dark:text-[#D5C9FF] border-[#6D4AFF]/25',
+          'bg-[#F5EAE4] dark:bg-[#21362D] text-[#1F4234] dark:text-[#EBD5A7] border-[#A52B35]/25',
       };
   }
 }
@@ -379,7 +379,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{isEn ? 'Back to Home' : 'กลับหน้าหลัก'}</span>
@@ -388,21 +388,21 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         </div>
 
         {/* Hero Status Banner */}
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-5 sm:p-8 space-y-5 shadow-[0_20px_54px_-24px_rgba(109,74,255,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-5 sm:p-8 space-y-5 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#6D4AFF] via-[#0EA5E9] to-[#F43F5E]"
+            className="pointer-events-none absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#A52B35] via-[#0EA5E9] to-[#F43F5E]"
           />
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
                 <DiceMark className="w-4 h-4" pips={6} colorful />
                 <span>{pageContent.eyebrow}</span>
               </p>
-              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+              <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
                 {pageContent.heading}
               </h1>
-              <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] leading-[1.7]">
+              <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch] leading-[1.7]">
                 {pageContent.subtitle}
               </p>
             </div>
@@ -410,7 +410,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
               type="button"
               disabled={loading}
               onClick={() => void loadStatus()}
-              className="self-start inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-55 shrink-0"
+              className="self-start inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-55 shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{isEn ? 'Refresh' : 'ตรวจสอบอีกครั้ง'}</span>
@@ -476,8 +476,8 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         {/* 1. 4 Core System Status Pillars */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#6D4AFF]" />
-            <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <Activity className="w-4 h-4 text-[#A52B35]" />
+            <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
               {isEn ? 'Core System Status' : 'สถานะระบบหลัก 3 ส่วน (System Status)'}
             </h2>
           </div>
@@ -488,10 +488,10 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
               return (
                 <div
                   key={svc.key}
-                  className="rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-20px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 space-y-3"
+                  className="rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-20px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="w-9 h-9 rounded-2xl bg-[#EFEAFF] dark:bg-[#2A214B] text-[#6D4AFF] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-2xl bg-[#F5EAE4] dark:bg-[#21362D] text-[#A52B35] dark:text-[#EBD5A7] inline-flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4" />
                     </span>
                     <span
@@ -511,10 +511,10 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                    <h3 className="text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
                       {svc.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1 leading-[1.7]">
+                    <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] mt-1 leading-[1.7]">
                       {svc.desc}
                     </p>
                   </div>
@@ -525,15 +525,15 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         </div>
 
         {/* Live Platform Index Counts */}
-        <div className="rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(109,74,255,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-6 space-y-4">
+        <div className="rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
               {isEn ? 'Live Platform Index' : 'สรุปข้อมูลที่พร้อมให้บริการบนเว็บไซต์'}
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('/help')}
-              className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
             >
               {isEn ? 'Open Help & FAQ →' : 'เปิดศูนย์ช่วยเหลือ & FAQ →'}
             </button>
@@ -544,10 +544,10 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                 key={tile.label}
                 className="rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-3.5 text-center"
               >
-                <p className="text-xl font-bold text-[#6D4AFF] dark:text-[#C5B6FF] tabular-nums">
+                <p className="text-xl font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
                   {typeof tile.value === 'number' ? tile.value.toLocaleString() : '—'}
                 </p>
-                <p className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9] mt-1">
+                <p className="text-[11px] font-medium text-[#62544A] dark:text-[#BEB3A2] mt-1">
                   {tile.label}
                 </p>
               </div>
@@ -558,17 +558,17 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         {/* 2. Announcement Center */}
         <div
           id="announcements"
-          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(109,74,255,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
+          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#6D4AFF]" />
-                <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                <Bell className="w-4 h-4 text-[#A52B35]" />
+                <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
                   {isEn ? 'Announcement Center' : 'ศูนย์ประกาศเว็บไซต์ (Announcement Center)'}
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+              <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
                 {isEn
                   ? 'Platform notices, system updates, maintenance windows, and reopening status.'
                   : 'ติดตามประกาศข่าวสารเว็บไซต์ อัปเดตระบบ แจ้งเหตุขัดข้อง ปิดปรับปรุง และแจ้งกลับมาเปิดให้บริการ'}
@@ -592,8 +592,8 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                   onClick={() => setNoticeFilter(tab.id)}
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                     noticeFilter === tab.id
-                      ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white'
-                      : 'bg-white/55 dark:bg-white/[0.04] border-white/70 dark:border-white/10 text-[#5B576C] dark:text-[#B4AFC8] hover:border-[#6D4AFF]'
+                      ? 'bg-[#A52B35] border-[#A52B35] text-white'
+                      : 'bg-white/55 dark:bg-white/[0.04] border-white/70 dark:border-white/10 text-[#62544A] dark:text-[#B4AFC8] hover:border-[#A52B35]'
                   }`}
                 >
                   {isEn ? tab.en : tab.th}
@@ -603,7 +603,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
           </div>
 
           {activeNotices.length === 0 ? (
-            <div className="rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-6 text-center text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
+            <div className="rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-6 text-center text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2]">
               {isEn
                 ? 'No announcements in this category right now.'
                 : 'ยังไม่มีประกาศในหมวดหมู่นี้ในขณะนี้'}
@@ -618,7 +618,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                     key={notice.id}
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${
                       notice.isPinned
-                        ? 'bg-[#6D4AFF]/[0.07] dark:bg-[#6D4AFF]/15 border-[#D9CEFF] dark:border-[#6D4AFF]/35'
+                        ? 'bg-[#A52B35]/[0.07] dark:bg-[#A52B35]/15 border-[#D9CEFF] dark:border-[#A52B35]/35'
                         : 'bg-white/55 dark:bg-white/[0.04] border-white/70 dark:border-white/10'
                     }`}
                   >
@@ -631,20 +631,20 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                           <span>{badge.label}</span>
                         </span>
                         {notice.isPinned && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#6D4AFF]/10 text-[#6D4AFF] dark:text-[#C5B6FF] text-[10px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A52B35]/10 text-[#A52B35] dark:text-[#DEC084] text-[10px] font-semibold">
                             <Pin className="w-3 h-3" />
                             <span>{isEn ? 'Pinned' : 'ปักหมุด'}</span>
                           </span>
                         )}
                       </div>
-                      <time className="text-[11px] font-mono text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                      <time className="text-[11px] font-mono text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                         {notice.date}
                       </time>
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                    <h3 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
                       {isEn ? notice.titleEn?.trim() || notice.title : notice.title}
                     </h3>
-                    <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+                    <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.75] max-w-[65ch]">
                       {isEn ? notice.summaryEn?.trim() || notice.summary : notice.summary}
                     </p>
                   </article>
@@ -657,16 +657,16 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         {/* 3. Changelog Timeline */}
         <div
           id="changelog"
-          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(109,74,255,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
+          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[#6D4AFF]" />
-              <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+              <History className="w-4 h-4 text-[#A52B35]" />
+              <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
                 {isEn ? 'Changelog & Version History' : 'Changelog ประวัติการปรับปรุงเว็บไซต์'}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+            <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Version history, feature releases, security hardening, and resolved bug fixes.'
                 : 'บันทึกเวอร์ชัน วันที่อัปเดต รายละเอียดฟีเจอร์ใหม่ และการแก้ไขปัญหาทางเทคนิค'}
@@ -685,7 +685,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#141724] dark:bg-[#2A214B] text-white font-mono text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#141724] dark:bg-[#21362D] text-white font-mono text-xs font-bold">
                         {entry.version}
                       </span>
                       <span
@@ -694,18 +694,18 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                         {cat.label}
                       </span>
                     </div>
-                    <time className="text-[11px] font-mono text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                    <time className="text-[11px] font-mono text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                       {entry.date}
                     </time>
                   </div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <h3 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     {isEn ? entry.titleEn?.trim() || entry.title : entry.title}
                   </h3>
-                  <ul className="space-y-1.5 pl-4 list-disc marker:text-[#6D4AFF] dark:marker:text-[#B9A7FF]">
+                  <ul className="space-y-1.5 pl-4 list-disc marker:text-[#A52B35] dark:marker:text-[#DEC084]">
                     {itemsList.map((line, i) => (
                       <li
                         key={i}
-                        className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]"
+                        className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]"
                       >
                         {line}
                       </li>
@@ -720,18 +720,18 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         {/* 4. Feedback Center */}
         <div
           id="feedback"
-          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(109,74,255,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
+          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <MessageSquarePlus className="w-4 h-4 text-[#6D4AFF]" />
-              <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+              <MessageSquarePlus className="w-4 h-4 text-[#A52B35]" />
+              <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
                 {isEn
                   ? 'Feedback Center — Report Bugs or Suggest Improvements'
                   : 'ศูนย์รับข้อเสนอแนะและแจ้งปัญหา (Feedback Center)'}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+            <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Spotted a broken link, wrong schedule info, or have a feature idea? Send it directly to the PRIZEFORDICE team.'
                 : 'พบลิงก์เสีย หน้าเว็บค้าง ข้อมูลศิลปิน/ตารางงานคลาดเคลื่อน หรืออยากเสนอฟีเจอร์ใหม่ สามารถส่งถึงทีมงานได้ทันที'}
@@ -757,8 +757,8 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                     onClick={() => setFeedbackType(item.id)}
                     className={`px-3 py-2.5 rounded-2xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-xs'
-                        : 'bg-white/55 dark:bg-white/[0.04] border-white/70 dark:border-white/10 text-[#4C485C] dark:text-[#CEC9DE] hover:border-[#6D4AFF]'
+                        ? 'bg-[#A52B35] border-[#A52B35] text-white shadow-xs'
+                        : 'bg-white/55 dark:bg-white/[0.04] border-white/70 dark:border-white/10 text-[#4C485C] dark:text-[#CEC9DE] hover:border-[#A52B35]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -770,7 +770,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                <span className="text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                   {isEn ? 'Your Name / Nickname' : 'ชื่อหรือนามแฝง'} *
                 </span>
                 <input
@@ -780,12 +780,12 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                   value={fbName}
                   onChange={(e) => setFbName(e.target.value)}
                   placeholder={isEn ? "e.g. P'PRIZE" : 'เช่น พี่ไพรซ์ / ชื่อเล่น'}
-                  className="w-full h-10 px-3.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 text-xs sm:text-sm text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                  className="w-full h-10 px-3.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 text-xs sm:text-sm text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                 />
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                <span className="text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                   {isEn ? 'Contact Email' : 'อีเมลสำหรับตอบกลับ'} *
                 </span>
                 <input
@@ -795,13 +795,13 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                   value={fbEmail}
                   onChange={(e) => setFbEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full h-10 px-3.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 text-xs sm:text-sm text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                  className="w-full h-10 px-3.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 text-xs sm:text-sm text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                 />
               </label>
             </div>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+              <span className="text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                 {isEn ? 'Details (Page URL, issue description, or suggestion)' : 'รายละเอียด (ระบุหน้าเว็บที่พบปัญหา หรือข้อเสนอแนะ)'} *
               </span>
               <textarea
@@ -815,7 +815,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                     ? 'Describe what happened or what data should be updated...'
                     : 'อธิบายปัญหาที่พบ ลิงก์หน้าเว็บ หรือข้อมูลที่อยากให้ปรับปรุง...'
                 }
-                className="w-full p-3.5 rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 text-xs sm:text-sm text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF] resize-y"
+                className="w-full p-3.5 rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 text-xs sm:text-sm text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35] resize-y"
               />
             </label>
 
@@ -837,7 +837,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2]">
                 {isEn
                   ? 'Reports go directly into the PRIZEFORDICE admin review inbox.'
                   : 'ข้อมูลที่ส่งจะเข้าสู่กล่องตรวจสอบของทีมงาน PRIZEFORDICE.COM โดยตรง'}
@@ -845,7 +845,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
               <button
                 type="submit"
                 disabled={fbSubmitting}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60"
               >
                 {fbSubmitting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

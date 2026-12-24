@@ -105,14 +105,14 @@ function SectionHeading({
   return (
     <div className="space-y-1 pb-3 border-b border-[#E7E4EE] dark:border-[#262236]">
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-2xl sm:text-[26px] font-bold tracking-tight text-[#2A2834] dark:text-[#D5C9FF] tabular-nums shrink-0 leading-none">
+        <span className="font-mono text-2xl sm:text-[26px] font-bold tracking-tight text-[#2A2834] dark:text-[#EBD5A7] tabular-nums shrink-0 leading-none">
           {number}
         </span>
         <div className="space-y-0.5">
           <h2 className="text-lg sm:text-xl font-bold text-[#1B1A22] dark:text-[#F4F3F8] leading-snug">
             {isEn ? titleEn : titleTh}
           </h2>
-          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
             {subEn}
           </p>
         </div>
@@ -163,9 +163,9 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
       <div className="max-w-4xl mx-auto px-3.5 sm:px-6 space-y-5 sm:space-y-6">
         {/* Document Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="flex items-center gap-2.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+          <div className="flex items-center gap-2.5 text-xs text-[#62544A] dark:text-[#BEB3A2]">
             <DicePrismStrip size="xs" />
-            <span className="font-semibold tracking-wider text-[#4930A8] dark:text-[#C5B6FF]">
+            <span className="font-semibold tracking-wider text-[#1F4234] dark:text-[#DEC084]">
               PRIZEFORDICE.COM
             </span>
             <span aria-hidden="true">·</span>
@@ -175,7 +175,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
           <button
             type="button"
             onClick={handlePrintPdf}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#161722] dark:bg-[#231C3E] hover:bg-[#252738] dark:hover:bg-[#312854] text-white text-xs font-semibold border border-[#2C2D3D] dark:border-[#3E3366] shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#161722] dark:bg-[#1B2D25] hover:bg-[#252738] dark:hover:bg-[#312854] text-white text-xs font-semibold border border-[#2C2D3D] dark:border-[#3E3366] shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>{isEn ? 'Print / Save PDF' : 'พิมพ์ / บันทึก PDF'}</span>
@@ -187,7 +187,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-2xl sm:rounded-3xl overflow-hidden bg-white/76 dark:bg-[#15131E]/78 backdrop-blur-xl backdrop-saturate-150 border border-white/80 dark:border-white/15 shadow-[0_24px_60px_-24px_rgba(20,18,40,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] print:rounded-none print:border-0 print:shadow-none"
+          className="rounded-2xl sm:rounded-3xl overflow-hidden bg-white/76 dark:bg-[#13201B]/78 backdrop-blur-xl backdrop-saturate-150 border border-white/80 dark:border-white/15 shadow-[0_24px_60px_-24px_rgba(20,18,40,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] print:rounded-none print:border-0 print:shadow-none"
         >
           {/* Editorial Obsidian Header Cover (Matches Document Visual Identity) */}
           <header className="relative bg-[#141724] text-white px-5 sm:px-10 py-8 sm:py-11 border-b border-[#252A3F]">
@@ -221,7 +221,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
             </div>
 
             <div className="pt-7 space-y-3 max-w-2xl">
-              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#B9A7FF]">
+              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#DEC084]">
                 OFFICIAL INFORMATION DOCUMENT · PRIZEFORDICE.COM
               </p>
               <h1 className="text-3xl sm:text-[42px] font-bold tracking-tight leading-[1.08] text-white [text-wrap:balance]">
@@ -229,7 +229,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <br />
                 WEBSITE POLICY
               </h1>
-              <p className="text-base sm:text-xl font-semibold text-[#EFEAFF]">
+              <p className="text-base sm:text-xl font-semibold text-[#F5EAE4]">
                 {isEn ? 'About PRIZE FOR DICE & Website Policy' : 'เกี่ยวกับ PRIZE FOR DICE และนโยบายเว็บไซต์'}
               </p>
               <p className="text-xs sm:text-sm text-white/75 leading-relaxed pt-1">
@@ -241,18 +241,18 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
           {/* 3-Column Document Metadata Strip */}
           <dl className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/60 dark:divide-white/10 border-b border-white/60 dark:border-white/10 bg-white/55 dark:bg-white/[0.04]">
             <div className="px-5 sm:px-8 py-4 space-y-1">
-              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
                 ผู้จัดทำ / PUBLISHED BY
               </dt>
               <dd className="text-xs sm:text-sm font-semibold text-[#1E1D26] dark:text-[#F4F3F8]">
                 PRIZE FOR DICE
               </dd>
-              <dd className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+              <dd className="text-xs text-[#62544A] dark:text-[#BEB3A2]">
                 {isEn ? 'Independent Fan Website' : 'เว็บไซต์แฟนคลับอิสระ'}
               </dd>
             </div>
             <div className="px-5 sm:px-8 py-4 space-y-1">
-              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
                 เว็บไซต์ / WEBSITE
               </dt>
               <dd className="text-xs sm:text-sm font-semibold text-[#1E1D26] dark:text-[#F4F3F8]">
@@ -260,13 +260,13 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
               </dd>
             </div>
             <div className="px-5 sm:px-8 py-4 space-y-1">
-              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
                 ปรับปรุงล่าสุด / LAST UPDATED
               </dt>
               <dd className="text-xs sm:text-sm font-semibold text-[#1E1D26] dark:text-[#F4F3F8] tabular-nums">
                 10 ธันวาคม 2569
               </dd>
-              <dd className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+              <dd className="text-xs text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                 10 December 2026
               </dd>
             </div>
@@ -296,7 +296,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
               aria-label={isEn ? 'Document contents' : 'สารบัญ'}
               className="rounded-xl border border-white/70 dark:border-white/10 bg-white/55 dark:bg-white/[0.04] p-5 sm:p-6 space-y-3"
             >
-              <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+              <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
                 สารบัญ · CONTENTS
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
@@ -305,9 +305,9 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     key={item.id}
                     type="button"
                     onClick={() => scrollToSection(item.id)}
-                    className="flex items-baseline gap-2.5 text-left py-1 text-xs sm:text-[13px] text-[#3B3847] dark:text-[#D5D1E4] hover:text-[#6D4AFF] dark:hover:text-[#C5B6FF] transition-colors cursor-pointer"
+                    className="flex items-baseline gap-2.5 text-left py-1 text-xs sm:text-[13px] text-[#3B3847] dark:text-[#D5D1E4] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-colors cursor-pointer"
                   >
-                    <span className="font-mono text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0">
+                    <span className="font-mono text-[11px] font-semibold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0">
                       {item.number}
                     </span>
                     <span>{isEn ? item.titleEn : item.titleTh}</span>
@@ -352,7 +352,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     ? 'PRIZE FOR DICE operates with the following objectives:'
                     : 'PRIZE FOR DICE มีวัตถุประสงค์ในการดำเนินงานดังต่อไปนี้'}
                 </p>
-                <ul className="space-y-1.5 pl-5 list-disc marker:text-[#6D4AFF] dark:marker:text-[#B9A7FF]">
+                <ul className="space-y-1.5 pl-5 list-disc marker:text-[#A52B35] dark:marker:text-[#DEC084]">
                   {(isEn
                     ? [
                         'Collect and publish information about the artist group DICE',
@@ -449,7 +449,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <ol className="space-y-2 pl-1">
                   {(isEn ? NON_PROFIT_RULES_EN : NON_PROFIT_RULES_TH).map((rule, idx) => (
                     <li key={idx} className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-xs sm:text-sm font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0">
+                      <span className="font-mono text-xs sm:text-sm font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0">
                         {idx + 1}.
                       </span>
                       <span>{rule}</span>
@@ -463,7 +463,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     : 'ค่าใช้จ่ายในการพัฒนา ดูแล และบำรุงรักษาเว็บไซต์ เช่น ค่าโดเมน ค่าเซิร์ฟเวอร์ และค่าใช้จ่ายด้านเทคนิคต่าง ๆ เป็นความรับผิดชอบของผู้จัดทำทั้งสิ้น โดยไม่มีการเรียกเก็บหรือผลักภาระค่าใช้จ่ายดังกล่าวให้แก่ผู้ใช้งาน'}
                 </p>
 
-                <blockquote className="rounded-xl border border-white/70 dark:border-white/10 bg-white/55 dark:bg-white/[0.04] px-5 py-4 text-xs sm:text-sm font-medium text-[#2A2736] dark:text-[#E7E2F7] leading-relaxed">
+                <blockquote className="rounded-xl border border-white/70 dark:border-white/10 bg-white/55 dark:bg-white/[0.04] px-5 py-4 text-xs sm:text-sm font-medium text-[#2B221D] dark:text-[#E7E2F7] leading-relaxed">
                   {isEn
                     ? 'We believe supporting an artist never requires financial return, and this website exists purely out of dedication to send love and encouragement to DICE.'
                     : 'เราเชื่อว่าการสนับสนุนศิลปินไม่จำเป็นต้องมีผลตอบแทนทางการเงิน และเว็บไซต์แห่งนี้เกิดขึ้นจากความตั้งใจที่จะส่งต่อความรักและกำลังใจให้กับ DICE เท่านั้น'}
@@ -485,7 +485,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     ? 'PRIZE FOR DICE prioritizes accuracy and appropriateness in all published information through the following guidelines:'
                     : 'PRIZE FOR DICE ให้ความสำคัญกับความถูกต้องและความเหมาะสมของข้อมูลที่นำเสนอ โดยมีแนวทางดังต่อไปนี้'}
                 </p>
-                <ul className="space-y-1.5 pl-5 list-disc marker:text-[#6D4AFF] dark:marker:text-[#B9A7FF]">
+                <ul className="space-y-1.5 pl-5 list-disc marker:text-[#A52B35] dark:marker:text-[#DEC084]">
                   {(isEn
                     ? [
                         'Prioritize information from official announcements by the company and artists',
@@ -535,7 +535,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <ol className="space-y-2 pl-1">
                   {(isEn ? COPYRIGHT_RULES_EN : COPYRIGHT_RULES_TH).map((rule, idx) => (
                     <li key={idx} className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-xs sm:text-sm font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0">
+                      <span className="font-mono text-xs sm:text-sm font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums shrink-0">
                         {idx + 1}.
                       </span>
                       <span>{rule}</span>
@@ -616,13 +616,13 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
 
                 <dl className="rounded-xl border border-white/70 dark:border-white/10 divide-y divide-white/60 dark:divide-white/10 bg-white/55 dark:bg-white/[0.04] overflow-hidden">
                   <div className="px-4 sm:px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center">
-                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
                       EMAIL
                     </dt>
                     <dd className="sm:col-span-9">
                       <a
                         href={`mailto:${contactEmail}`}
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B35F5] dark:text-[#C5B6FF] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B35F5] dark:text-[#DEC084] hover:underline"
                       >
                         <Mail className="w-3.5 h-3.5 shrink-0" />
                         <span>{contactEmail}</span>
@@ -630,7 +630,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     </dd>
                   </div>
                   <div className="px-4 sm:px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center">
-                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
+                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#62544A] dark:text-[#BEB3A2]">
                       WEBSITE
                     </dt>
                     <dd className="sm:col-span-9">
@@ -638,7 +638,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                         href="https://prizefordice.com"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B35F5] dark:text-[#C5B6FF] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B35F5] dark:text-[#DEC084] hover:underline"
                       >
                         <span>https://prizefordice.com</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -657,18 +657,18 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
 
             {/* Centered Closing Statement */}
             <div className="pt-8 border-t border-[#ECEAF3] dark:border-[#262238] text-center space-y-2 max-w-lg mx-auto">
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2]">
                 {isEn ? 'With dedication to support DICE' : 'ด้วยความตั้งใจที่จะสนับสนุน DICE'}
               </p>
               <p className="text-xl sm:text-2xl font-bold tracking-tight text-[#141724] dark:text-white">
                 PRIZE FOR DICE
               </p>
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
+              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] leading-[1.7]">
                 {isEn
                   ? 'An independent fan website built with love, care, and voluntary dedication from fans.'
                   : 'เว็บไซต์แฟนคลับอิสระที่จัดทำขึ้นด้วยความรัก ความตั้งใจ และความสมัครใจของแฟนคลับ'}
               </p>
-              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF] pt-1">
+              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#A52B35] dark:text-[#DEC084] pt-1">
                 PRIZEFORDICE.COM
               </p>
             </div>
@@ -679,7 +679,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <button
                   type="button"
                   onClick={() => onNavigate('/dice/members')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Dices className="w-4 h-4" />
                   <span>{isEn ? 'Meet DICE Members' : 'รู้จักสมาชิก DICE'}</span>
@@ -688,26 +688,26 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <button
                   type="button"
                   onClick={() => onNavigate('/schedule')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C40] border border-[#DFD6FF] dark:border-[#392E63] text-xs sm:text-sm font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] dark:hover:bg-[#2E2450] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#241C40] border border-[#DFD0BC] dark:border-[#2B4439] text-xs sm:text-sm font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] dark:hover:bg-[#21362D] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Calendar className="w-4 h-4 text-[#6D4AFF] dark:text-[#C5B6FF]" />
+                  <Calendar className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084]" />
                   <span>{isEn ? 'View #DICESCHEDULE' : 'ดูปฏิทินตารางงาน'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('/contact')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C40] border border-[#DFD6FF] dark:border-[#392E63] text-xs sm:text-sm font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] dark:hover:bg-[#2E2450] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#241C40] border border-[#DFD0BC] dark:border-[#2B4439] text-xs sm:text-sm font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] dark:hover:bg-[#21362D] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Mail className="w-4 h-4 text-[#6D4AFF] dark:text-[#C5B6FF]" />
+                  <Mail className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084]" />
                   <span>{isEn ? 'Contact' : 'ติดต่อสอบถาม'}</span>
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#62544A] dark:text-[#BEB3A2]">
                 <button
                   type="button"
                   onClick={() => onNavigate('/')}
-                  className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                  className="text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
                 >
                   {isEn ? 'Home' : 'หน้าหลัก'}
                 </button>
@@ -715,7 +715,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <button
                   type="button"
                   onClick={() => onNavigate('/terms')}
-                  className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                  className="text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
                 >
                   {isEn ? 'Terms of Service' : 'Terms of Service'}
                 </button>
@@ -723,7 +723,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <button
                   type="button"
                   onClick={() => onNavigate('/privacy')}
-                  className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                  className="text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
                 >
                   {isEn ? 'Privacy Policy' : 'Privacy Policy'}
                 </button>
@@ -731,7 +731,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <button
                   type="button"
                   onClick={() => onNavigate('/disclaimer')}
-                  className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                  className="text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
                 >
                   {isEn ? 'Disclaimer' : 'Disclaimer'}
                 </button>
@@ -739,7 +739,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 <button
                   type="button"
                   onClick={() => onNavigate('/copyright')}
-                  className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
+                  className="text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
                 >
                   {isEn ? 'Copyright Policy' : 'Copyright Policy'}
                 </button>

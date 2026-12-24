@@ -163,7 +163,7 @@ export function MaintenanceScreen({
     localError || (status === 'unauthenticated' ? errorMessage : null);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F9] dark:bg-[#0E0D12] text-[#22212A] dark:text-[#F2F1F6] flex flex-col">
+    <div className="min-h-screen bg-[#F7F7F9] dark:bg-[#0E0D12] text-[#241C18] dark:text-[#F2F1F6] flex flex-col">
       {/* Subtle Top Controls */}
       <header className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-4">
         {(() => {
@@ -195,7 +195,7 @@ export function MaintenanceScreen({
             type="button"
             onClick={() => setLang(lang === 'th' ? 'en' : 'th')}
             aria-label={isEn ? 'Switch to Thai' : 'สลับเป็นภาษาอังกฤษ'}
-            className="h-8 px-2.5 rounded-lg border border-[#E4E3EA] dark:border-[#25232E] bg-white/80 dark:bg-[#16151D] text-xs font-medium text-[#555362] dark:text-[#B4B1C2] hover:text-[#22212A] dark:hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="h-8 px-2.5 rounded-lg border border-[#E4E3EA] dark:border-[#25232E] bg-white/80 dark:bg-[#16151D] text-xs font-medium text-[#555362] dark:text-[#B4B1C2] hover:text-[#241C18] dark:hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Globe className="w-3.5 h-3.5" />
             <span>{lang === 'th' ? 'TH' : 'EN'}</span>
@@ -205,7 +205,7 @@ export function MaintenanceScreen({
             type="button"
             onClick={onToggleTheme}
             aria-label={isDark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
-            className="w-8 h-8 rounded-lg border border-[#E4E3EA] dark:border-[#25232E] bg-white/80 dark:bg-[#16151D] inline-flex items-center justify-center text-[#555362] dark:text-[#B4B1C2] hover:text-[#22212A] dark:hover:text-white cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-lg border border-[#E4E3EA] dark:border-[#25232E] bg-white/80 dark:bg-[#16151D] inline-flex items-center justify-center text-[#555362] dark:text-[#B4B1C2] hover:text-[#241C18] dark:hover:text-white cursor-pointer transition-colors"
           >
             {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
           </button>
@@ -259,7 +259,7 @@ export function MaintenanceScreen({
       </main>
 
       {/* Quiet Footer with Hidden 5-Tap Admin Entry */}
-      <footer className="w-full max-w-5xl mx-auto px-4 sm:px-8 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#777584] dark:text-[#9691A8]">
+      <footer className="w-full max-w-5xl mx-auto px-4 sm:px-8 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#6C5E53] dark:text-[#9691A8]">
         <p onClick={handleSecretCopyrightTap} className="select-none">
           {LOCKED_COPYRIGHT}
         </p>
@@ -268,7 +268,7 @@ export function MaintenanceScreen({
             {isEn ? 'Contact:' : 'ติดต่อ:'}{' '}
             <a
               href={`mailto:${settings.contactEmail || 'contact@prizefordice.com'}`}
-              className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline"
+              className="text-[#A52B35] dark:text-[#DEC084] hover:underline"
             >
               {settings.contactEmail || 'contact@prizefordice.com'}
             </a>
@@ -278,7 +278,7 @@ export function MaintenanceScreen({
               <button
                 type="button"
                 onClick={onEnterAdminPreview}
-                className="text-[10px] font-normal text-[#777584]/45 dark:text-[#9691A8]/40 hover:text-[#777584]/90 dark:hover:text-[#9691A8]/85 cursor-pointer transition-colors"
+                className="text-[10px] font-normal text-[#6C5E53]/45 dark:text-[#9691A8]/40 hover:text-[#6C5E53]/90 dark:hover:text-[#9691A8]/85 cursor-pointer transition-colors"
               >
                 · {isEn ? 'Preview Site' : 'เข้าดูตัวอย่างเว็บ'}
               </button>
@@ -286,7 +286,7 @@ export function MaintenanceScreen({
                 type="button"
                 onClick={onNavigateAdmin}
                 aria-label="Admin Dashboard"
-                className="text-[10px] font-normal text-[#777584]/45 dark:text-[#9691A8]/40 hover:text-[#777584]/90 dark:hover:text-[#9691A8]/85 cursor-pointer transition-colors"
+                className="text-[10px] font-normal text-[#6C5E53]/45 dark:text-[#9691A8]/40 hover:text-[#6C5E53]/90 dark:hover:text-[#9691A8]/85 cursor-pointer transition-colors"
               >
                 · Dashboard
               </button>
@@ -308,7 +308,7 @@ export function MaintenanceScreen({
             }
           }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] shadow-2xl p-6 sm:p-7 space-y-5">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#263B32] shadow-2xl p-6 sm:p-7 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <img
@@ -319,11 +319,11 @@ export function MaintenanceScreen({
                 <div>
                   <h2
                     id="admin-preview-modal-title"
-                    className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]"
+                    className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]"
                   >
                     {isEn ? 'Admin Preview Sign In' : 'เข้าสู่ระบบแอดมินเพื่อดูเว็บไซต์ก่อน'}
                   </h2>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                  <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">
                     {isEn
                       ? 'Restricted to Admin and Super Admin accounts'
                       : 'สงวนสิทธิ์สำหรับผู้ดูแลระบบระดับ Admin และ Super Admin'}
@@ -334,15 +334,15 @@ export function MaintenanceScreen({
                 type="button"
                 onClick={() => setIsAdminModalOpen(false)}
                 aria-label={isEn ? 'Close dialog' : 'ปิดหน้าต่าง'}
-                className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#777584] hover:text-[#22212A] dark:hover:text-[#F4F3F8] hover:bg-[#F7F7FA] dark:hover:bg-[#1E1A2D] cursor-pointer"
+                className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#6C5E53] hover:text-[#241C18] dark:hover:text-[#F4F3F8] hover:bg-[#F7F7FA] dark:hover:bg-[#1E1A2D] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {status === 'loading' && (
-              <div className="rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#FAF9FD] dark:bg-[#100E18] p-4 flex items-center gap-3 text-xs text-[#5E5B6B] dark:text-[#A19DB2]">
-                <DiceMark className="w-5 h-5 text-[#6D4AFF]" pips={6} />
+              <div className="rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-[#FAF9FD] dark:bg-[#100E18] p-4 flex items-center gap-3 text-xs text-[#62544A] dark:text-[#AFA392]">
+                <DiceMark className="w-5 h-5 text-[#A52B35]" pips={6} />
                 <span>
                   {isEn
                     ? 'Checking active admin session...'
@@ -362,7 +362,7 @@ export function MaintenanceScreen({
               <div className="space-y-1.5">
                 <label
                   htmlFor="maintenance-admin-key"
-                  className="block text-xs font-medium text-[#22212A] dark:text-[#F4F3F8]"
+                  className="block text-xs font-medium text-[#241C18] dark:text-[#F4F3F8]"
                 >
                   {needsKeySetup
                     ? isEn
@@ -379,13 +379,13 @@ export function MaintenanceScreen({
                     onChange={(e) => setAdminKey(e.target.value)}
                     placeholder={needsKeySetup ? 'อย่างน้อย 4 ตัวอักษร...' : 'กรอก KEY ADMIN...'}
                     disabled={submitting}
-                    className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#F7F7FA] dark:bg-[#100E18] border border-[#E6E3EF] dark:border-[#282438] text-sm text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#777584] focus:outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/15"
+                    className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#F7F7FA] dark:bg-[#100E18] border border-[#E3D7C7] dark:border-[#263B32] text-sm text-[#241C18] dark:text-[#F4F3F8] placeholder:text-[#6C5E53] focus:outline-none focus:border-[#A52B35] focus:ring-2 focus:ring-[#A52B35]/15"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'ซ่อน KEY ADMIN' : 'แสดง KEY ADMIN'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#777584] hover:text-[#22212A] dark:hover:text-[#F4F3F8] cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6C5E53] hover:text-[#241C18] dark:hover:text-[#F4F3F8] cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -396,7 +396,7 @@ export function MaintenanceScreen({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="maintenance-admin-key-confirm"
-                    className="block text-xs font-medium text-[#22212A] dark:text-[#F4F3F8]"
+                    className="block text-xs font-medium text-[#241C18] dark:text-[#F4F3F8]"
                   >
                     {isEn ? 'Confirm KEY ADMIN' : 'ยืนยัน KEY ADMIN อีกครั้ง'}
                   </label>
@@ -408,7 +408,7 @@ export function MaintenanceScreen({
                     onChange={(e) => setConfirmKey(e.target.value)}
                     placeholder="กรอก KEY ADMIN ซ้ำอีกครั้ง..."
                     disabled={submitting}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#F7F7FA] dark:bg-[#100E18] border border-[#E6E3EF] dark:border-[#282438] text-sm text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#777584] focus:outline-none focus:border-[#6D4AFF] focus:ring-2 focus:ring-[#6D4AFF]/15"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#F7F7FA] dark:bg-[#100E18] border border-[#E3D7C7] dark:border-[#263B32] text-sm text-[#241C18] dark:text-[#F4F3F8] placeholder:text-[#6C5E53] focus:outline-none focus:border-[#A52B35] focus:ring-2 focus:ring-[#A52B35]/15"
                   />
                 </div>
               )}
@@ -416,7 +416,7 @@ export function MaintenanceScreen({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full h-11 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Lock className="w-4 h-4" />
                 <span>
@@ -435,18 +435,18 @@ export function MaintenanceScreen({
               </button>
             </form>
 
-            <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-2 text-xs">
+            <div className="pt-3 border-t border-[#E3D7C7] dark:border-[#263B32] flex items-center justify-between gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => {
                   setIsAdminModalOpen(false);
                   onNavigateAdminLogin();
                 }}
-                className="text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline font-medium cursor-pointer"
+                className="text-[#A52B35] dark:text-[#DEC084] hover:underline font-medium cursor-pointer"
               >
                 {isEn ? 'Open full /admin/login page' : 'ไปหน้า DevMODE Login (/admin/login)'}
               </button>
-              <span className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+              <span className="text-[11px] text-[#6C5E53] dark:text-[#AFA392]">
                 Admin · Super Admin
               </span>
             </div>
@@ -474,14 +474,14 @@ export function AdminMaintenancePreviewBar({
       aria-label={isEn ? 'Admin maintenance preview controls' : 'แถบควบคุมโหมดดูตัวอย่างสำหรับแอดมิน'}
       className="fixed bottom-20 right-4 sm:bottom-4 sm:left-4 sm:right-auto z-50 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#161322]/95 dark:bg-[#1B172A]/95 text-white border border-white/15 shadow-xl backdrop-blur-md px-3.5 py-2 flex items-center gap-2.5 text-xs"
     >
-      <ShieldCheck className="w-4 h-4 text-[#B9A7FF] shrink-0" />
+      <ShieldCheck className="w-4 h-4 text-[#DEC084] shrink-0" />
       <span className="font-medium truncate">
         {isEn ? 'Admin Preview (Maintenance Active)' : 'โหมดแอดมิน · กำลังดูตัวอย่างเว็บไซต์'}
       </span>
       <button
         type="button"
         onClick={onNavigateAdmin}
-        className="px-2.5 py-1 rounded-lg bg-[#6D4AFF] hover:bg-[#5734E6] text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+        className="px-2.5 py-1 rounded-lg bg-[#A52B35] hover:bg-[#8A222B] text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
       >
         Admin
       </button>

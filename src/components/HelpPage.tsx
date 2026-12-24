@@ -109,7 +109,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{isEn ? 'Back to Home' : 'กลับหน้าหลัก'}</span>
@@ -122,20 +122,20 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28 }}
-          className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-5 sm:p-9 space-y-3 sm:space-y-4 shadow-[0_20px_54px_-24px_rgba(109,74,255,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-5 sm:p-9 space-y-3 sm:space-y-4 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#6D4AFF] via-[#0EA5E9] to-[#F43F5E]"
+            className="pointer-events-none absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#A52B35] via-[#0EA5E9] to-[#F43F5E]"
           />
-          <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+          <p className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
             <DiceMark className="w-4 h-4" pips={5} colorful />
             <span>{pageContent.eyebrow}</span>
           </p>
-          <h1 className="text-xl sm:text-4xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+          <h1 className="text-xl sm:text-4xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
             {pageContent.heading}
           </h1>
-          <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] leading-[1.75]">
+          <p className="text-sm sm:text-base text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch] leading-[1.75]">
             {pageContent.subtitle}
           </p>
 
@@ -143,7 +143,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/prize-guide')}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5B3DF5] text-white text-xs font-semibold border border-white/25 shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#A52B35] hover:bg-[#A52B35] text-white text-xs font-semibold border border-white/25 shadow-sm transition-colors cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" />
               <span>{isEn ? "Open P'PRIZE Guide" : 'เปิดคู่มือพี่ไพรซ์'}</span>
@@ -151,7 +151,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             <button
               type="button"
               onClick={() => openGuide()}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 text-xs font-semibold transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{isEn ? 'App Install Guide' : 'วิธีติดตั้งแอปบนมือถือ'}</span>
@@ -159,7 +159,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/contact')}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 text-xs font-semibold transition-colors cursor-pointer"
             >
               <Mail className="w-4 h-4" />
               <span>{isEn ? 'Contact Us' : 'แจ้งปัญหา / ติดต่อทีมงาน'}</span>
@@ -169,8 +169,8 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
 
         {/* Essential Quick Guides Grid */}
         <div className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#6D4AFF]" />
+          <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8] flex items-center gap-2">
+            <Compass className="w-5 h-5 text-[#A52B35]" />
             <span>{isEn ? 'Essential Quick Guides' : 'คู่มือสำคัญที่ควรรู้'}</span>
           </h2>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
@@ -179,18 +179,18 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
               return (
                 <div
                   key={item.id}
-                  className="min-w-0 rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4"
+                  className="min-w-0 rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4"
                 >
                   <div className="space-y-1.5 sm:space-y-2 min-w-0">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
-                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-[#EFEAFF]/85 dark:bg-[#2A214B]/80 text-[#6D4AFF] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-[#F5EAE4]/85 dark:bg-[#21362D]/80 text-[#A52B35] dark:text-[#EBD5A7] inline-flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
-                      <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug line-clamp-2">
+                      <h3 className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8] leading-snug line-clamp-2">
                         {item.title}
                       </h3>
                     </div>
-                    <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.7] line-clamp-3 sm:line-clamp-none">
+                    <p className="text-[11px] sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.55] sm:leading-[1.7] line-clamp-3 sm:line-clamp-none">
                       {item.desc}
                     </p>
                   </div>
@@ -199,7 +199,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                       type="button"
                       onClick={item.action}
                       disabled={item.disabled}
-                      className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C42] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#D5C9FF] border border-[#6D4AFF]/25 text-[10px] sm:text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default max-w-full"
+                      className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#F5EAE4] dark:bg-[#1D2F27] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#EBD5A7] border border-[#A52B35]/25 text-[10px] sm:text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default max-w-full"
                     >
                       <span className="truncate">{item.cta}</span>
                     </button>
@@ -212,8 +212,8 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
 
         {/* Interactive FAQ Accordion */}
         <div className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2">
-            <MessageCircleQuestion className="w-5 h-5 text-[#6D4AFF]" />
+          <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8] flex items-center gap-2">
+            <MessageCircleQuestion className="w-5 h-5 text-[#A52B35]" />
             <span>{isEn ? 'Frequently Asked Questions' : 'คำถามที่พบบ่อย (FAQ)'}</span>
           </h2>
 
@@ -227,24 +227,24 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22, delay: idx * 0.03 }}
-                  className="rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden"
+                  className="rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
                     aria-expanded={isOpen}
-                    className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#EFEAFF]/40 dark:hover:bg-[#231C3E]/40 transition-colors"
+                    className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F5EAE4]/40 dark:hover:bg-[#1B2D25]/40 transition-colors"
                   >
                     <span className="inline-flex items-center gap-3 min-w-0">
-                      <span className="w-9 h-9 rounded-full bg-[#EFEAFF]/85 dark:bg-[#2A214B]/80 text-[#6D4AFF] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-[#F5EAE4]/85 dark:bg-[#21362D]/80 text-[#A52B35] dark:text-[#EBD5A7] inline-flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
-                      <span className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                      <span className="text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
                         {faq.q}
                       </span>
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#6D4AFF] shrink-0 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-[#A52B35] shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -260,7 +260,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 sm:px-6 pb-5 pt-1 pl-[68px] text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+                        <div className="px-5 sm:px-6 pb-5 pt-1 pl-[68px] text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.75] max-w-[65ch]">
                           {faq.a}
                         </div>
                       </motion.div>
@@ -273,17 +273,17 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
         </div>
 
         {/* Essential Usage Tips & Browser Notes */}
-        <div className="rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 space-y-4">
+        <div className="rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-[#6D4AFF]" />
-            <h2 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <Info className="w-4 h-4 text-[#A52B35]" />
+            <h2 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
               {isEn ? 'Essential Usage Tips' : 'คำแนะนำสำคัญในการใช้งาน'}
             </h2>
           </div>
 
-          <ul className="space-y-3 text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+          <ul className="space-y-3 text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.75] max-w-[65ch]">
             <li className="flex items-start gap-2">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#6D4AFF] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#A52B35] shrink-0" />
               <span>
                 {isEn
                   ? 'Recommended browsers: Use Safari on iPhone/iPad and Google Chrome on Android for the smoothest sign-in, media saving, and PWA app installation. If you opened a link inside LINE, Instagram, X, or Facebook, choose "Open in Safari / Chrome" first.'
@@ -308,65 +308,65 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             </li>
           </ul>
 
-          <div className="pt-2 border-t border-[#E6E3EF]/80 dark:border-[#282438] flex flex-wrap items-center gap-2">
+          <div className="pt-2 border-t border-[#E3D7C7]/80 dark:border-[#263B32] flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate('/about')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E6E3EF] dark:border-[#322B4A] hover:border-[#6D4AFF] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E3D7C7] dark:border-[#322B4A] hover:border-[#A52B35] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <FileText className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>{isEn ? 'About PRIZE FOR DICE' : 'เกี่ยวกับเว็บไซต์'}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/terms')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E6E3EF] dark:border-[#322B4A] hover:border-[#6D4AFF] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E3D7C7] dark:border-[#322B4A] hover:border-[#A52B35] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <FileText className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>{isEn ? 'Terms of Service' : 'ข้อกำหนดการใช้งาน'}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/privacy')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E6E3EF] dark:border-[#322B4A] hover:border-[#6D4AFF] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E3D7C7] dark:border-[#322B4A] hover:border-[#A52B35] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>{isEn ? 'Privacy Policy' : 'นโยบายความเป็นส่วนตัว'}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/disclaimer')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E6E3EF] dark:border-[#322B4A] hover:border-[#6D4AFF] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E3D7C7] dark:border-[#322B4A] hover:border-[#A52B35] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <FileText className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>{isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิดชอบ'}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/copyright')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E6E3EF] dark:border-[#322B4A] hover:border-[#6D4AFF] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E3D7C7] dark:border-[#322B4A] hover:border-[#A52B35] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <FileText className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>{isEn ? 'Copyright Policy' : 'นโยบายลิขสิทธิ์'}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/status')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E6E3EF] dark:border-[#322B4A] hover:border-[#6D4AFF] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F7FA] dark:bg-[#1E1A2E] border border-[#E3D7C7] dark:border-[#322B4A] hover:border-[#A52B35] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] cursor-pointer"
             >
-              <Activity className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <Activity className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>{isEn ? 'System Status' : 'สถานะเว็บไซต์'}</span>
             </button>
           </div>
         </div>
 
         {/* Official PRIZE FOR DICE Social Channels */}
-        <div className="rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 space-y-4">
+        <div className="rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 space-y-4">
           <div className="space-y-1">
-            <h2 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
               {isEn ? 'Official PRIZE FOR DICE Channels' : 'ช่องทางติดต่อและติดตาม PRIZE FOR DICE'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+            <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Follow updates or send direct feedback through our social channels and support email.'
                 : 'ติดตามอัปเดตข่าวสารเว็บไซต์ หรือติดต่อสอบถามเพิ่มเติมผ่านช่องทางหลักของเรา'}
@@ -380,7 +380,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                 href={social.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] dark:hover:bg-[#372B63] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 dark:border-[#9E87FF]/30 text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] dark:hover:bg-[#372B63] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 dark:border-[#9E87FF]/30 text-xs font-semibold transition-colors"
               >
                 <span>
                   {social.label}: {social.handle}
@@ -390,7 +390,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             ))}
             <a
               href={`mailto:${settings.contactEmail || 'contact@prizefordice.com'}`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] border border-[#A52B35]/25 text-xs font-semibold transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{settings.contactEmail || 'contact@prizefordice.com'}</span>

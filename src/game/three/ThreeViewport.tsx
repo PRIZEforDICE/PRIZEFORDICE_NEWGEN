@@ -72,7 +72,7 @@ export function ThreeViewport({
   avatarAccessory,
   boundsRadius = 15,
   initialPlayerPos = { x: 0, z: 5 },
-  skyColor = '#F3EEFF',
+  skyColor = '#F5EAE4',
   fogColor = '#EFE8FF',
   cameraOffset = { x: 0, y: 7.5, z: 10.5 },
   disablePlayerWalk = false,
@@ -447,7 +447,7 @@ export function ThreeViewport({
     return (
       <div className="relative w-full h-full min-h-[420px] rounded-2xl bg-[#F7F4FF] dark:bg-[#141122] border border-[#E5DFFF] dark:border-[#2C2645] p-5 flex flex-col justify-between overflow-y-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E7E1FA] dark:border-[#2C2645]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#5A3DF0] dark:text-[#C4B5FD]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#5A3DF0] dark:text-[#DEC084]">
             <Compass className="w-4 h-4" />
             <span>2D Interactive World View</span>
           </div>
@@ -465,26 +465,26 @@ export function ThreeViewport({
               key={item.id}
               type="button"
               onClick={item.onInteract}
-              className="text-left rounded-xl bg-white dark:bg-[#1B172C] border border-[#E4DDF8] dark:border-[#30284D] hover:border-[#6D4AFF] p-4 space-y-1.5 shadow-xs transition-colors cursor-pointer"
+              className="text-left rounded-xl bg-white dark:bg-[#13201B] border border-[#E4DDF8] dark:border-[#30284D] hover:border-[#A52B35] p-4 space-y-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className="w-3 h-3 rounded-full shrink-0"
-                  style={{ backgroundColor: item.color || '#6D4AFF' }}
+                  style={{ backgroundColor: item.color || '#A52B35' }}
                 />
                 <span className="text-[11px] font-mono text-[#7C7594]">
                   ({Math.round(item.x)}, {Math.round(item.z)})
                 </span>
               </div>
-              <p className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">{item.label}</p>
+              <p className="text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">{item.label}</p>
               {item.subtitle && (
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">{item.subtitle}</p>
+                <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">{item.subtitle}</p>
               )}
             </button>
           ))}
         </div>
 
-        <div className="text-[11px] text-[#777584] dark:text-[#A19DB2] flex items-center gap-1.5">
+        <div className="text-[11px] text-[#6C5E53] dark:text-[#AFA392] flex items-center gap-1.5">
           <Monitor className="w-3.5 h-3.5" />
           <span>เปิดปิดโหมด 2D/3D ได้ตลอดเวลาในหน้า Settings</span>
         </div>
@@ -493,27 +493,27 @@ export function ThreeViewport({
   }
 
   return (
-    <div className="relative w-full h-full min-h-[420px] rounded-2xl overflow-hidden bg-[#EFEAFF] dark:bg-[#131021] border border-[#E6E0F8] dark:border-[#2A2442]">
+    <div className="relative w-full h-full min-h-[420px] rounded-2xl overflow-hidden bg-[#F5EAE4] dark:bg-[#131021] border border-[#E6E0F8] dark:border-[#243A31]">
       <div ref={containerRef} className="w-full h-full min-h-[420px]" />
 
       {/* Subtle hover caption */}
       {hoveredLabel && (
-        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-lg bg-white/95 dark:bg-[#191529]/95 border border-[#DFD6FF] dark:border-[#342C54] shadow-md text-xs font-semibold text-[#3C288F] dark:text-[#E4DBFF] whitespace-nowrap">
+        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-lg bg-white/95 dark:bg-[#191529]/95 border border-[#DFD0BC] dark:border-[#263B32] shadow-md text-xs font-semibold text-[#3C288F] dark:text-[#E7D5CB] whitespace-nowrap">
           คลิกเพื่อเปิด: {hoveredLabel}
         </div>
       )}
 
       {/* Nearby Keyboard Prompt (Desktop) */}
       {nearbyInteractable && (
-        <div className="hidden lg:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-20 items-center gap-2.5 px-4 py-2 rounded-xl bg-white/95 dark:bg-[#191529]/95 border border-[#DFD6FF] dark:border-[#342C54] shadow-lg">
+        <div className="hidden lg:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-20 items-center gap-2.5 px-4 py-2 rounded-xl bg-white/95 dark:bg-[#191529]/95 border border-[#DFD0BC] dark:border-[#263B32] shadow-lg">
           <button
             type="button"
             onClick={nearbyInteractable.onInteract}
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#4930A8] dark:text-[#E4DBFF] cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-[#1F4234] dark:text-[#E7D5CB] cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#6D4AFF]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#A52B35]" />
             <span>{nearbyInteractable.label}</span>
-            <kbd className="px-1.5 py-0.5 rounded bg-[#F1ECFF] dark:bg-[#2A2246] text-[10px] font-mono text-[#6D4AFF] dark:text-[#D5C9FF]">
+            <kbd className="px-1.5 py-0.5 rounded bg-[#F5EAE4] dark:bg-[#2A2246] text-[10px] font-mono text-[#A52B35] dark:text-[#EBD5A7]">
               E / Enter
             </kbd>
           </button>

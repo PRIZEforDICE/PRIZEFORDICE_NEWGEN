@@ -168,10 +168,10 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
             </p>
             <DicePrismStrip size="xs" />
           </div>
-          <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+          <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
             {heading}
           </h1>
-          <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+          <p className="text-sm sm:text-base text-[#62544A] dark:text-[#BEB3A2] leading-[1.75] max-w-[65ch]">
             {subtitle}
           </p>
         </motion.div>
@@ -179,12 +179,12 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Left: Email & Official Website Social Channels */}
           <div className="lg:col-span-4 order-2 lg:order-1">
-            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-4 sm:p-6 space-y-4 shadow-[0_20px_50px_-20px_rgba(73,48,168,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-4 sm:p-6 space-y-4 shadow-[0_20px_50px_-20px_rgba(31,66,52,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#0EA5E9] to-[#6D4AFF]"
+                className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#0EA5E9] to-[#A52B35]"
               />
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] pt-0.5">
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8] pt-0.5">
                 <Mail className="w-4 h-4 text-[#0EA5E9]" />
                 <span>{isEn ? 'Contact & Social Channels' : 'ช่องทางการติดต่อและโซเชียล'}</span>
               </div>
@@ -194,14 +194,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                   href={`mailto:${contactEmail}`}
                   className="flex items-center gap-3 group"
                 >
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#6D4AFF] to-[#0EA5E9] text-white flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#A52B35] to-[#0EA5E9] text-white flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                    <p className="text-[11px] font-medium text-[#62544A] dark:text-[#BEB3A2]">
                       Email
                     </p>
-                    <p className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] truncate">
+                    <p className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] truncate">
                       {contactEmail}
                     </p>
                   </div>
@@ -210,7 +210,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                 <div className="flex items-center gap-2">
                   <a
                     href={`mailto:${contactEmail}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-white dark:bg-[#15131E] border border-[#E2DAF5] dark:border-[#342C54] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-white dark:bg-[#13201B] border border-[#E2DAF5] dark:border-[#263B32] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors"
                   >
                     <ExternalLink className="w-3 h-3" />
                     <span>{isEn ? 'Send Email' : 'ส่งอีเมลโดยตรง'}</span>
@@ -218,7 +218,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center justify-center gap-1 py-1.5 px-3 rounded-xl bg-white dark:bg-[#15131E] border border-[#E2DAF5] dark:border-[#342C54] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 py-1.5 px-3 rounded-xl bg-white dark:bg-[#13201B] border border-[#E2DAF5] dark:border-[#263B32] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors cursor-pointer"
                   >
                     {copiedEmail ? (
                       <>
@@ -235,8 +235,8 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E6E3EF] dark:border-[#282438] space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
+              <div className="pt-2 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2]">
                   {isEn ? 'Official Social Media' : 'ช่องทางโซเชียลมีเดียของเว็บไซต์'}
                 </p>
                 <div className="space-y-1.5">
@@ -246,12 +246,12 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                       href={social.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-between gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 hover:border-[#6D4AFF] text-xs transition-colors group"
+                      className="flex items-center justify-between gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 hover:border-[#A52B35] text-xs transition-colors group"
                     >
-                      <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF]">
+                      <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084]">
                         {social.label}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-[#4930A8] dark:text-[#D5C9FF] font-medium truncate">
+                      <span className="inline-flex items-center gap-1.5 text-[#1F4234] dark:text-[#EBD5A7] font-medium truncate">
                         <span className="truncate">{social.handle}</span>
                         <ExternalLink className="w-3 h-3 opacity-70 shrink-0" />
                       </span>
@@ -266,14 +266,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
           <div className="lg:col-span-8 order-1 lg:order-2">
             <form
               onSubmit={handleSubmit}
-              className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-[0_20px_50px_-20px_rgba(73,48,168,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]"
+              className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-[0_20px_50px_-20px_rgba(31,66,52,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#6D4AFF] via-[#D946EF] to-[#F43F5E]"
+                className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#A52B35] via-[#D946EF] to-[#F43F5E]"
               />
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] pt-0.5">
-                <MessageSquare className="w-4 h-4 text-[#6D4AFF]" />
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8] pt-0.5">
+                <MessageSquare className="w-4 h-4 text-[#A52B35]" />
                 <span>{isEn ? 'Send a Message to Our Team' : 'ส่งข้อความถึงน้องเว็บไพรซ์และทีมงาน'}</span>
               </div>
 
@@ -304,7 +304,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 <label className="space-y-1.5 text-xs">
-                  <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                  <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                     {isEn ? 'Name' : 'ชื่อเล่น / ชื่อผู้ติดต่อ'} *
                   </span>
                   <input
@@ -313,12 +313,12 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={isEn ? 'Enter your name' : 'เช่น พี่ไพรซ์ / ชื่อของคุณ'}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#6D4AFF]"
+                    className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#A52B35]"
                   />
                 </label>
 
                 <label className="space-y-1.5 text-xs">
-                  <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                  <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                     {isEn ? 'Email (for reply)' : 'อีเมลสำหรับตอบกลับ'} *
                   </span>
                   <input
@@ -327,20 +327,20 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={isEn ? 'Enter your email' : 'example@email.com'}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#6D4AFF]"
+                    className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#A52B35]"
                   />
                 </label>
               </div>
 
               <div className="space-y-3">
                 <label className="block space-y-1.5 text-xs">
-                  <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                  <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                     {isEn ? 'Topic' : 'หัวข้อที่ติดต่อ'} *
                   </span>
                   <select
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#6D4AFF]"
+                    className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#A52B35]"
                   >
                     {TOPIC_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -352,7 +352,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
 
                 {topic === 'อื่นๆ (โปรดระบุ)' && (
                   <label className="block space-y-1.5 text-xs">
-                    <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                    <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                       {isEn ? 'Please specify topic' : 'โปรดระบุหัวข้อ'} *
                     </span>
                     <input
@@ -361,14 +361,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                       value={otherTopic}
                       onChange={(e) => setOtherTopic(e.target.value)}
                       placeholder={isEn ? 'Specify your topic...' : 'ระบุหัวข้อที่ต้องการติดต่อ...'}
-                      className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#6D4AFF]"
+                      className="w-full h-10 px-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#A52B35]"
                     />
                   </label>
                 )}
               </div>
 
               <label className="block space-y-1.5 text-xs">
-                <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                <span className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                   {isEn ? 'Details' : 'รายละเอียดข้อความ'} *
                 </span>
                 <textarea
@@ -381,14 +381,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                       ? 'Enter details...'
                       : 'พิมพ์รายละเอียดที่ต้องการสอบถาม แจ้งแก้ไข หรือฝากข้อมูลถึงทีมงานได้เลยค้าบ...'
                   }
-                  className="w-full p-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#6D4AFF]"
+                  className="w-full p-3.5 rounded-xl bg-white/60 dark:bg-white/[0.05] border border-white/75 dark:border-white/12 text-xs sm:text-sm focus:outline-none focus:border-[#A52B35]"
                 />
               </label>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-2.5 sm:py-3 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B3DF5] disabled:opacity-60 border border-[#8E73FF]/50 text-white text-xs sm:text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(109,74,255,0.55)] transition-colors cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-2.5 sm:py-3 rounded-full bg-[#A52B35]/90 hover:bg-[#A52B35] disabled:opacity-60 border border-[#D24B57]/50 text-white text-xs sm:text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(165,43,53,0.55)] transition-colors cursor-pointer whitespace-nowrap"
               >
                 {submitting ? (
                   <>
@@ -407,14 +407,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
         </div>
 
         {/* Official DICE Channels & SONRAY MUSIC Contacts */}
-        <section className="rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-4 sm:p-7 space-y-5 shadow-[0_20px_50px_-20px_rgba(73,48,168,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <section className="rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 p-4 sm:p-7 space-y-5 shadow-[0_20px_50px_-20px_rgba(31,66,52,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]">
           <div className="space-y-1">
-            <h2 className="text-base sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-base sm:text-xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               {isEn
                 ? 'Official DICE Channels & SONRAY MUSIC Contacts'
                 : 'ช่องทางติดตาม DICE & ติดต่อ SONRAY MUSIC'}
             </h2>
-            <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+            <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Official YouTube channels, streaming platforms, social media, and SONRAY MUSIC agency emails.'
                 : 'รวมช่องทางติดตาม DICE อย่างเป็นทางการ ทั้ง YouTube, แพลตฟอร์มสตรีมมิ่ง และอีเมลติดต่อค่าย SONRAY MUSIC ค้าบ'}
@@ -429,10 +429,10 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                   <Youtube className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     YouTube Channels
                   </h3>
-                  <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
+                  <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
                     {isEn ? 'Official MV & DICE video channels' : 'ช่อง YouTube ทางการของค่ายและวง DICE'}
                   </p>
                 </div>
@@ -447,14 +447,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     className="flex items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-1 group"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                      <p className="text-xs sm:text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors">
                         {ch.label}
                       </p>
-                      <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
+                      <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2] truncate">
                         {ch.handle}
                       </p>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#777584] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] shrink-0" />
+                    <ArrowUpRight className="w-4 h-4 text-[#6C5E53] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] shrink-0" />
                   </a>
                 ))}
               </div>
@@ -463,14 +463,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
             {/* Streaming Platforms */}
             <div className="rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-4 space-y-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#EFEAFF] dark:bg-[#241C42] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
                   <Headphones className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     Streaming Platforms
                   </h3>
-                  <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
+                  <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
                     {isEn ? 'Listen to DICE on music platforms' : 'ฟังเพลงของน้องไดซ์ได้ทุกแพลตฟอร์ม'}
                   </p>
                 </div>
@@ -482,12 +482,12 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     href={platform.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#14111F] border border-[#E6E3EF] dark:border-[#282438] px-3 py-2.5 hover:border-[#6D4AFF] dark:hover:border-[#8B6EFF] transition-colors group"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#263B32] px-3 py-2.5 hover:border-[#A52B35] dark:hover:border-[#D24B57] transition-colors group"
                   >
-                    <span className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] truncate">
+                    <span className="text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] truncate">
                       {platform.label}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#777584] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] shrink-0" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6C5E53] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] shrink-0" />
                   </a>
                 ))}
               </div>
@@ -496,7 +496,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
 
           {/* Official DICE Socials strip */}
           <div className="pt-2 border-t border-[#ECE9F4] dark:border-[#252136] flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9] mr-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2] mr-1">
               DICE Official:
             </span>
             {OFFICIAL_DICE_SOCIAL_LINKS.map((link) => (
@@ -505,7 +505,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8FF] dark:bg-[#1A1628] border border-[#E6E0F5] dark:border-[#2C2545] text-xs font-medium text-[#22212A] dark:text-[#E8E4F8] hover:border-[#6D4AFF] hover:text-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FBF5EE] dark:bg-[#15241E] border border-[#E6E0F5] dark:border-[#2C2545] text-xs font-medium text-[#241C18] dark:text-[#E8E4F8] hover:border-[#A52B35] hover:text-[#A52B35] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>
                   {link.label}: {link.handle}
@@ -518,8 +518,8 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
           {/* SONRAY MUSIC Emails */}
           <div className="pt-3 border-t border-[#ECE9F4] dark:border-[#252136] space-y-3">
             <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#4930A8] dark:text-[#B9A7FF]" />
-              <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+              <Mail className="w-4 h-4 text-[#1F4234] dark:text-[#DEC084]" />
+              <h3 className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
                 SONRAY MUSIC Emails
               </h3>
             </div>
@@ -532,17 +532,17 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     className="rounded-xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-3.5 flex flex-col justify-between gap-2.5"
                   >
                     <div className="space-y-1 min-w-0">
-                      <p className="text-xs font-bold text-[#4930A8] dark:text-[#C5B6FF]">
+                      <p className="text-xs font-bold text-[#1F4234] dark:text-[#DEC084]">
                         {item.department}
                       </p>
                       <a
                         href={`mailto:${item.email}`}
-                        className="block font-mono text-xs text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] break-all underline decoration-[#DFD6FF] dark:decoration-[#3A305E] underline-offset-4"
+                        className="block font-mono text-xs text-[#241C18] dark:text-[#F4F3F8] hover:text-[#A52B35] dark:hover:text-[#DEC084] break-all underline decoration-[#DFD0BC] dark:decoration-[#3A305E] underline-offset-4"
                       >
                         {item.email}
                       </a>
                       {item.note && (
-                        <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] leading-snug pt-0.5">
+                        <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2] leading-snug pt-0.5">
                           {item.note}
                         </p>
                       )}
@@ -550,14 +550,14 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#EAE4F8] dark:border-[#2A2440]">
                       <a
                         href={`mailto:${item.email}`}
-                        className="text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline whitespace-nowrap"
+                        className="text-[11px] font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline whitespace-nowrap"
                       >
                         {isEn ? 'Send Email' : 'ส่งอีเมล'}
                       </a>
                       <button
                         type="button"
                         onClick={() => void handleCopySonrayEmail(item.email)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#14111F] border border-[#E2DAF5] dark:border-[#342C54] text-[11px] font-medium text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#13201B] border border-[#E2DAF5] dark:border-[#263B32] text-[11px] font-medium text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                       >
                         {isCopied ? (
                           <>

@@ -21,6 +21,7 @@ import { DiceBackgroundDecor } from './components/DiceBackgroundDecor';
 import type { DiceSubPage } from './components/DicePages';
 import { FloatingHeader } from './components/FloatingHeader';
 import { HeroBanner } from './components/HeroBanner';
+import { WinterGreetingStrip } from './components/WinterIllustrations';
 import { LanguageLoadingOverlay } from './components/LanguageLoadingOverlay';
 import { NativeMobileAppShell } from './components/NativeMobileAppShell';
 import { NativeMobileHome } from './components/NativeMobileHome';
@@ -351,17 +352,17 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3EEFF] via-[#FAF9FF] to-[#EEF6FF] dark:from-[#0B0914] dark:via-[#100D1B] dark:to-[#0A1120] text-[#22212A] dark:text-[#F4F3F8] px-4">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FBF7F0] via-[#F7F0E4] to-[#EFE6D8] dark:from-[#0C1411] dark:via-[#111D18] dark:to-[#0A1310] text-[#241C18] dark:text-[#F7F1E7] px-4">
           <div className="max-w-md w-full rounded-3xl pfd-glass-surface p-7 text-center space-y-4">
             <h1 className="text-xl font-bold">เกิดข้อผิดพลาดชั่วคราว</h1>
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2]">
               ระบบตรวจพบปัญหาการแสดงผลชั่วคราว กรุณากดโหลดหน้าใหม่หรือกลับไปหน้าหลัก
             </p>
             <div className="flex items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="px-5 py-2.5 rounded-full bg-[#6D4AFF] text-white text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-semibold cursor-pointer"
               >
                 โหลดหน้าใหม่
               </button>
@@ -371,7 +372,7 @@ class AppErrorBoundary extends Component<
                   this.setState({ hasError: false });
                   window.location.assign(toBrowserHistoryPath('/'));
                 }}
-                className="px-5 py-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C42] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#1F4234] dark:text-[#DEC084] text-xs font-semibold cursor-pointer"
               >
                 กลับหน้าหลัก
               </button>
@@ -416,17 +417,17 @@ class RouteErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <section className="pt-32 pb-24 px-4 sm:px-6 max-w-xl mx-auto text-center space-y-4">
-          <h2 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+          <h2 className="text-xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
             ไม่สามารถโหลดหน้านี้ได้ชั่วคราว
           </h2>
-          <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+          <p className="text-xs sm:text-sm text-[#6C5E53] dark:text-[#AFA392]">
             กรุณากดลองใหม่อีกครั้งหรือกลับไปยังหน้าหลัก
           </p>
           <div className="flex items-center justify-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => this.setState({ hasError: false })}
-              className="px-5 py-2.5 rounded-full bg-[#6D4AFF] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-semibold cursor-pointer"
             >
               ลองใหม่
             </button>
@@ -436,7 +437,7 @@ class RouteErrorBoundary extends Component<
                 this.setState({ hasError: false });
                 this.props.onResetHome();
               }}
-              className="px-5 py-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#241C42] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#1F4234] dark:text-[#DEC084] text-xs font-semibold cursor-pointer"
             >
               กลับหน้าหลัก
             </button>
@@ -836,11 +837,11 @@ function AppContent() {
     }
     const themeColor = isStandalone
       ? isDark
-        ? '#0F0C18'
-        : '#FFFFFF'
+        ? '#0C1411'
+        : '#FAF3E8'
       : isDark
-        ? '#0D0C12'
-        : '#F3EEFF';
+        ? '#0C1411'
+        : '#FBF7F0';
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
       meta.content = themeColor;
     });
@@ -1233,13 +1234,13 @@ function AppContent() {
       return (
         <section className="pt-32 pb-24 px-4 sm:px-6 max-w-3xl mx-auto">
           <div className="rounded-3xl pfd-glass-surface p-8 sm:p-10 text-center space-y-5">
-            <p className="text-xs font-bold tracking-[0.22em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <p className="text-xs font-bold tracking-[0.22em] uppercase text-[#A52B35] dark:text-[#DEC084]">
               HTTP 404 · PAGE NOT FOUND
             </p>
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7]">
               {lang === 'th' ? 'ไม่พบหน้าที่คุณต้องการ' : 'Page Not Found'}
             </h1>
-            <p className="text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-sm text-[#62544A] dark:text-[#BEB3A2]">
               {lang === 'th'
                 ? `ไม่มีหน้า "${pathname}" บนเว็บไซต์ PRIZE FOR DICE กรุณาเลือกกลับไปยังหน้าหลักหรือค้นหาข้อมูล`
                 : `No page exists at "${pathname}". Return to the homepage or use search.`}
@@ -1248,14 +1249,14 @@ function AppContent() {
               <button
                 type="button"
                 onClick={() => navigateTo('/')}
-                className="px-6 py-2.5 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5734E6] backdrop-blur-md text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-[0_12px_28px_-10px_rgba(109,74,255,0.55)]"
+                className="px-6 py-2.5 rounded-full bg-[#A52B35]/95 hover:bg-[#8A222B] backdrop-blur-md text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-[0_12px_28px_-10px_rgba(165,43,53,0.48)]"
               >
                 {lang === 'th' ? 'กลับหน้าหลัก' : 'Back to Home'}
               </button>
               <button
                 type="button"
                 onClick={() => navigateTo('/search')}
-                className="px-6 py-2.5 rounded-full pfd-glass-btn text-[#4930A8] dark:text-[#D5C9FF] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                className="px-6 py-2.5 rounded-full pfd-glass-btn text-[#1F4234] dark:text-[#DEC084] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
               >
                 {lang === 'th' ? 'ค้นหาข้อมูลในเว็บ' : 'Search Platform'}
               </button>
@@ -1296,6 +1297,7 @@ function AppContent() {
                     banners={homepage.heroBanners}
                     onNavigateInternal={(path) => navigateTo(path)}
                   />
+                  <WinterGreetingStrip isEn={lang !== 'th'} />
                 </div>
               );
             case 'today-update':
@@ -1393,7 +1395,7 @@ function AppContent() {
   return (
     <>
       {pathname === '/admin/login' ? (
-        <Suspense fallback={<div className="min-h-screen bg-[#0D0C12]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-[#0C1411]" />}>
           <AdminLoginPage
             isDark={isDark}
             onToggleTheme={handleToggleTheme}
@@ -1403,7 +1405,7 @@ function AppContent() {
         </Suspense>
       ) : pathname === '/admin' || pathname.startsWith('/admin/') ? (
         <ProtectedAdminRoute onRedirectToLogin={handleNavigateAdminLogin}>
-          <Suspense fallback={<div className="min-h-screen bg-[#F7F6FC] dark:bg-[#0D0C12]" />}>
+          <Suspense fallback={<div className="min-h-screen bg-[#FBF7F0] dark:bg-[#0C1411]" />}>
             <AdminDashboardPage
               isDark={isDark}
               onToggleTheme={handleToggleTheme}
@@ -1414,7 +1416,7 @@ function AppContent() {
       ) : isDiceTubeRoutePath(pathname) ? (
         <Suspense
           fallback={
-            <div className="min-h-screen bg-[#f4efff] dark:bg-[#0e0b16] flex items-center justify-center text-sm font-semibold text-purple-700 dark:text-purple-200">
+            <div className="min-h-screen bg-[#FBF7F0] dark:bg-[#0C1411] flex items-center justify-center text-sm font-semibold text-[#A52B35] dark:text-[#DEC084]">
               Loading DICETUBE...
             </div>
           }
@@ -1424,7 +1426,7 @@ function AppContent() {
       ) : isBlogRoutePath(pathname) ? (
         <Suspense
           fallback={
-            <div className="min-h-screen bg-white text-[#111111] flex items-center justify-center text-xs font-bold tracking-[0.22em] uppercase">
+            <div className="min-h-screen bg-white text-[#241C18] flex items-center justify-center text-xs font-bold tracking-[0.22em] uppercase">
               LOADING BLOG...
             </div>
           }
@@ -1432,7 +1434,7 @@ function AppContent() {
           <BlogTestApp onNavigateMainSite={(p) => navigateTo(p)} />
         </Suspense>
       ) : shouldShowMaintenanceScreen ? (
-        <Suspense fallback={<div className="min-h-screen bg-[#0D0C12]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-[#0C1411]" />}>
           <MaintenanceScreen
             settings={siteSettings}
             isDark={isDark}
@@ -1443,11 +1445,11 @@ function AppContent() {
           />
         </Suspense>
       ) : isLittleGalaxyRoutePath(pathname) || isGalleryRoutePath(pathname) ? (
-        <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#0D0C12]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#0C1411]" />}>
           <FeatureMaintenancePage />
         </Suspense>
       ) : (
-        <div className="relative min-h-screen bg-[linear-gradient(135deg,#F3EEFF_0%,#FAF9FF_38%,#EEF6FF_72%,#FFF2F8_100%)] dark:bg-[linear-gradient(135deg,#0B0914_0%,#110E1E_45%,#0B1324_80%,#170D1D_100%)] text-[#22212A] dark:text-[#F4F3F8] flex flex-col">
+        <div className="relative min-h-screen bg-[linear-gradient(135deg,#FBF7F0_0%,#F6EEE1_42%,#F2ECE4_74%,#F7EBE8_100%)] dark:bg-[linear-gradient(135deg,#0C1411_0%,#111E19_45%,#0F1B17_78%,#1A1314_100%)] text-[#241C18] dark:text-[#F7F1E7] flex flex-col">
           <DiceBackgroundDecor />
 
           <div className={isStandalone ? 'hidden lg:block' : undefined}>

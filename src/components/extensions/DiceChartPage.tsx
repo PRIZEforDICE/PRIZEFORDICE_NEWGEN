@@ -172,14 +172,14 @@ function RankDeltaText({
 }) {
   if (isReEntry) {
     return (
-      <span className="text-[11px] font-bold tracking-wide text-[#5B3DF5] dark:text-[#C8B9FF] tabular-nums">
+      <span className="text-[11px] font-bold tracking-wide text-[#A52B35] dark:text-[#C8B9FF] tabular-nums">
         RE
       </span>
     );
   }
   if (isNew) {
     return (
-      <span className="text-[11px] font-bold tracking-wide text-[#5B3DF5] dark:text-[#C8B9FF]">
+      <span className="text-[11px] font-bold tracking-wide text-[#A52B35] dark:text-[#C8B9FF]">
         NEW
       </span>
     );
@@ -260,14 +260,14 @@ function TrackCoverThumb({
             setImgError(true);
           }
         }}
-        className={`${sizeClass} object-cover bg-[#F1EEFB] dark:bg-[#221D35] border border-[#E6E3EF] dark:border-[#2C2740] shrink-0`}
+        className={`${sizeClass} object-cover bg-[#F1EEFB] dark:bg-[#221D35] border border-[#E3D7C7] dark:border-[#2C2740] shrink-0`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} bg-[#F1EEFB] dark:bg-[#221D35] border border-[#E6E3EF] dark:border-[#2C2740] shrink-0 flex items-center justify-center text-[#6D4AFF] dark:text-[#B9A7FF]`}
+      className={`${sizeClass} bg-[#F1EEFB] dark:bg-[#221D35] border border-[#E3D7C7] dark:border-[#2C2740] shrink-0 flex items-center justify-center text-[#A52B35] dark:text-[#DEC084]`}
       aria-hidden="true"
     >
       <Disc3 className="w-4 h-4" />
@@ -276,11 +276,11 @@ function TrackCoverThumb({
 }
 
 function getRankToneClass(rank: number, isDice: boolean): string {
-  if (isDice) return 'text-[#5B3DF5] dark:text-[#C8B9FF]';
+  if (isDice) return 'text-[#A52B35] dark:text-[#C8B9FF]';
   if (rank === 1) return 'text-amber-600 dark:text-amber-400';
   if (rank === 2) return 'text-slate-600 dark:text-slate-300';
   if (rank === 3) return 'text-amber-700 dark:text-amber-500';
-  return 'text-[#22212A] dark:text-[#F4F3F8]';
+  return 'text-[#241C18] dark:text-[#F4F3F8]';
 }
 
 export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
@@ -484,16 +484,16 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
         <header className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#A52B35] dark:text-[#DEC084]">
                 <DiceMark className="w-3.5 h-3.5 shrink-0" pips={1} colorful />
                 <span>{isEn ? 'Thailand Real-Time Charts' : 'ชาร์ตเพลงจริงประเทศไทย'}</span>
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
                   DICE CHART
                 </h1>
                 {lastUpdatedLabel && (
-                  <span className="text-xs text-[#6B6680] dark:text-[#A9A3BF] tabular-nums">
+                  <span className="text-xs text-[#6F6156] dark:text-[#B4A895] tabular-nums">
                     {isEn ? `Updated ${lastUpdatedLabel}` : `อัปเดต ${lastUpdatedLabel}`}
                   </span>
                 )}
@@ -504,7 +504,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
               <button
                 type="button"
                 onClick={() => void handleShareChart()}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-[#E2DCF2] dark:border-[#2F2847] bg-white dark:bg-[#15131E] hover:border-[#6D4AFF] text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-[#E2DCF2] dark:border-[#2F2847] bg-white dark:bg-[#13201B] hover:border-[#A52B35] text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Share' : 'แชร์ชาร์ต'}</span>
@@ -513,7 +513,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                 type="button"
                 onClick={() => void loadOverview(true)}
                 disabled={refreshing}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] active:scale-[0.98] text-white text-xs font-semibold transition-all whitespace-nowrap cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#A52B35] hover:bg-[#A52B35] active:scale-[0.98] text-white text-xs font-semibold transition-all whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 <span>{isEn ? 'Refresh' : 'รีเฟรช'}</span>
@@ -523,8 +523,8 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
 
           {/* Unboxed Inline DICE Highlights */}
           {!loading && allDicePlacements.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-[#4C4959] dark:text-[#C5C0D8]">
-              <span className="font-bold text-[#5B3DF5] dark:text-[#C8B9FF]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-[#4C4959] dark:text-[#CEC3B3]">
+              <span className="font-bold text-[#A52B35] dark:text-[#C8B9FF]">
                 {isEn ? 'DICE Charting Now:' : 'เพลง DICE ที่ติดชาร์ต:'}
               </span>
               {allDicePlacements.map((item, idx) => (
@@ -536,11 +536,11 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                       handleSelectFeed(item.feedId);
                       scrollToLeaderboardTop();
                     }}
-                    className="inline-flex items-center gap-1 font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#C8B9FF] transition-colors cursor-pointer tabular-nums"
+                    className="inline-flex items-center gap-1 font-semibold text-[#241C18] dark:text-[#F4F3F8] hover:text-[#A52B35] dark:hover:text-[#C8B9FF] transition-colors cursor-pointer tabular-nums"
                   >
-                    <span className="text-[#6D4AFF] dark:text-[#B9A7FF]">#{item.entry.rank}</span>
+                    <span className="text-[#A52B35] dark:text-[#DEC084]">#{item.entry.rank}</span>
                     <span>{item.entry.title}</span>
-                    <span className="text-xs font-normal text-[#5B576C] dark:text-[#B4AFC9]">
+                    <span className="text-xs font-normal text-[#62544A] dark:text-[#BEB3A2]">
                       ({item.feedShortLabel})
                     </span>
                   </button>
@@ -560,18 +560,18 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
         {/* SINGLE CLEAN LEADERBOARD WITH DIRECT CATEGORY TABS               */}
         {/* ================================================================ */}
         {loading && !overview ? (
-          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white/95 dark:bg-[#15131E]/95 p-6 sm:p-10 space-y-3">
+          <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-white/95 dark:bg-[#13201B]/95 p-6 sm:p-10 space-y-3">
             <div className="h-5 w-52 rounded bg-[#EFEBF8] dark:bg-[#241F35] animate-pulse" />
             <div className="h-14 w-full rounded-xl bg-[#F6F4FB] dark:bg-[#1B1828] animate-pulse" />
             <div className="h-14 w-full rounded-xl bg-[#F6F4FB] dark:bg-[#1B1828] animate-pulse" />
             <div className="h-14 w-full rounded-xl bg-[#F6F4FB] dark:bg-[#1B1828] animate-pulse" />
           </div>
         ) : feeds.length === 0 || !activeFeed || !activeMeta ? (
-          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white/95 dark:bg-[#15131E]/95 p-8 sm:p-10 text-center space-y-2">
-            <h2 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+          <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-white/95 dark:bg-[#13201B]/95 p-8 sm:p-10 text-center space-y-2">
+            <h2 className="text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
               {isEn ? 'No Chart Data Available Yet' : 'ยังไม่มีข้อมูลชาร์ตจริงในขณะนี้'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] mx-auto leading-[1.7]">
+            <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch] mx-auto leading-[1.7]">
               {isEn
                 ? 'Tap Refresh above to fetch the latest Spotify & YouTube Thailand charts.'
                 : 'กดปุ่มรีเฟรชด้านบนเพื่อดึงชาร์ตจริงล่าสุดจาก Spotify และ YouTube'}
@@ -583,7 +583,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               {/* Mobile 3-col Thumb Tabs / Desktop Single-Line Segmented Tabs */}
               <div
-                className="grid grid-cols-3 sm:inline-flex items-center gap-1.5 sm:gap-1 p-1 rounded-xl bg-[#F1EEF8] dark:bg-[#1B1729] border border-[#E6E3EF] dark:border-[#282438]"
+                className="grid grid-cols-3 sm:inline-flex items-center gap-1.5 sm:gap-1 p-1 rounded-xl bg-[#F1EEF8] dark:bg-[#1B1729] border border-[#E3D7C7] dark:border-[#263B32]"
                 role="tablist"
                 aria-label={isEn ? 'Chart categories' : 'หมวดหมู่ชาร์ต'}
               >
@@ -599,8 +599,8 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                       onClick={() => handleSelectFeed(feed.id)}
                       className={`min-h-[44px] sm:min-h-[36px] px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center justify-center sm:justify-start gap-2 ${
                         isSelected
-                          ? 'bg-white dark:bg-[#2C2542] text-[#22212A] dark:text-[#F4F3F8] shadow-xs'
-                          : 'text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#22212A] dark:hover:text-[#F4F3F8]'
+                          ? 'bg-white dark:bg-[#2C2542] text-[#241C18] dark:text-[#F4F3F8] shadow-xs'
+                          : 'text-[#62544A] dark:text-[#BEB3A2] hover:text-[#241C18] dark:hover:text-[#F4F3F8]'
                       }`}
                     >
                       <FeedPlatformIcon feed={feed} />
@@ -636,7 +636,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                     }}
                     placeholder={isEn ? 'Search song or artist...' : 'ค้นหาเพลง / ศิลปิน...'}
                     aria-label={isEn ? 'Search chart tracks' : 'ค้นหาเพลงในชาร์ต'}
-                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-9 py-2 sm:py-1.5 rounded-xl border border-[#E6E3EF] dark:border-[#2C2740] bg-white dark:bg-[#15131E] text-base sm:text-xs text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-9 py-2 sm:py-1.5 rounded-xl border border-[#E3D7C7] dark:border-[#2C2740] bg-white dark:bg-[#13201B] text-base sm:text-xs text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                   />
                   {searchTerm && (
                     <button
@@ -646,7 +646,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                         setPage(1);
                       }}
                       aria-label={isEn ? 'Clear search' : 'ล้างคำค้นหา'}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center text-[#777584] hover:text-[#22212A] dark:hover:text-[#F4F3F8] cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center text-[#6C5E53] hover:text-[#241C18] dark:hover:text-[#F4F3F8] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -661,8 +661,8 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                   }}
                   className={`min-h-[44px] sm:min-h-[38px] px-3.5 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     diceOnly
-                      ? 'bg-[#6D4AFF] text-white border-[#6D4AFF]'
-                      : 'bg-white dark:bg-[#15131E] border-[#E6E3EF] dark:border-[#2C2740] text-[#4C4959] dark:text-[#C5C0D8] hover:border-[#6D4AFF]/50'
+                      ? 'bg-[#A52B35] text-white border-[#A52B35]'
+                      : 'bg-white dark:bg-[#13201B] border-[#E3D7C7] dark:border-[#2C2740] text-[#4C4959] dark:text-[#CEC3B3] hover:border-[#A52B35]/50'
                   }`}
                 >
                   {isEn ? 'DICE Only' : 'เฉพาะ DICE'}
@@ -672,16 +672,16 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
             </div>
 
             {/* Single Clean Leaderboard Sheet */}
-            <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white/95 dark:bg-[#15131E]/95 overflow-hidden">
+            <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-white/95 dark:bg-[#13201B]/95 overflow-hidden">
               {/* Active Chart Title Line */}
               <div className="px-4 sm:px-6 py-3.5 border-b border-[#ECE9F4] dark:border-[#262235] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FeedPlatformIcon feed={activeFeed} className="w-5 h-5" />
-                  <h2 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
+                  <h2 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8] truncate">
                     {activeFeed.title}
                   </h2>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                   <span>
                     {activeMeta.timeframeLabel}
                     {activeFeed.chartDate
@@ -694,7 +694,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                       href={activeFeed.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#5B3DF5] dark:text-[#C8B9FF] hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[#A52B35] dark:text-[#C8B9FF] hover:underline"
                     >
                       <span>{isEn ? 'YouTube Charts' : 'ดูชาร์ตต้นทาง'}</span>
                       <ExternalLink className="w-3 h-3" />
@@ -706,7 +706,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
               {/* Empty Filter State */}
               {visibleEntries.length === 0 ? (
                 <div className="py-12 px-4 text-center space-y-3">
-                  <p className="text-sm font-medium text-[#5E5B6C] dark:text-[#C5C0D8]">
+                  <p className="text-sm font-medium text-[#5E5B6C] dark:text-[#CEC3B3]">
                     {diceOnly
                       ? isEn
                         ? 'No DICE tracks appeared on this chart round.'
@@ -723,7 +723,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                         setSearchTerm('');
                         setPage(1);
                       }}
-                      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-[#E6E3EF] dark:border-[#2C2740] text-xs font-semibold text-[#4930A8] dark:text-[#C8B9FF] hover:bg-[#FAF8FF] dark:hover:bg-[#1E1A2B] cursor-pointer"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-[#E3D7C7] dark:border-[#2C2740] text-xs font-semibold text-[#1F4234] dark:text-[#C8B9FF] hover:bg-[#FBF5EE] dark:hover:bg-[#1E1A2B] cursor-pointer"
                     >
                       {isEn ? 'Show all tracks' : 'แสดงเพลงทั้งหมดในชาร์ต'}
                     </button>
@@ -738,7 +738,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                         key={`m-${activeFeed.id}-${entry.rank}-${entry.title}`}
                         className={`px-3.5 py-3 flex items-center gap-3 ${
                           entry.isDiceArtist
-                            ? 'bg-[#F5F1FF] dark:bg-[#221B3A]/90'
+                            ? 'bg-[#F5EAE4] dark:bg-[#1D2F27]/90'
                             : 'bg-transparent'
                         }`}
                       >
@@ -775,22 +775,22 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                             rel="noopener noreferrer"
                             className={`text-[15px] font-semibold leading-snug line-clamp-2 hover:underline ${
                               entry.isDiceArtist
-                                ? 'text-[#4930A8] dark:text-[#D5C9FF]'
-                                : 'text-[#22212A] dark:text-[#F4F3F8]'
+                                ? 'text-[#1F4234] dark:text-[#EBD5A7]'
+                                : 'text-[#241C18] dark:text-[#F4F3F8]'
                             }`}
                           >
                             {entry.title}
                             {entry.isDiceArtist && (
-                              <span className="ml-1.5 text-[11px] font-bold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                              <span className="ml-1.5 text-[11px] font-bold text-[#A52B35] dark:text-[#DEC084]">
                                 · DICE
                               </span>
                             )}
                           </a>
-                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate mt-0.5">
+                          <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] truncate mt-0.5">
                             {entry.artist}
                           </p>
                           {(entry.peakRank || entry.daysOnChart || entry.totalValue) && (
-                            <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] tabular-nums mt-0.5 truncate">
+                            <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2] tabular-nums mt-0.5 truncate">
                               {entry.peakRank ? `Peak #${entry.peakRank}` : ''}
                               {entry.peakRank && entry.daysOnChart ? ' · ' : ''}
                               {entry.daysOnChart
@@ -815,7 +815,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                         <div className="shrink-0 flex items-center gap-1.5">
                           {entry.metricValue !== null && (
                             <div className="text-right">
-                              <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] tabular-nums">
+                              <p className="text-xs font-bold text-[#241C18] dark:text-[#F4F3F8] tabular-nums">
                                 {formatCompactCount(entry.metricValue)}
                               </p>
                               {entry.metricDelta !== null && entry.metricDelta !== 0 ? (
@@ -847,7 +847,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={isEn ? `Listen to ${entry.title}` : `เปิดฟัง ${entry.title}`}
-                            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E6E3EF] dark:border-[#2E2942] bg-[#FAF9FD] dark:bg-[#1B1827] flex items-center justify-center text-[#5E5B6C] dark:text-[#C5C0D8] active:scale-95 transition-transform"
+                            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E3D7C7] dark:border-[#2E2942] bg-[#FAF9FD] dark:bg-[#1B1827] flex items-center justify-center text-[#5E5B6C] dark:text-[#CEC3B3] active:scale-95 transition-transform"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </a>
@@ -860,7 +860,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#ECE9F4] dark:border-[#262235] text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
+                        <tr className="border-b border-[#ECE9F4] dark:border-[#262235] text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2]">
                           <th className="py-3 pl-6 pr-2 w-16 text-center">
                             {isEn ? 'Pos' : 'อันดับ'}
                           </th>
@@ -899,8 +899,8 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                             key={`d-${activeFeed.id}-${entry.rank}-${entry.title}`}
                             className={
                               entry.isDiceArtist
-                                ? 'bg-[#F5F1FF] dark:bg-[#221B3A]/90 hover:bg-[#EFE8FF] dark:hover:bg-[#292046] transition-colors'
-                                : 'hover:bg-[#FAF8FF] dark:hover:bg-[#1B1827] transition-colors'
+                                ? 'bg-[#F5EAE4] dark:bg-[#1D2F27]/90 hover:bg-[#EFE8FF] dark:hover:bg-[#292046] transition-colors'
+                                : 'hover:bg-[#FBF5EE] dark:hover:bg-[#1B1827] transition-colors'
                             }
                           >
                             <td
@@ -920,12 +920,12 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                               />
                             </td>
                             {hasPeakCol && (
-                              <td className="py-3 px-2 text-center text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                              <td className="py-3 px-2 text-center text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                                 {entry.peakRank ? `#${entry.peakRank}` : '—'}
                               </td>
                             )}
                             {hasDaysCol && (
-                              <td className="py-3 px-2 text-center text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                              <td className="py-3 px-2 text-center text-xs text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                                 {entry.daysOnChart ?? '—'}
                               </td>
                             )}
@@ -944,19 +944,19 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                                       rel="noopener noreferrer"
                                       className={`font-semibold truncate hover:underline ${
                                         entry.isDiceArtist
-                                          ? 'text-[#4930A8] dark:text-[#D5C9FF]'
-                                          : 'text-[#22212A] dark:text-[#F4F3F8]'
+                                          ? 'text-[#1F4234] dark:text-[#EBD5A7]'
+                                          : 'text-[#241C18] dark:text-[#F4F3F8]'
                                       }`}
                                     >
                                       {entry.title}
                                     </a>
                                     {entry.isDiceArtist && (
-                                      <span className="text-[11px] font-bold text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0">
+                                      <span className="text-[11px] font-bold text-[#A52B35] dark:text-[#DEC084] shrink-0">
                                         · DICE
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate">
+                                  <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] truncate">
                                     {entry.artist}
                                   </p>
                                 </div>
@@ -964,7 +964,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                             </td>
                             {hasStreamsCol && (
                               <td className="py-3 px-3 text-right whitespace-nowrap">
-                                <div className="font-semibold text-[#22212A] dark:text-[#F4F3F8] tabular-nums">
+                                <div className="font-semibold text-[#241C18] dark:text-[#F4F3F8] tabular-nums">
                                   {entry.metricValue !== null ? entry.metricValue.toLocaleString() : '—'}
                                 </div>
                                 {entry.metricDelta !== null && entry.metricDelta !== 0 && (
@@ -983,7 +983,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                               </td>
                             )}
                             {hasTotalCol && (
-                              <td className="py-3 px-3 text-right hidden lg:table-cell text-xs font-medium text-[#5E5B6C] dark:text-[#C5C0D8] tabular-nums whitespace-nowrap">
+                              <td className="py-3 px-3 text-right hidden lg:table-cell text-xs font-medium text-[#5E5B6C] dark:text-[#CEC3B3] tabular-nums whitespace-nowrap">
                                 {entry.totalValue !== null ? entry.totalValue.toLocaleString() : '—'}
                               </td>
                             )}
@@ -992,7 +992,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                                 href={entry.externalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 rounded-lg border border-[#E6E3EF] dark:border-[#2E2942] text-xs font-medium text-[#5E5B6C] dark:text-[#C5C0D8] hover:text-[#6D4AFF] hover:border-[#6D4AFF]/50 transition-colors"
+                                className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 rounded-lg border border-[#E3D7C7] dark:border-[#2E2942] text-xs font-medium text-[#5E5B6C] dark:text-[#CEC3B3] hover:text-[#A52B35] hover:border-[#A52B35]/50 transition-colors"
                                 aria-label={isEn ? `Open ${entry.title}` : `เปิดฟัง ${entry.title}`}
                               >
                                 <span>{isEn ? 'Play' : 'ฟัง'}</span>
@@ -1009,7 +1009,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
 
               {/* Clean Pagination Footer */}
               {(filteredEntries.length > pageSize || visibleEntries.length >= 10) && (
-                <div className="px-4 sm:px-6 py-3 border-t border-[#ECE9F4] dark:border-[#262235] bg-[#FAF9FD] dark:bg-[#181523] flex flex-wrap items-center justify-between gap-3 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+                <div className="px-4 sm:px-6 py-3 border-t border-[#ECE9F4] dark:border-[#262235] bg-[#FAF9FD] dark:bg-[#15241E] flex flex-wrap items-center justify-between gap-3 text-xs text-[#62544A] dark:text-[#BEB3A2]">
                   <span className="tabular-nums">
                     {isEn
                       ? `Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, filteredEntries.length)} of ${filteredEntries.length}`
@@ -1027,11 +1027,11 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                             scrollToLeaderboardTop();
                           }}
                           aria-label={isEn ? 'Previous page' : 'หน้าก่อนหน้า'}
-                          className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] px-2.5 rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] text-[#22212A] dark:text-[#F4F3F8] disabled:opacity-40 cursor-pointer hover:bg-[#F7F6FA] dark:hover:bg-[#1E1A2B] inline-flex items-center justify-center"
+                          className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] px-2.5 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] text-[#241C18] dark:text-[#F4F3F8] disabled:opacity-40 cursor-pointer hover:bg-[#F7F6FA] dark:hover:bg-[#1E1A2B] inline-flex items-center justify-center"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
-                        <span className="tabular-nums font-semibold text-[#22212A] dark:text-[#F4F3F8] px-1.5">
+                        <span className="tabular-nums font-semibold text-[#241C18] dark:text-[#F4F3F8] px-1.5">
                           {safePage} / {totalPages}
                         </span>
                         <button
@@ -1042,7 +1042,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                             scrollToLeaderboardTop();
                           }}
                           aria-label={isEn ? 'Next page' : 'หน้าถัดไป'}
-                          className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] px-2.5 rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] text-[#22212A] dark:text-[#F4F3F8] disabled:opacity-40 cursor-pointer hover:bg-[#F7F6FA] dark:hover:bg-[#1E1A2B] inline-flex items-center justify-center"
+                          className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] px-2.5 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] text-[#241C18] dark:text-[#F4F3F8] disabled:opacity-40 cursor-pointer hover:bg-[#F7F6FA] dark:hover:bg-[#1E1A2B] inline-flex items-center justify-center"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -1052,7 +1052,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                     <button
                       type="button"
                       onClick={scrollToLeaderboardTop}
-                      className="md:hidden min-h-[44px] px-3 rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] text-[#4930A8] dark:text-[#C8B9FF] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="md:hidden min-h-[44px] px-3 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] text-[#1F4234] dark:text-[#C8B9FF] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                       <span>{isEn ? 'Top' : 'ขึ้นด้านบน'}</span>
@@ -1076,28 +1076,28 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#2C2640] shadow-2xl p-5 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#2C2640] shadow-2xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
+              <h3 className="text-sm font-bold text-[#241C18] dark:text-[#F4F3F8]">
                 {isEn ? 'Share current chart snapshot' : 'แชร์ข้อมูล DICE CHART ณ ขณะนี้'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
                 aria-label={isEn ? 'Close' : 'ปิด'}
-                className="p-1.5 rounded-lg text-[#6B6680] hover:text-[#22212A] dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6F6156] hover:text-[#241C18] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <pre className="whitespace-pre-wrap rounded-xl bg-[#FAF9FC] dark:bg-[#0F0E15] border border-[#ECE8F4] dark:border-[#262236] p-3.5 text-xs leading-relaxed text-[#2F2B3D] dark:text-[#DBD6EA] max-h-72 overflow-y-auto font-sans">
+            <pre className="whitespace-pre-wrap rounded-xl bg-[#FAF9FC] dark:bg-[#0F0E15] border border-[#E9DEC9] dark:border-[#262236] p-3.5 text-xs leading-relaxed text-[#2F2B3D] dark:text-[#DBD6EA] max-h-72 overflow-y-auto font-sans">
               {shareSnapshotText}
             </pre>
             <button
               type="button"
               onClick={() => void handleCopyShare()}
-              className="w-full h-10 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[#A52B35] hover:bg-[#A52B35] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               {copiedShare ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>

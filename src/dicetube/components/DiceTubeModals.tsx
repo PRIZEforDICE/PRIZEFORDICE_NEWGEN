@@ -27,14 +27,14 @@ export function InstallAppModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl bg-[#faf8ff] dark:bg-[#161124] border border-purple-200/70 dark:border-white/12 p-6 space-y-4 shadow-2xl"
+        className="w-full max-w-md rounded-3xl bg-[#FBF5EE] dark:bg-[#161124] border border-[#DFB8B2]/70 dark:border-white/12 p-6 space-y-4 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="inline-flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-2xl bg-purple-600/15 text-purple-600 dark:text-purple-300 inline-flex items-center justify-center">
+            <span className="w-10 h-10 rounded-2xl bg-[#A52B35]/15 text-[#A52B35] dark:text-[#DEC084] inline-flex items-center justify-center">
               <Smartphone className="w-5 h-5" />
             </span>
-            <h2 className="text-base font-extrabold text-[#1e1535] dark:text-purple-50">
+            <h2 className="text-base font-extrabold text-[#241C18] dark:text-[#F7F1E7]">
               {copy.installTitle}
             </h2>
           </div>
@@ -42,7 +42,7 @@ export function InstallAppModal({
             type="button"
             onClick={onClose}
             aria-label={copy.installClose}
-            className="w-8 h-8 rounded-full inline-flex items-center justify-center text-purple-600 hover:bg-purple-100 dark:hover:bg-white/10 cursor-pointer"
+            className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[#A52B35] hover:bg-[#F5EAE4] dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -55,18 +55,18 @@ export function InstallAppModal({
           </div>
         )}
 
-        <ol className="space-y-3 text-xs sm:text-sm text-[#2c1f4a] dark:text-purple-100 leading-relaxed">
+        <ol className="space-y-3 text-xs sm:text-sm text-[#2B221D] dark:text-[#EFE6D7] leading-relaxed">
           <li className="flex items-start gap-3">
-            <span className="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#A52B35] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
               1
             </span>
             <span className="inline-flex items-center gap-1.5 flex-wrap">
               {isIOS ? copy.iosStep1 : copy.androidStep1}
-              {isIOS && <Share className="w-3.5 h-3.5 text-purple-600" />}
+              {isIOS && <Share className="w-3.5 h-3.5 text-[#A52B35]" />}
             </span>
           </li>
           <li className="flex items-start gap-3">
-            <span className="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#A52B35] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
               2
             </span>
             <span>{isIOS ? copy.iosStep2 : copy.androidStep2}</span>
@@ -76,7 +76,7 @@ export function InstallAppModal({
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer transition-colors"
+          className="w-full py-2.5 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-bold cursor-pointer transition-colors"
         >
           {copy.installClose}
         </button>
@@ -102,17 +102,17 @@ export function NewVideosToast({
   return (
     <div
       role="status"
-      className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-white/95 dark:bg-[#161124]/95 backdrop-blur-xl border border-purple-300/70 dark:border-purple-400/30 shadow-[0_20px_50px_-16px_rgba(109,40,217,0.45)] p-4 flex items-start gap-3"
+      className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-white/95 dark:bg-[#161124]/95 backdrop-blur-xl border border-[#DFC9BE]/70 dark:border-[#A52B35]/30 shadow-[0_20px_50px_-16px_rgba(109,40,217,0.45)] p-4 flex items-start gap-3"
     >
       <span className="w-9 h-9 rounded-xl bg-[#FF0033]/15 text-[#FF0033] inline-flex items-center justify-center shrink-0">
         <Bell className="w-4.5 h-4.5" />
       </span>
       <div className="min-w-0 flex-1 space-y-1.5">
-        <p className="text-xs font-bold text-[#1e1535] dark:text-purple-50">
+        <p className="text-xs font-bold text-[#241C18] dark:text-[#F7F1E7]">
           {copy.newVideosToast} (+{count})
         </p>
         {latestVideo && (
-          <p className="text-[11px] text-purple-800/80 dark:text-purple-200/80 line-clamp-1">
+          <p className="text-[11px] text-[#1F4234]/80 dark:text-[#DFD2BE]/80 line-clamp-1">
             {latestVideo.title}
           </p>
         )}
@@ -127,7 +127,7 @@ export function NewVideosToast({
           <button
             type="button"
             onClick={onDismiss}
-            className="px-2 py-1 text-[11px] font-medium text-purple-700/80 dark:text-purple-300/70 hover:underline cursor-pointer"
+            className="px-2 py-1 text-[11px] font-medium text-[#A52B35]/80 dark:text-[#DEC084]/70 hover:underline cursor-pointer"
           >
             {copy.installClose}
           </button>
@@ -139,14 +139,14 @@ export function NewVideosToast({
 
 export function DiceTubeTermsView({ copy }: { copy: DiceTubeCopy }) {
   return (
-    <article className="max-w-3xl mx-auto rounded-3xl bg-white/60 dark:bg-[#141020]/70 backdrop-blur-md border border-purple-200/55 dark:border-white/10 p-6 sm:p-8 space-y-5">
-      <div className="inline-flex items-center gap-2.5 text-purple-700 dark:text-purple-300">
+    <article className="max-w-3xl mx-auto rounded-3xl bg-white/60 dark:bg-[#141020]/70 backdrop-blur-md border border-[#DFB8B2]/55 dark:border-white/10 p-6 sm:p-8 space-y-5">
+      <div className="inline-flex items-center gap-2.5 text-[#A52B35] dark:text-[#DEC084]">
         <FileText className="w-5 h-5" />
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[#1e1535] dark:text-purple-50">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[#241C18] dark:text-[#F7F1E7]">
           {copy.terms} — DICETUBE
         </h1>
       </div>
-      <div className="space-y-4 text-sm leading-relaxed text-[#2c1f4a] dark:text-purple-100/90">
+      <div className="space-y-4 text-sm leading-relaxed text-[#2B221D] dark:text-[#EFE6D7]/90">
         <p>
           <strong>DICETUBE</strong> (<code>https://prizefordice.com/dicetube</code>)
           เป็นเว็บแอปแฟนคลับที่ไม่แสวงหาผลกำไร จัดทำขึ้นเพื่อรวบรวมและจัดหมวดหมู่วิดีโอสาธารณะของวง{' '}

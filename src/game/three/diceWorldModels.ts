@@ -79,7 +79,7 @@ export function buildPlayerAvatar(
   if (accessory === 'dice-cap') {
     const diceHat = new THREE.Mesh(
       new THREE.BoxGeometry(0.26, 0.26, 0.26),
-      new THREE.MeshStandardMaterial({ color: '#6D4AFF', roughness: 0.3 })
+      new THREE.MeshStandardMaterial({ color: '#A52B35', roughness: 0.3 })
     );
     diceHat.position.set(0, 1.69, 0);
     diceHat.rotation.y = 0.4;
@@ -180,7 +180,7 @@ export function buildZonePavilion(accentColor: string, roofShape: 'dome' | 'gabl
   const group = new THREE.Group();
   const baseMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.72 });
   const roofMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.38, metalness: 0.12 });
-  const pillarMat = new THREE.MeshStandardMaterial({ color: '#E9E2FF', roughness: 0.5 });
+  const pillarMat = new THREE.MeshStandardMaterial({ color: '#EDE0D7', roughness: 0.5 });
 
   // Base platform
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 3.0), pillarMat);

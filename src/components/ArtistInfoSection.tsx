@@ -120,10 +120,10 @@ export function ArtistInfoSection({
                 <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={6} colorful />
                 <span className="truncate">{pageContent.eyebrow}</span>
               </p>
-              <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+              <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
                 {pageContent.heading}
               </h2>
-              <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
+              <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.75] max-w-[65ch]">
                 {pageContent.subtitle}
               </p>
             </div>
@@ -132,8 +132,8 @@ export function ArtistInfoSection({
           <dl className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl pfd-glass-card">
             {facts.map((fact) => (
               <div key={fact.label}>
-                <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">{fact.label}</dt>
-                <dd className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] mt-1 tabular-nums">
+                <dt className="text-xs text-[#62544A] dark:text-[#BEB3A2]">{fact.label}</dt>
+                <dd className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8] mt-1 tabular-nums">
                   {fact.value}
                 </dd>
               </div>
@@ -143,14 +143,14 @@ export function ArtistInfoSection({
 
         {/* HOMEPAGE COMPACT VIEW — Sleek Member Preview Strip + Full Page CTA */}
         {!isFullPage ? (
-          <div className="relative overflow-hidden rounded-3xl pfd-glass-surface p-5 sm:p-6 space-y-5">
+          <div className="relative overflow-hidden rounded-3xl pfd-xmas-card p-5 sm:p-6 space-y-5">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#6D4AFF] via-[#0EA5E9] via-[#F43F5E] to-[#10B981]"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe"
             />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
-                <Users className="w-4 h-4 text-[#6D4AFF]" />
+              <div className="flex items-center gap-2.5 text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8]">
+                <Users className="w-4 h-4 text-[#A52B35]" />
                 <span>
                   {isEn
                     ? `Meet All ${members.length} DICE Members`
@@ -166,7 +166,7 @@ export function ArtistInfoSection({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full pfd-glass-btn text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full pfd-glass-btn text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>
                       {link.label}: {link.handle}
@@ -201,9 +201,9 @@ export function ArtistInfoSection({
                       handleBlockAction(`artist-home-${member.id}`, onOpenFullPage, e);
                     }
                   }}
-                  className="group flex flex-col items-center text-center p-2.5 rounded-2xl border border-transparent hover:border-[#DFD6FF] dark:hover:border-[#342B59] hover:bg-[#F8F5FF]/70 dark:hover:bg-[#1B172C]/70 transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  className="group flex flex-col items-center text-center p-2.5 rounded-2xl border border-transparent hover:border-[#DFD0BC] dark:hover:border-[#D4B77A]/35 hover:bg-[#FBF5EE]/80 dark:hover:bg-[#162922]/75 transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-[#DFD6FF] dark:border-[#392E63] bg-[#F1ECFF] dark:bg-[#1E1833] shadow-xs group-hover:border-[#6D4AFF] transition-colors shrink-0">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-[#DFD0BC] dark:border-[#2B4439] bg-[#F5EAE4] dark:bg-[#1B3128] shadow-xs group-hover:border-[#A52B35] transition-colors shrink-0">
                     {member.photo ? (
                       <SmartMedia
                         src={member.photo}
@@ -212,20 +212,20 @@ export function ArtistInfoSection({
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#A19DB2]">
+                      <div className="w-full h-full flex items-center justify-center text-[#AFA392]">
                         <User className="w-5 h-5" />
                       </div>
                     )}
                   </div>
                   <div className="mt-2 w-full space-y-0.5">
-                    <p className="text-xs font-bold leading-[1.4] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] line-clamp-2">
+                    <p className="text-xs font-bold leading-[1.4] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] line-clamp-2">
                       <span className="pfd-card-title">{member.stageName}</span>
                     </p>
-                    <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
+                    <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                       #{String(member.signatureNumber).padStart(2, '0')}
                     </p>
                     {(member.hashtag || MEMBER_HASHTAGS[member.id]) && (
-                      <p className="text-[9px] font-medium text-[#6D4AFF] dark:text-[#B9A7FF] truncate">
+                      <p className="text-[9px] font-medium text-[#A52B35] dark:text-[#DEC084] truncate">
                         {member.hashtag || MEMBER_HASHTAGS[member.id]}
                       </p>
                     )}
@@ -234,9 +234,9 @@ export function ArtistInfoSection({
               ))}
             </div>
 
-            <div className="pt-2 border-t border-[#F0EEF5] dark:border-[#242034] flex flex-wrap items-center justify-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9] mr-1">
-                <Hash className="w-3 h-3 text-[#6D4AFF]" />
+            <div className="pt-2 border-t border-[#E6D8C6] dark:border-[#263B32] flex flex-wrap items-center justify-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2] mr-1">
+                <Hash className="w-3 h-3 text-[#A52B35]" />
                 <span>{isEn ? 'Official Tags:' : 'แท็กทางการ:'}</span>
               </span>
               {OFFICIAL_DICE_TAGS.map((tag) => (
@@ -244,7 +244,7 @@ export function ArtistInfoSection({
                   key={tag}
                   type="button"
                   onClick={() => void handleCopyTag(tag)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full pfd-glass-btn text-[11px] font-semibold text-[#4930A8] dark:text-[#C5B6FF] hover:border-[#6D4AFF] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full pfd-glass-btn text-[11px] font-semibold text-[#1F4234] dark:text-[#DEC084] hover:border-[#A52B35] cursor-pointer"
                 >
                   {copiedTag === tag ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5 opacity-70" />}
                   <span>{tag}</span>
@@ -262,7 +262,7 @@ export function ArtistInfoSection({
                       onOpenFullPage();
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B35F0] text-white text-xs sm:text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(109,74,255,0.55)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#A52B35]/92 hover:bg-[#8E202A] text-white text-xs sm:text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(165,43,53,0.55)] transition-colors cursor-pointer"
                 >
                   <span>
                     {isEn
@@ -280,14 +280,14 @@ export function ArtistInfoSection({
             {/* Official Channels Bar */}
             <div className="rounded-3xl pfd-glass-surface p-5 sm:p-6 space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                   <span>
                     {isEn ? `All ${members.length} DICE Members` : `สมาชิกทั้ง ${members.length} คนของ DICE`}
                   </span>
-                  <span aria-hidden="true" className="text-[#5B576C] dark:text-[#B4AFC9]">
+                  <span aria-hidden="true" className="text-[#62544A] dark:text-[#BEB3A2]">
                     ·
                   </span>
-                  <span className="font-normal text-[#5B576C] dark:text-[#B4AFC9]">
+                  <span className="font-normal text-[#62544A] dark:text-[#BEB3A2]">
                     {isEn ? 'Profile data as of March 17, 2024' : 'ข้อมูล ณ วันที่ 17 มีนาคม 2024'}
                   </span>
                 </div>
@@ -299,7 +299,7 @@ export function ArtistInfoSection({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn text-xs font-medium text-[#22212A] dark:text-[#F4F3F8] hover:border-[#6D4AFF] hover:text-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn text-xs font-medium text-[#241C18] dark:text-[#F4F3F8] hover:border-[#A52B35] hover:text-[#A52B35] transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>
                         {link.label}: {link.handle}
@@ -313,7 +313,7 @@ export function ArtistInfoSection({
               {/* YouTube, Streaming & SONRAY MUSIC Official Links */}
               <div className="pt-4 border-t border-white/60 dark:border-white/10 grid grid-cols-1 lg:grid-cols-3 gap-3.5">
                 <div className="rounded-2xl pfd-glass-subtle p-3.5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     <Youtube className="w-4 h-4 text-rose-500" />
                     <span>YouTube Channels</span>
                   </div>
@@ -324,7 +324,7 @@ export function ArtistInfoSection({
                         href={ch.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg pfd-glass-btn text-xs font-medium text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg pfd-glass-btn text-xs font-medium text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>{ch.label}</span>
                         <ArrowUpRight className="w-3 h-3 opacity-75" />
@@ -334,8 +334,8 @@ export function ArtistInfoSection({
                 </div>
 
                 <div className="rounded-2xl pfd-glass-subtle p-3.5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
-                    <Headphones className="w-4 h-4 text-[#6D4AFF]" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#241C18] dark:text-[#F4F3F8]">
+                    <Headphones className="w-4 h-4 text-[#A52B35]" />
                     <span>Streaming Platforms</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -345,7 +345,7 @@ export function ArtistInfoSection({
                         href={st.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg pfd-glass-btn text-xs font-medium text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg pfd-glass-btn text-xs font-medium text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>{st.label}</span>
                         <ArrowUpRight className="w-3 h-3 opacity-75" />
@@ -355,17 +355,17 @@ export function ArtistInfoSection({
                 </div>
 
                 <div className="rounded-2xl pfd-glass-subtle p-3.5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
-                    <Mail className="w-4 h-4 text-[#6D4AFF]" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#241C18] dark:text-[#F4F3F8]">
+                    <Mail className="w-4 h-4 text-[#A52B35]" />
                     <span>SONRAY MUSIC Emails</span>
                   </div>
                   <div className="space-y-1 text-xs">
                     {OFFICIAL_SONRAY_EMAILS.map((em) => (
                       <div key={em.id} className="flex items-center justify-between gap-2">
-                        <span className="text-[#5B576C] dark:text-[#B4AFC9] truncate">{em.department}</span>
+                        <span className="text-[#62544A] dark:text-[#BEB3A2] truncate">{em.department}</span>
                         <a
                           href={`mailto:${em.email}`}
-                          className="font-mono font-medium text-[#4930A8] dark:text-[#C5B6FF] hover:underline shrink-0"
+                          className="font-mono font-medium text-[#1F4234] dark:text-[#DEC084] hover:underline shrink-0"
                         >
                           {em.email}
                         </a>
@@ -381,10 +381,10 @@ export function ArtistInfoSection({
               {members.map((member) => (
                 <article
                   key={member.id}
-                  className="group rounded-2xl sm:rounded-3xl pfd-glass-card p-2 sm:p-3 flex flex-col justify-between transition-[border-color,box-shadow] hover:border-[#CBBDFB] dark:hover:border-[#4B3B82] hover:shadow-[0_18px_38px_-16px_rgba(109,74,255,0.24)] min-w-0"
+                  className="group rounded-2xl sm:rounded-3xl pfd-xmas-card p-2 sm:p-3 flex flex-col justify-between transition-[border-color,box-shadow] hover:border-[#A52B35]/55 dark:hover:border-[#DEC084]/45 hover:shadow-[0_18px_38px_-16px_rgba(165,43,53,0.24)] min-w-0"
                 >
                   <div className="space-y-2.5 sm:space-y-4">
-                    <div className="aspect-[3/4] w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#171326] relative">
+                    <div className="aspect-[3/4] w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#13201B] relative">
                       {member.photo ? (
                         <SmartMedia
                           src={member.photo}
@@ -393,7 +393,7 @@ export function ArtistInfoSection({
                           className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#A19DB2]">
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#AFA392]">
                           <User className="w-8 h-8 sm:w-10 sm:h-10" />
                           <span className="text-[11px] sm:text-xs font-medium">{member.stageName}</span>
                         </div>
@@ -402,16 +402,16 @@ export function ArtistInfoSection({
 
                     <div className="px-0.5 sm:px-2 space-y-2 sm:space-y-4 min-w-0">
                       <div className="space-y-1 sm:space-y-1.5 min-w-0">
-                        <span className="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3E] text-[10px] sm:text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] tabular-nums truncate max-w-full">
+                        <span className="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F5EAE4] dark:bg-[#1B2D25] text-[10px] sm:text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] tabular-nums truncate max-w-full">
                           #{String(member.signatureNumber).padStart(2, '0')}
                           <span className="hidden sm:inline">&nbsp;· {member.position}</span>
                         </span>
-                        <h3 className="text-base sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] pt-0.5 sm:pt-1 truncate">
+                        <h3 className="text-base sm:text-xl font-bold text-[#241C18] dark:text-[#F4F3F8] pt-0.5 sm:pt-1 truncate">
                           {member.stageName}
                         </h3>
-                        <p className="text-[11px] sm:text-[13px] leading-[1.45] sm:leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9] truncate">
+                        <p className="text-[11px] sm:text-[13px] leading-[1.45] sm:leading-[1.7] text-[#62544A] dark:text-[#BEB3A2] truncate">
                           {member.thaiName}
-                          <span className="hidden sm:block text-xs text-[#5B576C] dark:text-[#B4AFC9]">
+                          <span className="hidden sm:block text-xs text-[#62544A] dark:text-[#BEB3A2]">
                             ({member.fullName})
                           </span>
                         </p>
@@ -420,7 +420,7 @@ export function ArtistInfoSection({
                             <button
                               type="button"
                               onClick={() => void handleCopyTag(member.hashtag || MEMBER_HASHTAGS[member.id])}
-                              className="max-w-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F3EFFF] dark:bg-[#231C3D] text-[10px] sm:text-xs font-semibold text-[#5B3DF5] dark:text-[#C5B6FF] hover:bg-[#E7DFFF] cursor-pointer transition-colors"
+                              className="max-w-full inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#F5EAE4] dark:bg-[#1B3128] text-[10px] sm:text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:bg-[#EAD9CC] dark:hover:bg-[#234034] cursor-pointer transition-colors"
                             >
                               {copiedTag === (member.hashtag || MEMBER_HASHTAGS[member.id]) ? (
                                 <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
@@ -435,39 +435,39 @@ export function ArtistInfoSection({
 
                       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3.5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl pfd-glass-subtle">
                         <div className="space-y-0.5">
-                          <dt className="text-[10px] sm:text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                          <dt className="text-[10px] sm:text-xs font-medium text-[#62544A] dark:text-[#BEB3A2]">
                             {isEn ? 'Birthday' : 'วันเกิด'}
                           </dt>
-                          <dd className="text-[11px] sm:text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                          <dd className="text-[11px] sm:text-[13px] font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-snug">
                             {member.birthday} {member.birthYear}
                           </dd>
                         </div>
                         {member.trainingStartDate && (
                           <div className="hidden sm:block space-y-0.5">
-                            <dt className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                            <dt className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2]">
                               {isEn ? 'Trainee Since' : 'เริ่มเทรนนิ่ง'}
                             </dt>
-                            <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                            <dd className="text-[13px] font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-snug">
                               {member.trainingStartDate}
                             </dd>
                           </div>
                         )}
                         {(member.weight || member.height) && (
                           <div className="space-y-0.5">
-                            <dt className="text-[10px] sm:text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                            <dt className="text-[10px] sm:text-xs font-medium text-[#62544A] dark:text-[#BEB3A2]">
                               {isEn ? 'Weight / Height' : 'น้ำหนัก / ส่วนสูง'}
                             </dt>
-                            <dd className="text-[11px] sm:text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                            <dd className="text-[11px] sm:text-[13px] font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-snug">
                               {member.weight ?? '-'} · {member.height ?? '-'}
                             </dd>
                           </div>
                         )}
                         {(member.bloodType || member.zodiac) && (
                           <div className="hidden sm:block space-y-0.5">
-                            <dt className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                            <dt className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2]">
                               {isEn ? 'Blood / Zodiac' : 'กรุ๊ปเลือด / ราศี'}
                             </dt>
-                            <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
+                            <dd className="text-[13px] font-semibold text-[#241C18] dark:text-[#F4F3F8] leading-snug">
                               {member.bloodType ?? '-'} ·{' '}
                               {isEn ? member.zodiac ?? '-' : `ราศี${member.zodiac ?? '-'}`}
                             </dd>
@@ -476,8 +476,8 @@ export function ArtistInfoSection({
                       </dl>
 
                       {member.education && (
-                        <div className="flex items-start gap-2.5 rounded-2xl pfd-glass-subtle px-3.5 py-2.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
-                          <GraduationCap className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2.5 rounded-2xl pfd-glass-subtle px-3.5 py-2.5 text-xs text-[#62544A] dark:text-[#BEB3A2]">
+                          <GraduationCap className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0 mt-0.5" />
                           <span className="leading-[1.7]">{member.education}</span>
                         </div>
                       )}
@@ -490,7 +490,7 @@ export function ArtistInfoSection({
                         href={`https://x.com/${member.xHandle.replace('@', '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors"
                       >
                         <span>X: {member.xHandle}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -501,7 +501,7 @@ export function ArtistInfoSection({
                         href={`https://www.instagram.com/${member.igHandle.replace('@', '')}/`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full pfd-glass-btn font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors"
                       >
                         <span>IG: {member.igHandle}</span>
                         <ExternalLink className="w-3 h-3" />

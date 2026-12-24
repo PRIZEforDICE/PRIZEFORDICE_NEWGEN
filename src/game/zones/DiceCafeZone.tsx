@@ -6,7 +6,7 @@ import { ThreeViewport, type SceneInteractable, type ThreeSceneContext } from '.
 import { buildFurnitureMesh } from '../three/diceWorldModels';
 
 const TABLE_DECORS = [
-  { id: 'vase-lavender', label: 'แจกันดอกลาเวนเดอร์', color: '#A78BFA' },
+  { id: 'vase-lavender', label: 'แจกันดอกลาเวนเดอร์', color: '#C9A66B' },
   { id: 'mini-prism', label: 'คริสตัลตั้งโต๊ะ', color: '#38BDF8' },
   { id: 'candle-pink', label: 'เทียนหอม Soft Pink', color: '#F472B6' },
 ];
@@ -171,7 +171,7 @@ export function DiceCafeZone() {
 
       // Two Bistro tables with customizable table centerpiece
       const decorColor =
-        TABLE_DECORS.find((d) => d.id === save.cafe.tableDecorId)?.color || '#A78BFA';
+        TABLE_DECORS.find((d) => d.id === save.cafe.tableDecorId)?.color || '#C9A66B';
 
       const tLeft = buildFurnitureMesh({
         id: 't-left',
@@ -223,7 +223,7 @@ export function DiceCafeZone() {
               · {activeTheme?.name} ({activeTheme?.seasonLabel})
             </span>
           </div>
-          <span className="text-xs font-mono text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+          <span className="text-xs font-mono text-[#A52B35] dark:text-[#DEC084] tabular-nums">
             เสิร์ฟแล้ว {save.stats.cafeOrdersServed} ออเดอร์
           </span>
         </div>
@@ -261,7 +261,7 @@ export function DiceCafeZone() {
               onClick={() => setPanelTab(key)}
               className={`py-1.5 rounded-lg cursor-pointer transition-colors ${
                 panelTab === key
-                  ? 'bg-white dark:bg-[#312854] text-[#6D4AFF] dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-[#312854] text-[#A52B35] dark:text-white shadow-xs'
                   : 'text-[#6E6787] dark:text-[#A49DBD]'
               }`}
             >
@@ -278,24 +278,24 @@ export function DiceCafeZone() {
             {currentOrders.map((ord) => (
               <div
                 key={ord.slotId}
-                className="rounded-xl border border-[#ECE7FA] dark:border-[#2B2542] bg-[#FAF8FF] dark:bg-[#1E1A30] p-3.5 space-y-2"
+                className="rounded-xl border border-[#ECE7FA] dark:border-[#2B2542] bg-[#FBF5EE] dark:bg-[#1E1A30] p-3.5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-pink-600 dark:text-pink-300">
                     {ord.guestName}
                   </span>
-                  <span className="text-[11px] font-mono text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+                  <span className="text-[11px] font-mono text-[#A52B35] dark:text-[#DEC084] tabular-nums">
                     +{ord.item.rewardXp} XP · +{ord.item.rewardPoints} Pts
                   </span>
                 </div>
-                <p className="text-sm font-bold text-[#22212A] dark:text-white">{ord.item.name}</p>
+                <p className="text-sm font-bold text-[#241C18] dark:text-white">{ord.item.name}</p>
                 <button
                   type="button"
                   onClick={() => {
                     serveCafeOrder(ord.item.id);
                     setOrderSeed((n) => n + 1);
                   }}
-                  className="w-full h-9 rounded-lg bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full h-9 rounded-lg bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>ชงและเสิร์ฟออเดอร์นี้</span>
@@ -308,7 +308,7 @@ export function DiceCafeZone() {
         {panelTab === 'menu' && (
           <div className="space-y-2.5">
             <p className="text-xs text-[#6F6887] dark:text-[#A9A2C2] flex items-center gap-1.5">
-              <UtensilsCrossed className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <UtensilsCrossed className="w-3.5 h-3.5 text-[#A52B35]" />
               <span>เลือกเมนูแนะนำประจำร้าน (สูงสุด 4 รายการ)</span>
             </p>
             {catalog.cafeMenuDefaults.map((item) => {
@@ -320,12 +320,12 @@ export function DiceCafeZone() {
                   onClick={() => toggleCafeMenuSelection(item.id)}
                   className={`w-full rounded-xl border p-3 text-left flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     active
-                      ? 'border-[#6D4AFF] bg-[#F5F1FF] dark:bg-[#231C3E]'
+                      ? 'border-[#A52B35] bg-[#F5EAE4] dark:bg-[#1B2D25]'
                       : 'border-[#ECE7FA] dark:border-[#2B2542]'
                   }`}
                 >
                   <div>
-                    <p className="text-xs font-bold text-[#22212A] dark:text-white">{item.name}</p>
+                    <p className="text-xs font-bold text-[#241C18] dark:text-white">{item.name}</p>
                     <p className="text-[10px] font-mono text-[#7C7594] tabular-nums">
                       +{item.rewardXp} XP · +{item.rewardPoints} Pts
                     </p>
@@ -333,7 +333,7 @@ export function DiceCafeZone() {
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                       active
-                        ? 'bg-[#6D4AFF] text-white'
+                        ? 'bg-[#A52B35] text-white'
                         : 'bg-[#F0ECF9] dark:bg-[#2A2344] text-[#6D6585]'
                     }`}
                   >
@@ -348,8 +348,8 @@ export function DiceCafeZone() {
         {panelTab === 'theme' && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#22212A] dark:text-white flex items-center gap-1.5">
-                <Palette className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <p className="text-xs font-bold text-[#241C18] dark:text-white flex items-center gap-1.5">
+                <Palette className="w-3.5 h-3.5 text-[#A52B35]" />
                 <span>ธีมบรรยากาศคาเฟ่ (Seasonal Themes)</span>
               </p>
               {catalog.cafeThemes.map((t) => {
@@ -361,7 +361,7 @@ export function DiceCafeZone() {
                     onClick={() => setCafeTheme(t.id)}
                     className={`w-full rounded-xl border p-3 text-left flex items-center justify-between gap-2 cursor-pointer ${
                       active
-                        ? 'border-[#6D4AFF] bg-[#F5F1FF] dark:bg-[#231C3E]'
+                        ? 'border-[#A52B35] bg-[#F5EAE4] dark:bg-[#1B2D25]'
                         : 'border-[#ECE7FA] dark:border-[#2B2542]'
                     }`}
                   >
@@ -371,7 +371,7 @@ export function DiceCafeZone() {
                         style={{ backgroundColor: t.accentColor }}
                       />
                       <div>
-                        <p className="text-xs font-bold text-[#22212A] dark:text-white">{t.name}</p>
+                        <p className="text-xs font-bold text-[#241C18] dark:text-white">{t.name}</p>
                         <p className="text-[10px] text-[#7C7594]">{t.seasonLabel}</p>
                       </div>
                     </div>
@@ -381,7 +381,7 @@ export function DiceCafeZone() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#22212A] dark:text-white">ของตกแต่งบนโต๊ะ</p>
+              <p className="text-xs font-bold text-[#241C18] dark:text-white">ของตกแต่งบนโต๊ะ</p>
               <div className="space-y-1.5">
                 {TABLE_DECORS.map((d) => (
                   <button
@@ -390,7 +390,7 @@ export function DiceCafeZone() {
                     onClick={() => setCafeTableDecor(d.id)}
                     className={`w-full rounded-xl border px-3 py-2 text-left text-xs flex items-center justify-between cursor-pointer ${
                       save.cafe.tableDecorId === d.id
-                        ? 'border-[#6D4AFF] bg-[#F5F1FF] dark:bg-[#231C3E] font-semibold'
+                        ? 'border-[#A52B35] bg-[#F5EAE4] dark:bg-[#1B2D25] font-semibold'
                         : 'border-[#ECE7FA] dark:border-[#2B2542]'
                     }`}
                   >

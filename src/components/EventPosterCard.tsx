@@ -9,7 +9,7 @@ interface EventPosterCardProps {
 }
 
 const THEME_GRADIENTS: Record<NonNullable<ScheduleEvent['posterTheme']>, string> = {
-  purple: 'from-[#4930A8] via-[#6D4AFF] to-[#2F1D78]',
+  purple: 'from-[#1F4234] via-[#A52B35] to-[#2F1D78]',
   midnight: 'from-[#18122B] via-[#34226E] to-[#0E0B1A]',
   plum: 'from-[#2C184A] via-[#563399] to-[#1D1233]',
   lilac: 'from-[#5A3CE0] via-[#7E60FF] to-[#3B2496]',
@@ -48,7 +48,7 @@ export function EventPosterCard({ event, onPreviewPoster }: EventPosterCardProps
           type="button"
           onClick={() => onPreviewPoster(posterSrc)}
           aria-label={isEn ? `Enlarge poster for ${event.title}` : `ขยายโปสเตอร์งาน ${event.title}`}
-          className="group relative w-full rounded-2xl overflow-hidden border border-[#E6E3EF] dark:border-[#2C2642] bg-[#161224] shadow-sm hover:shadow-md transition-shadow cursor-zoom-in block text-left"
+          className="group relative w-full rounded-2xl overflow-hidden border border-[#E3D7C7] dark:border-[#2C2642] bg-[#101B17] shadow-sm hover:shadow-md transition-shadow cursor-zoom-in block text-left"
         >
           <SmartMedia
             src={posterSrc}
@@ -60,7 +60,7 @@ export function EventPosterCard({ event, onPreviewPoster }: EventPosterCardProps
     }
 
     return (
-      <div className="relative rounded-2xl overflow-hidden border border-[#E6E3EF] dark:border-[#2C2642] bg-[#161224] shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden border border-[#E3D7C7] dark:border-[#2C2642] bg-[#101B17] shadow-sm">
         <SmartMedia
           src={posterSrc}
           alt={event.title}
@@ -71,7 +71,7 @@ export function EventPosterCard({ event, onPreviewPoster }: EventPosterCardProps
   }
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-[#E6E3EF] dark:border-[#2C2642] bg-[#161224] text-white aspect-[4/5] flex flex-col justify-between shadow-sm">
+    <div className="relative rounded-2xl overflow-hidden border border-[#E3D7C7] dark:border-[#2C2642] bg-[#101B17] text-white aspect-[4/5] flex flex-col justify-between shadow-sm">
       {/* Curated Purple Gradient Fallback when no poster image is attached */}
       <div
         className={`absolute inset-0 bg-gradient-to-br ${gradientClass}`}

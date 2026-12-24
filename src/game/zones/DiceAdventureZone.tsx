@@ -214,9 +214,9 @@ export function DiceAdventureZone() {
                 onClick={() => setSelectedAdventureMapId(m.id)}
                 className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#6D4AFF] text-white'
+                    ? 'bg-[#A52B35] text-white'
                     : unlocked
-                      ? 'bg-[#F3EEFF] dark:bg-[#231C3D] text-[#4930A8] dark:text-[#D5C9FF]'
+                      ? 'bg-[#F5EAE4] dark:bg-[#231C3D] text-[#1F4234] dark:text-[#EBD5A7]'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
                 }`}
               >
@@ -229,7 +229,7 @@ export function DiceAdventureZone() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+          <span className="text-xs font-mono font-semibold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
             สมบัติ {collectedInMap.length}/{TREASURE_SPOTS.length}
           </span>
           <button
@@ -252,8 +252,8 @@ export function DiceAdventureZone() {
           avatarAccessory={save.avatarAccessory}
           boundsRadius={12.5}
           initialPlayerPos={{ x: 0, z: 5.5 }}
-          skyColor={activeMap?.skyColor || '#E9E2FF'}
-          fogColor={activeMap?.skyColor || '#E9E2FF'}
+          skyColor={activeMap?.skyColor || '#EDE0D7'}
+          fogColor={activeMap?.skyColor || '#EDE0D7'}
           interactables={interactables}
           buildScene={buildScene}
         />
@@ -262,15 +262,15 @@ export function DiceAdventureZone() {
       {/* Story Modal */}
       {storyOpen && activeMap && (
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD6FF] dark:border-[#342C54] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD0BC] dark:border-[#263B32] p-5 space-y-4 shadow-2xl">
             <div className="space-y-1">
               <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                 {activeMap.chapterLabel}
               </p>
-              <h3 className="text-lg font-bold text-[#22212A] dark:text-white">{activeMap.title}</h3>
-              <p className="text-xs text-[#777584] dark:text-[#A19DB2]">{activeMap.subtitle}</p>
+              <h3 className="text-lg font-bold text-[#241C18] dark:text-white">{activeMap.title}</h3>
+              <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">{activeMap.subtitle}</p>
             </div>
-            <div className="space-y-2.5 rounded-xl bg-[#FAF8FF] dark:bg-[#201B34] p-4 border border-[#ECE7FA] dark:border-[#30284D]">
+            <div className="space-y-2.5 rounded-xl bg-[#FBF5EE] dark:bg-[#201B34] p-4 border border-[#ECE7FA] dark:border-[#30284D]">
               {activeMap.storyLines.map((line, i) => (
                 <p key={i} className="text-xs sm:text-sm text-[#352F4B] dark:text-[#E5E0F5] leading-relaxed">
                   {line}
@@ -285,7 +285,7 @@ export function DiceAdventureZone() {
               <button
                 type="button"
                 onClick={() => setStoryOpen(false)}
-                className="h-9 px-4 rounded-lg bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                className="h-9 px-4 rounded-lg bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>ออกสำรวจต่อ</span>

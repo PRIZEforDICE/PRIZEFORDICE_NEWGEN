@@ -47,7 +47,7 @@ function DiceFacePips({
   const active = PIP_POSITIONS[face] ?? [4];
   const pipRing =
     variant === 'violet'
-      ? 'ring-[#D5C9FF]/70 shadow-[0_0_16px_rgba(255,255,255,0.95),0_0_28px_rgba(109,74,255,0.85)]'
+      ? 'ring-[#EBD5A7]/70 shadow-[0_0_16px_rgba(255,255,255,0.95),0_0_28px_rgba(165,43,53,0.85)]'
       : 'ring-sky-200/75 shadow-[0_0_16px_rgba(255,255,255,0.95),0_0_28px_rgba(14,165,233,0.85)]';
 
   return (
@@ -83,7 +83,7 @@ function DiceFacePips({
               >
                 <span
                   className={`w-1 h-1 rounded-full ${
-                    variant === 'violet' ? 'bg-[#EFEAFF]' : 'bg-sky-100'
+                    variant === 'violet' ? 'bg-[#F8EAE6]' : 'bg-[#F5EFDE]'
                   }`}
                 />
               </span>
@@ -130,27 +130,27 @@ function InteractiveCube({
 
   const coreFaceCls =
     variant === 'violet'
-      ? 'from-[#C4B1FF]/80 via-[#6D4AFF]/70 to-[#D946EF]/75 border-[#EFEAFF]/70 shadow-[0_0_18px_rgba(109,74,255,0.6)]'
-      : 'from-[#7DD3FC]/80 via-[#0EA5E9]/70 to-[#F43F5E]/70 border-sky-100/70 shadow-[0_0_18px_rgba(14,165,233,0.6)]';
+      ? 'from-[#F6E3B8]/85 via-[#A52B35]/78 to-[#7D1E26]/80 border-[#F5EAE4]/75 shadow-[0_0_18px_rgba(165,43,53,0.55)]'
+      : 'from-[#DCEBE3]/85 via-[#1F4234]/78 to-[#B49A65]/75 border-[#F5EAE4]/75 shadow-[0_0_18px_rgba(31,66,52,0.55)]';
 
   const activeFaceCls =
     variant === 'violet'
-      ? 'bg-gradient-to-br from-[#6D4AFF]/92 via-[#5635E0]/90 to-[#C026D3]/88 border-2 border-white/85 shadow-[inset_0_0_18px_rgba(255,255,255,0.35),0_14px_30px_-8px_rgba(109,74,255,0.52)]'
-      : 'bg-gradient-to-br from-[#0EA5E9]/92 via-[#2563EB]/88 to-[#F43F5E]/86 border-2 border-white/85 shadow-[inset_0_0_18px_rgba(255,255,255,0.35),0_14px_30px_-8px_rgba(14,165,233,0.48)]';
+      ? 'bg-gradient-to-br from-[#B8323D]/94 via-[#A52B35]/92 to-[#7A1D25]/92 border-2 border-[#F6E3B8]/85 shadow-[inset_0_0_18px_rgba(255,248,232,0.32),0_14px_30px_-8px_rgba(165,43,53,0.52)]'
+      : 'bg-gradient-to-br from-[#2C5B47]/94 via-[#1F4234]/92 to-[#142B22]/92 border-2 border-[#DEC084]/85 shadow-[inset_0_0_18px_rgba(246,227,184,0.28),0_14px_30px_-8px_rgba(31,66,52,0.52)]';
 
   const passiveFaceCls =
     variant === 'violet'
-      ? 'bg-gradient-to-br from-[#5B3CE6]/88 via-[#3B239A]/90 to-[#86198F]/82 border border-white/40 shadow-[inset_0_0_12px_rgba(213,201,255,0.22),0_10px_22px_-8px_rgba(73,48,168,0.42)]'
-      : 'bg-gradient-to-br from-[#0284C7]/88 via-[#1D4ED8]/88 to-[#BE123C]/80 border border-white/40 shadow-[inset_0_0_12px_rgba(186,230,253,0.25),0_10px_22px_-8px_rgba(14,165,233,0.38)]';
+      ? 'bg-gradient-to-br from-[#8F242D]/90 via-[#6E1A22]/92 to-[#4C1319]/88 border border-[#DEC084]/45 shadow-[inset_0_0_12px_rgba(246,227,184,0.18),0_10px_22px_-8px_rgba(76,19,25,0.45)]'
+      : 'bg-gradient-to-br from-[#1F4234]/90 via-[#173328]/92 to-[#0F231B]/88 border border-[#DEC084]/45 shadow-[inset_0_0_12px_rgba(220,235,227,0.18),0_10px_22px_-8px_rgba(15,35,27,0.45)]';
 
   const ringBorderCls =
-    variant === 'violet' ? 'border-[#6D4AFF]/45' : 'border-sky-500/45';
+    variant === 'violet' ? 'border-[#A52B35]/45' : 'border-[#B49A65]/55';
   const shockwaveCls =
-    variant === 'violet' ? 'border-[#6D4AFF]/75' : 'border-sky-400/75';
+    variant === 'violet' ? 'border-[#A52B35]/75' : 'border-[#1F4234]/75';
   const shadowColor =
     variant === 'violet'
-      ? 'radial-gradient(ellipse at center, rgba(109,74,255,0.48) 0%, rgba(217,70,239,0.16) 55%, transparent 82%)'
-      : 'radial-gradient(ellipse at center, rgba(14,165,233,0.46) 0%, rgba(244,63,94,0.14) 55%, transparent 82%)';
+      ? 'radial-gradient(ellipse at center, rgba(165,43,53,0.46) 0%, rgba(180,154,101,0.18) 55%, transparent 82%)'
+      : 'radial-gradient(ellipse at center, rgba(31,66,52,0.46) 0%, rgba(180,154,101,0.18) 55%, transparent 82%)';
 
   return (
     <div className="relative w-[72px] h-[78px] sm:w-[100px] sm:h-[112px] lg:w-[126px] lg:h-[146px] flex items-center justify-center shrink-0">
@@ -457,15 +457,15 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
   return (
     <section
       aria-label="INTERACTIVE DICE STAGE"
-      className="pfd-cv-section relative w-full overflow-hidden bg-gradient-to-br from-white/25 via-transparent to-sky-100/20 dark:from-[#120E20]/35 dark:via-transparent dark:to-[#0F1729]/35 text-[#22212A] dark:text-[#F4F3F8] py-7 sm:py-12 lg:py-14 border-y border-white/60 dark:border-white/10"
+      className="pfd-cv-section relative w-full overflow-hidden bg-gradient-to-br from-[#FBF7F0]/45 via-transparent to-[#EBF2EE]/35 dark:from-[#0E1914]/55 dark:via-transparent dark:to-[#181214]/45 text-[#241C18] dark:text-[#F4F3F8] py-7 sm:py-12 lg:py-14 border-y border-[#E3D7C7]/75 dark:border-[#263B32]"
     >
-      {/* Unified Prismatic Ambient Lighting (Pure radial gradients — smooth scroll) */}
+      {/* Unified Festive Holiday Ambient Lighting (Pure radial gradients — smooth scroll) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-36 left-[8%] w-[560px] h-[460px] opacity-75 dark:opacity-45"
         style={{
           background:
-            'radial-gradient(circle, rgba(109,74,255,0.16) 0%, rgba(217,70,239,0.08) 46%, transparent 72%)',
+            'radial-gradient(circle, rgba(165,43,53,0.16) 0%, rgba(212,183,122,0.14) 46%, transparent 72%)',
         }}
       />
       <div
@@ -473,17 +473,17 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
         className="pointer-events-none absolute -bottom-36 right-[6%] w-[560px] h-[460px] opacity-75 dark:opacity-45"
         style={{
           background:
-            'radial-gradient(circle, rgba(14,165,233,0.16) 0%, rgba(244,63,94,0.08) 46%, transparent 72%)',
+            'radial-gradient(circle, rgba(31,66,52,0.18) 0%, rgba(212,183,122,0.14) 46%, transparent 72%)',
         }}
       />
 
       {/* Perspective Architectural Stage Floor Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] opacity-[0.22] dark:opacity-[0.18]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] opacity-[0.20] dark:opacity-[0.16]"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(109,74,255,0.32) 1px, transparent 1px), linear-gradient(to bottom, rgba(14,165,233,0.28) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(165,43,53,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(31,66,52,0.26) 1px, transparent 1px)',
           backgroundSize: '48px 48px',
           transform: 'perspective(760px) rotateX(68deg) scale(1.45)',
           transformOrigin: 'bottom center',
@@ -495,24 +495,24 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
         {/* Clean Editorial Header */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
           <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-[#A52B35] dark:text-[#DEC084]">
               <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={faceA} colorful />
               <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" pips={faceB} colorful />
               <span className="truncate">{pageContent.eyebrow}</span>
             </div>
-            <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
               {pageContent.heading}
             </h2>
             {pageContent.subtitle && (
-              <p className="hidden sm:block text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.6] max-w-[65ch]">
+              <p className="hidden sm:block text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.6] max-w-[65ch]">
                 {pageContent.subtitle}
               </p>
             )}
           </div>
 
           {/* Random Roll Pool Badge */}
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl pfd-glass-btn text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] shrink-0">
-            <Dices className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl pfd-glass-btn text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] shrink-0">
+            <Dices className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084]" />
             <span className="tabular-nums">
               {isEn
                 ? `Randomizing 1 of ${activePicks.length} highlights`
@@ -525,7 +525,8 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
         <div className="grid grid-cols-12 gap-2.5 sm:gap-5 lg:gap-6 items-stretch">
           {/* Left Stage: Compact Dual 3D Prism Dice paired with the card */}
           <div className="col-span-5 lg:col-span-5 min-w-0 flex">
-            <div className="w-full rounded-2xl sm:rounded-3xl pfd-glass-surface p-2.5 sm:p-4 lg:p-5 flex flex-col items-center justify-between gap-2 sm:gap-3.5">
+            <div className="relative overflow-hidden w-full rounded-2xl sm:rounded-3xl pfd-xmas-card p-2.5 sm:p-4 lg:p-5 flex flex-col items-center justify-between gap-2 sm:gap-3.5">
+              <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe" />
               <div
                 onPointerDown={handleStagePointerDown}
                 onPointerMove={handleStagePointerMove}
@@ -558,7 +559,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                 }
                 className={`relative w-full flex-1 flex flex-col items-center justify-center select-none touch-none ${
                   isDraggingCube ? 'cursor-grabbing' : 'cursor-grab'
-                } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-2xl`}
+                } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] rounded-2xl`}
               >
                 {/* Dual Dice Cluster: compact stack on narrow phones, side-by-side from sm+ */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-4 py-1">
@@ -588,21 +589,21 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
 
                 {/* Compact Roll Result Bar */}
                 <div className="mt-1 inline-flex flex-wrap items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl pfd-glass-subtle text-[10px] sm:text-xs font-semibold max-w-full">
-                  <span className="inline-flex items-center gap-1 text-[#6D4AFF] dark:text-[#B9A7FF]">
+                  <span className="inline-flex items-center gap-1 text-[#A52B35] dark:text-[#DEC084]">
                     <DiceMark className="w-3 h-3 sm:w-3.5 sm:h-3.5" pips={faceA} colorful />
                     <span className="tabular-nums">{faceA}</span>
                   </span>
-                  <span className="text-[#9E98B3]">+</span>
-                  <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400">
+                  <span className="text-[#9C8B7A]">+</span>
+                  <span className="inline-flex items-center gap-1 text-[#1F4234] dark:text-[#96CBB3]">
                     <DiceMark className="w-3 h-3 sm:w-3.5 sm:h-3.5" pips={faceB} colorful />
                     <span className="tabular-nums">{faceB}</span>
                   </span>
-                  <span className="text-[#9E98B3]">=</span>
-                  <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-gradient-to-r from-[#6D4AFF] via-[#D946EF] to-[#0EA5E9] text-white font-bold tabular-nums">
+                  <span className="text-[#9C8B7A]">=</span>
+                  <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-gradient-to-r from-[#A52B35] via-[#B49A65] to-[#1F4234] text-white font-bold tabular-nums">
                     {totalSum}
                   </span>
                   {isSpecialRoll && (
-                    <span className="w-full sm:w-auto text-center text-[9px] sm:text-[10.5px] font-bold text-rose-500 dark:text-rose-400">
+                    <span className="w-full sm:w-auto text-center text-[9px] sm:text-[10.5px] font-bold text-[#A52B35] dark:text-[#DEC084]">
                       {faceA === faceB ? '★ DOUBLE!' : '★ LUCKY 7!'}
                     </span>
                   )}
@@ -614,14 +615,14 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                 <button
                   type="button"
                   onClick={handleRoll}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#6D4AFF]/92 via-[#8B5CF6]/92 to-[#0EA5E9]/92 hover:opacity-95 text-white text-[11px] sm:text-xs font-bold shadow-[0_10px_24px_-8px_rgba(109,74,255,0.5)] transition-transform active:scale-95 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#A52B35] via-[#8F2A33] to-[#1F4234] hover:opacity-95 text-white text-[11px] sm:text-xs font-bold shadow-[0_10px_24px_-8px_rgba(165,43,53,0.48)] transition-transform active:scale-95 cursor-pointer"
                 >
                   <Dices className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{isEn ? 'ROLL DICE' : 'ทอยลูกเต๋า'}</span>
                   <Sparkles className="hidden sm:inline w-3 h-3 shrink-0" />
                 </button>
-                <p className="hidden sm:flex items-center justify-center gap-1 text-[10.5px] text-[#5B576C] dark:text-[#B4AFC9] text-center">
-                  <Move3d className="w-3 h-3 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                <p className="hidden sm:flex items-center justify-center gap-1 text-[10.5px] text-[#62544A] dark:text-[#BEB3A2] text-center">
+                  <Move3d className="w-3 h-3 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
                   <span className="truncate">
                     {isEn ? 'Drag to spin 3D or tap to roll' : 'ลากหมุนดู 3D หรือกดเพื่อทอย'}
                   </span>
@@ -639,12 +640,12 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.985 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="relative w-full rounded-2xl sm:rounded-3xl pfd-glass-surface p-3 sm:p-5 lg:p-6 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 lg:gap-5 items-stretch overflow-hidden"
+                className="relative w-full rounded-2xl sm:rounded-3xl pfd-xmas-card p-3 sm:p-5 lg:p-6 grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 lg:gap-5 items-stretch overflow-hidden"
               >
-                {/* Top Prismatic Face Accent Bar */}
+                {/* Top Holiday Candy-Stripe Accent Bar */}
                 <div
                   aria-hidden="true"
-                  className={`absolute top-0 inset-x-0 h-1 sm:h-1.5 bg-gradient-to-r ${activeSpectrum.gradient}`}
+                  className="absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe"
                 />
 
                 {/* Subtle matching corner aura */}
@@ -657,7 +658,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                 />
 
                 {current.accentImage && (
-                  <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[190px] rounded-xl sm:rounded-2xl overflow-hidden border border-white/75 dark:border-white/15 bg-white/50 dark:bg-[#0C0818]/65 relative group">
+                  <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[190px] rounded-xl sm:rounded-2xl overflow-hidden border border-[#E3D7C7]/80 dark:border-[#D4B77A]/20 bg-[#FBF5EE]/65 dark:bg-[#0F1A16]/75 relative group">
                     <SmartMedia
                       src={current.accentImage}
                       alt={current.title}
@@ -682,16 +683,16 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                       <span className="truncate">{current.category}</span>
                     </div>
 
-                    <h3 className="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] line-clamp-2 [text-wrap:balance]">
+                    <h3 className="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-[#241C18] dark:text-[#F4F3F8] line-clamp-2 [text-wrap:balance]">
                       {current.title}
                     </h3>
 
-                    <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.7] line-clamp-2 sm:line-clamp-3">
+                    <p className="text-[11px] sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.55] sm:leading-[1.7] line-clamp-2 sm:line-clamp-3">
                       {current.note}
                     </p>
                   </div>
 
-                  <div className="pt-2.5 sm:pt-3.5 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-2">
+                  <div className="pt-2.5 sm:pt-3.5 border-t border-[#E3D7C7] dark:border-[#263B32] flex items-center justify-between gap-2">
                     {current.targetPath.startsWith('http') ? (
                       <a
                         href={current.targetPath}
@@ -713,7 +714,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                       </button>
                     )}
 
-                    <span className="text-[10px] sm:text-xs font-mono tabular-nums text-[#5B576C] dark:text-[#B4AFC9] shrink-0">
+                    <span className="text-[10px] sm:text-xs font-mono tabular-nums text-[#62544A] dark:text-[#BEB3A2] shrink-0">
                       {String(safeIndex + 1).padStart(2, '0')}/{String(activePicks.length).padStart(2, '0')}
                     </span>
                   </div>

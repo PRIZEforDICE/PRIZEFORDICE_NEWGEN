@@ -24,7 +24,7 @@ import {
 } from './BlogPrimitives';
 
 const IMAGE_HOVER =
-  'transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]';
+  'transition-transform duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]';
 
 export function BlogLatestSubPage({
   articles,
@@ -40,103 +40,107 @@ export function BlogLatestSubPage({
     return latest.length > 0 ? latest : articles;
   }, [articles]);
 
-  // Repeating 7-card rhythm: Row A (3+6+3), Row B (4-col uniform)
   const chunks: BlogArticle[][] = [];
   for (let i = 0; i < items.length; i += 7) {
     chunks.push(items.slice(i, i + 7));
   }
 
   return (
-    <section className="pt-[88px] sm:pt-[104px] pb-24 w-full px-3 sm:px-5 lg:px-6 xl:px-7 bg-white min-h-screen">
-      <div className="mb-10 pb-6 border-b border-neutral-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/blog')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-[#111111] mb-3 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> HOME
-          </button>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#111111]">
-            THE LATEST
-          </h1>
-        </div>
-        <p className="text-sm text-neutral-500 max-w-md">
-          อัปเดตข่าวสาร บทความพิเศษ และความเคลื่อนไหวล่าสุดของวง DICE และแฟนด้อม PRIZE
-        </p>
-      </div>
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#F7F3EC] min-h-screen">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <header className="mb-12 pb-7 border-b border-[#1F1A17] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/blog')}
+              className="inline-flex items-center gap-1.5 bt-font-en text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6056] hover:text-[#A52B35] mb-3 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Journal Home
+            </button>
+            <h1 className="bt-font-serif text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.02] text-[#1F1A17]">
+              The Latest
+            </h1>
+          </div>
+          <p className="text-sm text-[#6B6056] max-w-md leading-relaxed">
+            อัปเดตข่าวสาร บทความพิเศษ และความเคลื่อนไหวล่าสุดของวง DICE และแฟนด้อม PRIZE
+          </p>
+        </header>
 
-      <div className="space-y-12">
-        {chunks.map((group, gIdx) => {
-          const rowA = group.slice(0, 3);
-          const rowB = group.slice(3, 7);
-          return (
-            <div key={gIdx} className="space-y-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
-                {rowA.map((item, idx) => {
-                  const isCenter = idx === 1 || rowA.length === 1;
-                  return (
-                    <article
-                      key={item.id}
-                      data-blog-card-id={item.id}
-                      onClick={() => onOpenArticle(item)}
-                      className={`${
-                        isCenter ? 'lg:col-span-6' : 'lg:col-span-3'
-                      } group cursor-pointer flex flex-col`}
-                    >
-                      <div
-                        className={`relative w-full overflow-hidden isolate bg-neutral-100 rounded-[24px] ${
-                          isCenter ? 'aspect-[16/11] lg:min-h-[460px]' : 'aspect-[4/3.6]'
-                        }`}
+        <div className="space-y-14">
+          {chunks.map((group, gIdx) => {
+            const rowA = group.slice(0, 3);
+            const rowB = group.slice(3, 7);
+            return (
+              <div key={gIdx} className="space-y-12">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+                  {rowA.map((item, idx) => {
+                    const isCenter = idx === 1 || rowA.length === 1;
+                    return (
+                      <article
+                        key={item.id}
+                        data-blog-card-id={item.id}
+                        onClick={() => onOpenArticle(item)}
+                        className={`${
+                          isCenter ? 'lg:col-span-6' : 'lg:col-span-3'
+                        } group cursor-pointer flex flex-col`}
                       >
-                        <SafeEditorialImage
-                          src={item.imageUrl}
-                          alt={item.imageAlt || item.title}
-                          className={IMAGE_HOVER}
-                        />
-                      </div>
-                      <h2
-                        className={`mt-4 font-bold text-[#111111] group-hover:text-[#7C3AED] transition-colors leading-[1.38] ${
-                          isCenter ? 'text-2xl sm:text-3xl' : 'text-[17px]'
-                        }`}
-                      >
-                        <SequentialUnderlineText text={item.title} />
-                      </h2>
-                      <p className="mt-1.5 text-xs text-neutral-500 tabular-nums">
-                        {item.author} · {item.date}
-                      </p>
-                    </article>
-                  );
-                })}
-              </div>
-
-              {rowB.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-                  {rowB.map((item) => (
-                    <article
-                      key={item.id}
-                      data-blog-card-id={item.id}
-                      onClick={() => onOpenArticle(item)}
-                      className="group cursor-pointer flex flex-col"
-                    >
-                      <div className="relative aspect-[4/3.4] w-full overflow-hidden isolate bg-neutral-100 rounded-[24px]">
-                        <SafeEditorialImage
-                          src={item.imageUrl}
-                          alt={item.imageAlt || item.title}
-                          className={IMAGE_HOVER}
-                        />
-                      </div>
-                      <h3 className="mt-3.5 text-[16px] font-bold text-[#111111] group-hover:text-[#7C3AED] transition-colors leading-[1.4]">
-                        <SequentialUnderlineText text={item.title} />
-                      </h3>
-                      <p className="mt-1 text-xs text-neutral-500 tabular-nums">{item.date}</p>
-                    </article>
-                  ))}
+                        <div
+                          className={`relative w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4] ${
+                            isCenter ? 'aspect-[16/11]' : 'aspect-[4/3.6]'
+                          }`}
+                        >
+                          <SafeEditorialImage
+                            src={item.imageUrl}
+                            alt={item.imageAlt || item.title}
+                            className={IMAGE_HOVER}
+                          />
+                        </div>
+                        <p className="mt-4 bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A52B35]">
+                          {item.category} · {item.date}
+                        </p>
+                        <h2
+                          className={`mt-1.5 font-bold text-[#1F1A17] group-hover:text-[#A52B35] transition-colors leading-[1.35] ${
+                            isCenter ? 'text-2xl sm:text-[28px]' : 'text-[17px]'
+                          }`}
+                        >
+                          <SequentialUnderlineText text={item.title} />
+                        </h2>
+                        <p className="mt-1.5 text-xs text-[#7A6C5E] tabular-nums">{item.author}</p>
+                      </article>
+                    );
+                  })}
                 </div>
-              )}
-            </div>
-          );
-        })}
+
+                {rowB.length > 0 && (
+                  <div className="pt-8 border-t border-[#D8CFC0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+                    {rowB.map((item) => (
+                      <article
+                        key={item.id}
+                        data-blog-card-id={item.id}
+                        onClick={() => onOpenArticle(item)}
+                        className="group cursor-pointer flex flex-col"
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
+                          <SafeEditorialImage
+                            src={item.imageUrl}
+                            alt={item.imageAlt || item.title}
+                            className={IMAGE_HOVER}
+                          />
+                        </div>
+                        <p className="mt-3 bt-font-en text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A6C5E]">
+                          {item.category} · {item.date}
+                        </p>
+                        <h3 className="mt-1 text-[15.5px] font-bold text-[#1F1A17] group-hover:text-[#A52B35] transition-colors leading-[1.4]">
+                          <SequentialUnderlineText text={item.title} />
+                        </h3>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -157,48 +161,56 @@ export function BlogDiscographySubPage({
   );
 
   return (
-    <section className="pt-[88px] sm:pt-[104px] pb-24 w-full px-3 sm:px-5 lg:px-6 xl:px-7 bg-white min-h-screen">
-      <div className="mb-10 pb-6 border-b border-neutral-200/80">
-        <button
-          type="button"
-          onClick={() => onNavigate('/blog')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-[#111111] mb-3 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> HOME
-        </button>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#111111]">
-          DICE’s Discography &amp; Lyrics
-        </h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          คลังผลงานเพลงและเนื้อเพลงทั้ง {tracks.length} บทเพลงของ DICE (SONRAY MUSIC)
-        </p>
-      </div>
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#101F19] text-[#F5EFE5] min-h-screen">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <header className="mb-12 pb-7 border-b border-[#EAE2D3]/20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/blog')}
+              className="inline-flex items-center gap-1.5 bt-font-en text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9A96E] hover:text-[#F7F2E8] mb-3 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Journal Home
+            </button>
+            <h1 className="bt-font-serif text-[clamp(2.4rem,5vw,4.1rem)] font-semibold leading-[1.02] text-[#F7F2E8]">
+              DICE’s <span className="italic text-[#D8BC86]">Discography</span> &amp; Lyrics
+            </h1>
+          </div>
+          <p className="text-sm text-[#C7BFAF] tabular-nums">
+            คลังผลงานเพลงและเนื้อเพลงทั้ง {tracks.length} บทเพลงของ DICE (SONRAY MUSIC)
+          </p>
+        </header>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3.5 sm:gap-x-5 gap-y-5 sm:gap-y-7">
-        {tracks.map((track) => (
-          <article
-            key={track.id}
-            data-blog-card-id={track.id}
-            onClick={() => onOpenArticle(track)}
-            className="group relative aspect-[3/4.2] rounded-[24px] overflow-hidden isolate bg-[#18181B] cursor-pointer"
-          >
-            <SafeEditorialImage
-              src={track.imageUrl}
-              alt={track.imageAlt || track.title}
-              className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER}`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent pointer-events-none" />
-            <div className="relative z-10 h-full flex flex-col justify-end p-5 sm:p-7 space-y-2">
-              <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/75">
-                {track.category}
-              </span>
-              <h2 className="text-base sm:text-xl lg:text-2xl font-bold text-white leading-[1.35]">
-                <SequentialUnderlineText text={track.title} />
-              </h2>
-              <span className="text-[11px] text-white/75 tabular-nums">{track.date}</span>
-            </div>
-          </article>
-        ))}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 sm:gap-x-6 gap-y-8 sm:gap-y-10">
+          {tracks.map((track, idx) => (
+            <article
+              key={track.id}
+              data-blog-card-id={track.id}
+              onClick={() => onOpenArticle(track)}
+              className="group flex flex-col cursor-pointer"
+            >
+              <div className="relative aspect-[4/4.6] rounded-[2px] border border-[#EAE2D3]/20 overflow-hidden isolate bg-[#1A2D25]">
+                <SafeEditorialImage
+                  src={track.imageUrl}
+                  alt={track.imageAlt || track.title}
+                  className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER}`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A130F]/80 via-transparent to-transparent pointer-events-none" />
+                <span className="absolute bottom-3 left-3.5 bt-font-serif italic text-[13px] text-[#E6D1A5] tabular-nums">
+                  No. {String(idx + 1).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="pt-3.5 space-y-1">
+                <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A96E] truncate">
+                  {track.songMeta?.album || track.category} · {track.date}
+                </p>
+                <h2 className="text-[15.5px] sm:text-[17px] font-semibold text-[#F7F2E8] group-hover:text-[#D8BC86] transition-colors leading-[1.35]">
+                  <SequentialUnderlineText text={track.title} />
+                </h2>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -228,7 +240,6 @@ export function BlogCriticInterviewSubPage({
     [articles, tab]
   );
 
-  // 7-card bento dark overlay grid: wide-left (2/3+1/3), triple (1/3+1/3+1/3), wide-right (1/3+2/3)
   const getSpan = (idx: number) => {
     const pos = idx % 7;
     if (pos === 0 || pos === 6) return 'lg:col-span-8';
@@ -236,90 +247,92 @@ export function BlogCriticInterviewSubPage({
   };
 
   return (
-    <section className="pt-[88px] sm:pt-[104px] pb-24 w-full px-3 sm:px-5 lg:px-6 xl:px-7 bg-white min-h-screen">
-      <div className="mb-8 text-center">
-        <button
-          type="button"
-          onClick={() => onNavigate('/blog')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-[#111111] mb-4 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> HOME
-        </button>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#111111]">
-          THE CRITIC &amp; INTERVIEW
-        </h1>
-
-        <div className="mt-6 flex items-center justify-center gap-6 border-b border-neutral-200/80">
-          {([
-            { id: 'critic', label: 'THE CRITIC' },
-            { id: 'interview', label: 'THE INTERVIEW' },
-          ] as const).map((t) => {
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`relative pb-3 text-xs sm:text-sm font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
-                  active
-                    ? 'text-[#111111]'
-                    : 'text-neutral-500 hover:text-[#111111]'
-                }`}
-              >
-                {t.label}
-                {active && (
-                  <motion.span
-                    layoutId="bt-sub-ci-underline"
-                    transition={{ type: 'spring', stiffness: 440, damping: 36 }}
-                    className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#111111]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={tab}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5"
-      >
-        {items.map((item, idx) => (
-          <article
-            key={item.id}
-            data-blog-card-id={item.id}
-            onClick={() => onOpenArticle(item)}
-            className={`${getSpan(
-              idx
-            )} group relative h-[300px] sm:h-[340px] lg:h-[clamp(350px,29vw,490px)] rounded-[24px] sm:rounded-[28px] overflow-hidden isolate bg-[#18181B] cursor-pointer`}
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#F7F3EC] min-h-screen">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <header className="mb-10 text-center">
+          <button
+            type="button"
+            onClick={() => onNavigate('/blog')}
+            className="inline-flex items-center gap-1.5 bt-font-en text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6056] hover:text-[#A52B35] mb-3 transition-colors cursor-pointer"
           >
-            <SafeEditorialImage
-              src={item.imageUrl}
-              alt={item.imageAlt || item.title}
-              className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER}`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/32 to-transparent pointer-events-none" />
-            <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-8 space-y-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/80">
-                {item.category}
-              </span>
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-[1.3]">
-                <SequentialUnderlineText text={item.title} />
-              </h2>
-              <span className="text-xs text-white/75 tabular-nums">
-                {item.author} · {item.date}
-              </span>
-            </div>
-          </article>
-        ))}
-      </motion.div>
-      </AnimatePresence>
+            <ArrowLeft className="w-3.5 h-3.5" /> Journal Home
+          </button>
+          <h1 className="bt-font-serif text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.04] text-[#1F1A17]">
+            The Critic &amp; <span className="italic text-[#A52B35]">Interview</span>
+          </h1>
+
+          <div className="mt-7 flex items-center justify-center gap-8 border-b border-[#D8CFC0]">
+            {([
+              { id: 'critic', label: 'The Critic' },
+              { id: 'interview', label: 'The Interview' },
+            ] as const).map((t) => {
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`relative pb-3.5 bt-font-en text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#1F1A17] font-semibold'
+                      : 'text-[#786C5F] hover:text-[#1F1A17] font-medium'
+                  }`}
+                >
+                  {t.label}
+                  {active && (
+                    <motion.span
+                      layoutId="bt-sub-ci-underline"
+                      transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#A52B35]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+          >
+            {items.map((item, idx) => (
+              <article
+                key={item.id}
+                data-blog-card-id={item.id}
+                onClick={() => onOpenArticle(item)}
+                className={`${getSpan(
+                  idx
+                )} group relative h-[320px] sm:h-[360px] lg:h-[420px] rounded-[2px] border border-[#CFC4B2] overflow-hidden isolate bg-[#101F19] cursor-pointer`}
+              >
+                <SafeEditorialImage
+                  src={item.imageUrl}
+                  alt={item.imageAlt || item.title}
+                  className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER}`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1813]/90 via-[#0D1813]/32 to-transparent pointer-events-none" />
+                <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-8 space-y-2">
+                  <span className="bt-font-en text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#E6D1A5]">
+                    {item.category}
+                  </span>
+                  <h2 className="text-xl sm:text-2xl lg:text-[28px] font-bold text-[#FAF6EE] leading-[1.28]">
+                    <SequentialUnderlineText text={item.title} />
+                  </h2>
+                  <span className="text-xs text-[#DDD4C6] tabular-nums">
+                    {item.author} · {item.date}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }
@@ -361,142 +374,144 @@ export function BlogAllThingsSubPage({
   const rest = filtered.slice(3);
 
   return (
-    <section className="pt-[88px] sm:pt-[104px] pb-24 w-full px-3 sm:px-5 lg:px-6 xl:px-7 bg-white min-h-screen">
-      <div className="mb-8 text-center">
-        <button
-          type="button"
-          onClick={() => onNavigate('/blog')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-[#111111] mb-4 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> HOME
-        </button>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#111111]">
-          ALL THINGS DICE
-        </h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          รวมเรื่องราว คู่มือ บันทึกครบรอบ และจดหมายจากแฟนด้อม PRIZE
-        </p>
-
-        <div className="mt-6 flex items-center justify-center gap-5 overflow-x-auto no-scrollbar border-b border-neutral-200/80">
-          {catNames.map((cat) => {
-            const active = selected === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelected(cat)}
-                className={`relative shrink-0 pb-3 text-xs font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
-                  active
-                    ? 'text-[#111111]'
-                    : 'text-neutral-500 hover:text-[#111111]'
-                }`}
-              >
-                {cat}
-                {active && (
-                  <motion.span
-                    layoutId="bt-sub-at-underline"
-                    transition={{ type: 'spring', stiffness: 440, damping: 36 }}
-                    className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#111111]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={selected}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-      >
-      {lead && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-10">
-          <article
-            data-blog-card-id={lead.id}
-            onClick={() => onOpenArticle(lead)}
-            className="lg:col-span-7 group relative min-h-[420px] sm:min-h-[520px] rounded-[28px] overflow-hidden isolate bg-[#171226] cursor-pointer"
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#F7F3EC] min-h-screen">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <header className="mb-10 text-center">
+          <button
+            type="button"
+            onClick={() => onNavigate('/blog')}
+            className="inline-flex items-center gap-1.5 bt-font-en text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B6056] hover:text-[#A52B35] mb-3 transition-colors cursor-pointer"
           >
-            <SafeEditorialImage
-              src={lead.imageUrl}
-              alt={lead.imageAlt || lead.title}
-              className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER}`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent" />
-            <div className="relative z-10 h-full flex flex-col justify-end p-7 sm:p-10 space-y-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/80">
-                {lead.category}
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white leading-[1.3]">
-                <SequentialUnderlineText text={lead.title} />
-              </h2>
-              <span className="text-xs text-white/75">{lead.date}</span>
-            </div>
-          </article>
+            <ArrowLeft className="w-3.5 h-3.5" /> Journal Home
+          </button>
+          <h1 className="bt-font-serif text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.04] text-[#1F1A17]">
+            All Things DICE
+          </h1>
+          <p className="mt-2 text-sm text-[#6B6056]">
+            รวมเรื่องราว คู่มือ บันทึกครบรอบ และจดหมายจากแฟนด้อม PRIZE
+          </p>
 
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-            {pair.map((item) => (
-              <article
-                key={item.id}
-                data-blog-card-id={item.id}
-                onClick={() => onOpenArticle(item)}
-                className="group flex gap-4 items-center cursor-pointer border-b border-neutral-200/80 pb-5"
-              >
-                <div className="w-32 sm:w-40 aspect-[4/3] rounded-[18px] overflow-hidden shrink-0 bg-neutral-100">
-                  <SafeEditorialImage
-                    src={item.imageUrl}
-                    alt={item.imageAlt || item.title}
-                    className={IMAGE_HOVER}
-                  />
-                </div>
-                <div className="space-y-1.5 min-w-0">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C3AED]">
-                    {item.category}
-                  </span>
-                  <h3 className="text-base font-bold leading-[1.38] text-[#111111] group-hover:text-[#7C3AED] transition-colors">
-                    <SequentialUnderlineText text={item.title} />
-                  </h3>
-                  <p className="text-xs text-neutral-500">{item.date}</p>
-                </div>
-              </article>
-            ))}
+          <div className="mt-7 flex items-center justify-center gap-6 overflow-x-auto no-scrollbar border-b border-[#D8CFC0]">
+            {catNames.map((cat) => {
+              const active = selected === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelected(cat)}
+                  className={`relative shrink-0 pb-3.5 bt-font-en text-[11.5px] uppercase tracking-[0.13em] transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#1F1A17] font-semibold'
+                      : 'text-[#786C5F] hover:text-[#1F1A17] font-medium'
+                  }`}
+                >
+                  {cat}
+                  {active && (
+                    <motion.span
+                      layoutId="bt-sub-at-underline"
+                      transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#1B3B2E]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
-        </div>
-      )}
+        </header>
 
-      {rest.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {rest.map((item) => (
-            <article
-              key={item.id}
-              data-blog-card-id={item.id}
-              onClick={() => onOpenArticle(item)}
-              className="group cursor-pointer"
-            >
-              <div className="aspect-[4/3.2] w-full overflow-hidden rounded-[22px] bg-neutral-100">
-                <SafeEditorialImage
-                  src={item.imageUrl}
-                  alt={item.imageAlt || item.title}
-                  className={IMAGE_HOVER}
-                />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={selected}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {lead && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+                <article
+                  data-blog-card-id={lead.id}
+                  onClick={() => onOpenArticle(lead)}
+                  className="lg:col-span-7 group relative min-h-[400px] sm:min-h-[480px] rounded-[2px] border border-[#CFC4B2] overflow-hidden isolate bg-[#101F19] cursor-pointer"
+                >
+                  <SafeEditorialImage
+                    src={lead.imageUrl}
+                    alt={lead.imageAlt || lead.title}
+                    className={`absolute inset-0 w-full h-full object-cover ${IMAGE_HOVER}`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D1813]/90 via-[#0D1813]/30 to-transparent" />
+                  <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-10 space-y-2">
+                    <span className="bt-font-en text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#E6D1A5]">
+                      {lead.category}
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-[#FAF6EE] leading-[1.28]">
+                      <SequentialUnderlineText text={lead.title} />
+                    </h2>
+                    <span className="text-xs text-[#DDD4C6] tabular-nums">{lead.date}</span>
+                  </div>
+                </article>
+
+                <div className="lg:col-span-5 divide-y divide-[#D8CFC0] border-y border-[#D8CFC0] flex flex-col justify-between">
+                  {pair.map((item) => (
+                    <article
+                      key={item.id}
+                      data-blog-card-id={item.id}
+                      onClick={() => onOpenArticle(item)}
+                      className="group flex gap-5 items-center py-6 flex-1 cursor-pointer"
+                    >
+                      <div className="w-28 sm:w-36 aspect-[4/3] rounded-[2px] border border-[#D8CFC0] overflow-hidden shrink-0 bg-[#E8E0D4]">
+                        <SafeEditorialImage
+                          src={item.imageUrl}
+                          alt={item.imageAlt || item.title}
+                          className={IMAGE_HOVER}
+                        />
+                      </div>
+                      <div className="space-y-1.5 min-w-0">
+                        <span className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A52B35]">
+                          {item.category}
+                        </span>
+                        <h3 className="text-base font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
+                          <SequentialUnderlineText text={item.title} />
+                        </h3>
+                        <p className="text-xs text-[#7A6C5E] tabular-nums">{item.date}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C3AED]">
-                {item.category}
-              </p>
-              <h3 className="mt-1 text-[16px] font-bold leading-[1.4] group-hover:text-[#7C3AED] transition-colors">
-                <SequentialUnderlineText text={item.title} />
-              </h3>
-              <p className="mt-1 text-xs text-neutral-500">{item.date}</p>
-            </article>
-          ))}
-        </div>
-      )}
-      </motion.div>
-      </AnimatePresence>
+            )}
+
+            {rest.length > 0 && (
+              <div className="pt-8 border-t border-[#D8CFC0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {rest.map((item) => (
+                  <article
+                    key={item.id}
+                    data-blog-card-id={item.id}
+                    onClick={() => onOpenArticle(item)}
+                    className="group cursor-pointer"
+                  >
+                    <div className="aspect-[4/3.1] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
+                      <SafeEditorialImage
+                        src={item.imageUrl}
+                        alt={item.imageAlt || item.title}
+                        className={IMAGE_HOVER}
+                      />
+                    </div>
+                    <p className="mt-3 bt-font-en text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A52B35]">
+                      {item.category}
+                    </p>
+                    <h3 className="mt-1 text-[16px] font-bold leading-[1.4] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
+                      <SequentialUnderlineText text={item.title} />
+                    </h3>
+                    <p className="mt-1 text-xs text-[#7A6C5E] tabular-nums">{item.date}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }
@@ -521,7 +536,6 @@ export function BlogArticlePage({
   onNotify: (msg: string, tone?: 'ok' | 'error') => void;
 }) {
   const { scrollYProgress } = useScroll();
-
   const [copied, setCopied] = useState(false);
 
   const handleCopyUrl = async () => {
@@ -536,43 +550,40 @@ export function BlogArticlePage({
     }
   };
 
-  const displayTitle = article.title;
-  const displayExcerpt = article.excerpt;
-  const displayBody = article.body;
-
   const origLines = (article.originalLyrics || '').split('\n');
   const thaiLines = (article.thaiLyrics || '').split('\n');
   const hasLyrics = Boolean(article.originalLyrics?.trim() || article.thaiLyrics?.trim());
 
   return (
-    <article className="bg-white min-h-screen">
+    <article className="bg-[#F7F3EC] min-h-screen">
       <motion.div
         style={{ scaleX: scrollYProgress, transformOrigin: 'left center' }}
-        className="fixed top-0 inset-x-0 h-[3px] bg-[#7C3AED] z-[60]"
+        className="fixed top-0 inset-x-0 h-[3px] bg-[#A52B35] z-[60]"
       />
 
-      <div className="pt-[88px] sm:pt-[108px] pb-16 px-4 sm:px-6 lg:px-8 max-w-[980px] mx-auto">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      {/* Top Reading Toolbar & Centered Monograph Header */}
+      <div className="pt-[84px] sm:pt-[104px] pb-10 px-4 sm:px-6 lg:px-10 max-w-[1040px] mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#D8CFC0] mb-10">
           <button
             type="button"
             onClick={() => onNavigate('/blog')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-[#111111] cursor-pointer"
+            className="inline-flex items-center gap-1.5 bt-font-en text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5147] hover:text-[#A52B35] transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> BACK TO BLOG
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Journal
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div data-no-translate className="inline-flex items-center gap-1 rounded-[10px] bg-neutral-100 p-1">
-              <Globe className="w-3.5 h-3.5 text-[#7C3AED] ml-1.5 mr-0.5" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div data-no-translate className="inline-flex items-center gap-0.5 rounded-[2px] border border-[#D8CFC0] bg-[#FCF9F4] p-0.5">
+              <Globe className="w-3.5 h-3.5 text-[#A52B35] ml-2 mr-1" />
               {BLOG_LANGUAGES.map((l) => (
                 <button
                   key={l.code}
                   type="button"
                   onClick={() => onChangeLang(l.code)}
-                  className={`px-2.5 py-1 rounded-[7px] text-[10px] font-bold tracking-wider transition-all cursor-pointer ${
+                  className={`px-2 py-1 text-[10px] font-bold tracking-[0.1em] transition-colors cursor-pointer ${
                     lang === l.code
-                      ? 'bg-[#111111] text-white shadow-sm'
-                      : 'text-neutral-600 hover:text-[#111111]'
+                      ? 'bg-[#1B3B2E] text-[#F5EFE5]'
+                      : 'text-[#6B6056] hover:text-[#1F1A17]'
                   }`}
                 >
                   {l.label}
@@ -583,7 +594,7 @@ export function BlogArticlePage({
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="h-8 px-3 rounded-[8px] border border-neutral-200 hover:bg-[#111111] hover:text-white transition-colors inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+              className="h-8 px-3 rounded-[2px] border border-[#CFC4B2] bg-[#FCF9F4] text-[#1F1A17] hover:bg-[#1F1A17] hover:text-[#F7F3EC] transition-colors inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'คัดลอกแล้ว' : 'แชร์'}</span>
@@ -591,72 +602,95 @@ export function BlogArticlePage({
           </div>
         </div>
 
-        <header className="space-y-4 mb-10">
-          <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.12em]">
-            <span className="text-[#7C3AED]">{article.category}</span>
-            <span className="text-neutral-300">·</span>
-            <span className="text-neutral-500">{article.date}</span>
-            <span className="text-neutral-300">·</span>
-            <span className="text-neutral-500">{article.readTime}</span>
-            <span className="text-neutral-300">·</span>
-            <span className="text-neutral-500">{article.author}</span>
+        <header className="text-center max-w-[820px] mx-auto space-y-5 mb-10">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 bt-font-en text-[11px] font-semibold uppercase tracking-[0.18em]">
+            <span className="text-[#A52B35]">{article.category}</span>
+            <span className="text-[#B8AC9A]" aria-hidden="true">·</span>
+            <span className="text-[#6B6056] tabular-nums">{article.date}</span>
+            <span className="text-[#B8AC9A]" aria-hidden="true">·</span>
+            <span className="text-[#6B6056]">{article.readTime}</span>
+            <span className="text-[#B8AC9A]" aria-hidden="true">·</span>
+            <span className="text-[#6B6056]">{article.author}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-[46px] font-bold tracking-tight leading-[1.2] text-[#111111]">
-            {displayTitle}
+          <h1 className="text-[clamp(1.85rem,4.2vw,3.15rem)] font-bold tracking-[-0.02em] leading-[1.2] text-[#1F1A17] text-balance">
+            {article.title}
           </h1>
 
-          <p className="text-base sm:text-lg text-neutral-600 leading-[1.7]">{displayExcerpt}</p>
+          <p className="text-base sm:text-[18px] text-[#5C5147] leading-[1.7] max-w-[62ch] mx-auto">
+            {article.excerpt}
+          </p>
 
           {isTranslating && lang !== 'th' && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-[#FAF8FF] border border-purple-100 text-xs font-medium text-[#7C3AED]">
+            <div className="inline-flex items-center gap-2 px-4 py-2 border border-[#D8CFC0] bg-[#FCF9F4] text-xs font-medium text-[#A52B35]">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               กำลังแปลภาษา...
             </div>
           )}
         </header>
 
-        <div className="aspect-[16/10] w-full overflow-hidden rounded-[28px] bg-neutral-100 mb-12">
-          <SafeEditorialImage
-            src={article.imageUrl}
-            alt={article.imageAlt || article.title}
-            loading="eager"
-          />
-        </div>
+        {/* Full Framed Hero Plate */}
+        <figure className="mb-12">
+          <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#CFC4B2] bg-[#E8E0D4]">
+            <SafeEditorialImage
+              src={article.imageUrl}
+              alt={article.imageAlt || article.title}
+              loading="eager"
+            />
+          </div>
+          {article.imageAlt && (
+            <figcaption className="mt-3 text-center bt-font-serif italic text-[14px] text-[#6B6056]">
+              {article.imageAlt}
+            </figcaption>
+          )}
+        </figure>
+      </div>
 
+      {/* Optimal 65–75ch Editorial Reading Column */}
+      <div className="px-4 sm:px-6 max-w-[740px] mx-auto pb-16">
         {article.callout?.text && (
-          <div className="mb-10 rounded-[24px] bg-[#FAF8FF] border border-purple-100 p-6">
-            <p className="text-[10px] font-bold tracking-[0.2em] text-[#7C3AED] uppercase mb-2 flex items-center gap-1.5">
+          <div className="mb-10 bg-[#FCF9F4] border-y border-[#C9B99F] py-6 px-5 sm:px-7">
+            <p className="bt-font-en text-[10.5px] font-semibold tracking-[0.2em] text-[#A52B35] uppercase mb-2 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               {article.callout.label}
             </p>
-            <p className="text-[15px] leading-[1.75] text-[#27272A]">{article.callout.text}</p>
+            <p className="text-[15.5px] leading-[1.8] text-[#2F2722]">{article.callout.text}</p>
           </div>
         )}
 
-        <MarkdownRichBody content={displayBody} />
+        <MarkdownRichBody content={article.body} />
+      </div>
 
-        {hasLyrics && (
-          <section className="mt-12 sm:mt-14 rounded-[22px] sm:rounded-[26px] bg-[#FAF8FF] border border-purple-100 overflow-hidden shadow-[0_8px_28px_rgba(124,58,237,0.06)]">
-            <div className="px-5 sm:px-6 py-4 border-b border-purple-100 flex flex-wrap items-center justify-between gap-2 bg-white/70">
-              <h2 className="text-[15px] sm:text-base font-bold text-[#111111]">
-                ท่อนฮุคไทย–อังกฤษ &amp; เรื่องราวของเพลง
-              </h2>
+      {/* Archival Bilingual Lyrics Monograph (Zero Legacy Purple!) */}
+      {hasLyrics && (
+        <div className="px-4 sm:px-6 lg:px-10 max-w-[980px] mx-auto pb-20">
+          <section className="rounded-[2px] bg-[#FCF9F4] border border-[#C9B99F] overflow-hidden">
+            <div className="px-5 sm:px-8 py-5 border-b border-[#C9B99F] flex flex-wrap items-center justify-between gap-3 bg-[#F3ECE0]">
+              <div>
+                <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A52B35]">
+                  Bilingual Sheet
+                </p>
+                <h2 className="text-[17px] sm:text-xl font-bold text-[#1F1A17]">
+                  ท่อนฮุคไทย–อังกฤษ &amp; เรื่องราวของเพลง
+                </h2>
+              </div>
               {article.songMeta?.album && (
-                <span className="text-[11px] font-semibold tracking-wide text-[#7C3AED] bg-purple-50 border border-purple-100 px-2.5 py-0.5 rounded-full shrink-0">
+                <span className="bt-font-serif italic text-[15px] text-[#1B3B2E]">
                   {article.songMeta.album}
                 </span>
               )}
             </div>
-            <div className="hidden md:grid md:grid-cols-2 divide-x divide-purple-100 border-b border-purple-100/70 bg-white/50">
-              <p className="px-6 py-2.5 text-[10px] font-bold tracking-[0.16em] text-neutral-500 uppercase">
-                ภาษาไทย (Thai / Original)
+
+            <div className="hidden md:grid md:grid-cols-2 divide-x divide-[#DED5C7] border-b border-[#DED5C7] bg-[#F7F3EC]">
+              <p className="px-7 py-2.5 bt-font-en text-[10px] font-semibold tracking-[0.18em] text-[#6B6056] uppercase">
+                ภาษาไทย · Thai / Original
               </p>
-              <p className="px-6 py-2.5 text-[10px] font-bold tracking-[0.16em] text-[#7C3AED] uppercase">
+              <p className="px-7 py-2.5 bt-font-en text-[10px] font-semibold tracking-[0.18em] text-[#A52B35] uppercase">
                 English Translation
               </p>
             </div>
-            <div className="divide-y divide-purple-100/60">
+
+            <div className="divide-y divide-[#E7DFD2]">
               {Array.from({ length: Math.max(origLines.length, thaiLines.length) }).map((_, i) => {
                 const leftRaw = origLines[i] || '';
                 const rightRaw = thaiLines[i] || '';
@@ -665,10 +699,9 @@ export function BlogArticlePage({
                   return (
                     <div
                       key={i}
-                      className="px-5 sm:px-6 py-2.5 bg-purple-100/45 border-y border-purple-100/80 flex items-center gap-2"
+                      className="px-5 sm:px-7 py-2.5 bg-[#F2EAE0] border-y border-[#D8CFC0]"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED] shrink-0" />
-                      <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#6D28D9]">
+                      <span className="bt-font-en text-[11px] font-bold tracking-[0.16em] uppercase text-[#1B3B2E]">
                         {leftRaw.trim().replace(/^\[|\]$/g, '') || rightRaw.trim().replace(/^\[|\]$/g, '')}
                       </span>
                     </div>
@@ -677,16 +710,16 @@ export function BlogArticlePage({
                 return (
                   <div
                     key={i}
-                    className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-purple-100/70"
+                    className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-[#E7DFD2]"
                   >
-                    <p className="px-5 sm:px-6 pt-3 pb-1 md:py-3 text-[15px] leading-[1.82] text-[#111111] font-medium md:font-normal">
-                      <span className="md:hidden block text-[9px] font-bold tracking-[0.14em] text-neutral-400 uppercase mb-0.5">
+                    <p className="px-5 sm:px-7 pt-3 pb-1 md:py-3 text-[15px] leading-[1.82] text-[#1F1A17] font-medium md:font-normal">
+                      <span className="md:hidden block bt-font-en text-[9.5px] font-semibold tracking-[0.14em] text-[#7A6C5E] uppercase mb-0.5">
                         Thai / Original
                       </span>
                       {leftRaw || '\u00A0'}
                     </p>
-                    <p className="px-5 sm:px-6 pb-3.5 pt-0.5 md:py-3 text-[14.5px] sm:text-[15px] leading-[1.78] text-[#3F3F46]">
-                      <span className="md:hidden block text-[9px] font-bold tracking-[0.14em] text-[#7C3AED] uppercase mb-0.5">
+                    <p className="px-5 sm:px-7 pb-3.5 pt-0.5 md:py-3 text-[14.5px] sm:text-[15px] leading-[1.78] text-[#4E443B]">
+                      <span className="md:hidden block bt-font-en text-[9.5px] font-semibold tracking-[0.14em] text-[#A52B35] uppercase mb-0.5">
                         English
                       </span>
                       {rightRaw || '\u00A0'}
@@ -695,8 +728,9 @@ export function BlogArticlePage({
                 );
               })}
             </div>
+
             {article.songMeta?.streamingUrl && (
-              <div className="px-5 sm:px-6 py-3.5 bg-white/75 border-t border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-neutral-600">
+              <div className="px-5 sm:px-8 py-4 bg-[#F3ECE0] border-t border-[#C9B99F] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#5C5147]">
                 <span>
                   แสดงเฉพาะท่อนไฮไลต์สำคัญและคำแปลความหมาย เพื่อเคารพลิขสิทธิ์ผู้แต่งเพลง
                 </span>
@@ -704,7 +738,7 @@ export function BlogArticlePage({
                   href={article.songMeta.streamingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-fit items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-[11px] font-semibold hover:bg-[#7C3AED] transition-colors shrink-0"
+                  className="inline-flex w-fit items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#1B3B2E] text-[#F5EFE5] bt-font-en text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-[#A52B35] transition-colors shrink-0"
                 >
                   ฟัง &amp; อ่านเนื้อเต็มทางการ
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -712,35 +746,43 @@ export function BlogArticlePage({
               </div>
             )}
           </section>
-        )}
-      </div>
+        </div>
+      )}
 
+      {/* Related Stories Shelf */}
       {related.length > 0 && (
-        <section className="py-16 w-full px-3 sm:px-5 lg:px-6 xl:px-7 border-t border-neutral-200/80">
-          <h2 className="text-2xl font-bold mb-8">เรื่องราวที่เกี่ยวข้อง</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {related.slice(0, 3).map((item) => (
-              <article
-                key={item.id}
-                data-blog-card-id={item.id}
-                onClick={() => onOpenArticle(item)}
-                className="group cursor-pointer"
-              >
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-neutral-100">
-                  <SafeEditorialImage
-                    src={item.imageUrl}
-                    alt={item.imageAlt || item.title}
-                    className={IMAGE_HOVER}
-                  />
-                </div>
-                <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7C3AED]">
-                  {item.category}
-                </p>
-                <h3 className="mt-1 text-[17px] font-bold leading-[1.38] group-hover:text-[#7C3AED] transition-colors">
-                  <SequentialUnderlineText text={item.title} />
-                </h3>
-              </article>
-            ))}
+        <section className="py-16 bg-[#FCF9F4] border-t border-[#D8CFC0]">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+            <p className="bt-font-en text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A52B35] mb-1">
+              Continue Reading
+            </p>
+            <h2 className="bt-font-serif text-3xl font-semibold text-[#1F1A17] mb-8">
+              เรื่องราวที่เกี่ยวข้อง
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              {related.slice(0, 3).map((item) => (
+                <article
+                  key={item.id}
+                  data-blog-card-id={item.id}
+                  onClick={() => onOpenArticle(item)}
+                  className="group cursor-pointer"
+                >
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#D8CFC0] bg-[#E8E0D4]">
+                    <SafeEditorialImage
+                      src={item.imageUrl}
+                      alt={item.imageAlt || item.title}
+                      className={IMAGE_HOVER}
+                    />
+                  </div>
+                  <p className="mt-3.5 bt-font-en text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A52B35]">
+                    {item.category} · {item.date}
+                  </p>
+                  <h3 className="mt-1 text-[17px] font-bold leading-[1.38] text-[#1F1A17] group-hover:text-[#A52B35] transition-colors">
+                    <SequentialUnderlineText text={item.title} />
+                  </h3>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -789,41 +831,41 @@ export function BlogArchiveModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           onClick={onClose}
-          className="fixed inset-0 z-[80] bg-black/45 backdrop-blur-md p-4 md:p-8 flex items-start justify-center overflow-y-auto"
+          className="fixed inset-0 z-[80] bg-[#101F19]/55 backdrop-blur-sm p-4 md:p-8 flex items-start justify-center overflow-y-auto"
         >
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.975 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl mt-10 rounded-[20px] bg-white shadow-2xl border border-black/10 overflow-hidden"
+            className="w-full max-w-3xl mt-10 rounded-[2px] bg-[#FCF9F4] shadow-2xl border border-[#C9B99F] overflow-hidden"
           >
-            <div className="p-5 border-b border-neutral-200 flex items-center gap-3">
-              <Search className="w-5 h-5 text-[#7C3AED] shrink-0" />
+            <div className="p-5 border-b border-[#D8CFC0] flex items-center gap-3 bg-[#F7F3EC]">
+              <Search className="w-5 h-5 text-[#A52B35] shrink-0" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 autoFocus
                 placeholder="ค้นหาบทความ เนื้อเพลง หมวดหมู่ หรือแท็ก..."
-                className="flex-1 text-base outline-none bg-transparent text-[#111111] placeholder:text-neutral-400"
+                className="flex-1 text-base outline-none bg-transparent text-[#1F1A17] placeholder:text-[#8E8173]"
               />
               <button
                 type="button"
                 onClick={onClose}
-                className="w-9 h-9 rounded-[8px] hover:bg-neutral-100 flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 hover:bg-[#EAE2D3] flex items-center justify-center cursor-pointer text-[#1F1A17]"
                 aria-label="ปิด"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="max-h-[62vh] overflow-y-auto divide-y divide-neutral-200/80">
+            <div className="max-h-[62vh] overflow-y-auto divide-y divide-[#E4DCD0]">
               {results.length === 0 ? (
-                <div className="py-16 text-center text-sm text-neutral-500">
+                <div className="py-16 text-center text-sm text-[#6B6056]">
                   ไม่พบบทความที่ตรงกับ “{query}”
                 </div>
               ) : (
@@ -835,20 +877,20 @@ export function BlogArchiveModal({
                       onSelectArticle(item);
                       onClose();
                     }}
-                    className="w-full text-left p-4 flex items-center gap-4 hover:bg-[#FAF8FF] transition-colors cursor-pointer group"
+                    className="w-full text-left p-4 flex items-center gap-4 hover:bg-[#F3ECE0] transition-colors cursor-pointer group"
                   >
-                    <div className="w-16 h-12 rounded-[10px] overflow-hidden shrink-0 bg-neutral-100">
+                    <div className="w-16 h-12 rounded-[2px] border border-[#D8CFC0] overflow-hidden shrink-0 bg-[#E8E0D4]">
                       <SafeEditorialImage src={item.imageUrl} alt={item.title} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C3AED]">
+                      <p className="bt-font-en text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A52B35]">
                         {item.category} · {item.date}
                       </p>
-                      <p className="text-sm font-bold text-[#111111] truncate group-hover:text-[#7C3AED]">
+                      <p className="text-sm font-bold text-[#1F1A17] truncate group-hover:text-[#A52B35]">
                         {item.title}
                       </p>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 shrink-0 text-neutral-400 group-hover:text-[#7C3AED]" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0 text-[#8E8173] group-hover:text-[#A52B35]" />
                   </button>
                 ))
               )}

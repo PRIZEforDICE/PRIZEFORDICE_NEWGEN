@@ -74,14 +74,14 @@ export function RoadmapPage(props: RoadmapPageProps) {
     <section className="pt-20 sm:pt-28 pb-12 sm:pb-16">
       <div className="max-w-4xl mx-auto px-3.5 sm:px-6 space-y-6 sm:space-y-8">
         <div className="space-y-2">
-          <p className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+          <p className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#A52B35] dark:text-[#DEC084]">
             {pageContent.eyebrow}
           </p>
-          <h1 className="text-xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
             {pageContent.heading}
           </h1>
           {pageContent.subtitle && (
-            <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
+            <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
               {pageContent.subtitle}
             </p>
           )}
@@ -92,13 +92,13 @@ export function RoadmapPage(props: RoadmapPageProps) {
           initial={{ opacity: 0, y: 12, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-          className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-[#120F1B] shadow-[0_24px_60px_-20px_rgba(109,74,255,0.28),inset_0_1px_0_rgba(255,255,255,0.3)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]"
+          className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-[#120F1B] shadow-[0_24px_60px_-20px_rgba(165,43,53,0.28),inset_0_1px_0_rgba(255,255,255,0.3)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]"
         >
           <button
             type="button"
             onClick={() => setIsLightboxOpen(true)}
             aria-label="ขยายดูภาพ DICE Roadmap 2027"
-            className="block w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+            className="block w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
           >
             <img
               src={roadmapImgSrc}
@@ -125,25 +125,25 @@ export function RoadmapPage(props: RoadmapPageProps) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/72 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 p-5 sm:p-7 shadow-[0_20px_50px_-24px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          className="rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/72 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 p-5 sm:p-7 shadow-[0_20px_50px_-24px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           <div className="mb-5 flex items-center justify-between gap-3">
-            <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
               สรุปกำหนดการ DICE 2027
             </h2>
-            <span className="text-[11px] font-semibold tracking-wider uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <span className="text-[11px] font-semibold tracking-wider uppercase text-[#A52B35] dark:text-[#DEC084]">
               SONRAY MUSIC
             </span>
           </div>
 
-          <ol className="relative border-l border-[#6D4AFF]/25 dark:border-[#B9A7FF]/25 pl-5 sm:pl-6 space-y-5">
+          <ol className="relative border-l border-[#A52B35]/25 dark:border-[#DEC084]/25 pl-5 sm:pl-6 space-y-5">
             {ROADMAP_MILESTONES.map((milestone) => (
               <li key={milestone.period} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[25px] sm:-left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6D4AFF] dark:bg-[#B9A7FF] ring-4 ring-white/90 dark:ring-[#15131E]"
+                  className="absolute -left-[25px] sm:-left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#A52B35] dark:bg-[#DEC084] ring-4 ring-white/90 dark:ring-[#13201B]"
                 />
-                <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
+                <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#A52B35] dark:text-[#DEC084]">
                   {milestone.period}
                 </p>
                 <ul className="mt-1.5 space-y-1">

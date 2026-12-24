@@ -83,14 +83,14 @@ export function DiceArcadeView() {
     <div className="space-y-5">
       <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
             <Gamepad2 className="w-4 h-4" />
             <span>DICE ARCADE</span>
           </div>
-          <h2 className="text-xl font-bold text-[#22212A] dark:text-white">
+          <h2 className="text-xl font-bold text-[#241C18] dark:text-white">
             ศูนย์รวม 5 มินิเกมรับ XP และ DICE Points
           </h2>
-          <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+          <p className="text-xs sm:text-sm text-[#6C5E53] dark:text-[#AFA392]">
             เลือกเล่นมินิเกมที่ชอบเพื่อสะสมคะแนน ปลดล็อกภารกิจ และรับการ์ดใหม่ในอัลบั้ม
           </p>
         </div>
@@ -102,7 +102,7 @@ export function DiceArcadeView() {
           return (
             <div
               key={g.id}
-              className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] hover:border-[#6D4AFF] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
+              className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] hover:border-[#A52B35] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -117,8 +117,8 @@ export function DiceArcadeView() {
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#22212A] dark:text-white">{g.title}</h3>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                  <h3 className="text-base font-bold text-[#241C18] dark:text-white">{g.title}</h3>
+                  <p className="text-xs text-[#6C5E53] dark:text-[#AFA392] leading-relaxed">
                     {g.subtitle}
                   </p>
                 </div>
@@ -127,7 +127,7 @@ export function DiceArcadeView() {
               <button
                 type="button"
                 onClick={() => setActiveGame(g.id)}
-                className="w-full h-10 rounded-xl bg-[#F3EEFF] hover:bg-[#6D4AFF] dark:bg-[#231C3E] dark:hover:bg-[#6D4AFF] text-[#4930A8] hover:text-white dark:text-[#D5C9FF] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full h-10 rounded-xl bg-[#F5EAE4] hover:bg-[#A52B35] dark:bg-[#1B2D25] dark:hover:bg-[#A52B35] text-[#1F4234] hover:text-white dark:text-[#EBD5A7] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>เข้าเล่น {g.title}</span>

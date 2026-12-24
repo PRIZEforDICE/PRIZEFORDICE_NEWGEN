@@ -223,16 +223,16 @@ function MvGrowthChart({
   if (!chartStats || points.length < 2) {
     const latestPoint = points[points.length - 1];
     return (
-      <div className="rounded-xl border border-dashed border-[#DFD6FF] dark:border-[#392E63] bg-[#FBF9FF] dark:bg-[#191529]/70 px-4 py-8 text-center space-y-2">
-        <div className="w-10 h-10 mx-auto rounded-xl bg-[#EFEAFF] dark:bg-[#251D40] text-[#6D4AFF] dark:text-[#C5B7FF] flex items-center justify-center">
+      <div className="rounded-xl border border-dashed border-[#DFD0BC] dark:border-[#2B4439] bg-[#FBF9FF] dark:bg-[#191529]/70 px-4 py-8 text-center space-y-2">
+        <div className="w-10 h-10 mx-auto rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#C5B7FF] flex items-center justify-center">
           <BarChart3 className="w-5 h-5" />
         </div>
-        <p className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+        <p className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
           {latestPoint
             ? `บันทึกข้อมูลจริงรอบแรกแล้ว (${formatNumber(latestPoint.views)} วิว)`
             : 'กำลังรอข้อมูล Snapshot แรกจาก YouTube Data API'}
         </p>
-        <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] mx-auto leading-[1.75]">
+        <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch] mx-auto leading-[1.75]">
           กราฟจะแสดงข้อมูลที่บันทึกจริงจากระบบเท่านั้น เมื่อระบบตรวจสอบยอดวิวรอบถัดไปทุก 60 วินาที
           เส้นกราฟการเติบโตจะปรากฏโดยอัตโนมัติ
         </p>
@@ -248,13 +248,13 @@ function MvGrowthChart({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F8F6FF] dark:bg-[#1C182D] border border-[#E6E0F8] dark:border-[#2E2747] text-xs">
-        <div className="flex items-center gap-2 text-[#4930A8] dark:text-[#D5C9FF]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#FBF5EE] dark:bg-[#1C182D] border border-[#E6E0F8] dark:border-[#2E2747] text-xs">
+        <div className="flex items-center gap-2 text-[#1F4234] dark:text-[#EBD5A7]">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           <span className="font-medium">{formatDateTimeTh(activeCoord.recordedAt)}</span>
         </div>
         <div className="flex items-center gap-3 tabular-nums">
-          <span className="font-bold text-sm text-[#22212A] dark:text-white">
+          <span className="font-bold text-sm text-[#241C18] dark:text-white">
             {formatNumber(activeCoord.views)} วิว
           </span>
           <span
@@ -280,8 +280,8 @@ function MvGrowthChart({
         >
           <defs>
             <linearGradient id="diceMvAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6D4AFF" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#6D4AFF" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#A52B35" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#A52B35" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -300,7 +300,7 @@ function MvGrowthChart({
                 x={chartStats.padLeft - 8}
                 y={tick.y + 4}
                 textAnchor="end"
-                className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px] font-medium"
+                className="fill-[#62544A] dark:fill-[#BEB3A2] text-[10px] font-medium"
               >
                 {formatCompactNumber(tick.val)}
               </text>
@@ -314,7 +314,7 @@ function MvGrowthChart({
           <path
             d={chartStats.linePath}
             fill="none"
-            stroke="#6D4AFF"
+            stroke="#A52B35"
             strokeWidth={2.5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -325,7 +325,7 @@ function MvGrowthChart({
             x2={activeCoord.x}
             y1={chartStats.padTop}
             y2={chartStats.padTop + chartStats.plotH}
-            stroke="#6D4AFF"
+            stroke="#A52B35"
             strokeOpacity={0.35}
             strokeDasharray="3 3"
           />
@@ -339,8 +339,8 @@ function MvGrowthChart({
                 r={idx === activeIdx ? 4.5 : 2.5}
                 className={
                   idx === activeIdx
-                    ? 'fill-[#6D4AFF] stroke-white dark:stroke-[#15131E] stroke-2'
-                    : 'fill-[#9D82FF]'
+                    ? 'fill-[#A52B35] stroke-white dark:stroke-[#13201B] stroke-2'
+                    : 'fill-[#DEC084]'
                 }
               />
             ))}
@@ -349,7 +349,7 @@ function MvGrowthChart({
             cx={activeCoord.x}
             cy={activeCoord.y}
             r={5.5}
-            className="fill-[#6D4AFF] stroke-white dark:stroke-[#15131E] stroke-2"
+            className="fill-[#A52B35] stroke-white dark:stroke-[#13201B] stroke-2"
           />
 
           {/* Interactive hit targets */}
@@ -375,7 +375,7 @@ function MvGrowthChart({
             x={chartStats.padLeft}
             y={chartStats.height - 8}
             textAnchor="start"
-            className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px]"
+            className="fill-[#62544A] dark:fill-[#BEB3A2] text-[10px]"
           >
             {formatAxisTime(chartStats.coords[0].recordedAt, range)}
           </text>
@@ -384,7 +384,7 @@ function MvGrowthChart({
               x={chartStats.padLeft + chartStats.plotW / 2}
               y={chartStats.height - 8}
               textAnchor="middle"
-              className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px]"
+              className="fill-[#62544A] dark:fill-[#BEB3A2] text-[10px]"
             >
               {formatAxisTime(
                 chartStats.coords[Math.floor(chartStats.coords.length / 2)].recordedAt,
@@ -396,7 +396,7 @@ function MvGrowthChart({
             x={chartStats.width - chartStats.padRight}
             y={chartStats.height - 8}
             textAnchor="end"
-            className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px]"
+            className="fill-[#62544A] dark:fill-[#BEB3A2] text-[10px]"
           >
             {formatAxisTime(
               chartStats.coords[chartStats.coords.length - 1].recordedAt,
@@ -552,16 +552,16 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
         {/* Compact Clean Header */}
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5 min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6D4AFF] dark:text-[#C4B5FF]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#A52B35] dark:text-[#C4B5FF]">
               <Youtube className="w-3.5 h-3.5" />
               <span>YouTube MV View Counter</span>
             </div>
             <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
                 DICE LIVE COUNT
               </h1>
               {updatedLabel && (
-                <span className="text-xs text-[#6B6680] dark:text-[#A9A3BF] tabular-nums">
+                <span className="text-xs text-[#6F6156] dark:text-[#B4A895] tabular-nums">
                   อัปเดต {updatedLabel}
                 </span>
               )}
@@ -586,7 +586,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
               type="button"
               onClick={handleManualRefresh}
               disabled={refreshing || cooldownSec > 0}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#6D4AFF] hover:bg-[#5B3DF5] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#A52B35] hover:bg-[#A52B35] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>
@@ -614,7 +614,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
         {/* Compact Overview Metrics */}
         <section aria-labelledby="mv-overview-heading" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <h2 id="mv-overview-heading" className="sr-only">ภาพรวมยอดวิวทั้งหมด</h2>
-          <div className="rounded-2xl bg-gradient-to-br from-[#6D4AFF] to-[#4A2CD6] text-white p-4 sm:p-5 flex flex-col justify-between gap-2">
+          <div className="rounded-2xl bg-gradient-to-br from-[#A52B35] to-[#4A2CD6] text-white p-4 sm:p-5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between text-[11px] font-semibold text-white/85">
               <span>ยอดวิวรวมทุก MV</span>
               <Sparkles className="w-3.5 h-3.5 text-white/90" />
@@ -624,18 +624,18 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
+          <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#62544A] dark:text-[#BEB3A2]">
               <span>MV ที่กำลังติดตาม</span>
-              <Film className="w-3.5 h-3.5 text-[#6D4AFF]" />
+              <Film className="w-3.5 h-3.5 text-[#A52B35]" />
             </div>
-            <p className="text-2xl sm:text-3xl font-bold tabular-nums text-[#22212A] dark:text-[#F4F3F8] leading-tight">
+            <p className="text-2xl sm:text-3xl font-bold tabular-nums text-[#241C18] dark:text-[#F4F3F8] leading-tight">
               {loading && !data ? '—' : formatNumber(summary?.totalTrackedMvs ?? 0)}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
+          <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#62544A] dark:text-[#BEB3A2]">
               <span>เพิ่มขึ้นจากรอบก่อน</span>
               <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
             </div>
@@ -643,7 +643,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
               className={`text-2xl sm:text-3xl font-bold tabular-nums leading-tight ${
                 (summary?.totalViewsGain ?? 0) > 0
                   ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-[#22212A] dark:text-[#F4F3F8]'
+                  : 'text-[#241C18] dark:text-[#F4F3F8]'
               }`}
             >
               {loading && !data
@@ -660,18 +660,18 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
         ================================================================== */}
         <section
           aria-labelledby="mv-growth-heading"
-          className="rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-6 space-y-4 shadow-xs"
+          className="rounded-3xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-4 sm:p-6 space-y-4 shadow-xs"
         >
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
               <h2
                 id="mv-growth-heading"
-                className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2"
+                className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8] flex items-center gap-2"
               >
-                <Activity className="w-4 h-4 text-[#6D4AFF]" />
+                <Activity className="w-4 h-4 text-[#A52B35]" />
                 <span>กราฟสถิติการเติบโตของยอดวิว</span>
               </h2>
-              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
+              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5">
                 แสดงเฉพาะข้อมูล Snapshot จริงที่ระบบบันทึกไว้ (ไม่มีการจำลองตัวเลขย้อนหลัง)
               </p>
             </div>
@@ -681,7 +681,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                 aria-label="เลือกดูกราฟเฉพาะ MV หรือรวมทุกเพลง"
                 value={selectedMvId}
                 onChange={(e) => setSelectedMvId(e.target.value)}
-                className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl border border-[#E6E3EF] dark:border-[#2D2745] bg-[#F8F7FC] dark:bg-[#1C182D] text-base sm:text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]"
+                className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl border border-[#E3D7C7] dark:border-[#2D2745] bg-[#F8F7FC] dark:bg-[#1C182D] text-base sm:text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:ring-2 focus:ring-[#A52B35]"
               >
                 <option value="all">รวมยอดวิวทุก MV</option>
                 {tracks.map((t) => (
@@ -701,8 +701,8 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                       onClick={() => setRange(opt.id)}
                       className={`px-3 min-h-[36px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#6D4AFF] text-white shadow-xs'
-                          : 'text-[#5A5470] dark:text-[#B9B3CC] hover:text-[#22212A] dark:hover:text-white'
+                          ? 'bg-[#A52B35] text-white shadow-xs'
+                          : 'text-[#5A5470] dark:text-[#B9B3CC] hover:text-[#241C18] dark:hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -723,9 +723,9 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <h2
               id="mv-list-heading"
-              className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2"
+              className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8] flex items-center gap-2"
             >
-              <Youtube className="w-5 h-5 text-[#6D4AFF]" />
+              <Youtube className="w-5 h-5 text-[#A52B35]" />
               <span>รายการ Music Video ({filteredAndSortedTracks.length})</span>
             </h2>
 
@@ -737,17 +737,17 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ค้นหาชื่อเพลง หรือชื่อ MV..."
-                  className="w-full sm:w-64 pl-9 pr-3 min-h-[44px] sm:min-h-[40px] rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] text-base sm:text-sm text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#9894A8] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]"
+                  className="w-full sm:w-64 pl-9 pr-3 min-h-[44px] sm:min-h-[40px] rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] text-base sm:text-sm text-[#241C18] dark:text-[#F4F3F8] placeholder:text-[#9894A8] focus:outline-none focus:ring-2 focus:ring-[#A52B35]"
                 />
               </div>
 
               <div className="relative flex items-center">
-                <ArrowUpDown className="w-4 h-4 text-[#6D4AFF] absolute left-3 pointer-events-none" />
+                <ArrowUpDown className="w-4 h-4 text-[#A52B35] absolute left-3 pointer-events-none" />
                 <select
                   aria-label="เรียงลำดับ Music Video"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as MvSortOption)}
-                  className="w-full sm:w-auto pl-9 pr-4 min-h-[44px] sm:min-h-[40px] rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] text-base sm:text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]"
+                  className="w-full sm:w-auto pl-9 pr-4 min-h-[44px] sm:min-h-[40px] rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] text-base sm:text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:ring-2 focus:ring-[#A52B35]"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -764,23 +764,23 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
               {[0, 1, 2].map((idx) => (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 space-y-4 animate-pulse"
+                  className="rounded-3xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-4 space-y-4 animate-pulse"
                 >
-                  <div className="aspect-video rounded-2xl bg-[#EFEAFF] dark:bg-[#231E36]" />
-                  <div className="h-5 w-2/3 rounded bg-[#EFEAFF] dark:bg-[#231E36]" />
-                  <div className="h-8 w-1/2 rounded bg-[#EFEAFF] dark:bg-[#231E36]" />
-                  <div className="h-2.5 w-full rounded-full bg-[#EFEAFF] dark:bg-[#231E36]" />
+                  <div className="aspect-video rounded-2xl bg-[#F5EAE4] dark:bg-[#231E36]" />
+                  <div className="h-5 w-2/3 rounded bg-[#F5EAE4] dark:bg-[#231E36]" />
+                  <div className="h-8 w-1/2 rounded bg-[#F5EAE4] dark:bg-[#231E36]" />
+                  <div className="h-2.5 w-full rounded-full bg-[#F5EAE4] dark:bg-[#231E36]" />
                 </div>
               ))}
             </div>
           ) : filteredAndSortedTracks.length === 0 ? (
-            <div className="rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-8 sm:p-12 text-center space-y-2">
-              <p className="text-sm sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+            <div className="rounded-3xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-8 sm:p-12 text-center space-y-2">
+              <p className="text-sm sm:text-base font-semibold text-[#241C18] dark:text-[#F4F3F8]">
                 {tracks.length === 0
                   ? 'ยังไม่มีรายการ Music Video ที่กำลังติดตามในระบบ'
                   : 'ไม่พบ Music Video ที่ตรงกับคำค้นหา'}
               </p>
-              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] mx-auto leading-[1.7]">
+              <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch] mx-auto leading-[1.7]">
                 {tracks.length === 0
                   ? 'ผู้ดูแลระบบสามารถเพิ่มลิงก์ YouTube MV หรือค้นหา MV ทางการจากช่อง DICE ได้ในหน้าแอดมิน'
                   : 'ลองล้างคำค้นหาเพื่อดูรายการ MV ทั้งหมด'}
@@ -802,7 +802,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                 return (
                   <article
                     key={track.id}
-                    className="rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] overflow-hidden shadow-xs hover:border-[#6D4AFF]/60 transition-colors flex flex-col"
+                    className="rounded-3xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] overflow-hidden shadow-xs hover:border-[#A52B35]/60 transition-colors flex flex-col"
                   >
                     <div className="relative aspect-video bg-[#120F1D] overflow-hidden">
                       <img
@@ -823,13 +823,13 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
 
                     <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
                       <div className="space-y-1.5">
-                        <p className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                        <p className="text-xs font-semibold text-[#A52B35] dark:text-[#DEC084]">
                           {track.artistName || 'DICE'}
                         </p>
-                        <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug line-clamp-1">
+                        <h3 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8] leading-snug line-clamp-1">
                           {track.songTitle}
                         </h3>
-                        <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 min-h-[2rem]">
+                        <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] line-clamp-2 min-h-[2rem]">
                           {track.mvTitle}
                         </p>
                       </div>
@@ -837,10 +837,10 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                       <div className="space-y-3">
                         <div className="flex items-end justify-between gap-2">
                           <div>
-                            <span className="block text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+                            <span className="block text-[11px] font-medium text-[#62544A] dark:text-[#BEB3A2]">
                               ยอดวิวปัจจุบัน
                             </span>
-                            <p className="text-2xl sm:text-[28px] font-bold tracking-tight leading-tight text-[#22212A] dark:text-white">
+                            <p className="text-2xl sm:text-[28px] font-bold tracking-tight leading-tight text-[#241C18] dark:text-white">
                               <AnimatedViewCounter value={track.currentViews} />
                             </p>
                           </div>
@@ -849,7 +849,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums ${
                               track.viewsDelta > 0
                                 ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-[#F4F2FA] dark:bg-[#221D35] text-[#5B576C] dark:text-[#B4AFC9]'
+                                : 'bg-[#F4F2FA] dark:bg-[#221D35] text-[#62544A] dark:text-[#BEB3A2]'
                             }`}
                           >
                             {track.viewsDelta > 0 ? `+${formatNumber(track.viewsDelta)}` : '0'}{' '}
@@ -859,16 +859,16 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
 
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="inline-flex items-center gap-1 text-[#5B576C] dark:text-[#B4AFC9]">
-                              <Target className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                            <span className="inline-flex items-center gap-1 text-[#62544A] dark:text-[#BEB3A2]">
+                              <Target className="w-3.5 h-3.5 text-[#A52B35]" />
                               <span>เป้าหมาย {formatNumber(track.targetViews)}</span>
                             </span>
-                            <span className="font-bold tabular-nums text-[#6D4AFF] dark:text-[#C4B5FF]">
+                            <span className="font-bold tabular-nums text-[#A52B35] dark:text-[#C4B5FF]">
                               {progress.toFixed(1)}%
                             </span>
                           </div>
                           <div
-                            className="w-full h-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#251D40] overflow-hidden"
+                            className="w-full h-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#1B2D25] overflow-hidden"
                             role="progressbar"
                             aria-valuenow={Math.round(progress)}
                             aria-valuemin={0}
@@ -876,11 +876,11 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                             aria-label={`ความคืบหน้าสู่เป้าหมายของ ${track.songTitle}`}
                           >
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#6D4AFF] to-[#9B7DFF] transition-all duration-500"
+                              className="h-full rounded-full bg-gradient-to-r from-[#A52B35] to-[#9B7DFF] transition-all duration-500"
                               style={{ width: `${progress}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[11px] tabular-nums text-[#5B576C] dark:text-[#B4AFC9]">
+                          <div className="flex items-center justify-between text-[11px] tabular-nums text-[#62544A] dark:text-[#BEB3A2]">
                             <span>เริ่มนับ {formatNumber(baseViews)}</span>
                             <span>อีก {formatNumber(remainingViews)} วิว</span>
                           </div>
@@ -890,7 +890,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                           href={safeWatchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#F4F1FF] hover:bg-[#6D4AFF] dark:bg-[#221C3A] dark:hover:bg-[#6D4AFF] text-[#4930A8] hover:text-white dark:text-[#E5DEFF] dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#F4F1FF] hover:bg-[#A52B35] dark:bg-[#1B2D25] dark:hover:bg-[#A52B35] text-[#1F4234] hover:text-white dark:text-[#E5DEFF] dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors"
                         >
                           <Youtube className="w-4 h-4 shrink-0" />
                           <span>รับชม MV บน YouTube</span>
@@ -910,42 +910,42 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
         ================================================================== */}
         <section
           aria-labelledby="mv-sync-info-heading"
-          className="rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-5 sm:p-6"
+          className="rounded-3xl border border-[#E3D7C7] dark:border-[#263B32] bg-white dark:bg-[#13201B] p-5 sm:p-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EFEBF7] dark:border-[#26203B]">
             <h2
               id="mv-sync-info-heading"
-              className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]"
+              className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]"
             >
               ข้อมูลการอัปเดตล่าสุด
             </h2>
-            <span className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
+            <span className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2]">
               แหล่งข้อมูล: YouTube Data API v3 (Server Central Cache)
             </span>
           </div>
 
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 text-xs sm:text-sm">
             <div>
-              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">ตรวจสอบล่าสุด</dt>
-              <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
+              <dt className="text-xs text-[#62544A] dark:text-[#BEB3A2]">ตรวจสอบล่าสุด</dt>
+              <dd className="font-semibold text-[#241C18] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
                 {formatDateTimeTh(apiStatus?.lastCheckedAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">ซิงก์สำเร็จล่าสุด</dt>
-              <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
+              <dt className="text-xs text-[#62544A] dark:text-[#BEB3A2]">ซิงก์สำเร็จล่าสุด</dt>
+              <dd className="font-semibold text-[#241C18] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
                 {formatDateTimeTh(apiStatus?.lastSuccessAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">รอบเวลาการอัปเดต</dt>
-              <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5">
+              <dt className="text-xs text-[#62544A] dark:text-[#BEB3A2]">รอบเวลาการอัปเดต</dt>
+              <dd className="font-semibold text-[#241C18] dark:text-[#F4F3F8] mt-0.5">
                 อัตโนมัติทุก {apiStatus?.syncIntervalSeconds ?? 60} วินาที
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">ฐานข้อมูลจัดเก็บ</dt>
-              <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5">
+              <dt className="text-xs text-[#62544A] dark:text-[#BEB3A2]">ฐานข้อมูลจัดเก็บ</dt>
+              <dd className="font-semibold text-[#241C18] dark:text-[#F4F3F8] mt-0.5">
                 {apiStatus?.storageMode === 'pocketbase'
                   ? 'PocketBase SQLite'
                   : 'Cloud Backup Storage'}

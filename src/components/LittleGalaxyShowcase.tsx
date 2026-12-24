@@ -69,7 +69,7 @@ export function LittleGalaxyShowcase({ onEnterGalaxy }: LittleGalaxyShowcaseProp
           {/* Ambient Nebula Clouds */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[560px] h-[320px] rounded-full opacity-65 bg-[radial-gradient(circle,rgba(139,92,246,0.34)_0%,rgba(109,74,255,0.12)_48%,transparent_74%)]"
+            className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[560px] h-[320px] rounded-full opacity-65 bg-[radial-gradient(circle,rgba(139,92,246,0.34)_0%,rgba(165,43,53,0.12)_48%,transparent_74%)]"
           />
           <div
             aria-hidden="true"
@@ -82,7 +82,7 @@ export function LittleGalaxyShowcase({ onEnterGalaxy }: LittleGalaxyShowcaseProp
             className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-35"
           >
             <div className="w-[340px] h-[160px] sm:w-[540px] sm:h-[230px] rounded-[100%] border border-[#DDD6FE]/25 -rotate-6" />
-            <div className="absolute w-[480px] h-[220px] sm:w-[760px] sm:h-[320px] rounded-[100%] border border-dashed border-[#C4B5FD]/20 -rotate-6" />
+            <div className="absolute w-[480px] h-[220px] sm:w-[760px] sm:h-[320px] rounded-[100%] border border-dashed border-[#DEC084]/20 -rotate-6" />
           </div>
 
           {/* Static Twinkle Field */}
@@ -107,7 +107,7 @@ export function LittleGalaxyShowcase({ onEnterGalaxy }: LittleGalaxyShowcaseProp
           {/* Centered Minimal Prompt & Galaxy CTA */}
           <div className="relative z-10 max-w-2xl mx-auto text-center space-y-5 sm:space-y-6">
             <div className="inline-flex items-center justify-center gap-2 text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-[#C9BAFF]/90">
-              <Dices className="w-4 h-4 text-[#C4B5FD] shrink-0" />
+              <Dices className="w-4 h-4 text-[#DEC084] shrink-0" />
               <span>A Little Galaxy for DICE</span>
             </div>
 
@@ -121,7 +121,7 @@ export function LittleGalaxyShowcase({ onEnterGalaxy }: LittleGalaxyShowcaseProp
               <button
                 type="button"
                 onClick={onEnterGalaxy}
-                className="inline-flex items-center gap-2.5 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-gradient-to-r from-[#7C5CFF] via-[#6D4AFF] to-[#5B35F0] hover:from-[#8C70FF] hover:to-[#6D4AFF] text-white text-xs sm:text-sm font-semibold shadow-[0_14px_34px_-10px_rgba(124,92,255,0.8)] ring-1 ring-white/25 transition-all hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-gradient-to-r from-[#7C5CFF] via-[#A52B35] to-[#5B35F0] hover:from-[#8C70FF] hover:to-[#A52B35] text-white text-xs sm:text-sm font-semibold shadow-[0_14px_34px_-10px_rgba(124,92,255,0.8)] ring-1 ring-white/25 transition-all hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span>{isEn ? 'Enter Little Galaxy' : 'เข้าสู่ Little Galaxy'}</span>

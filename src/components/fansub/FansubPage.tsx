@@ -237,10 +237,10 @@ function NetflixVideoCard({
         tabIndex={0}
         role="button"
         aria-label={`Play ${video.title}`}
-        className="relative overflow-hidden rounded-2xl bg-[#15131E] ring-1 ring-[#282438] md:group-hover:ring-[#6D4AFF]/80 md:group-hover:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.92),0_12px_30px_-12px_rgba(109,74,255,0.42)] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+        className="relative overflow-hidden rounded-2xl bg-[#13201B] ring-1 ring-[#263B32] md:group-hover:ring-[#A52B35]/80 md:group-hover:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.92),0_12px_30px_-12px_rgba(165,43,53,0.42)] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
       >
         {/* Wide 16:9 Thumbnail Frame */}
-        <div className="relative aspect-video w-full overflow-hidden bg-[#0D0C12]">
+        <div className="relative aspect-video w-full overflow-hidden bg-[#0C1411]">
           {!failedAll && imgSrc ? (
             <img
               src={imgSrc}
@@ -252,17 +252,17 @@ function NetflixVideoCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="h-full w-full flex flex-col items-center justify-center px-4 text-center bg-gradient-to-br from-[#1C182B] via-[#15131E] to-[#0D0C12] text-[#F4F3F8]">
-              <Subtitles className="w-6 h-6 text-[#8B6EFF] mb-2" />
+            <div className="h-full w-full flex flex-col items-center justify-center px-4 text-center bg-gradient-to-br from-[#1B2C25] via-[#13201B] to-[#0C1411] text-[#F4F3F8]">
+              <Subtitles className="w-6 h-6 text-[#D24B57] mb-2" />
               <p className="text-xs font-semibold line-clamp-2">{video.title}</p>
             </div>
           )}
 
           {/* Subtle Title Scrim on Mobile (No Hover State on Touch) */}
-          <div className="md:hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0C12] via-[#0D0C12]/80 to-transparent p-2.5 pt-7">
+          <div className="md:hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0C1411] via-[#0C1411]/80 to-transparent p-2.5 pt-7">
             <p className="text-xs font-bold text-[#F4F3F8] line-clamp-1">{video.title}</p>
-            <p className="mt-0.5 text-[10px] text-[#A19DB2] truncate">
-              <span className="text-[#B9A7FF] font-semibold">
+            <p className="mt-0.5 text-[10px] text-[#AFA392] truncate">
+              <span className="text-[#DEC084] font-semibold">
                 {video.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' · ')}
               </span>
               {video.duration ? ` · ${video.duration}` : ''}
@@ -273,12 +273,12 @@ function NetflixVideoCard({
         {/* Floating Hover Information Drawer (Overlays smoothly on desktop hover) */}
         <div
           aria-hidden="true"
-          className="hidden md:flex flex-col justify-between bg-[#15131E] border-t border-[#282438] px-3.5 py-2.5 max-h-0 opacity-0 overflow-hidden group-hover:max-h-48 group-hover:opacity-100 group-focus-within:max-h-48 group-focus-within:opacity-100 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="hidden md:flex flex-col justify-between bg-[#13201B] border-t border-[#263B32] px-3.5 py-2.5 max-h-0 opacity-0 overflow-hidden group-hover:max-h-48 group-hover:opacity-100 group-focus-within:max-h-48 group-focus-within:opacity-100 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
         >
           {/* Action Buttons Row: Play, + My List, More Info */}
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-7 h-7 rounded-full bg-[#6D4AFF] hover:bg-[#5734E6] text-white inline-flex items-center justify-center shadow transition-colors">
+              <span className="w-7 h-7 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white inline-flex items-center justify-center shadow transition-colors">
                 <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
               </span>
 
@@ -293,8 +293,8 @@ function NetflixVideoCard({
                 title={isInMyList ? 'Remove from My List' : 'Add to My List'}
                 className={`w-7 h-7 rounded-full border inline-flex items-center justify-center transition-colors cursor-pointer ${
                   isInMyList
-                    ? 'border-[#8B6EFF] bg-[#4930A8]/55 text-white'
-                    : 'border-[#383152] bg-[#1C182B] text-white hover:border-[#8B6EFF]'
+                    ? 'border-[#D24B57] bg-[#1F4234]/55 text-white'
+                    : 'border-[#383152] bg-[#1B2C25] text-white hover:border-[#D24B57]'
                 }`}
               >
                 {isInMyList ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -310,7 +310,7 @@ function NetflixVideoCard({
               }}
               aria-label={`More info for ${video.title}`}
               title="More Info"
-              className="w-7 h-7 rounded-full border border-[#383152] bg-[#1C182B] hover:border-[#8B6EFF] text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full border border-[#383152] bg-[#1B2C25] hover:border-[#D24B57] text-white inline-flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
@@ -320,8 +320,8 @@ function NetflixVideoCard({
             {video.title}
           </h3>
 
-          <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium text-[#A19DB2] truncate">
-            <span className="text-[#B9A7FF] font-bold uppercase">
+          <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium text-[#AFA392] truncate">
+            <span className="text-[#DEC084] font-bold uppercase">
               {video.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' · ')}
             </span>
             {video.duration && (
@@ -335,7 +335,7 @@ function NetflixVideoCard({
           </div>
 
           {video.description && (
-            <p className="mt-1 text-[10px] text-[#A19DB2] leading-snug line-clamp-2">
+            <p className="mt-1 text-[10px] text-[#AFA392] leading-snug line-clamp-2">
               {video.description}
             </p>
           )}
@@ -424,7 +424,7 @@ function NetflixRowSlider({
               <span
                 key={idx}
                 className={`h-[2px] w-3 rounded-full transition-colors ${
-                  idx === activePage % pageCount ? 'bg-[#6D4AFF]' : 'bg-[#282438]'
+                  idx === activePage % pageCount ? 'bg-[#A52B35]' : 'bg-[#263B32]'
                 }`}
               />
             ))}
@@ -438,7 +438,7 @@ function NetflixRowSlider({
             type="button"
             onClick={() => scrollRow('left')}
             aria-label={`Scroll ${title} left`}
-            className="hidden md:flex items-center justify-center absolute left-1 top-6 bottom-6 w-12 z-40 rounded-2xl bg-[#0D0C12]/72 hover:bg-[#15131E]/92 border border-[#282438]/70 text-white opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+            className="hidden md:flex items-center justify-center absolute left-1 top-6 bottom-6 w-12 z-40 rounded-2xl bg-[#0C1411]/72 hover:bg-[#13201B]/92 border border-[#263B32]/70 text-white opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
           >
             <ChevronLeft className="w-7 h-7" />
           </button>
@@ -467,7 +467,7 @@ function NetflixRowSlider({
             type="button"
             onClick={() => scrollRow('right')}
             aria-label={`Scroll ${title} right`}
-            className="hidden md:flex items-center justify-center absolute right-1 top-6 bottom-6 w-12 z-40 rounded-2xl bg-[#0D0C12]/72 hover:bg-[#15131E]/92 border border-[#282438]/70 text-white opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+            className="hidden md:flex items-center justify-center absolute right-1 top-6 bottom-6 w-12 z-40 rounded-2xl bg-[#0C1411]/72 hover:bg-[#13201B]/92 border border-[#263B32]/70 text-white opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
           >
             <ChevronRight className="w-7 h-7" />
           </button>
@@ -921,7 +921,7 @@ export function FansubPage({
 
   return (
     <div
-      className={`${BODY_FONT_CLASS} relative min-h-screen flex flex-col bg-[#0D0C12] text-[#F4F3F8] antialiased`}
+      className={`${BODY_FONT_CLASS} relative min-h-screen flex flex-col bg-[#0C1411] text-[#F4F3F8] antialiased`}
     >
       {/* Shared Site Ambient Background */}
       <DiceBackgroundDecor />
@@ -934,15 +934,15 @@ export function FansubPage({
           <header
             className={`relative flex items-center justify-between gap-2 sm:gap-4 h-[54px] sm:h-[66px] px-3 sm:px-5 rounded-2xl sm:rounded-3xl border transition-[background-color,border-color,box-shadow] duration-200 backdrop-blur-md ${
               solidHeader
-                ? 'bg-[#15131E]/92 border-[#2F274B] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55)]'
-                : 'bg-[#15131E]/80 border-[#282438]/85 shadow-[0_6px_22px_-8px_rgba(109,74,255,0.18)]'
+                ? 'bg-[#13201B]/92 border-[#2F274B] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55)]'
+                : 'bg-[#13201B]/80 border-[#263B32]/85 shadow-[0_6px_22px_-8px_rgba(165,43,53,0.18)]'
             }`}
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden"
             >
-              <span className="block w-full h-[2.5px] bg-[linear-gradient(to_right,#6D4AFF,#D946EF,#0EA5E9,#F43F5E)]" />
+              <span className="block w-full h-[2.5px] bg-[linear-gradient(to_right,#A52B35,#D946EF,#0EA5E9,#F43F5E)]" />
             </div>
 
             {/* Left Zone: Official FANSUB Logo + Home (FANSUB Landing) */}
@@ -951,7 +951,7 @@ export function FansubPage({
                 type="button"
                 onClick={handleFansubHome}
                 aria-label="PRIZE FOR DICE | FANSUB"
-                className="flex items-center text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-lg"
+                className="flex items-center text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] rounded-lg"
               >
                 <FansubBrandLogo size="nav" />
               </button>
@@ -962,15 +962,15 @@ export function FansubPage({
                   onClick={handleFansubHome}
                   className={`relative inline-flex items-center justify-center h-9 px-2.5 rounded-lg text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     !activeSlug && !isBrowseFiltering
-                      ? 'font-semibold text-[#B9A7FF]'
-                      : 'font-medium text-[#A19DB2] hover:text-[#F4F3F8] hover:bg-[#221B3A]/60'
+                      ? 'font-semibold text-[#DEC084]'
+                      : 'font-medium text-[#AFA392] hover:text-[#F4F3F8] hover:bg-[#1D2F27]/60'
                   }`}
                 >
                   <span>Home</span>
                   {!activeSlug && !isBrowseFiltering && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-[#6D4AFF]"
+                      className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-[#A52B35]"
                     />
                   )}
                 </button>
@@ -982,19 +982,19 @@ export function FansubPage({
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className={`items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-[#1C182B]/90 hover:bg-[#241D3D] border border-[#282438] hover:border-[#6D4AFF]/75 text-[11px] sm:text-xs font-semibold text-[#E5E3F0] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-[#1B2C25]/90 hover:bg-[#1B2D25] border border-[#263B32] hover:border-[#A52B35]/75 text-[11px] sm:text-xs font-semibold text-[#E5E3F0] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isSearchOpen ? 'hidden sm:inline-flex' : 'inline-flex'
                 }`}
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#8B6EFF]" />
+                <ArrowLeft className="w-3.5 h-3.5 text-[#D24B57]" />
                 <span>{isEn ? 'Main Site' : 'กลับหน้าหลัก'}</span>
               </button>
 
               {!isRestrictedByMaintenance && (
                 <>
                   {isSearchOpen ? (
-                    <div className="flex items-center bg-[#0D0C12]/95 border border-[#6D4AFF]/70 px-2.5 h-8 sm:h-9 rounded-xl w-44 sm:w-64 transition-all">
-                      <Search className="w-4 h-4 text-[#B9A7FF] shrink-0 mr-2" />
+                    <div className="flex items-center bg-[#0C1411]/95 border border-[#A52B35]/70 px-2.5 h-8 sm:h-9 rounded-xl w-44 sm:w-64 transition-all">
+                      <Search className="w-4 h-4 text-[#DEC084] shrink-0 mr-2" />
                       <input
                         ref={searchInputRef}
                         type="text"
@@ -1004,7 +1004,7 @@ export function FansubPage({
                           if (activeSlug) onNavigate(FANSUB_BASE_PATH);
                         }}
                         placeholder="Titles, shows, subs..."
-                        className="w-full bg-transparent text-xs text-[#F4F3F8] placeholder:text-[#777584] focus:outline-none"
+                        className="w-full bg-transparent text-xs text-[#F4F3F8] placeholder:text-[#6C5E53] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1013,7 +1013,7 @@ export function FansubPage({
                           setIsSearchOpen(false);
                         }}
                         aria-label="Close search"
-                        className="text-[#A19DB2] hover:text-white ml-1 cursor-pointer"
+                        className="text-[#AFA392] hover:text-white ml-1 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1023,7 +1023,7 @@ export function FansubPage({
                       type="button"
                       onClick={handleToggleSearch}
                       aria-label="Search titles"
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center text-[#E5E3F0] hover:text-[#B9A7FF] hover:bg-[#221B3A]/60 transition-colors cursor-pointer"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center text-[#E5E3F0] hover:text-[#DEC084] hover:bg-[#1D2F27]/60 transition-colors cursor-pointer"
                     >
                       <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                     </button>
@@ -1039,32 +1039,32 @@ export function FansubPage({
                       }}
                       aria-label="Latest releases"
                       aria-expanded={isBellOpen}
-                      className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#E5E3F0] hover:text-[#B9A7FF] hover:bg-[#221B3A]/60 transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#E5E3F0] hover:text-[#DEC084] hover:bg-[#1D2F27]/60 transition-colors cursor-pointer"
                     >
                       <Bell className="w-[18px] h-[18px]" />
                     </button>
 
                     {isBellOpen && (
-                      <div className="absolute right-0 mt-3 w-80 rounded-2xl bg-[#15131E]/98 border border-[#282438] border-t-2 border-t-[#6D4AFF] shadow-2xl overflow-hidden z-50">
-                        <div className="px-4 py-2.5 border-b border-[#282438] flex items-center justify-between">
+                      <div className="absolute right-0 mt-3 w-80 rounded-2xl bg-[#13201B]/98 border border-[#263B32] border-t-2 border-t-[#A52B35] shadow-2xl overflow-hidden z-50">
+                        <div className="px-4 py-2.5 border-b border-[#263B32] flex items-center justify-between">
                           <span className="text-xs font-bold uppercase tracking-wider text-[#F4F3F8]">
                             Latest Releases
                           </span>
                           <button
                             type="button"
                             onClick={() => handleScrollToSection('latest-releases-row')}
-                            className="text-[11px] font-semibold text-[#B9A7FF] hover:underline cursor-pointer"
+                            className="text-[11px] font-semibold text-[#DEC084] hover:underline cursor-pointer"
                           >
                             View Row
                           </button>
                         </div>
-                        <div className="divide-y divide-[#282438]">
+                        <div className="divide-y divide-[#263B32]">
                           {contentRows.latest.slice(0, 3).map((item) => (
                             <button
                               key={item.id}
                               type="button"
                               onClick={() => handleOpenVideo(item)}
-                              className="w-full p-3 flex items-center gap-3 text-left hover:bg-[#1C182B] transition-colors cursor-pointer"
+                              className="w-full p-3 flex items-center gap-3 text-left hover:bg-[#1B2C25] transition-colors cursor-pointer"
                             >
                               <img
                                 src={resolveOptimizedImageUrl(
@@ -1075,13 +1075,13 @@ export function FansubPage({
                                 loading="lazy"
                                 decoding="async"
                                 referrerPolicy="no-referrer"
-                                className="w-20 aspect-video rounded-lg object-cover bg-[#0D0C12] shrink-0"
+                                className="w-20 aspect-video rounded-lg object-cover bg-[#0C1411] shrink-0"
                               />
                               <div className="min-w-0">
                                 <p className="text-xs font-semibold text-[#F4F3F8] line-clamp-2 leading-snug">
                                   {item.title}
                                 </p>
-                                <p className="mt-0.5 text-[10px] text-[#A19DB2] tabular-nums">
+                                <p className="mt-0.5 text-[10px] text-[#AFA392] tabular-nums">
                                   {formatFansubDate(item.publishedDate)}
                                 </p>
                               </div>
@@ -1106,7 +1106,7 @@ export function FansubPage({
                   aria-expanded={isProfileMenuOpen}
                   className="inline-flex items-center gap-1.5 group cursor-pointer focus-visible:outline-none"
                 >
-                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6D4AFF] to-[#4930A8] border border-[#8B6EFF]/35 inline-flex items-center justify-center text-white shadow">
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#A52B35] to-[#1F4234] border border-[#D24B57]/35 inline-flex items-center justify-center text-white shadow">
                     <User className="w-4 h-4" />
                   </span>
                   <ChevronDown
@@ -1117,11 +1117,11 @@ export function FansubPage({
                 </button>
 
                 {isProfileMenuOpen && (
-                  <div className="absolute right-0 mt-3 w-56 rounded-2xl bg-[#15131E]/98 border border-[#282438] shadow-2xl py-2 z-50">
+                  <div className="absolute right-0 mt-3 w-56 rounded-2xl bg-[#13201B]/98 border border-[#263B32] shadow-2xl py-2 z-50">
                     {isAdminAuthenticated ? (
                       <>
-                        <div className="px-3.5 py-2 border-b border-[#282438]">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#B9A7FF]">
+                        <div className="px-3.5 py-2 border-b border-[#263B32]">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#DEC084]">
                             {adminUser?.role}
                           </p>
                           <p className="text-xs text-[#F4F3F8] truncate">{adminUser?.email}</p>
@@ -1132,7 +1132,7 @@ export function FansubPage({
                             setIsProfileMenuOpen(false);
                             void signOut();
                           }}
-                          className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#A19DB2] hover:bg-[#1C182B] hover:text-white cursor-pointer"
+                          className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#AFA392] hover:bg-[#1B2C25] hover:text-white cursor-pointer"
                         >
                           Sign Out
                         </button>
@@ -1145,7 +1145,7 @@ export function FansubPage({
                             setIsProfileMenuOpen(false);
                             onNavigate('/account');
                           }}
-                          className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#E5E3F0] hover:bg-[#1C182B] cursor-pointer"
+                          className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#E5E3F0] hover:bg-[#1B2C25] cursor-pointer"
                         >
                           Member Account
                         </button>
@@ -1165,32 +1165,32 @@ export function FansubPage({
       <main className="relative z-10 flex-1">
         {FANSUB_MAINTENANCE_ENABLED && adminStatus === 'loading' ? (
           <div className="pt-32 pb-24 flex flex-col items-center justify-center text-center gap-4 px-4">
-            <div className="w-8 h-8 rounded-full border-2 border-[#282438] border-t-[#6D4AFF] animate-spin" />
-            <p className="text-xs font-medium text-[#A19DB2]">
+            <div className="w-8 h-8 rounded-full border-2 border-[#263B32] border-t-[#A52B35] animate-spin" />
+            <p className="text-xs font-medium text-[#AFA392]">
               {isEn ? 'Verifying administrator access...' : 'กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...'}
             </p>
           </div>
         ) : isRestrictedByMaintenance ? (
           /* =================================================================
-           * ADMIN-ONLY MAINTENANCE SCREEN (#0D0C12 + #15131E + #6D4AFF)
+           * ADMIN-ONLY MAINTENANCE SCREEN (#0C1411 + #13201B + #A52B35)
            * ================================================================= */
           <section className="relative min-h-[78vh] flex items-center pt-28 pb-16 overflow-hidden">
             <div className="relative max-w-3xl mx-auto w-full px-4 sm:px-6">
-              <div className="relative overflow-hidden rounded-3xl border border-[#282438] bg-[#15131E]/95 p-7 sm:p-12 space-y-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]">
+              <div className="relative overflow-hidden rounded-3xl border border-[#263B32] bg-[#13201B]/95 p-7 sm:p-12 space-y-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-0 h-[2.5px] bg-[linear-gradient(to_right,#6D4AFF,#D946EF,#0EA5E9,#F43F5E)]"
+                  className="pointer-events-none absolute top-0 inset-x-0 h-[2.5px] bg-[linear-gradient(to_right,#A52B35,#D946EF,#0EA5E9,#F43F5E)]"
                 />
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#282438] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263B32] pb-4">
                   <FansubBrandLogo size="md" />
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A19DB2]">
-                    <Lock className="w-3.5 h-3.5 text-[#8B6EFF]" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#AFA392]">
+                    <Lock className="w-3.5 h-3.5 text-[#D24B57]" />
                     <span>Admin Only</span>
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#B9A7FF]">
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#DEC084]">
                     <Wrench className="w-3.5 h-3.5" />
                     <span>{isEn ? 'Under Maintenance' : 'ปิดปรับปรุงชั่วคราว'}</span>
                   </p>
@@ -1199,7 +1199,7 @@ export function FansubPage({
                   >
                     {isEn ? 'FANSUB IS CURATING' : 'หน้า FANSUB ปิดปรับปรุงชั่วคราว'}
                   </h1>
-                  <p className="text-sm sm:text-base text-[#A19DB2] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#AFA392] leading-relaxed">
                     {isEn
                       ? 'The PRIZE FOR DICE FANSUB streaming platform is currently undergoing maintenance and subtitle preparation. Only signed-in administrators can access it right now.'
                       : 'ขณะนี้แพลตฟอร์ม FANSUB อยู่ระหว่างปิดปรับปรุงและจัดเตรียมคำบรรยายเพิ่มเติม จึงงดให้บริการสำหรับผู้เข้าชมทั่วไปชั่วคราว โดยเปิดให้เฉพาะแอดมินเข้าชมและจัดการได้เท่านั้นครับ'}
@@ -1210,7 +1210,7 @@ export function FansubPage({
                   <button
                     type="button"
                     onClick={() => onNavigate('/')}
-                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs font-bold tracking-wide transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-bold tracking-wide transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>{isEn ? 'Back to Home' : 'กลับหน้าหลัก PRIZE FOR DICE'}</span>
@@ -1224,13 +1224,13 @@ export function FansubPage({
            * DEDICATED THEATER WATCH PAGE (/fansub/:idOrSlug)
            * ================================================================= */
           <section className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-28 pb-16 space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#282438] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263B32] pb-4">
               <button
                 type="button"
                 onClick={handleBackToLibrary}
-                className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl bg-[#15131E] border border-[#282438] hover:border-[#6D4AFF] text-xs font-bold tracking-wide text-[#F4F3F8] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl bg-[#13201B] border border-[#263B32] hover:border-[#A52B35] text-xs font-bold tracking-wide text-[#F4F3F8] transition-colors cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#8B6EFF]" />
+                <ArrowLeft className="w-3.5 h-3.5 text-[#D24B57]" />
                 <span>Back to Browse</span>
               </button>
 
@@ -1241,13 +1241,13 @@ export function FansubPage({
                     onClick={() => handleToggleMyList(activeVideo.id)}
                     className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl border text-xs font-bold tracking-wide transition-colors cursor-pointer ${
                       myListIds.includes(activeVideo.id)
-                        ? 'bg-[#4930A8]/45 border-[#8B6EFF] text-white'
-                        : 'bg-[#15131E] border-[#282438] hover:border-[#6D4AFF]/70 text-[#F4F3F8]'
+                        ? 'bg-[#1F4234]/45 border-[#D24B57] text-white'
+                        : 'bg-[#13201B] border-[#263B32] hover:border-[#A52B35]/70 text-[#F4F3F8]'
                     }`}
                   >
                     {myListIds.includes(activeVideo.id) ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#B9A7FF]" />
+                        <Check className="w-3.5 h-3.5 text-[#DEC084]" />
                         <span>In My List</span>
                       </>
                     ) : (
@@ -1264,10 +1264,10 @@ export function FansubPage({
                     href={activeVideo.youtubeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-[#15131E] border border-[#282438] hover:border-[#6D4AFF] text-xs font-semibold tracking-wide text-[#A19DB2] hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-[#13201B] border border-[#263B32] hover:border-[#A52B35] text-xs font-semibold tracking-wide text-[#AFA392] hover:text-white transition-colors"
                   >
                     <span>YouTube</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#8B6EFF]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#D24B57]" />
                   </a>
                 )}
               </div>
@@ -1276,8 +1276,8 @@ export function FansubPage({
             {activeVideo ? (
               <div className="space-y-8">
                 {/* Centered Cinema Player Stage */}
-                <div className="rounded-3xl overflow-hidden bg-[#15131E] border border-[#282438] shadow-2xl">
-                  <div className="relative w-full aspect-video bg-[#0D0C12]">
+                <div className="rounded-3xl overflow-hidden bg-[#13201B] border border-[#263B32] shadow-2xl">
+                  <div className="relative w-full aspect-video bg-[#0C1411]">
                     <iframe
                       ref={iframeRef}
                       onLoad={sendYouTubeListening}
@@ -1309,7 +1309,7 @@ export function FansubPage({
                             key={cue.id}
                             className={`max-w-[92%] sm:max-w-[78%] px-4 py-1.5 rounded-lg font-medium leading-snug whitespace-pre-line ${
                               subtitleBoxStyle === 'box'
-                                ? 'bg-[#0D0C12]/90 border border-[#282438] text-white shadow-lg'
+                                ? 'bg-[#0C1411]/90 border border-[#263B32] text-white shadow-lg'
                                 : 'bg-transparent text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_0_2px_rgba(0,0,0,0.95)]'
                             } ${
                               subtitleSize === 'sm'
@@ -1327,10 +1327,10 @@ export function FansubPage({
                   </div>
 
                   {/* Subtitle Track Console */}
-                  <div className="px-4 sm:px-6 py-3.5 bg-[#15131E] border-t border-[#282438] flex flex-wrap items-center justify-between gap-3">
+                  <div className="px-4 sm:px-6 py-3.5 bg-[#13201B] border-t border-[#263B32] flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A19DB2] mr-1">
-                        <Captions className="w-4 h-4 text-[#8B6EFF]" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#AFA392] mr-1">
+                        <Captions className="w-4 h-4 text-[#D24B57]" />
                         <span>Subtitles</span>
                       </span>
 
@@ -1339,8 +1339,8 @@ export function FansubPage({
                         onClick={() => setPlayerTrack('OFF')}
                         className={`h-8 px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                           playerTrack === 'OFF'
-                            ? 'bg-[#6D4AFF] text-white'
-                            : 'bg-[#1C182B] text-[#A19DB2] hover:text-white'
+                            ? 'bg-[#A52B35] text-white'
+                            : 'bg-[#1B2C25] text-[#AFA392] hover:text-white'
                         }`}
                       >
                         OFF
@@ -1359,8 +1359,8 @@ export function FansubPage({
                             onClick={() => setPlayerTrack(code)}
                             className={`h-8 px-3.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                               active
-                                ? 'bg-[#6D4AFF] text-white'
-                                : 'bg-[#1C182B] text-[#F4F3F8] hover:ring-1 hover:ring-[#6D4AFF]'
+                                ? 'bg-[#A52B35] text-white'
+                                : 'bg-[#1B2C25] text-[#F4F3F8] hover:ring-1 hover:ring-[#A52B35]'
                             }`}
                           >
                             <span>{FANSUB_SUB_LABEL[code]}</span>
@@ -1374,10 +1374,10 @@ export function FansubPage({
                       })}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#A19DB2]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#AFA392]">
                       {activeTrackCues.length > 0 ? (
                         <>
-                          <div className="inline-flex items-center rounded-xl bg-[#1C182B] p-0.5">
+                          <div className="inline-flex items-center rounded-xl bg-[#1B2C25] p-0.5">
                             {(['box', 'clean'] as const).map((st) => (
                               <button
                                 key={st}
@@ -1385,8 +1385,8 @@ export function FansubPage({
                                 onClick={() => setSubtitleBoxStyle(st)}
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                                   subtitleBoxStyle === st
-                                    ? 'bg-[#6D4AFF] text-white'
-                                    : 'text-[#A19DB2] hover:text-white'
+                                    ? 'bg-[#A52B35] text-white'
+                                    : 'text-[#AFA392] hover:text-white'
                                 }`}
                               >
                                 {st === 'box' ? 'Backdrop' : 'Shadow'}
@@ -1394,7 +1394,7 @@ export function FansubPage({
                             ))}
                           </div>
 
-                          <div className="inline-flex items-center rounded-xl bg-[#1C182B] p-0.5">
+                          <div className="inline-flex items-center rounded-xl bg-[#1B2C25] p-0.5">
                             {(['sm', 'md', 'lg'] as const).map((sz) => (
                               <button
                                 key={sz}
@@ -1402,8 +1402,8 @@ export function FansubPage({
                                 onClick={() => setSubtitleSize(sz)}
                                 className={`px-2 py-1 rounded-lg text-[11px] font-semibold uppercase cursor-pointer ${
                                   subtitleSize === sz
-                                    ? 'bg-[#6D4AFF] text-white'
-                                    : 'text-[#A19DB2] hover:text-white'
+                                    ? 'bg-[#A52B35] text-white'
+                                    : 'text-[#AFA392] hover:text-white'
                                 }`}
                               >
                                 {sz}
@@ -1414,9 +1414,9 @@ export function FansubPage({
                           <button
                             type="button"
                             onClick={handleDownloadVtt}
-                            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-[#1C182B] border border-[#282438] text-[#F4F3F8] hover:border-[#6D4AFF] font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-[#1B2C25] border border-[#263B32] text-[#F4F3F8] hover:border-[#A52B35] font-semibold cursor-pointer"
                           >
-                            <Download className="w-3.5 h-3.5 text-[#8B6EFF]" />
+                            <Download className="w-3.5 h-3.5 text-[#D24B57]" />
                             <span>Download .VTT</span>
                           </button>
                         </>
@@ -1433,8 +1433,8 @@ export function FansubPage({
 
                 {/* Title, Details & Transcript */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-7 rounded-2xl bg-[#15131E] border border-[#282438] p-6 space-y-4">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#A19DB2]">
+                  <div className="lg:col-span-7 rounded-2xl bg-[#13201B] border border-[#263B32] p-6 space-y-4">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#AFA392]">
                       <span className="font-bold uppercase tracking-wider text-[#F4F3F8]">
                         {activeVideo.category}
                       </span>
@@ -1447,7 +1447,7 @@ export function FansubPage({
                         </>
                       )}
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#B9A7FF]">
+                      <span className="font-semibold text-[#DEC084]">
                         {activeVideo.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' · ')}
                       </span>
                     </div>
@@ -1457,13 +1457,13 @@ export function FansubPage({
                     </h1>
 
                     {activeVideo.description && (
-                      <p className="text-sm sm:text-[15px] leading-relaxed text-[#A19DB2] whitespace-pre-line">
+                      <p className="text-sm sm:text-[15px] leading-relaxed text-[#AFA392] whitespace-pre-line">
                         {activeVideo.description}
                       </p>
                     )}
 
                     {activeVideo.translatorNote && (
-                      <p className="pt-3 border-t border-[#282438] text-xs text-[#A19DB2]">
+                      <p className="pt-3 border-t border-[#263B32] text-xs text-[#AFA392]">
                         <span className="font-semibold text-[#F4F3F8]">Fansub Credit:</span>{' '}
                         {activeVideo.translatorNote}
                       </p>
@@ -1472,16 +1472,16 @@ export function FansubPage({
 
                   <div className="lg:col-span-5">
                     {activeTrackCues.length > 0 ? (
-                      <div className="rounded-2xl bg-[#15131E] border border-[#282438] overflow-hidden h-full flex flex-col">
-                        <div className="px-5 py-3.5 border-b border-[#282438] flex items-center justify-between">
+                      <div className="rounded-2xl bg-[#13201B] border border-[#263B32] overflow-hidden h-full flex flex-col">
+                        <div className="px-5 py-3.5 border-b border-[#263B32] flex items-center justify-between">
                           <h2 className="text-xs font-bold uppercase tracking-wider text-[#F4F3F8]">
                             Transcript ({playerTrack})
                           </h2>
-                          <span className="text-xs text-[#A19DB2] tabular-nums">
+                          <span className="text-xs text-[#AFA392] tabular-nums">
                             {activeTrackCues.length} lines
                           </span>
                         </div>
-                        <div className="max-h-[300px] overflow-y-auto divide-y divide-[#282438]">
+                        <div className="max-h-[300px] overflow-y-auto divide-y divide-[#263B32]">
                           {activeTrackCues.map((cue) => {
                             const isCurrent =
                               playerCurrentTime >= cue.startSec && playerCurrentTime <= cue.endSec;
@@ -1489,10 +1489,10 @@ export function FansubPage({
                               <div
                                 key={cue.id}
                                 className={`px-5 py-2.5 flex items-start gap-3 text-xs ${
-                                  isCurrent ? 'bg-[#4930A8]/45 text-white font-semibold' : 'text-[#A19DB2]'
+                                  isCurrent ? 'bg-[#1F4234]/45 text-white font-semibold' : 'text-[#AFA392]'
                                 }`}
                               >
-                                <span className="font-mono tabular-nums shrink-0 text-[#8B6EFF]">
+                                <span className="font-mono tabular-nums shrink-0 text-[#D24B57]">
                                   {formatCueClock(cue.startSec)}
                                 </span>
                                 <span className="whitespace-pre-line">{cue.text}</span>
@@ -1502,14 +1502,14 @@ export function FansubPage({
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-2xl bg-[#15131E] border border-[#282438] p-6 space-y-2.5 h-full flex flex-col justify-center">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-[#8B6EFF]">
+                      <div className="rounded-2xl bg-[#13201B] border border-[#263B32] p-6 space-y-2.5 h-full flex flex-col justify-center">
+                        <p className="text-[11px] font-bold uppercase tracking-widest text-[#D24B57]">
                           Subtitle Languages
                         </p>
                         <p className="text-base font-bold text-[#F4F3F8]">
                           {activeVideo.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' & ')}
                         </p>
-                        <p className="text-xs sm:text-sm text-[#A19DB2] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#AFA392] leading-relaxed">
                           Captions can be toggled directly via the CC control inside the YouTube player
                           or switched above when synchronized tracks are loaded.
                         </p>
@@ -1525,13 +1525,13 @@ export function FansubPage({
                       <button
                         type="button"
                         onClick={() => handleOpenVideo(previousVideo)}
-                        className="group text-left rounded-2xl bg-[#15131E] border border-[#282438] hover:border-[#6D4AFF] p-4 transition-colors cursor-pointer"
+                        className="group text-left rounded-2xl bg-[#13201B] border border-[#263B32] hover:border-[#A52B35] p-4 transition-colors cursor-pointer"
                       >
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8B6EFF]">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#D24B57]">
                           <ArrowLeft className="w-3.5 h-3.5" />
                           <span>Previous Video</span>
                         </span>
-                        <p className="mt-1 text-sm font-semibold text-[#F4F3F8] group-hover:text-[#B9A7FF] line-clamp-1">
+                        <p className="mt-1 text-sm font-semibold text-[#F4F3F8] group-hover:text-[#DEC084] line-clamp-1">
                           {previousVideo.title}
                         </p>
                       </button>
@@ -1543,13 +1543,13 @@ export function FansubPage({
                       <button
                         type="button"
                         onClick={() => handleOpenVideo(nextVideo)}
-                        className="group text-right rounded-2xl bg-[#15131E] border border-[#282438] hover:border-[#6D4AFF] p-4 transition-colors cursor-pointer"
+                        className="group text-right rounded-2xl bg-[#13201B] border border-[#263B32] hover:border-[#A52B35] p-4 transition-colors cursor-pointer"
                       >
-                        <span className="inline-flex items-center justify-end gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8B6EFF]">
+                        <span className="inline-flex items-center justify-end gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#D24B57]">
                           <span>Next Video</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </span>
-                        <p className="mt-1 text-sm font-semibold text-[#F4F3F8] group-hover:text-[#B9A7FF] line-clamp-1">
+                        <p className="mt-1 text-sm font-semibold text-[#F4F3F8] group-hover:text-[#DEC084] line-clamp-1">
                           {nextVideo.title}
                         </p>
                       </button>
@@ -1561,7 +1561,7 @@ export function FansubPage({
 
                 {/* Related Videos Row */}
                 {relatedVideos.length > 0 && (
-                  <div className="pt-4 border-t border-[#282438] -mx-4 sm:-mx-8">
+                  <div className="pt-4 border-t border-[#263B32] -mx-4 sm:-mx-8">
                     <NetflixRowSlider
                       title="MORE LIKE THIS"
                       videos={relatedVideos}
@@ -1574,17 +1574,17 @@ export function FansubPage({
                 )}
               </div>
             ) : (
-              <div className="py-20 px-6 text-center rounded-2xl bg-[#15131E] border border-[#282438] space-y-4">
+              <div className="py-20 px-6 text-center rounded-2xl bg-[#13201B] border border-[#263B32] space-y-4">
                 <h1 className={`${DISPLAY_FONT_CLASS} text-xl font-bold text-[#F4F3F8]`}>
                   Video Not Found
                 </h1>
-                <p className="text-sm text-[#A19DB2]">
+                <p className="text-sm text-[#AFA392]">
                   The requested FANSUB title could not be found.
                 </p>
                 <button
                   type="button"
                   onClick={handleBackToLibrary}
-                  className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs font-bold tracking-wide cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-bold tracking-wide cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Return to Browse</span>
@@ -1599,10 +1599,10 @@ export function FansubPage({
           <>
             {FANSUB_MAINTENANCE_ENABLED && isAdminAuthenticated && (
               <div className="pt-[74px] sm:pt-[94px] pb-3 px-2.5 sm:px-6 relative z-20">
-                <div className="max-w-7xl mx-auto rounded-2xl bg-[#15131E]/95 border border-[#2F274B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div className="max-w-7xl mx-auto rounded-2xl bg-[#13201B]/95 border border-[#2F274B] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
                   <div className="flex items-center gap-2 text-xs">
-                    <ShieldCheck className="w-4 h-4 text-[#8B6EFF] shrink-0" />
-                    <p className="text-[#A19DB2]">
+                    <ShieldCheck className="w-4 h-4 text-[#D24B57] shrink-0" />
+                    <p className="text-[#AFA392]">
                       <span className="font-semibold text-[#F4F3F8]">Admin Maintenance Preview:</span>{' '}
                       Public visitors see the Maintenance screen.
                     </p>
@@ -1613,15 +1613,15 @@ export function FansubPage({
 
             {isBrowseFiltering ? (
               <section className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-32 pb-16 space-y-6">
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#282438] pb-4">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#263B32] pb-4">
                   <div className="space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#8B6EFF]">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#D24B57]">
                       Explore Titles
                     </p>
                     <h1 className={`${DISPLAY_FONT_CLASS} text-2xl sm:text-3xl font-extrabold text-[#F4F3F8]`}>
                       {`Results for "${searchQuery.trim()}"`}
                     </h1>
-                    <p className="text-xs text-[#A19DB2] tabular-nums">
+                    <p className="text-xs text-[#AFA392] tabular-nums">
                       {filteredVideos.length} {filteredVideos.length === 1 ? 'title' : 'titles'}
                     </p>
                   </div>
@@ -1629,22 +1629,22 @@ export function FansubPage({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="h-9 px-4 rounded-xl bg-[#1C182B] border border-[#282438] hover:border-[#6D4AFF] text-xs font-semibold text-[#F4F3F8] cursor-pointer"
+                    className="h-9 px-4 rounded-xl bg-[#1B2C25] border border-[#263B32] hover:border-[#A52B35] text-xs font-semibold text-[#F4F3F8] cursor-pointer"
                   >
                     Back to Home
                   </button>
                 </div>
 
                 {filteredVideos.length === 0 ? (
-                  <div className="py-16 px-6 text-center rounded-2xl bg-[#15131E] border border-[#282438] space-y-3">
+                  <div className="py-16 px-6 text-center rounded-2xl bg-[#13201B] border border-[#263B32] space-y-3">
                     <p className="text-base font-bold text-[#F4F3F8]">No matching titles found</p>
-                    <p className="text-xs sm:text-sm text-[#A19DB2]">
+                    <p className="text-xs sm:text-sm text-[#AFA392]">
                       Try searching another keyword or return to FANSUB Home.
                     </p>
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="mt-2 inline-flex items-center justify-center h-10 px-5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs font-bold tracking-wide cursor-pointer"
+                      className="mt-2 inline-flex items-center justify-center h-10 px-5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-bold tracking-wide cursor-pointer"
                     >
                       Clear Search
                     </button>
@@ -1671,7 +1671,7 @@ export function FansubPage({
                 {/* ===========================================================
                  * BILLBOARD HERO (72–82% Viewport Height)
                  * =========================================================== */}
-                <section className="relative min-h-[72vh] lg:min-h-[82vh] flex items-end sm:items-center overflow-hidden bg-[#0D0C12]">
+                <section className="relative min-h-[72vh] lg:min-h-[82vh] flex items-end sm:items-center overflow-hidden bg-[#0C1411]">
                   <img
                     src={heroBg.imgSrc}
                     alt={heroVideo?.title || 'PRIZE FOR DICE Featured FANSUB'}
@@ -1685,17 +1685,17 @@ export function FansubPage({
                   {/* Strong Left + Bottom Vignettes */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-r from-[#0D0C12] via-[#0D0C12]/65 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-r from-[#0C1411] via-[#0C1411]/65 to-transparent"
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#0D0C12] via-[#0D0C12]/25 to-[#0D0C12]/65"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0C1411] via-[#0C1411]/25 to-[#0C1411]/65"
                   />
 
                   <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-8 lg:px-12 pt-28 pb-24 sm:pb-32">
                     <div className="max-w-[580px] space-y-4 sm:space-y-5">
                       <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.28em] text-[#E5E3F0]">
-                        <span className="text-[#8B6EFF] mr-1.5">D</span>
+                        <span className="text-[#D24B57] mr-1.5">D</span>
                         FANSUB SERIES
                       </p>
 
@@ -1707,7 +1707,7 @@ export function FansubPage({
 
                       {heroVideo && (
                         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#E5E3F0]">
-                          <span className="text-[#B9A7FF] font-bold uppercase">
+                          <span className="text-[#DEC084] font-bold uppercase">
                             {heroVideo.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' · ')}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -1736,7 +1736,7 @@ export function FansubPage({
                             <button
                               type="button"
                               onClick={() => handleOpenVideo(heroVideo)}
-                              className="inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-[48px] px-7 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-sm font-bold tracking-wide shadow-[0_12px_32px_-8px_rgba(109,74,255,0.72)] transition-colors cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-[48px] px-7 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-sm font-bold tracking-wide shadow-[0_12px_32px_-8px_rgba(165,43,53,0.72)] transition-colors cursor-pointer whitespace-nowrap"
                             >
                               <Play className="w-4 h-4 fill-current" />
                               <span>Play</span>
@@ -1745,9 +1745,9 @@ export function FansubPage({
                             <button
                               type="button"
                               onClick={() => setMoreInfoVideo(heroVideo)}
-                              className="inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-[48px] px-7 rounded-xl bg-[#1C182B]/85 hover:bg-[#241D3D] border border-[#282438] hover:border-[#6D4AFF]/70 backdrop-blur-xs text-[#F4F3F8] text-sm font-bold tracking-wide transition-colors cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-[48px] px-7 rounded-xl bg-[#1B2C25]/85 hover:bg-[#1B2D25] border border-[#263B32] hover:border-[#A52B35]/70 backdrop-blur-xs text-[#F4F3F8] text-sm font-bold tracking-wide transition-colors cursor-pointer whitespace-nowrap"
                             >
-                              <Info className="w-4 h-4 text-[#B9A7FF]" />
+                              <Info className="w-4 h-4 text-[#DEC084]" />
                               <span>More Info</span>
                             </button>
                           </>
@@ -1758,10 +1758,10 @@ export function FansubPage({
 
                   {/* Bottom-Right Subtle Format Stamp (4K) */}
                   {heroVideo && (
-                    <div className="hidden sm:flex items-center gap-2 absolute right-0 bottom-28 lg:bottom-36 z-20 rounded-l-xl bg-[#15131E]/88 border border-[#282438] border-r-0 px-4 py-1.5 text-xs font-semibold tracking-wider text-[#F4F3F8]/95">
+                    <div className="hidden sm:flex items-center gap-2 absolute right-0 bottom-28 lg:bottom-36 z-20 rounded-l-xl bg-[#13201B]/88 border border-[#263B32] border-r-0 px-4 py-1.5 text-xs font-semibold tracking-wider text-[#F4F3F8]/95">
                       <span>4K</span>
                       <span aria-hidden="true">·</span>
-                      <span className="text-[#B9A7FF]">
+                      <span className="text-[#DEC084]">
                         {heroVideo.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' / ')}
                       </span>
                     </div>
@@ -1777,10 +1777,10 @@ export function FansubPage({
                 >
                   {isLoading && videos.length === 0 ? (
                     <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-4">
-                      <div className="h-5 w-44 rounded-lg bg-[#15131E] animate-pulse" />
+                      <div className="h-5 w-44 rounded-lg bg-[#13201B] animate-pulse" />
                       <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
                         {[0, 1, 2, 3, 4].map((i) => (
-                          <div key={i} className="aspect-video rounded-2xl bg-[#15131E] animate-pulse" />
+                          <div key={i} className="aspect-video rounded-2xl bg-[#13201B] animate-pulse" />
                         ))}
                       </div>
                     </div>
@@ -1877,10 +1877,10 @@ export function FansubPage({
       {/* =====================================================================
        * UNIFIED SITE-CONSISTENT DARK FOOTER
        * ===================================================================== */}
-      <footer className="relative z-10 bg-[#0B0A10] border-t border-[#282438]">
+      <footer className="relative z-10 bg-[#0C1411] border-t border-[#263B32]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-[linear-gradient(to_right,#6D4AFF,#0EA5E9,#F43F5E,#F59E0B,#10B981)]"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-[linear-gradient(to_right,#A52B35,#0EA5E9,#F43F5E,#F59E0B,#10B981)]"
         />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
           <div>
@@ -1893,7 +1893,7 @@ export function FansubPage({
                 href={social.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#E5E3F0] hover:text-[#B9A7FF] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#E5E3F0] hover:text-[#DEC084] transition-colors whitespace-nowrap"
               >
                 <span>{social.label}</span>
                 <ArrowUpRight className="w-3 h-3 opacity-70" />
@@ -1901,38 +1901,38 @@ export function FansubPage({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-[#A19DB2]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-[#AFA392]">
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="text-left hover:text-[#B9A7FF] hover:underline cursor-pointer"
+              className="text-left hover:text-[#DEC084] hover:underline cursor-pointer"
             >
               PRIZE FOR DICE Home
             </button>
             <button
               type="button"
               onClick={() => onNavigate(FANSUB_BASE_PATH)}
-              className="text-left hover:text-[#B9A7FF] hover:underline cursor-pointer"
+              className="text-left hover:text-[#DEC084] hover:underline cursor-pointer"
             >
               FANSUB Archive
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/about')}
-              className="text-left hover:text-[#B9A7FF] hover:underline cursor-pointer"
+              className="text-left hover:text-[#DEC084] hover:underline cursor-pointer"
             >
               About Us
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/contact')}
-              className="text-left hover:text-[#B9A7FF] hover:underline cursor-pointer"
+              className="text-left hover:text-[#DEC084] hover:underline cursor-pointer"
             >
               Contact
             </button>
           </div>
 
-          <p className="text-[11px] text-[#777584]">
+          <p className="text-[11px] text-[#6C5E53]">
             © {new Date().getFullYear()} PRIZE FOR DICE · FANSUB BY PRIZE FOR DICE · Made with love for DICE.
           </p>
         </div>
@@ -1960,16 +1960,16 @@ export function FansubPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="fansub-admin-login-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0C12]/80 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C1411]/80 backdrop-blur-xs p-4"
           onClick={() => setIsAdminModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-[#282438] bg-[#15131E] p-6 sm:p-7 space-y-5 shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-[#263B32] bg-[#13201B] p-6 sm:p-7 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-[11px] font-bold tracking-widest uppercase text-[#8B6EFF]">
+                <p className="text-[11px] font-bold tracking-widest uppercase text-[#D24B57]">
                   Administrator Access
                 </p>
                 <h2
@@ -1983,7 +1983,7 @@ export function FansubPage({
                 type="button"
                 onClick={() => setIsAdminModalOpen(false)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-xl bg-[#1C182B] border border-[#282438] inline-flex items-center justify-center text-[#A19DB2] hover:text-white cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#1B2C25] border border-[#263B32] inline-flex items-center justify-center text-[#AFA392] hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1997,7 +1997,7 @@ export function FansubPage({
 
             <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#A19DB2]">
+                <label className="block text-xs font-semibold text-[#AFA392]">
                   {needsKeySetup ? 'กำหนด KEY ADMIN ใหม่' : 'KEY ADMIN'}
                 </label>
                 <div className="relative">
@@ -2007,13 +2007,13 @@ export function FansubPage({
                     onChange={(e) => setLoginAdminKey(e.target.value)}
                     placeholder={needsKeySetup ? 'อย่างน้อย 4 ตัวอักษร...' : 'กรอก KEY ADMIN...'}
                     autoComplete={needsKeySetup ? 'new-password' : 'current-password'}
-                    className="w-full h-11 pl-3.5 pr-10 rounded-xl bg-[#0D0C12] border border-[#282438] text-sm text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                    className="w-full h-11 pl-3.5 pr-10 rounded-xl bg-[#0C1411] border border-[#263B32] text-sm text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowLoginPassword((prev) => !prev)}
                     aria-label={showLoginPassword ? 'Hide KEY ADMIN' : 'Show KEY ADMIN'}
-                    className="w-9 h-9 inline-flex items-center justify-center text-[#A19DB2] hover:text-white absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer"
+                    className="w-9 h-9 inline-flex items-center justify-center text-[#AFA392] hover:text-white absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer"
                   >
                     {showLoginPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -2026,7 +2026,7 @@ export function FansubPage({
 
               {needsKeySetup && (
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#A19DB2]">
+                  <label className="block text-xs font-semibold text-[#AFA392]">
                     ยืนยัน KEY ADMIN อีกครั้ง
                   </label>
                   <input
@@ -2035,7 +2035,7 @@ export function FansubPage({
                     onChange={(e) => setLoginConfirmKey(e.target.value)}
                     placeholder="กรอก KEY ADMIN ซ้ำอีกครั้ง..."
                     autoComplete="new-password"
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#0D0C12] border border-[#282438] text-sm text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#0C1411] border border-[#263B32] text-sm text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                   />
                 </div>
               )}
@@ -2044,14 +2044,14 @@ export function FansubPage({
                 <button
                   type="button"
                   onClick={() => setIsAdminModalOpen(false)}
-                  className="h-10 px-4 rounded-xl bg-[#1C182B] text-xs font-semibold text-[#A19DB2] hover:text-white cursor-pointer"
+                  className="h-10 px-4 rounded-xl bg-[#1B2C25] text-xs font-semibold text-[#AFA392] hover:text-white cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={loginSubmitting}
-                  className="h-10 px-5 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                  className="h-10 px-5 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {loginSubmitting
                     ? 'กำลังเข้าสู่ระบบ...'
@@ -2095,15 +2095,15 @@ function MoreInfoModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="fansub-more-info-title"
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#0D0C12]/80 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#0C1411]/80 backdrop-blur-xs p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[850px] rounded-3xl overflow-hidden bg-[#15131E] border border-[#282438] shadow-2xl my-auto"
+        className="w-full max-w-[850px] rounded-3xl overflow-hidden bg-[#13201B] border border-[#263B32] shadow-2xl my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Cover Stage */}
-        <div className="relative aspect-video w-full bg-[#0D0C12]">
+        <div className="relative aspect-video w-full bg-[#0C1411]">
           {!failedAll && imgSrc && (
             <img
               src={imgSrc}
@@ -2117,14 +2117,14 @@ function MoreInfoModal({
           )}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#15131E] via-[#15131E]/35 to-[#0D0C12]/25"
+            className="absolute inset-0 bg-gradient-to-t from-[#13201B] via-[#13201B]/35 to-[#0C1411]/25"
           />
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0D0C12]/85 border border-[#282438] text-white hover:border-[#6D4AFF] inline-flex items-center justify-center cursor-pointer"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0C1411]/85 border border-[#263B32] text-white hover:border-[#A52B35] inline-flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -2141,7 +2141,7 @@ function MoreInfoModal({
               <button
                 type="button"
                 onClick={() => onPlay(video)}
-                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-6 rounded-xl bg-[#6D4AFF] hover:bg-[#5734E6] text-white text-xs sm:text-sm font-bold tracking-wide shadow-lg transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-6 rounded-xl bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs sm:text-sm font-bold tracking-wide shadow-lg transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>Play</span>
@@ -2153,8 +2153,8 @@ function MoreInfoModal({
                 aria-label={isInMyList ? 'Remove from My List' : 'Add to My List'}
                 className={`w-10 h-10 rounded-full border inline-flex items-center justify-center transition-colors cursor-pointer ${
                   isInMyList
-                    ? 'border-[#8B6EFF] bg-[#4930A8]/55 text-white'
-                    : 'border-[#383152] bg-[#1C182B]/90 text-white hover:border-[#8B6EFF]'
+                    ? 'border-[#D24B57] bg-[#1F4234]/55 text-white'
+                    : 'border-[#383152] bg-[#1B2C25]/90 text-white hover:border-[#D24B57]'
                 }`}
               >
                 {isInMyList ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -2168,14 +2168,14 @@ function MoreInfoModal({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
             <div className="md:col-span-8 space-y-3">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold">
-                <span className="text-[#B9A7FF]">
+                <span className="text-[#DEC084]">
                   {video.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(' · ')}
                 </span>
-                <span className="text-[#A19DB2] tabular-nums">
+                <span className="text-[#AFA392] tabular-nums">
                   {formatFansubDate(video.publishedDate)}
                 </span>
                 {video.duration && (
-                  <span className="text-[#A19DB2] tabular-nums">{video.duration}</span>
+                  <span className="text-[#AFA392] tabular-nums">{video.duration}</span>
                 )}
                 <span className="border border-[#383152] rounded px-1.5 py-0.5 text-[10px] text-[#E5E3F0]">
                   4K
@@ -2190,17 +2190,17 @@ function MoreInfoModal({
             </div>
 
             <div className="md:col-span-4 space-y-2.5 text-xs">
-              <p className="text-[#777584]">
+              <p className="text-[#6C5E53]">
                 Category: <span className="text-[#E5E3F0]">{video.category}</span>
               </p>
-              <p className="text-[#777584]">
+              <p className="text-[#6C5E53]">
                 Subtitles:{' '}
                 <span className="text-[#E5E3F0]">
                   {video.subtitles.map((s) => FANSUB_SUB_LABEL[s]).join(', ')}
                 </span>
               </p>
               {video.translatorNote && (
-                <p className="text-[#777584]">
+                <p className="text-[#6C5E53]">
                   Credits: <span className="text-[#E5E3F0]">{video.translatorNote}</span>
                 </p>
               )}
@@ -2208,7 +2208,7 @@ function MoreInfoModal({
           </div>
 
           {moreLikeThis.length > 0 && (
-            <div className="pt-5 border-t border-[#282438] space-y-4">
+            <div className="pt-5 border-t border-[#263B32] space-y-4">
               <h3 className={`${DISPLAY_FONT_CLASS} text-sm font-bold uppercase tracking-wider text-[#F4F3F8]`}>
                 More Like This
               </h3>
@@ -2218,9 +2218,9 @@ function MoreInfoModal({
                     key={item.id}
                     type="button"
                     onClick={() => onPlay(item)}
-                    className="group text-left rounded-2xl overflow-hidden bg-[#1C182B] border border-[#282438] hover:border-[#6D4AFF] transition-colors cursor-pointer"
+                    className="group text-left rounded-2xl overflow-hidden bg-[#1B2C25] border border-[#263B32] hover:border-[#A52B35] transition-colors cursor-pointer"
                   >
-                    <div className="relative aspect-video bg-[#0D0C12]">
+                    <div className="relative aspect-video bg-[#0C1411]">
                       <img
                         src={resolveOptimizedImageUrl(
                           item.thumbnailUrl || getYouTubeThumbnailUrl(item.youtubeId, 'hqdefault'),
@@ -2233,16 +2233,16 @@ function MoreInfoModal({
                         className="w-full h-full object-cover"
                       />
                       {item.duration && (
-                        <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#0D0C12]/80 text-[10px] text-white tabular-nums">
+                        <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#0C1411]/80 text-[10px] text-white tabular-nums">
                           {item.duration}
                         </span>
                       )}
                     </div>
                     <div className="p-3 space-y-1">
-                      <p className="text-xs font-bold text-[#F4F3F8] group-hover:text-[#B9A7FF] line-clamp-1">
+                      <p className="text-xs font-bold text-[#F4F3F8] group-hover:text-[#DEC084] line-clamp-1">
                         {item.title}
                       </p>
-                      <p className="text-[11px] text-[#A19DB2] line-clamp-2">{item.description}</p>
+                      <p className="text-[11px] text-[#AFA392] line-clamp-2">{item.description}</p>
                     </div>
                   </button>
                 ))}

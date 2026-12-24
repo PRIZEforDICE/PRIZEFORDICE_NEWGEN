@@ -119,12 +119,12 @@ export function DiceGameWorldPage({
   if (!hydrated) {
     return (
       <div className="min-h-screen bg-[#F7F4FF] dark:bg-[#0D0C14] flex flex-col items-center justify-center p-6 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-[#6D4AFF] text-white flex items-center justify-center shadow-lg">
+        <div className="w-14 h-14 rounded-2xl bg-[#A52B35] text-white flex items-center justify-center shadow-lg">
           <Dices className="w-7 h-7 animate-pulse" />
         </div>
         <div className="space-y-1">
-          <h1 className="text-xl font-bold text-[#22212A] dark:text-white">DICE GAME WORLD</h1>
-          <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+          <h1 className="text-xl font-bold text-[#241C18] dark:text-white">DICE GAME WORLD</h1>
+          <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">
             กำลังจัดเตรียมโลก 3 มิติและข้อมูลสะสมของคุณ...
           </p>
         </div>
@@ -135,17 +135,17 @@ export function DiceGameWorldPage({
   // Welcome flow on first visit (immediate Guest play, no mandatory registration)
   if (!save.hasEnteredBefore) {
     return (
-      <div className="min-h-screen bg-[#F8F5FF] dark:bg-[#0E0C16] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FBF5EE] dark:bg-[#0E0C16] flex items-center justify-center p-4">
         <div className="w-full max-w-xl rounded-3xl bg-white dark:bg-[#161322] border border-[#E2DAF8] dark:border-[#2F274D] p-6 sm:p-8 shadow-xl space-y-6">
           <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
               <Dices className="w-4 h-4" />
               <span>PRIZE FOR DICE · INTERACTIVE WORLD</span>
             </div>
             <button
               type="button"
               onClick={onNavigateHome}
-              className="text-xs font-semibold text-[#777584] hover:text-[#22212A] dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-[#6C5E53] hover:text-[#241C18] dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>กลับเว็บหลัก</span>
@@ -153,10 +153,10 @@ export function DiceGameWorldPage({
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-white">
               {catalog.settings.gameName}
             </h1>
-            <p className="text-sm font-medium text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <p className="text-sm font-medium text-[#A52B35] dark:text-[#DEC084]">
               {catalog.settings.tagline}
             </p>
             <p className="text-xs sm:text-sm text-[#6B6580] dark:text-[#A9A2C2] leading-relaxed">
@@ -175,7 +175,7 @@ export function DiceGameWorldPage({
             ].map((feat) => (
               <div
                 key={feat}
-                className="rounded-xl bg-[#FAF8FF] dark:bg-[#1F1A33] border border-[#ECE7FA] dark:border-[#30284D] px-3 py-2 font-semibold text-[#3C2F72] dark:text-[#E2DAFF]"
+                className="rounded-xl bg-[#FBF5EE] dark:bg-[#1F1A33] border border-[#ECE7FA] dark:border-[#30284D] px-3 py-2 font-semibold text-[#3C2F72] dark:text-[#E2DAFF]"
               >
                 {feat}
               </div>
@@ -192,7 +192,7 @@ export function DiceGameWorldPage({
               onChange={(e) => setGuestNameDraft(e.target.value)}
               placeholder={save.nickname}
               maxLength={28}
-              className="w-full h-11 px-3.5 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] bg-[#FCFAFF] dark:bg-[#120F1C] text-sm"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] bg-[#FCFAFF] dark:bg-[#120F1C] text-sm"
             />
           </div>
 
@@ -203,7 +203,7 @@ export function DiceGameWorldPage({
                 enterWorldAsGuest(guestNameDraft || save.nickname);
                 if (!save.tutorialCompleted) setTourStep(0);
               }}
-              className="flex-1 h-11 rounded-xl bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+              className="flex-1 h-11 rounded-xl bg-[#A52B35] hover:bg-[#5B39EE] text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               <span>เข้าสู่ DICE GAME WORLD ทันที (Guest)</span>
@@ -223,9 +223,9 @@ export function DiceGameWorldPage({
   const unlockedAchList = catalog.achievements.filter((a) => save.achievementStates[a.id]?.unlocked);
 
   return (
-    <div className="min-h-screen bg-[#F7F5FC] dark:bg-[#0D0C14] text-[#22212A] dark:text-[#F4F3F8] flex flex-col">
+    <div className="min-h-screen bg-[#F7F5FC] dark:bg-[#0D0C14] text-[#241C18] dark:text-[#F4F3F8] flex flex-col">
       {catalog.settings.maintenanceBanner.trim() && (
-        <div className="bg-[#6D4AFF] text-white text-xs font-medium text-center py-1.5 px-4">
+        <div className="bg-[#A52B35] text-white text-xs font-medium text-center py-1.5 px-4">
           {catalog.settings.maintenanceBanner}
         </div>
       )}
@@ -237,7 +237,7 @@ export function DiceGameWorldPage({
           <button
             type="button"
             onClick={onNavigateHome}
-            className="h-9 px-2.5 rounded-xl border border-[#E6E0F6] dark:border-[#2C2645] text-xs font-semibold text-[#5E5678] dark:text-[#CEC8E6] hover:border-[#6D4AFF] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="h-9 px-2.5 rounded-xl border border-[#E6E0F6] dark:border-[#2C2645] text-xs font-semibold text-[#5E5678] dark:text-[#CEC8E6] hover:border-[#A52B35] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             title="กลับหน้าหลัก PRIZE FOR DICE"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export function DiceGameWorldPage({
           <button
             type="button"
             onClick={() => setActiveSubView('profile')}
-            className="flex items-center gap-2.5 rounded-xl bg-[#FAF8FF] dark:bg-[#1D192D] border border-[#E8E2FA] dark:border-[#30284D] px-2.5 py-1.5 cursor-pointer min-w-0"
+            className="flex items-center gap-2.5 rounded-xl bg-[#FBF5EE] dark:bg-[#1D192D] border border-[#E8E2FA] dark:border-[#30284D] px-2.5 py-1.5 cursor-pointer min-w-0"
           >
             <span
               className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold shrink-0"
@@ -258,18 +258,18 @@ export function DiceGameWorldPage({
             <div className="text-left min-w-0 hidden sm:block">
               <div className="flex items-center gap-1.5 text-xs font-bold leading-none">
                 <span className="truncate max-w-[110px]">{save.nickname}</span>
-                <span className="text-[#6D4AFF] dark:text-[#B9A7FF] font-mono tabular-nums">
+                <span className="text-[#A52B35] dark:text-[#DEC084] font-mono tabular-nums">
                   Lv.{save.level}
                 </span>
               </div>
               <div className="mt-1 w-24 h-1.5 rounded-full bg-[#EAE3FF] dark:bg-[#2C244A] overflow-hidden">
-                <div className="h-full bg-[#6D4AFF]" style={{ width: `${xpPct}%` }} />
+                <div className="h-full bg-[#A52B35]" style={{ width: `${xpPct}%` }} />
               </div>
             </div>
           </button>
 
-          <div className="h-9 px-3 rounded-xl bg-[#F3EEFF] dark:bg-[#241D3E] text-[#4930A8] dark:text-[#DFD5FF] inline-flex items-center gap-1.5 text-xs font-mono font-bold tabular-nums shrink-0">
-            <Dices className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+          <div className="h-9 px-3 rounded-xl bg-[#F5EAE4] dark:bg-[#241D3E] text-[#1F4234] dark:text-[#EBD5A7] inline-flex items-center gap-1.5 text-xs font-mono font-bold tabular-nums shrink-0">
+            <Dices className="w-3.5 h-3.5 text-[#A52B35] dark:text-[#DEC084]" />
             <span>{save.dicePoints}</span>
             <span className="hidden md:inline font-sans text-[11px] font-semibold">Pts</span>
           </div>
@@ -277,7 +277,7 @@ export function DiceGameWorldPage({
 
         {/* Center: Zone Title */}
         <div className="hidden md:flex flex-col items-center text-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6D4AFF] dark:text-[#B9A7FF]">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A52B35] dark:text-[#DEC084]">
             {catalog.settings.gameName}
           </span>
           <span className="text-sm font-bold leading-tight">
@@ -294,7 +294,7 @@ export function DiceGameWorldPage({
             aria-label="Toggle sound"
           >
             {save.settings.soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[#6D4AFF]" />
+              <Volume2 className="w-4 h-4 text-[#A52B35]" />
             ) : (
               <VolumeX className="w-4 h-4" />
             )}
@@ -330,7 +330,7 @@ export function DiceGameWorldPage({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="lg:hidden w-9 h-9 rounded-xl bg-[#6D4AFF] text-white flex items-center justify-center cursor-pointer"
+            className="lg:hidden w-9 h-9 rounded-xl bg-[#A52B35] text-white flex items-center justify-center cursor-pointer"
             aria-label="Open zone navigation"
           >
             <Menu className="w-4 h-4" />
@@ -346,7 +346,7 @@ export function DiceGameWorldPage({
             leftOpen ? 'w-56' : 'w-16'
           }`}
         >
-          <div className="flex items-center justify-between px-1.5 pb-2 mb-2 border-b border-[#EFEAF9] dark:border-[#251F3A]">
+          <div className="flex items-center justify-between px-1.5 pb-2 mb-2 border-b border-[#EFEAF9] dark:border-[#1E3129]">
             {leftOpen && (
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C7594]">
                 Game Zones
@@ -355,7 +355,7 @@ export function DiceGameWorldPage({
             <button
               type="button"
               onClick={() => setLeftOpen((v) => !v)}
-              className="w-8 h-8 rounded-lg hover:bg-[#F3EEFF] dark:hover:bg-[#231D3D] flex items-center justify-center text-[#6D4AFF] cursor-pointer mx-auto"
+              className="w-8 h-8 rounded-lg hover:bg-[#F5EAE4] dark:hover:bg-[#231D3D] flex items-center justify-center text-[#A52B35] cursor-pointer mx-auto"
               aria-label="Collapse zone navigation"
             >
               {leftOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
@@ -373,8 +373,8 @@ export function DiceGameWorldPage({
                   onClick={() => setActiveZone(z.id)}
                   className={`w-full rounded-xl px-2.5 py-2.5 flex items-center gap-3 text-left transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#6D4AFF] text-white shadow-sm'
-                      : 'text-[#4C4563] dark:text-[#CEC8E6] hover:bg-[#F5F1FF] dark:hover:bg-[#221C3A]'
+                      ? 'bg-[#A52B35] text-white shadow-sm'
+                      : 'text-[#4C4563] dark:text-[#CEC8E6] hover:bg-[#F5EAE4] dark:hover:bg-[#1B2D25]'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -396,7 +396,7 @@ export function DiceGameWorldPage({
           </nav>
 
           {leftOpen && (
-            <div className="pt-2 mt-2 border-t border-[#EFEAF9] dark:border-[#251F3A] space-y-1">
+            <div className="pt-2 mt-2 border-t border-[#EFEAF9] dark:border-[#1E3129] space-y-1">
               {[
                 { id: 'inventory' as const, label: 'Inventory', icon: Backpack },
                 { id: 'missions' as const, label: 'Missions', icon: Target },
@@ -412,8 +412,8 @@ export function DiceGameWorldPage({
                     onClick={() => setActiveSubView(item.id)}
                     className={`w-full rounded-xl px-2.5 py-2 flex items-center gap-2.5 text-xs font-semibold cursor-pointer ${
                       active
-                        ? 'bg-[#F1ECFF] dark:bg-[#292149] text-[#6D4AFF] dark:text-white'
-                        : 'text-[#625B7A] dark:text-[#B4AED0] hover:bg-[#F7F4FF] dark:hover:bg-[#1E1933]'
+                        ? 'bg-[#F5EAE4] dark:bg-[#292149] text-[#A52B35] dark:text-white'
+                        : 'text-[#625B7A] dark:text-[#B4AED0] hover:bg-[#F7F4FF] dark:hover:bg-[#1C2E27]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -429,7 +429,7 @@ export function DiceGameWorldPage({
         <main className="flex-1 min-w-0 flex flex-col">
           <Suspense
             fallback={
-              <div className="flex-1 rounded-2xl bg-white dark:bg-[#151221] border border-[#E6E0F6] dark:border-[#28223E] flex items-center justify-center text-xs text-[#777584]">
+              <div className="flex-1 rounded-2xl bg-white dark:bg-[#151221] border border-[#E6E0F6] dark:border-[#28223E] flex items-center justify-center text-xs text-[#6C5E53]">
                 กำลังโหลดโซนเกม...
               </div>
             }
@@ -458,13 +458,13 @@ export function DiceGameWorldPage({
           <aside className="hidden xl:flex flex-col w-72 shrink-0 bg-white dark:bg-[#151221] border border-[#E6E0F6] dark:border-[#28223E] rounded-2xl p-4 gap-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
                   Daily Missions
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveSubView('missions')}
-                  className="text-[11px] font-semibold text-[#6D4AFF] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-[#A52B35] hover:underline cursor-pointer"
                 >
                   ทั้งหมด
                 </button>
@@ -474,7 +474,7 @@ export function DiceGameWorldPage({
                 return (
                   <div
                     key={m.id}
-                    className="rounded-xl bg-[#FAF8FF] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-2.5 text-xs space-y-1"
+                    className="rounded-xl bg-[#FBF5EE] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-2.5 text-xs space-y-1"
                   >
                     <p className="font-bold truncate">{m.title}</p>
                     <p className="text-[10px] font-mono text-[#7C7594] tabular-nums">
@@ -485,7 +485,7 @@ export function DiceGameWorldPage({
               })}
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-[#EFEAF9] dark:border-[#251F3A]">
+            <div className="space-y-2 pt-2 border-t border-[#EFEAF9] dark:border-[#1E3129]">
               <p className="text-xs font-bold uppercase tracking-wider text-pink-600 dark:text-pink-300">
                 Active Events
               </p>
@@ -502,7 +502,7 @@ export function DiceGameWorldPage({
               ))}
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-[#EFEAF9] dark:border-[#251F3A]">
+            <div className="space-y-2 pt-2 border-t border-[#EFEAF9] dark:border-[#1E3129]">
               <p className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
                 Recent Achievements ({unlockedAchList.length})
               </p>
@@ -539,7 +539,7 @@ export function DiceGameWorldPage({
               type="button"
               onClick={btn.onClick}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
-                btn.active ? 'text-[#6D4AFF] dark:text-[#B9A7FF]' : 'text-[#777584] dark:text-[#A19DB2]'
+                btn.active ? 'text-[#A52B35] dark:text-[#DEC084]' : 'text-[#6C5E53] dark:text-[#AFA392]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -554,7 +554,7 @@ export function DiceGameWorldPage({
         <div className="fixed inset-0 z-50 bg-black/50 lg:hidden flex">
           <div className="w-72 bg-white dark:bg-[#151221] h-full p-4 space-y-4 overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#EFEAF9] dark:border-[#28223E]">
-              <span className="text-sm font-bold text-[#6D4AFF]">DICE GAME WORLD</span>
+              <span className="text-sm font-bold text-[#A52B35]">DICE GAME WORLD</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -576,8 +576,8 @@ export function DiceGameWorldPage({
                     }}
                     className={`w-full rounded-xl px-3 py-2.5 flex items-center gap-3 text-left text-xs font-bold cursor-pointer ${
                       activeSubView === 'zone' && activeZone === z.id
-                        ? 'bg-[#6D4AFF] text-white'
-                        : 'bg-[#FAF8FF] dark:bg-[#1E1A30]'
+                        ? 'bg-[#A52B35] text-white'
+                        : 'bg-[#FBF5EE] dark:bg-[#1E1A30]'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -593,7 +593,7 @@ export function DiceGameWorldPage({
                   setActiveSubView('achievements');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold bg-[#FAF8FF] dark:bg-[#1E1A30]"
+                className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold bg-[#FBF5EE] dark:bg-[#1E1A30]"
               >
                 Achievements
               </button>
@@ -603,7 +603,7 @@ export function DiceGameWorldPage({
                   setActiveSubView('settings');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold bg-[#FAF8FF] dark:bg-[#1E1A30]"
+                className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold bg-[#FBF5EE] dark:bg-[#1E1A30]"
               >
                 Settings & Controls
               </button>
@@ -615,9 +615,9 @@ export function DiceGameWorldPage({
 
       {/* Optional First-Time 3-Step Quick Tour */}
       {tourStep !== null && !save.tutorialCompleted && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 z-40 w-80 rounded-2xl bg-white dark:bg-[#171426] border-2 border-[#6D4AFF] p-4 shadow-2xl space-y-3">
+        <div className="fixed bottom-20 lg:bottom-6 right-4 z-40 w-80 rounded-2xl bg-white dark:bg-[#171426] border-2 border-[#A52B35] p-4 shadow-2xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <span className="text-[11px] font-bold text-[#A52B35] dark:text-[#DEC084]">
               Quick Tour ({tourStep + 1}/3)
             </span>
             <button
@@ -626,12 +626,12 @@ export function DiceGameWorldPage({
                 setTourStep(null);
                 completeTutorial();
               }}
-              className="text-[11px] text-[#777584] hover:underline cursor-pointer"
+              className="text-[11px] text-[#6C5E53] hover:underline cursor-pointer"
             >
               ข้าม
             </button>
           </div>
-          <p className="text-xs text-[#22212A] dark:text-white leading-relaxed">
+          <p className="text-xs text-[#241C18] dark:text-white leading-relaxed">
             {tourStep === 0
               ? 'ยินดีต้อนรับสู่ DICE PLAZA! เดินสำรวจด้วย WASD / จอยสติ๊ก หรือคลิกอาคารรอบลานเพื่อเข้าแต่ละโซน'
               : tourStep === 1
@@ -648,7 +648,7 @@ export function DiceGameWorldPage({
                 completeTutorial();
               }
             }}
-            className="w-full h-8 rounded-lg bg-[#6D4AFF] text-white text-xs font-bold cursor-pointer"
+            className="w-full h-8 rounded-lg bg-[#A52B35] text-white text-xs font-bold cursor-pointer"
           >
             {tourStep < 2 ? 'ถัดไป' : 'เข้าใจแล้ว เริ่มผจญภัย!'}
           </button>
@@ -658,7 +658,7 @@ export function DiceGameWorldPage({
       {/* ESC Pause Modal */}
       {pauseOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD6FF] dark:border-[#342C54] p-5 space-y-3 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD0BC] dark:border-[#263B32] p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-[#ECE8F7] dark:border-[#2B2542]">
               <h3 className="text-base font-bold">เมนูเกม (Pause)</h3>
               <button
@@ -672,7 +672,7 @@ export function DiceGameWorldPage({
             <button
               type="button"
               onClick={() => setPauseOpen(false)}
-              className="w-full h-10 rounded-xl bg-[#6D4AFF] text-white text-xs font-bold cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[#A52B35] text-white text-xs font-bold cursor-pointer"
             >
               กลับเข้าเล่นเกมต่อ
             </button>
@@ -682,7 +682,7 @@ export function DiceGameWorldPage({
                 setActiveSubView('settings');
                 setPauseOpen(false);
               }}
-              className="w-full h-10 rounded-xl bg-[#F3EEFF] dark:bg-[#231D3D] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-bold cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#231D3D] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-bold cursor-pointer"
             >
               ตั้งค่ากราฟิก & การควบคุม
             </button>
@@ -692,14 +692,14 @@ export function DiceGameWorldPage({
                 setActiveSubView('profile');
                 setPauseOpen(false);
               }}
-              className="w-full h-10 rounded-xl bg-[#F3EEFF] dark:bg-[#231D3D] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-bold cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#231D3D] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-bold cursor-pointer"
             >
               จัดการเซฟ / Export Save
             </button>
             <button
               type="button"
               onClick={onNavigateHome}
-              className="w-full h-10 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] text-xs font-semibold cursor-pointer"
+              className="w-full h-10 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] text-xs font-semibold cursor-pointer"
             >
               ออกจากเกมกลับหน้าเว็บไซต์หลัก
             </button>
@@ -713,11 +713,11 @@ export function DiceGameWorldPage({
           <div
             key={t.id}
             onClick={() => dismissToast(t.id)}
-            className="pointer-events-auto rounded-xl bg-white dark:bg-[#191628] border border-[#DFD6FF] dark:border-[#392E63] px-4 py-3 shadow-lg cursor-pointer"
+            className="pointer-events-auto rounded-xl bg-white dark:bg-[#101B16] border border-[#DFD0BC] dark:border-[#2B4439] px-4 py-3 shadow-lg cursor-pointer"
           >
-            <p className="text-xs font-bold text-[#22212A] dark:text-white">{t.title}</p>
+            <p className="text-xs font-bold text-[#241C18] dark:text-white">{t.title}</p>
             {t.subtitle && (
-              <p className="text-[11px] text-[#6D4AFF] dark:text-[#B9A7FF] mt-0.5">{t.subtitle}</p>
+              <p className="text-[11px] text-[#A52B35] dark:text-[#DEC084] mt-0.5">{t.subtitle}</p>
             )}
           </div>
         ))}

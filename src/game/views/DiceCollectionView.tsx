@@ -80,14 +80,14 @@ export function DiceCollectionView() {
       {/* Header & Collection Progress */}
       <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
             <Layers className="w-4 h-4" />
             <span>DICE COLLECTION</span>
           </div>
-          <h2 className="text-xl font-bold text-[#22212A] dark:text-white">
+          <h2 className="text-xl font-bold text-[#241C18] dark:text-white">
             อัลบั้มสะสม Photocard & เปิดซองด้วย DICE Points
           </h2>
-          <p className="text-xs text-[#777584] dark:text-[#A19DB2] tabular-nums">
+          <p className="text-xs text-[#6C5E53] dark:text-[#AFA392] tabular-nums">
             สะสมแล้ว {ownedUniqueCount}/{publishedCards.length} แบบ ({progressPct}%) · การ์ดซ้ำ {totalDuplicates} ใบ
           </p>
         </div>
@@ -98,8 +98,8 @@ export function DiceCollectionView() {
             onClick={() => setTab('album')}
             className={`h-9 px-4 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
               tab === 'album'
-                ? 'bg-[#6D4AFF] text-white'
-                : 'bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF]'
+                ? 'bg-[#A52B35] text-white'
+                : 'bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7]'
             }`}
           >
             สมุดสะสม ({publishedCards.length})
@@ -109,8 +109,8 @@ export function DiceCollectionView() {
             onClick={() => setTab('packs')}
             className={`h-9 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               tab === 'packs'
-                ? 'bg-[#6D4AFF] text-white'
-                : 'bg-[#F3EEFF] dark:bg-[#231C3E] text-[#4930A8] dark:text-[#D5C9FF]'
+                ? 'bg-[#A52B35] text-white'
+                : 'bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7]'
             }`}
           >
             <PackageOpen className="w-3.5 h-3.5" />
@@ -121,9 +121,9 @@ export function DiceCollectionView() {
 
       {tab === 'packs' && (
         <div className="space-y-4">
-          <div className="rounded-xl bg-[#FAF8FF] dark:bg-[#1E1A30] border border-[#E6E0F6] dark:border-[#2C2645] px-4 py-3 text-xs text-[#5E5678] dark:text-[#CEC8E6] flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-xl bg-[#FBF5EE] dark:bg-[#1E1A30] border border-[#E6E0F6] dark:border-[#2C2645] px-4 py-3 text-xs text-[#5E5678] dark:text-[#CEC8E6] flex flex-wrap items-center justify-between gap-2">
             <span>ซองการ์ดใช้เฉพาะ DICE Points ที่เล่นได้ภายในเกม ไม่มีการใช้เงินจริง</span>
-            <span className="font-mono font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+            <span className="font-mono font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
               คงเหลือ: {save.dicePoints} DICE Points
             </span>
           </div>
@@ -140,23 +140,23 @@ export function DiceCollectionView() {
                     <div
                       className="h-28 rounded-xl flex flex-col items-center justify-center text-white font-bold shadow-inner"
                       style={{
-                        background: `linear-gradient(135deg, ${pack.accentColor}, #B9A7FF)`,
+                        background: `linear-gradient(135deg, ${pack.accentColor}, #DEC084)`,
                       }}
                     >
                       <PackageOpen className="w-8 h-8 mb-1" />
                       <span className="text-xs tracking-wider uppercase">{pack.cardCount} Cards Pack</span>
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-bold text-[#22212A] dark:text-white">
+                      <h3 className="text-base font-bold text-[#241C18] dark:text-white">
                         {pack.title}
                       </h3>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2]">{pack.subtitle}</p>
+                      <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">{pack.subtitle}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleOpenPack(pack.id)}
-                    className="w-full h-10 rounded-xl bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-bold cursor-pointer tabular-nums"
+                    className="w-full h-10 rounded-xl bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-bold cursor-pointer tabular-nums"
                   >
                     เปิดซอง ({pack.costPoints} DICE Points)
                   </button>
@@ -170,9 +170,9 @@ export function DiceCollectionView() {
         <div className="space-y-4">
           {/* Progress bar + Filter bar */}
           <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-4 space-y-3">
-            <div className="h-2.5 rounded-full bg-[#EFEAFF] dark:bg-[#262040] overflow-hidden">
+            <div className="h-2.5 rounded-full bg-[#F5EAE4] dark:bg-[#262040] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#6D4AFF] transition-all duration-300"
+                className="h-full rounded-full bg-[#A52B35] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -194,7 +194,7 @@ export function DiceCollectionView() {
                     onClick={() => setCategoryFilter(key)}
                     className={`h-8 px-3 rounded-lg text-xs font-semibold cursor-pointer ${
                       categoryFilter === key
-                        ? 'bg-[#6D4AFF] text-white'
+                        ? 'bg-[#A52B35] text-white'
                         : 'bg-[#F5F2FC] dark:bg-[#231D3D] text-[#5C5375] dark:text-[#CEC8E6]'
                     }`}
                   >
@@ -250,10 +250,10 @@ export function DiceCollectionView() {
                   <div className="group-hover:-translate-y-1 transition-transform">
                     <PhotocardArtwork card={card} isLocked={count === 0} count={count} />
                   </div>
-                  <div className="mt-1.5 px-1 flex items-center justify-between text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                  <div className="mt-1.5 px-1 flex items-center justify-between text-[11px] text-[#6C5E53] dark:text-[#AFA392]">
                     <span>{count > 0 ? `มี ${count} ใบ` : 'ยังไม่มีในอัลบั้ม'}</span>
                     {count > 1 && (
-                      <span className="text-[#6D4AFF] dark:text-[#B9A7FF] font-semibold">
+                      <span className="text-[#A52B35] dark:text-[#DEC084] font-semibold">
                         ซ้ำ {count - 1}
                       </span>
                     )}
@@ -268,15 +268,15 @@ export function DiceCollectionView() {
       {/* Card Detail Modal */}
       {detailCard && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD6FF] dark:border-[#342C54] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD0BC] dark:border-[#263B32] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-[#6D4AFF] dark:text-[#B9A7FF]">
+              <span className="text-xs font-mono font-bold text-[#A52B35] dark:text-[#DEC084]">
                 {detailCard.code} · {detailCard.rarity}
               </span>
               <button
                 type="button"
                 onClick={() => setDetailCard(null)}
-                className="w-8 h-8 rounded-lg hover:bg-[#F3EEFF] dark:hover:bg-[#261E45] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-[#F5EAE4] dark:hover:bg-[#261E45] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -290,7 +290,7 @@ export function DiceCollectionView() {
             />
 
             <div className="space-y-1.5">
-              <h3 className="text-lg font-bold text-[#22212A] dark:text-white">
+              <h3 className="text-lg font-bold text-[#241C18] dark:text-white">
                 {detailCard.title}
               </h3>
               <p className="text-xs text-[#6B6580] dark:text-[#A9A2C2] leading-relaxed">
@@ -307,18 +307,18 @@ export function DiceCollectionView() {
       {/* Pack Opening Reveal Modal */}
       {openedPackCards && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD6FF] dark:border-[#342C54] p-6 space-y-5 shadow-2xl">
+          <div className="w-full max-w-3xl rounded-2xl bg-white dark:bg-[#171426] border border-[#DFD0BC] dark:border-[#263B32] p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#6D4AFF]" />
-                <h3 className="text-lg font-bold text-[#22212A] dark:text-white">
+                <Sparkles className="w-5 h-5 text-[#A52B35]" />
+                <h3 className="text-lg font-bold text-[#241C18] dark:text-white">
                   ผลการเปิดซอง Photocard! ({openedPackCards.length} ใบ)
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setOpenedPackCards(null)}
-                className="h-8 px-3 rounded-lg bg-[#6D4AFF] text-white text-xs font-bold cursor-pointer"
+                className="h-8 px-3 rounded-lg bg-[#A52B35] text-white text-xs font-bold cursor-pointer"
               >
                 เก็บเข้าอัลบั้ม
               </button>
@@ -337,7 +337,7 @@ export function DiceCollectionView() {
                     {flipped ? (
                       <PhotocardArtwork card={card} size="sm" />
                     ) : (
-                      <div className="h-44 rounded-2xl border-2 border-[#B9A7FF] bg-gradient-to-br from-[#6D4AFF] to-[#A78BFA] text-white flex flex-col items-center justify-center p-3 text-center shadow-md hover:scale-[1.02] transition-transform">
+                      <div className="h-44 rounded-2xl border-2 border-[#DEC084] bg-gradient-to-br from-[#A52B35] to-[#C9A66B] text-white flex flex-col items-center justify-center p-3 text-center shadow-md hover:scale-[1.02] transition-transform">
                         <Sparkles className="w-6 h-6 mb-2" />
                         <span className="text-xs font-bold">แตะเพื่อเปิด</span>
                       </div>
@@ -351,7 +351,7 @@ export function DiceCollectionView() {
               <button
                 type="button"
                 onClick={() => setRevealedIdx(openedPackCards.length - 1)}
-                className="w-full h-10 rounded-xl bg-[#F3EEFF] dark:bg-[#241D3E] text-[#4930A8] dark:text-[#D5C9FF] text-xs font-bold cursor-pointer"
+                className="w-full h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#241D3E] text-[#1F4234] dark:text-[#EBD5A7] text-xs font-bold cursor-pointer"
               >
                 เปิดดูการ์ดทั้งหมดในซอง
               </button>

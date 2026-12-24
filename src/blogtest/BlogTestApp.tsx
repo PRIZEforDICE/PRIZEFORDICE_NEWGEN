@@ -55,7 +55,7 @@ function safeDecode(seg: string): string {
 }
 
 export default function BlogTestApp({
-  onNavigateMainSite: _onNavigateMainSite,
+  onNavigateMainSite,
 }: {
   onNavigateMainSite?: (path: string) => void;
 }) {
@@ -143,6 +143,14 @@ export default function BlogTestApp({
     setLocationState({ pathname: cleanPath, search: rawSearch ? `?${rawSearch}` : '' });
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
+
+  const handleBackToMainSite = useCallback(() => {
+    if (onNavigateMainSite) {
+      onNavigateMainSite('/');
+    } else {
+      window.location.href = '/';
+    }
+  }, [onNavigateMainSite]);
 
   // Secret keyboard shortcut Ctrl+Shift+A / Cmd+Shift+A to open CMS
   useEffect(() => {
@@ -415,7 +423,7 @@ export default function BlogTestApp({
 
   return (
     <BlogErrorBoundary onReset={() => navigate('/blog')}>
-      <div className="bt-root min-h-screen bg-white text-[#111111] relative">
+      <div className="bt-root bt-paper-grain min-h-screen bg-[#F7F3EC] text-[#1F1A17] relative">
         <DiceBlockCursor active={!isAdminRoute} />
         <SilkScrollProgress active={!isAdminRoute && !matchedArticle} />
 
@@ -424,6 +432,7 @@ export default function BlogTestApp({
           lang={lang}
           onChangeLang={handleChangeLang}
           onNavigate={navigate}
+          onBackToMainSite={handleBackToMainSite}
           onOpenSearch={() => setArchiveOpen(true)}
           settings={snapshot.settings}
         />
@@ -457,19 +466,19 @@ export default function BlogTestApp({
                     onClearInitialEdit={() => setInitialEditArticle(null)}
                   />
                 ) : (
-                  <div className="min-h-screen pt-32 px-6 flex items-center justify-center bg-[#FAFAFA]">
-                    <div className="max-w-md w-full rounded-[28px] bg-white border border-black/10 p-8 text-center space-y-5 shadow-[0_12px_40px_rgba(17,17,17,0.06)]">
-                      <p className="text-[10px] font-bold tracking-[0.22em] text-[#7C3AED] uppercase bt-font-en">
-                        PRIVATE CMS
+                  <div className="min-h-screen pt-32 px-6 flex items-center justify-center bg-[#F7F3EC]">
+                    <div className="max-w-md w-full bg-[#FCF9F4] border border-[#D8CFC0] p-10 text-center space-y-5">
+                      <p className="bt-font-en text-[11px] font-semibold tracking-[0.2em] text-[#A52B35] uppercase">
+                        Editorial Desk
                       </p>
-                      <h1 className="text-2xl font-bold">พื้นที่เฉพาะทีมบรรณาธิการ</h1>
-                      <p className="text-sm text-[#52525B]">
+                      <h1 className="text-2xl font-bold text-[#1F1A17]">พื้นที่เฉพาะทีมบรรณาธิการ</h1>
+                      <p className="text-sm text-[#6B6056] leading-relaxed">
                         กรุณาเข้าสู่ระบบด้วยอีเมลทีมบรรณาธิการเพื่อจัดการบทความและการตั้งค่าเว็บไซต์
                       </p>
                       <button
                         type="button"
                         onClick={() => setAuthModalOpen(true)}
-                        className="px-6 py-2.5 rounded-full bg-[#111111] text-white text-sm font-semibold hover:bg-[#7C3AED] transition-colors cursor-pointer"
+                        className="px-6 py-2.5 rounded-[2px] bg-[#1F1A17] text-[#F7F3EC] text-xs font-semibold tracking-[0.12em] uppercase hover:bg-[#A52B35] transition-colors cursor-pointer"
                       >
                         เข้าสู่ระบบ CMS
                       </button>
@@ -515,21 +524,21 @@ export default function BlogTestApp({
                   onNotify={notify}
                 />
               ) : subPath ? (
-                <div className="min-h-screen pt-32 pb-20 px-6 flex items-center justify-center">
-                  <div className="max-w-md text-center space-y-5">
-                    <p className="text-[11px] font-bold tracking-[0.22em] text-[#7C3AED] uppercase bt-font-en">
-                      404 · NOT FOUND
+                <div className="min-h-screen pt-32 pb-20 px-6 flex items-center justify-center bg-[#F7F3EC]">
+                  <div className="max-w-md text-center space-y-5 border-y border-[#D8CFC0] py-12">
+                    <p className="bt-font-serif italic text-3xl text-[#A52B35]">
+                      404 · Not Found
                     </p>
-                    <h1 className="text-3xl font-extrabold">ไม่พบบทความนี้</h1>
-                    <p className="text-sm text-[#52525B]">
+                    <h1 className="text-3xl font-bold text-[#1F1A17]">ไม่พบบทความนี้</h1>
+                    <p className="text-sm text-[#6B6056]">
                       บทความที่คุณกำลังมองหาอาจถูกย้ายหรือซ่อนไว้ชั่วคราว
                     </p>
                     <button
                       type="button"
                       onClick={() => navigate('/blog')}
-                      className="px-6 py-2.5 rounded-full bg-[#111111] text-white text-sm font-semibold hover:bg-[#7C3AED] transition-colors cursor-pointer"
+                      className="px-6 py-2.5 rounded-[2px] bg-[#1F1A17] text-[#F7F3EC] text-xs font-semibold tracking-[0.12em] uppercase hover:bg-[#A52B35] transition-colors cursor-pointer"
                     >
-                      กลับหน้าแรก BLOG
+                      กลับหน้าแรก Journal
                     </button>
                   </div>
                 </div>
@@ -553,11 +562,13 @@ export default function BlogTestApp({
             <BlogFooter
               settings={snapshot.settings}
               onNavigate={navigate}
+              onBackToMainSite={handleBackToMainSite}
               onOpenSearch={() => setArchiveOpen(true)}
             />
             <BlogMobileTabBar
               currentPath={locationState.pathname}
               onNavigate={navigate}
+              onBackToMainSite={handleBackToMainSite}
               onOpenSearch={() => setArchiveOpen(true)}
             />
           </>
@@ -603,10 +614,10 @@ export default function BlogTestApp({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className={`fixed top-20 right-5 z-[100] px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl border ${
+              className={`fixed top-20 right-5 z-[100] px-4 py-2.5 rounded-[2px] text-xs font-medium tracking-wide shadow-lg border ${
                 toast.tone === 'error'
-                  ? 'bg-red-600 text-white border-red-500'
-                  : 'bg-[#111111] text-white border-white/10'
+                  ? 'bg-[#A52B35] text-[#FCF9F4] border-[#8C222B]'
+                  : 'bg-[#12231C] text-[#F5EFE5] border-[#B0935A]/45'
               }`}
             >
               {toast.msg}

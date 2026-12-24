@@ -59,11 +59,11 @@ export function TouchJoystick({
           reset();
         }}
         onPointerCancel={reset}
-        className="pointer-events-auto relative w-24 h-24 rounded-full bg-white/90 dark:bg-[#191628]/90 border-2 border-[#D8CEFF] dark:border-[#392E63] shadow-lg touch-none flex items-center justify-center"
+        className="pointer-events-auto relative w-24 h-24 rounded-full bg-white/90 dark:bg-[#101B16]/90 border-2 border-[#DFD0BC] dark:border-[#2B4439] shadow-lg touch-none flex items-center justify-center"
         aria-label="Virtual movement joystick"
       >
         <div
-          className="w-10 h-10 rounded-full bg-[#6D4AFF] border-2 border-white shadow-md transition-transform duration-75"
+          className="w-10 h-10 rounded-full bg-[#A52B35] border-2 border-white shadow-md transition-transform duration-75"
           style={{
             transform: `translate(${knob.x}px, ${knob.y}px)`,
           }}
@@ -75,7 +75,7 @@ export function TouchJoystick({
         <button
           type="button"
           onClick={onActionPress}
-          className="pointer-events-auto h-12 px-4 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-bold shadow-lg inline-flex items-center gap-2 border border-white/25 cursor-pointer active:scale-95 transition-transform"
+          className="pointer-events-auto h-12 px-4 rounded-2xl bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-bold shadow-lg inline-flex items-center gap-2 border border-white/25 cursor-pointer active:scale-95 transition-transform"
         >
           <Sparkles className="w-4 h-4 shrink-0" />
           <span className="max-w-[160px] truncate">{actionLabel}</span>

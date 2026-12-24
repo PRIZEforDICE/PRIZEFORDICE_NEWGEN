@@ -18,7 +18,7 @@ import { ThreeViewport, type SceneInteractable, type ThreeSceneContext } from '.
 import { buildFurnitureMesh } from '../three/diceWorldModels';
 
 const WALLPAPER_SWATCHES = [
-  { label: 'Lavender Cream', hex: '#F5F1FF' },
+  { label: 'Lavender Cream', hex: '#F5EAE4' },
   { label: 'Soft Rose', hex: '#FFF0F6' },
   { label: 'Cloud Blue', hex: '#EFF8FF' },
   { label: 'Pure Ivory', hex: '#FAFAFA' },
@@ -84,7 +84,7 @@ export function MyFanSpaceZone() {
           x: placed.x,
           z: placed.z,
           radius: 2.0,
-          color: meta?.accentColor || '#6D4AFF',
+          color: meta?.accentColor || '#A52B35',
           onInteract: () => {
             setSelectedInstanceId(placed.instanceId);
             if (!editMode && !previewMode) {
@@ -156,7 +156,7 @@ export function MyFanSpaceZone() {
       scene.add(winFrame, winGlass);
 
       // Baseboard trim
-      const trimMat = new THREE.MeshStandardMaterial({ color: '#DFD6FF', roughness: 0.6 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: '#DFD0BC', roughness: 0.6 });
       const backTrim = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.22, 0.08), trimMat);
       backTrim.position.set(0, 0.11, -5.04);
       const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 10.4), trimMat);
@@ -192,7 +192,7 @@ export function MyFanSpaceZone() {
       <div className="flex-1 flex flex-col gap-3 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl px-4 py-2.5">
           <div className="flex items-center gap-2 text-xs">
-            <Home className="w-4 h-4 text-[#6D4AFF]" />
+            <Home className="w-4 h-4 text-[#A52B35]" />
             <span className="font-bold text-[#241F35] dark:text-white">MY FAN SPACE</span>
             <span className="text-[#7C7594] hidden sm:inline">
               · {save.room.items.length} ชิ้นในห้อง
@@ -207,8 +207,8 @@ export function MyFanSpaceZone() {
               }}
               className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 editMode && !previewMode
-                  ? 'bg-[#6D4AFF] text-white'
-                  : 'bg-[#F3EEFF] dark:bg-[#241D3D] text-[#4930A8] dark:text-[#D5C9FF]'
+                  ? 'bg-[#A52B35] text-white'
+                  : 'bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#1F4234] dark:text-[#EBD5A7]'
               }`}
             >
               <Paintbrush className="w-3.5 h-3.5" />
@@ -261,7 +261,7 @@ export function MyFanSpaceZone() {
                 onClick={() => setPanelTab(key)}
                 className={`py-1.5 rounded-lg cursor-pointer transition-colors ${
                   panelTab === key
-                    ? 'bg-white dark:bg-[#312854] text-[#6D4AFF] dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-[#312854] text-[#A52B35] dark:text-white shadow-xs'
                     : 'text-[#6E6787] dark:text-[#A49DBD]'
                 }`}
               >
@@ -273,13 +273,13 @@ export function MyFanSpaceZone() {
           {panelTab === 'room' && (
             <div className="space-y-4">
               {selectedPlaced ? (
-                <div className="rounded-xl bg-[#F8F5FF] dark:bg-[#1F1A33] border border-[#E4DDF8] dark:border-[#322952] p-3.5 space-y-3">
+                <div className="rounded-xl bg-[#FBF5EE] dark:bg-[#1F1A33] border border-[#E4DDF8] dark:border-[#322952] p-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+                      <p className="text-[11px] font-semibold text-[#A52B35] dark:text-[#DEC084]">
                         กำลังเลือก
                       </p>
-                      <p className="text-sm font-bold text-[#22212A] dark:text-white truncate">
+                      <p className="text-sm font-bold text-[#241C18] dark:text-white truncate">
                         {furnitureById.get(selectedPlaced.itemId)?.title}
                       </p>
                     </div>
@@ -358,7 +358,7 @@ export function MyFanSpaceZone() {
                             attachedCardId: e.target.value || undefined,
                           })
                         }
-                        className="w-full h-9 px-2.5 rounded-lg bg-white dark:bg-[#161322] border border-[#DFD6FF] dark:border-[#342C54] text-xs"
+                        className="w-full h-9 px-2.5 rounded-lg bg-white dark:bg-[#161322] border border-[#DFD0BC] dark:border-[#263B32] text-xs"
                       >
                         {ownedCardList.map((card) => (
                           <option key={card.id} value={card.id}>
@@ -370,7 +370,7 @@ export function MyFanSpaceZone() {
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">
                   แตะเฟอร์นิเจอร์ในห้อง 3 มิติ หรือเลือกจากคลังด้านล่างเพื่อวางเพิ่ม
                 </p>
               )}
@@ -390,7 +390,7 @@ export function MyFanSpaceZone() {
                         className="flex items-center justify-between gap-2 rounded-xl border border-[#ECE7FA] dark:border-[#2B2542] px-3 py-2"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#22212A] dark:text-white truncate">
+                          <p className="text-xs font-semibold text-[#241C18] dark:text-white truncate">
                             {item.title}
                           </p>
                           <p className="text-[10px] font-mono text-[#7C7594] tabular-nums">
@@ -407,7 +407,7 @@ export function MyFanSpaceZone() {
                           className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
                             placedCount >= qty
                               ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
-                              : 'bg-[#6D4AFF] hover:bg-[#5B39EE] text-white'
+                              : 'bg-[#A52B35] hover:bg-[#5B39EE] text-white'
                           }`}
                         >
                           <Plus className="w-3 h-3" />
@@ -425,7 +425,7 @@ export function MyFanSpaceZone() {
             <div className="space-y-2.5">
               <p className="text-xs text-[#6F6887] dark:text-[#A9A2C2]">
                 ปลดล็อกเฟอร์นิเจอร์ใหม่ด้วย DICE Points (คงเหลือ{' '}
-                <strong className="font-mono text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+                <strong className="font-mono text-[#A52B35] dark:text-[#DEC084] tabular-nums">
                   {save.dicePoints}
                 </strong>{' '}
                 Pts)
@@ -440,14 +440,14 @@ export function MyFanSpaceZone() {
                       className="rounded-xl border border-[#ECE7FA] dark:border-[#2B2542] p-3 space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-bold text-[#22212A] dark:text-white">
+                        <p className="text-xs font-bold text-[#241C18] dark:text-white">
                           {item.title}
                         </p>
-                        <span className="text-[11px] font-mono font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+                        <span className="text-[11px] font-mono font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
                           {item.costPoints} Pts
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                      <p className="text-[11px] text-[#6C5E53] dark:text-[#AFA392]">
                         {item.description}
                       </p>
                       <div className="flex items-center justify-between pt-1">
@@ -462,7 +462,7 @@ export function MyFanSpaceZone() {
                               pushToast({ title: res.error, tone: 'pink' });
                             }
                           }}
-                          className="h-7 px-3 rounded-lg bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-[11px] font-semibold cursor-pointer"
+                          className="h-7 px-3 rounded-lg bg-[#A52B35] hover:bg-[#5B39EE] text-white text-[11px] font-semibold cursor-pointer"
                         >
                           ปลดล็อก
                         </button>
@@ -476,7 +476,7 @@ export function MyFanSpaceZone() {
           {panelTab === 'decor' && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <p className="text-xs font-bold text-[#22212A] dark:text-white">สีวอลล์เปเปอร์ผนัง</p>
+                <p className="text-xs font-bold text-[#241C18] dark:text-white">สีวอลล์เปเปอร์ผนัง</p>
                 <div className="grid grid-cols-2 gap-2">
                   {WALLPAPER_SWATCHES.map((sw) => (
                     <button
@@ -485,7 +485,7 @@ export function MyFanSpaceZone() {
                       onClick={() => setRoomAppearance({ wallpaperColor: sw.hex })}
                       className={`p-2 rounded-xl border text-left text-xs flex items-center gap-2 cursor-pointer ${
                         save.room.wallpaperColor === sw.hex
-                          ? 'border-[#6D4AFF] bg-[#F5F1FF] dark:bg-[#231C3E]'
+                          ? 'border-[#A52B35] bg-[#F5EAE4] dark:bg-[#1B2D25]'
                           : 'border-[#EAE5F7] dark:border-[#2C2545]'
                       }`}
                     >
@@ -500,7 +500,7 @@ export function MyFanSpaceZone() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-bold text-[#22212A] dark:text-white">โทนสีพื้นห้อง</p>
+                <p className="text-xs font-bold text-[#241C18] dark:text-white">โทนสีพื้นห้อง</p>
                 <div className="grid grid-cols-2 gap-2">
                   {FLOOR_SWATCHES.map((sw) => (
                     <button
@@ -509,7 +509,7 @@ export function MyFanSpaceZone() {
                       onClick={() => setRoomAppearance({ floorTone: sw.hex })}
                       className={`p-2 rounded-xl border text-left text-xs flex items-center gap-2 cursor-pointer ${
                         save.room.floorTone === sw.hex
-                          ? 'border-[#6D4AFF] bg-[#F5F1FF] dark:bg-[#231C3E]'
+                          ? 'border-[#A52B35] bg-[#F5EAE4] dark:bg-[#1B2D25]'
                           : 'border-[#EAE5F7] dark:border-[#2C2545]'
                       }`}
                     >
@@ -533,7 +533,7 @@ export function MyFanSpaceZone() {
                   value={layoutNameInput}
                   onChange={(e) => setLayoutNameInput(e.target.value)}
                   placeholder="ชื่อเลย์เอาต์ใหม่..."
-                  className="flex-1 h-9 px-3 rounded-lg border border-[#E0D8F6] dark:border-[#342C54] bg-white dark:bg-[#131020] text-xs"
+                  className="flex-1 h-9 px-3 rounded-lg border border-[#E0D8F6] dark:border-[#263B32] bg-white dark:bg-[#131020] text-xs"
                 />
                 <button
                   type="button"
@@ -541,7 +541,7 @@ export function MyFanSpaceZone() {
                     saveRoomLayoutPreset(layoutNameInput || 'My Cozy Room');
                     setLayoutNameInput('');
                   }}
-                  className="h-9 px-3 rounded-lg bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  className="h-9 px-3 rounded-lg bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>บันทึก</span>
@@ -555,7 +555,7 @@ export function MyFanSpaceZone() {
                     className="rounded-xl border border-[#ECE7FA] dark:border-[#2B2542] p-3 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#22212A] dark:text-white truncate">
+                      <p className="text-xs font-bold text-[#241C18] dark:text-white truncate">
                         {preset.name}
                       </p>
                       <p className="text-[10px] text-[#7C7594]">
@@ -565,7 +565,7 @@ export function MyFanSpaceZone() {
                     <button
                       type="button"
                       onClick={() => loadRoomLayoutPreset(preset.id)}
-                      className="h-7 px-2.5 rounded-lg bg-[#F1ECFF] dark:bg-[#272044] text-[#5B3DF5] dark:text-[#D5C9FF] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="h-7 px-2.5 rounded-lg bg-[#F5EAE4] dark:bg-[#1F332A] text-[#A52B35] dark:text-[#EBD5A7] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <LayoutGrid className="w-3 h-3" />
                       <span>โหลด</span>

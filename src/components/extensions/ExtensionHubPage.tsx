@@ -21,10 +21,10 @@ const EXT_ICONS: Record<ExtensionSlug, typeof BarChart3> = {
 const EXT_PALETTES = [
   {
     face: 1 as const,
-    top: 'from-[#6D4AFF] to-[#9D82FF]',
-    icon: 'bg-[#F1ECFF] dark:bg-[#221B3A] text-[#6D4AFF] dark:text-[#D5C9FF] group-hover:bg-[#6D4AFF]',
-    badge: 'bg-[#F8F5FF] dark:bg-[#221B3A] text-[#6D4AFF] dark:text-[#D5C9FF]',
-    accent: 'text-[#6D4AFF] dark:text-[#B9A7FF]',
+    top: 'from-[#A52B35] to-[#DEC084]',
+    icon: 'bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#A52B35] dark:text-[#EBD5A7] group-hover:bg-[#A52B35]',
+    badge: 'bg-[#FBF5EE] dark:bg-[#1D2F27] text-[#A52B35] dark:text-[#EBD5A7]',
+    accent: 'text-[#A52B35] dark:text-[#DEC084]',
   },
   {
     face: 2 as const,
@@ -65,17 +65,17 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
           className="space-y-2.5 sm:space-y-3 max-w-3xl"
         >
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+            <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
               <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4" pips={6} colorful />
               <span>{pageContent.eyebrow}</span>
             </p>
             <DicePrismStrip size="xs" />
           </div>
-          <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
             {pageContent.heading}
           </h1>
-          <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white/68 dark:bg-[#191529]/68 backdrop-blur-md backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-xs sm:text-sm font-medium text-[#4930A8] dark:text-[#D5C9FF]">
-            <Wrench className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+          <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white/68 dark:bg-[#191529]/68 backdrop-blur-md backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-xs sm:text-sm font-medium text-[#1F4234] dark:text-[#EBD5A7]">
+            <Wrench className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
             <span>{pageContent.subtitle}</span>
           </div>
         </motion.div>
@@ -109,15 +109,15 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   <p className={`text-[10px] sm:text-xs font-semibold truncate ${palette.accent}`}>
                     {card.subtitle}
                   </p>
-                  <h2 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors line-clamp-2">
+                  <h2 className="text-sm sm:text-xl font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#EBD5A7] transition-colors line-clamp-2">
                     <span className="pfd-card-title">{card.title}</span>
                   </h2>
-                  <p className="text-[11px] sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.55] sm:leading-[1.75] line-clamp-2 sm:line-clamp-none max-w-[65ch]">
+                  <p className="text-[11px] sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.55] sm:leading-[1.75] line-clamp-2 sm:line-clamp-none max-w-[65ch]">
                     {card.description}
                   </p>
                 </div>
 
-                <div className={`pt-2.5 sm:pt-4 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold ${palette.accent}`}>
+                <div className={`pt-2.5 sm:pt-4 border-t border-[#E3D7C7] dark:border-[#263B32] flex items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold ${palette.accent}`}>
                   <span className="truncate">
                     {isExternal
                       ? isEn
@@ -150,7 +150,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.32, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ y: -3 }}
-                  className="group relative overflow-hidden min-w-0 text-left rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] p-3.5 sm:p-7 flex flex-col justify-between gap-2.5 sm:gap-5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.28)] transition-colors cursor-pointer"
+                  className="group relative overflow-hidden min-w-0 text-left rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#A52B35] p-3.5 sm:p-7 flex flex-col justify-between gap-2.5 sm:gap-5 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(165,43,53,0.28)] transition-colors cursor-pointer"
                 >
                   {cardBody}
                 </motion.a>
@@ -170,7 +170,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                 onClick={(e) =>
                   handleBlockAction(`ext-${card.slug}`, () => onNavigate(card.href), e)
                 }
-                className="group relative overflow-hidden min-w-0 text-left rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#15131E]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#6D4AFF] p-3.5 sm:p-7 flex flex-col justify-between gap-2.5 sm:gap-5 shadow-[0_18px_44px_-18px_rgba(109,74,255,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.28)] transition-colors cursor-pointer"
+                className="group relative overflow-hidden min-w-0 text-left rounded-2xl sm:rounded-3xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 hover:border-[#A52B35] p-3.5 sm:p-7 flex flex-col justify-between gap-2.5 sm:gap-5 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] hover:shadow-[0_20px_42px_-16px_rgba(165,43,53,0.28)] transition-colors cursor-pointer"
               >
                 {cardBody}
               </motion.button>

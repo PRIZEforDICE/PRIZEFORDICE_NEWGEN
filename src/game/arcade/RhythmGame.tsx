@@ -171,8 +171,8 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
     <div className="bg-white dark:bg-[#161322] border border-[#E6E0F6] dark:border-[#2C2645] rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto space-y-5">
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ECE8F7] dark:border-[#2B2542]">
         <div className="flex items-center gap-2">
-          <Music className="w-5 h-5 text-[#6D4AFF]" />
-          <h2 className="text-lg font-bold text-[#22212A] dark:text-white">DICE RHYTHM</h2>
+          <Music className="w-5 h-5 text-[#A52B35]" />
+          <h2 className="text-lg font-bold text-[#241C18] dark:text-white">DICE RHYTHM</h2>
         </div>
         <button
           type="button"
@@ -186,8 +186,8 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
 
       {phase === 'intro' && (
         <div className="space-y-5">
-          <div className="rounded-xl bg-[#FAF8FF] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-4 space-y-2">
-            <h3 className="text-sm font-bold text-[#22212A] dark:text-white">วิธีการเล่น</h3>
+          <div className="rounded-xl bg-[#FBF5EE] dark:bg-[#1E1A30] border border-[#ECE7FA] dark:border-[#2E2748] p-4 space-y-2">
+            <h3 className="text-sm font-bold text-[#241C18] dark:text-white">วิธีการเล่น</h3>
             <p className="text-xs sm:text-sm text-[#6B6580] dark:text-[#A9A2C2] leading-relaxed">
               บรรเลงจังหวะซินธ์ต้นฉบับในเกม! กดปุ่ม <strong>D / F / J / K</strong> บนคีย์บอร์ด หรือแตะ 4 ปุ่มสีด้านล่างให้ตรงจังหวะเมื่อโน้ตตกลงมาถึงเส้นเป้าหมาย
             </p>
@@ -199,15 +199,15 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
                 key={d}
                 type="button"
                 onClick={() => startSong(d)}
-                className="p-4 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] hover:border-[#6D4AFF] bg-[#F7F4FF] dark:bg-[#221C3C] text-left space-y-1 cursor-pointer"
+                className="p-4 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] hover:border-[#A52B35] bg-[#F7F4FF] dark:bg-[#221C3C] text-left space-y-1 cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#22212A] dark:text-white">
+                  <span className="text-sm font-bold text-[#241C18] dark:text-white">
                     {DIFF_PARAMS[d].label}
                   </span>
-                  <Play className="w-4 h-4 text-[#6D4AFF]" />
+                  <Play className="w-4 h-4 text-[#A52B35]" />
                 </div>
-                <p className="text-[11px] font-mono text-[#6D4AFF] dark:text-[#B9A7FF]">
+                <p className="text-[11px] font-mono text-[#A52B35] dark:text-[#DEC084]">
                   {DIFF_PARAMS[d].count} Notes · x{DIFF_PARAMS[d].mult}
                 </p>
               </button>
@@ -219,13 +219,13 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
       {phase === 'playing' && (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-            <span className="font-bold text-[#6D4AFF] dark:text-[#B9A7FF]">{feedback}</span>
+            <span className="font-bold text-[#A52B35] dark:text-[#DEC084]">{feedback}</span>
             <span>Combo: {combo}</span>
             <span>Score: {score}</span>
           </div>
 
           {/* 4-Lane Vertical Track */}
-          <div className="relative h-72 rounded-2xl bg-[#F7F4FF] dark:bg-[#1E1A30] border border-[#E0D8F6] dark:border-[#342C54] overflow-hidden grid grid-cols-4">
+          <div className="relative h-72 rounded-2xl bg-[#F7F4FF] dark:bg-[#1E1A30] border border-[#E0D8F6] dark:border-[#263B32] overflow-hidden grid grid-cols-4">
             {[0, 1, 2, 3].map((lane) => (
               <div
                 key={lane}
@@ -254,7 +254,7 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
             ))}
 
             {/* Target Hit Line */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-[14%] h-1.5 bg-[#6D4AFF]/35 border-y border-[#6D4AFF]" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-[14%] h-1.5 bg-[#A52B35]/35 border-y border-[#A52B35]" />
           </div>
 
           {/* Touch & Keyboard Lane Pads */}
@@ -276,15 +276,15 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
 
       {phase === 'result' && (
         <div className="text-center py-6 space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F3EEFF] dark:bg-[#261E45] flex items-center justify-center text-[#6D4AFF]">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F5EAE4] dark:bg-[#261E45] flex items-center justify-center text-[#A52B35]">
             <Trophy className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-xl font-bold text-[#22212A] dark:text-white">จบเพลง DICE RHYTHM!</h3>
-            <p className="text-xs text-[#777584] dark:text-[#A19DB2] font-mono tabular-nums">
+            <h3 className="text-xl font-bold text-[#241C18] dark:text-white">จบเพลง DICE RHYTHM!</h3>
+            <p className="text-xs text-[#6C5E53] dark:text-[#AFA392] font-mono tabular-nums">
               คะแนนรวม: {score}
             </p>
-            <p className="text-sm font-bold text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums">
+            <p className="text-sm font-bold text-[#A52B35] dark:text-[#DEC084] tabular-nums">
               ได้รับ +{earned.xp} XP · +{earned.pts} DICE Points
             </p>
           </div>
@@ -292,7 +292,7 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
             <button
               type="button"
               onClick={() => startSong(diff)}
-              className="h-10 px-5 rounded-xl bg-[#6D4AFF] hover:bg-[#5B39EE] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#A52B35] hover:bg-[#5B39EE] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>เล่นอีกครั้ง</span>
@@ -300,7 +300,7 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
             <button
               type="button"
               onClick={onExit}
-              className="h-10 px-5 rounded-xl border border-[#DFD6FF] dark:border-[#342C54] text-xs font-semibold cursor-pointer"
+              className="h-10 px-5 rounded-xl border border-[#DFD0BC] dark:border-[#263B32] text-xs font-semibold cursor-pointer"
             >
               กลับหน้า Arcade
             </button>

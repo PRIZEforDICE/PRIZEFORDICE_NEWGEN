@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Globe, Home, Menu, Music2, Newspaper, Search, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Globe, Home, Menu, Music2, Newspaper, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   BLOG_BRAND_ASSETS,
@@ -14,29 +14,42 @@ export interface BlogNavLink {
 }
 
 export const BLOG_NAV_LINKS: BlogNavLink[] = [
-  { label: 'THE LATEST', path: '/blog/the-latest' },
-  { label: 'DISCOGRAPHY & LYRICS', path: '/blog/discography' },
-  { label: 'THE CRITIC & INTERVIEW', path: '/blog/the-critic-and-interview' },
-  { label: 'ALL THINGS DICE', path: '/blog/all-things-dice' },
+  { label: 'The Latest', path: '/blog/the-latest' },
+  { label: 'Discography', path: '/blog/discography' },
+  { label: 'Critic & Interview', path: '/blog/the-critic-and-interview' },
+  { label: 'All Things DICE', path: '/blog/all-things-dice' },
 ];
 
-function BrandLogo({ className = 'h-8 sm:h-9 w-[144px] sm:w-[162px] xl:w-[176px]' }: { className?: string }) {
+function BrandLogo({
+  tone = 'dark',
+  className = 'h-7 sm:h-8 w-[132px] sm:w-[148px]',
+}: {
+  tone?: 'dark' | 'light';
+  className?: string;
+}) {
   const [imgError, setImgError] = useState(false);
 
   if (imgError) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[13px] font-extrabold tracking-tight text-[#111111] whitespace-nowrap">
+      <span
+        className={`bt-font-serif inline-flex items-center gap-2 text-lg font-bold tracking-tight whitespace-nowrap ${
+          tone === 'light' ? 'text-[#F5EFE5]' : 'text-[#1F1A17]'
+        }`}
+      >
         <span>PRIZE FOR DICE</span>
-        <span className="text-[#7C3AED]">|</span>
-        <span>BLOG</span>
+        <span className={tone === 'light' ? 'text-[#C9A96E]' : 'text-[#A52B35]'}>·</span>
+        <span className="italic">Journal</span>
       </span>
     );
   }
 
   return (
-    <span data-no-translate className={`${className} relative inline-flex items-center justify-center overflow-hidden shrink-0`}>
+    <span
+      data-no-translate
+      className={`${className} relative inline-flex items-center justify-center overflow-hidden shrink-0`}
+    >
       <img
-        src={BLOG_BRAND_ASSETS.wordmarkBlogDark}
+        src={tone === 'light' ? BLOG_BRAND_ASSETS.wordmarkBlogWhite : BLOG_BRAND_ASSETS.wordmarkBlogDark}
         alt="PRIZE FOR DICE | BLOG"
         onError={() => setImgError(true)}
         className="w-full h-full object-cover object-center scale-[1.16] select-none pointer-events-none"
@@ -50,18 +63,19 @@ export function BlogHeader({
   lang,
   onChangeLang,
   onNavigate,
+  onBackToMainSite,
   onOpenSearch,
-  settings,
 }: {
   currentPath: string;
   lang: BlogLang;
   onChangeLang: (lang: BlogLang) => void;
   onNavigate: (path: string) => void;
+  onBackToMainSite: () => void;
   onOpenSearch: () => void;
   settings: BlogSiteSettings;
 }) {
   const [hidden, setHidden] = useState(false);
-  const [isOverContent, setIsOverContent] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [isNavFolded, setIsNavFolded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -70,8 +84,8 @@ export function BlogHeader({
 
   useEffect(() => {
     const checkWidth = () => {
-      setIsNavFolded(window.innerWidth < 1180);
-      if (window.innerWidth >= 1180) {
+      setIsNavFolded(window.innerWidth < 1140);
+      if (window.innerWidth >= 1140) {
         setMobileMenuOpen(false);
       }
     };
@@ -86,13 +100,13 @@ export function BlogHeader({
       rafPending = false;
       const currentY = window.scrollY;
       const delta = currentY - lastYRef.current;
-      const nextOver = currentY > 24;
-      setIsOverContent((prev) => (prev === nextOver ? prev : nextOver));
-      if (currentY <= 56) {
+      const nextScrolled = currentY > 24;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+      if (currentY <= 72) {
         setHidden((prev) => (prev ? false : prev));
-      } else if (delta > 5 && currentY > 92 && !mobileMenuOpen && !langOpen) {
+      } else if (delta > 6 && currentY > 140 && !mobileMenuOpen && !langOpen) {
         setHidden((prev) => (prev ? prev : true));
-      } else if (delta < -5) {
+      } else if (delta < -6) {
         setHidden((prev) => (prev ? false : prev));
       }
       lastYRef.current = currentY;
@@ -131,32 +145,57 @@ export function BlogHeader({
   const currentLangMeta = BLOG_LANGUAGES.find((l) => l.code === lang) || BLOG_LANGUAGES[0];
 
   return (
-    <header className="fixed top-2.5 sm:top-3 inset-x-0 z-50 w-full px-3 sm:px-5 lg:px-6 xl:px-7 pointer-events-none">
+    <header className="fixed top-0 inset-x-0 z-50 w-full pointer-events-none">
       <motion.div
-        animate={hidden ? { opacity: 0, y: -96 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-        className={`pointer-events-auto w-full rounded-[14px] border px-3.5 sm:px-5 lg:px-6 h-14 sm:h-[60px] flex items-center justify-between gap-4 transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isOverContent || mobileMenuOpen
-            ? 'bg-white/82 backdrop-blur-lg border-black/[0.08] shadow-[0_8px_28px_rgba(17,17,17,0.06)]'
-            : 'bg-white/88 backdrop-blur-md border-transparent shadow-none'
+        animate={hidden ? { opacity: 0, y: -76 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+        className={`pointer-events-auto w-full border-b transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          scrolled || mobileMenuOpen
+            ? 'bg-[#F7F3EC]/96 backdrop-blur-md border-[#D8CFC0] shadow-[0_8px_28px_-20px_rgba(31,26,23,0.35)]'
+            : 'bg-[#F7F3EC]/92 backdrop-blur-sm border-[#D8CFC0]/75'
         }`}
       >
-        {/* Left: Logo + Nav together */}
-        <div className="flex items-center gap-3 xl:gap-6 min-w-0">
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('/blog');
-              setMobileMenuOpen(false);
-            }}
-            className="flex items-center shrink-0 cursor-pointer"
-            aria-label="PRIZE FOR DICE BLOG Home"
-          >
-            <BrandLogo />
-          </button>
+        {/* Subtle winter-edition hairline along top edge */}
+        <span
+          aria-hidden="true"
+          className="block h-[2.5px] w-full bg-gradient-to-r from-[#1B3B2E] via-[#A52B35] via-50% to-[#B0935A]"
+        />
 
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-[56px] sm:h-[62px] flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: Back to Mainpage + Brand Wordmark */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0 min-w-0">
+            <button
+              type="button"
+              onClick={onBackToMainSite}
+              className="group inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.08em] uppercase text-[#5C5147] hover:text-[#A52B35] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1.5"
+              aria-label="Back to main page"
+            >
+              <ArrowLeft
+                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+                strokeWidth={2}
+              />
+              <span className="hidden sm:inline">Mainpage</span>
+              <span className="sm:hidden">Home</span>
+            </button>
+
+            <span aria-hidden="true" className="h-4 w-px bg-[#D2C7B6] shrink-0" />
+
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate('/blog');
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center shrink-0 cursor-pointer"
+              aria-label="PRIZE FOR DICE BLOG Home"
+            >
+              <BrandLogo />
+            </button>
+          </div>
+
+          {/* Zone 2: Clean editorial typography links */}
           {!isNavFolded && (
-            <nav className="flex items-center gap-0.5 xl:gap-1 min-w-0" aria-label="Blog navigation">
+            <nav className="flex items-center gap-6 xl:gap-8 min-w-0" aria-label="Blog navigation">
               {BLOG_NAV_LINKS.map((item) => {
                 const active =
                   currentPath === item.path || currentPath.startsWith(`${item.path}/`);
@@ -165,102 +204,106 @@ export function BlogHeader({
                     key={item.path}
                     type="button"
                     onClick={() => onNavigate(item.path)}
-                    className={`group relative px-2.5 xl:px-3 py-1.5 rounded-[8px] text-[11.5px] xl:text-[12.5px] tracking-wide uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`group relative py-1 bt-font-en text-[12px] tracking-[0.08em] uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-black/[0.08] font-semibold text-[#111111]'
-                        : 'font-medium text-[#18181B] hover:text-[#111111]'
+                        ? 'text-[#A52B35] font-semibold'
+                        : 'text-[#3C332C] hover:text-[#1F1A17] font-medium'
                     }`}
                   >
                     {item.label}
-                    {!active && (
-                      <span className="absolute inset-x-2.5 bottom-1 h-[1.5px] bg-[#111111] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                    )}
+                    <span
+                      className={`absolute inset-x-0 -bottom-0.5 h-[1.5px] transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left ${
+                        active
+                          ? 'bg-[#A52B35] scale-x-100'
+                          : 'bg-[#1F1A17] scale-x-0 group-hover:scale-x-100'
+                      }`}
+                    />
                   </button>
                 );
               })}
             </nav>
           )}
-        </div>
 
-        {/* Right: Lang + Search + Hamburger */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <div ref={langRef} className="relative" data-no-translate>
+          {/* Zone 3: Language & Search actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div ref={langRef} className="relative" data-no-translate>
+              <button
+                type="button"
+                onClick={() => setLangOpen((o) => !o)}
+                className="h-9 px-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-[#3C332C] hover:text-[#A52B35] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label="เปลี่ยนภาษา"
+              >
+                <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>{currentLangMeta.label}</span>
+              </button>
+
+              <AnimatePresence>
+                {langOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 mt-1.5 w-44 rounded-[3px] bg-[#FCF9F4] border border-[#D8CFC0] shadow-[0_14px_34px_-12px_rgba(31,26,23,0.2)] p-1.5 z-50"
+                  >
+                    {BLOG_LANGUAGES.map((l) => {
+                      const active = l.code === lang;
+                      return (
+                        <button
+                          key={l.code}
+                          type="button"
+                          onClick={() => {
+                            onChangeLang(l.code);
+                            setLangOpen(false);
+                          }}
+                          className={`w-full px-3 py-2 flex items-center justify-between text-xs transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#1B3B2E] text-[#F5EFE5] font-semibold'
+                              : 'text-[#352A23] hover:bg-[#EFE8DC]'
+                          }`}
+                        >
+                          <span>{l.native}</span>
+                          <span className="text-[10px] font-semibold tracking-[0.12em]">{l.label}</span>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button
               type="button"
-              onClick={() => setLangOpen((o) => !o)}
-              className="h-9 px-2.5 rounded-[10px] flex items-center gap-1.5 text-[11.5px] font-semibold text-[#111111] hover:bg-black/[0.05] transition-all cursor-pointer"
-              aria-label="เปลี่ยนภาษา"
+              onClick={onOpenSearch}
+              className="w-9 h-9 flex items-center justify-center text-[#3C332C] hover:text-[#A52B35] transition-colors cursor-pointer shrink-0"
+              aria-label="ค้นหาบทความ"
             >
-              <Globe className="w-4 h-4" strokeWidth={1.75} />
-              <span>{currentLangMeta.label}</span>
+              <Search className="w-[16px] h-[16px]" strokeWidth={1.8} />
             </button>
 
-            <AnimatePresence>
-              {langOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 5, scale: 0.96 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute right-0 mt-2 w-44 rounded-[14px] bg-white/95 backdrop-blur-xl border border-black/10 shadow-[0_16px_42px_rgba(17,17,17,0.12)] p-1.5 z-50"
-                >
-                  {BLOG_LANGUAGES.map((l) => {
-                    const active = l.code === lang;
-                    return (
-                      <button
-                        key={l.code}
-                        type="button"
-                        onClick={() => {
-                          onChangeLang(l.code);
-                          setLangOpen(false);
-                        }}
-                        className={`w-full px-3 py-2 rounded-[9px] flex items-center justify-between text-xs font-medium transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#111111] text-white shadow-sm'
-                            : 'text-[#27272A] hover:bg-neutral-100'
-                        }`}
-                      >
-                        <span>{l.native}</span>
-                        <span className="text-[10px] font-bold tracking-wider">{l.label}</span>
-                      </button>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {isNavFolded && (
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="w-9 h-9 flex items-center justify-center text-[#1F1A17] hover:text-[#A52B35] transition-colors cursor-pointer shrink-0"
+                aria-label="เมนู"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="w-9 h-9 rounded-[8px] flex items-center justify-center text-[#111111] hover:bg-black/[0.05] transition-colors cursor-pointer"
-            aria-label="ค้นหาบทความ"
-          >
-            <Search className="w-[17px] h-[17px]" strokeWidth={1.75} />
-          </button>
-
-          {isNavFolded && (
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="w-9 h-9 rounded-[8px] flex items-center justify-center text-[#111111] hover:bg-black/[0.05] transition-colors cursor-pointer"
-              aria-label="เมนู"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          )}
         </div>
       </motion.div>
 
-      {/* Dropdown nav panel when folded (<1180px) */}
+      {/* Dropdown editorial index when folded (<1140px) */}
       <AnimatePresence>
         {isNavFolded && mobileMenuOpen && (
           <motion.nav
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto ml-auto mt-2 w-full sm:w-[340px] rounded-[14px] bg-white/92 backdrop-blur-xl border border-black/[0.08] shadow-[0_18px_46px_rgba(17,17,17,0.12)] p-2.5 flex flex-col gap-1"
+            className="pointer-events-auto ml-auto w-full sm:w-[340px] bg-[#FBF8F3] border-b sm:border-l border-[#D8CFC0] shadow-[0_20px_48px_-16px_rgba(31,26,23,0.22)] px-5 py-4 flex flex-col divide-y divide-[#E4DCD0]"
             aria-label="Mobile blog navigation"
           >
             <button
@@ -269,15 +312,14 @@ export function BlogHeader({
                 onNavigate('/blog');
                 setMobileMenuOpen(false);
               }}
-              className={`w-full text-left px-3.5 py-2.5 rounded-[10px] text-xs font-semibold tracking-wide uppercase cursor-pointer ${
-                currentPath === '/blog'
-                  ? 'bg-[#111111] text-white'
-                  : 'text-[#18181B] hover:bg-neutral-100'
+              className={`w-full text-left py-3 bt-font-en text-xs font-semibold tracking-[0.14em] uppercase cursor-pointer flex items-center justify-between ${
+                currentPath === '/blog' ? 'text-[#A52B35]' : 'text-[#2B221D] hover:text-[#A52B35]'
               }`}
             >
-              HOME
+              <span>Journal Home</span>
+              <span className="bt-font-serif italic text-sm opacity-60">00</span>
             </button>
-            {BLOG_NAV_LINKS.map((item) => {
+            {BLOG_NAV_LINKS.map((item, idx) => {
               const active =
                 currentPath === item.path || currentPath.startsWith(`${item.path}/`);
               return (
@@ -288,26 +330,26 @@ export function BlogHeader({
                     onNavigate(item.path);
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-[10px] text-xs font-semibold tracking-wide uppercase cursor-pointer ${
-                    active
-                      ? 'bg-[#111111] text-white'
-                      : 'text-[#18181B] hover:bg-neutral-100'
+                  className={`w-full text-left py-3 bt-font-en text-xs font-semibold tracking-[0.14em] uppercase cursor-pointer flex items-center justify-between ${
+                    active ? 'text-[#A52B35]' : 'text-[#2B221D] hover:text-[#A52B35]'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span className="bt-font-serif italic text-sm opacity-60">0{idx + 1}</span>
                 </button>
               );
             })}
-            <div className="mt-2 pt-2 border-t border-neutral-200/80 flex items-center justify-end px-3.5 py-1.5 text-[11px] font-semibold text-neutral-600">
-              <a
-                href={settings.mainWebsiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#111111] hover:text-[#7C3AED] transition-colors"
-              >
-                MAIN SITE <ArrowUpRight className="w-3 h-3" />
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onBackToMainSite();
+              }}
+              className="w-full text-left pt-4 pb-1 bt-font-en text-xs font-semibold tracking-[0.12em] uppercase text-[#1B3B2E] hover:text-[#A52B35] flex items-center justify-between cursor-pointer"
+            >
+              <span>Back to Main Website</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -318,50 +360,66 @@ export function BlogHeader({
 export function BlogFooter({
   settings,
   onNavigate,
-  onOpenSearch: _onOpenSearch,
+  onBackToMainSite,
 }: {
   settings: BlogSiteSettings;
   onNavigate: (path: string) => void;
+  onBackToMainSite: () => void;
   onOpenSearch: () => void;
 }) {
   return (
-    <footer className="bg-transparent border-t border-neutral-200/80 pb-24 md:pb-0">
-      <div className="w-full px-4 sm:px-5 lg:px-6 xl:px-7 py-10 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-neutral-500">
-        {/* Left: Logo + Copyright */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-          <button
-            type="button"
-            onClick={() => onNavigate('/blog')}
-            className="cursor-pointer shrink-0"
-            aria-label="PRIZE FOR DICE BLOG"
-          >
-            <BrandLogo className="h-6 w-[112px]" />
-          </button>
-          <span>·</span>
-          <span>{settings.footerCopyright}</span>
+    <footer className="bg-[#101F19] text-[#EAE2D3] border-t border-[#C9A96E]/25 pb-24 md:pb-0">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-14 sm:pt-20 pb-10 sm:pb-12">
+        {/* Top Colophon Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-[#EAE2D3]/14 items-end">
+          <div className="lg:col-span-7 space-y-4">
+            <p className="bt-font-en text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A96E]">
+              The PRIZE Journal · Winter &amp; Christmas Edition 2026
+            </p>
+            <h2 className="bt-font-serif italic text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1.06] text-[#F7F2E8]">
+              From PRIZE, to DICE —<br className="hidden sm:block" /> Always in Print &amp; Sound.
+            </h2>
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-end xl:items-center lg:justify-end gap-4">
+            <button
+              type="button"
+              onClick={onBackToMainSite}
+              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-[2px] border border-[#C9A96E]/65 bg-transparent text-[#F7F2E8] bt-font-en text-[11.5px] font-semibold uppercase tracking-[0.14em] hover:bg-[#C9A96E] hover:text-[#101F19] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              Back to Mainpage
+            </button>
+          </div>
         </div>
 
-        {/* Right: 4 uppercase nav buttons + Back to Main Website (NO Admin button) */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 sm:gap-5">
-          {BLOG_NAV_LINKS.map((item) => (
+        {/* Bottom Index Row */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-[#C7BFAF]">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
             <button
-              key={item.path}
               type="button"
-              onClick={() => onNavigate(item.path)}
-              className="uppercase tracking-wide font-medium text-neutral-600 hover:text-[#111111] transition-colors cursor-pointer"
+              onClick={() => onNavigate('/blog')}
+              className="cursor-pointer shrink-0 opacity-95 hover:opacity-100"
+              aria-label="PRIZE FOR DICE BLOG"
             >
-              {item.label}
+              <BrandLogo tone="light" className="h-6 w-[114px]" />
             </button>
-          ))}
-          <a
-            href={settings.mainWebsiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-neutral-300 bg-white text-[#111111] font-semibold uppercase tracking-wide hover:bg-[#111111] hover:text-white transition-colors"
-          >
-            BACK TO MAIN WEBSITE
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+            <span aria-hidden="true" className="text-[#C9A96E]/55">·</span>
+            <span>{settings.footerCopyright}</span>
+          </div>
+
+          <nav className="flex flex-wrap items-center justify-center md:justify-end gap-x-6 gap-y-2" aria-label="Footer navigation">
+            {BLOG_NAV_LINKS.map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => onNavigate(item.path)}
+                className="bt-font-en text-[11px] uppercase tracking-[0.1em] font-medium text-[#D6CEBF] hover:text-[#C9A96E] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>
@@ -371,10 +429,12 @@ export function BlogFooter({
 export function BlogMobileTabBar({
   currentPath,
   onNavigate,
+  onBackToMainSite,
   onOpenSearch,
 }: {
   currentPath: string;
   onNavigate: (path: string) => void;
+  onBackToMainSite: () => void;
   onOpenSearch: () => void;
 }) {
   const clean = currentPath.replace(/\/+$/, '');
@@ -386,8 +446,15 @@ export function BlogMobileTabBar({
     onClick: () => void;
   }> = [
     {
+      key: 'main',
+      label: 'หน้าหลัก',
+      active: false,
+      icon: ArrowLeft,
+      onClick: onBackToMainSite,
+    },
+    {
       key: 'home',
-      label: 'หน้าแรก',
+      label: 'Journal',
       active: clean === '/blog',
       icon: Home,
       onClick: () => onNavigate('/blog'),
@@ -407,15 +474,6 @@ export function BlogMobileTabBar({
       onClick: () => onNavigate('/blog/discography'),
     },
     {
-      key: 'allthings',
-      label: 'รวมเรื่อง',
-      active:
-        clean.startsWith('/blog/all-things-dice') ||
-        clean.startsWith('/blog/the-critic-and-interview'),
-      icon: Sparkles,
-      onClick: () => onNavigate('/blog/all-things-dice'),
-    },
-    {
       key: 'search',
       label: 'ค้นหา',
       active: false,
@@ -424,12 +482,15 @@ export function BlogMobileTabBar({
     },
   ];
 
+  // Suppress unused import warning cleanly while keeping icon parity if extended
+  void Sparkles;
+
   return (
     <nav
-      aria-label="Mobile app navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-50 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-1 pointer-events-none"
+      aria-label="Mobile blog navigation"
+      className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[#F7F3EC]/96 backdrop-blur-md border-t border-[#D8CFC0] pb-[max(0.4rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto mx-auto max-w-[440px] rounded-[22px] bg-white/90 backdrop-blur-lg border border-black/[0.08] shadow-[0_12px_34px_rgba(17,17,17,0.12)] px-1.5 py-1.5 grid grid-cols-5 gap-0.5">
+      <div className="grid grid-cols-5 h-[54px]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -437,24 +498,24 @@ export function BlogMobileTabBar({
               key={tab.key}
               type="button"
               onClick={tab.onClick}
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[16px] transition-colors active:scale-95 cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 cursor-pointer ${
                 tab.active
-                  ? 'text-[#7C3AED]'
-                  : 'text-neutral-500 hover:text-[#111111]'
+                  ? 'text-[#A52B35]'
+                  : 'text-[#6B6056] hover:text-[#1F1A17]'
               }`}
               aria-current={tab.active ? 'page' : undefined}
             >
               {tab.active && (
                 <motion.span
-                  layoutId="bt-mobile-tab-active"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-[16px] bg-purple-50/95"
+                  layoutId="bt-mobile-tab-line"
+                  transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                  className="absolute top-0 inset-x-4 h-[2px] bg-[#A52B35]"
                   aria-hidden="true"
                 />
               )}
-              <Icon className="relative z-10 w-[19px] h-[19px]" strokeWidth={tab.active ? 2.3 : 1.85} />
+              <Icon className="w-[18px] h-[18px]" strokeWidth={tab.active ? 2.2 : 1.75} />
               <span
-                className={`relative z-10 text-[10px] leading-tight tracking-tight ${
+                className={`text-[10px] leading-tight tracking-tight whitespace-nowrap ${
                   tab.active ? 'font-bold' : 'font-medium'
                 }`}
               >

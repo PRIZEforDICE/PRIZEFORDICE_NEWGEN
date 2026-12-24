@@ -113,8 +113,8 @@ class DiceTubeErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-3xl bg-white/75 dark:bg-[#151024]/80 border border-white/75 dark:border-white/14 p-10 text-center space-y-3">
-          <p className="text-sm font-semibold text-[#1a1230] dark:text-white">
+        <div className="rounded-3xl bg-white/75 dark:bg-[#13201B]/80 border border-white/75 dark:border-white/14 p-10 text-center space-y-3">
+          <p className="text-sm font-semibold text-[#241C18] dark:text-white">
             เกิดข้อผิดพลาดชั่วคราวในการแสดงผล
           </p>
           <button
@@ -123,7 +123,7 @@ class DiceTubeErrorBoundary extends Component<
               this.setState({ hasError: false });
               this.props.onRetry();
             }}
-            className="px-5 py-2 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"
+            className="px-5 py-2 rounded-full bg-[#A52B35] hover:bg-[#8A222B] text-white text-xs font-bold cursor-pointer"
           >
             ลองโหลดใหม่
           </button>
@@ -266,7 +266,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
     const prevThemeColor = themeMeta?.getAttribute('content') || null;
-    if (themeMeta) themeMeta.content = isDark ? '#0e0b16' : '#f4efff';
+    if (themeMeta) themeMeta.content = isDark ? '#0C1411' : '#FBF7F0';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
@@ -682,8 +682,8 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
     <div
       className={`relative min-h-screen flex flex-col font-['Plus_Jakarta_Sans','Noto_Sans_Thai',sans-serif] transition-colors duration-300 ${
         isDark
-          ? 'bg-[#0e0b16] bg-[radial-gradient(circle_at_top_left,#130f1e_0%,#0d0b14_50%,#0b0912_100%)] text-purple-50'
-          : 'bg-[#f4efff] bg-[radial-gradient(circle_at_top_left,#faf8ff_0%,#f1eaff_48%,#ebe2ff_100%)] text-[#1e1535]'
+          ? 'bg-[#0C1411] bg-[radial-gradient(circle_at_top_left,#13201B_0%,#0C1411_52%,#09100D_100%)] text-[#F7F1E7]'
+          : 'bg-[#FBF7F0] bg-[radial-gradient(circle_at_top_left,#FBF7F0_0%,#F5EAE4_48%,#EFE5D6_100%)] text-[#241C18]'
       }`}
     >
       <IntroSplash isDark={isDark} />
@@ -755,7 +755,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
           <main className="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[max(5.5rem,calc(4.5rem+env(safe-area-inset-bottom)))] lg:pb-10 space-y-6">
             <DiceTubeErrorBoundary onRetry={() => void loadChannelData(false)}>
             {watchVideoId && !activeVideo && isLoading ? (
-              <div className="py-24 flex flex-col items-center justify-center gap-3 text-purple-700 dark:text-purple-300">
+              <div className="py-24 flex flex-col items-center justify-center gap-3 text-[#A52B35] dark:text-[#DEC084]">
                 <Loader2 className="w-8 h-8 animate-spin" />
                 <p className="text-sm font-medium">{copy.syncing}</p>
               </div>
@@ -814,14 +814,14 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
 
                 {(route === 'shorts' || route === 'live') && (
                   <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-[#1a1230] dark:text-white">
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#241C18] dark:text-white">
                       {route === 'shorts' ? (
                         <Flame className="w-4.5 h-4.5 text-[#FF0033]" />
                       ) : (
                         <Radio className="w-4.5 h-4.5 text-[#FF0033]" />
                       )}
                       <span>{route === 'shorts' ? copy.shorts : copy.live}</span>
-                      <span className="font-mono tabular-nums text-xs font-medium text-[#635584] dark:text-purple-200/70">
+                      <span className="font-mono tabular-nums text-xs font-medium text-[#6F6156] dark:text-[#DFD2BE]/70">
                         · {filteredVideos.length.toLocaleString()}
                       </span>
                     </div>
@@ -829,7 +829,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                       value={sortOrder}
                       onChange={(e) => setSortOrder(e.target.value as DiceTubeSortOrder)}
                       aria-label="Sort videos"
-                      className="h-9 px-3.5 rounded-full text-xs font-semibold bg-white/58 dark:bg-white/[0.07] backdrop-blur-xl border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#1e1535] dark:text-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500/30 cursor-pointer"
+                      className="h-9 px-3.5 rounded-full text-xs font-semibold bg-white/58 dark:bg-white/[0.07] backdrop-blur-xl border border-white/75 dark:border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] text-[#241C18] dark:text-[#F7F1E7] focus:outline-none focus:ring-2 focus:ring-[#A52B35]/30 cursor-pointer"
                     >
                       <option value="newest">{copy.sortNewest}</option>
                       <option value="oldest">{copy.sortOldest}</option>
@@ -840,7 +840,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
 
                 {appliedSearch.trim() && (
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                    <p className="text-xs sm:text-sm font-semibold text-purple-900 dark:text-purple-100">
+                    <p className="text-xs sm:text-sm font-semibold text-[#1F4234] dark:text-[#EFE6D7]">
                       ผลการค้นหา “{appliedSearch}” ({filteredVideos.length})
                     </p>
                     <button
@@ -857,25 +857,25 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                 )}
 
                 {isLoading ? (
-                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-purple-700 dark:text-purple-300">
+                  <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#A52B35] dark:text-[#DEC084]">
                     <Loader2 className="w-8 h-8 animate-spin" />
                     <p className="text-sm font-medium">{copy.syncing}</p>
                   </div>
                 ) : fetchError && videos.length === 0 ? (
-                  <div className="rounded-3xl bg-white/60 dark:bg-[#141020]/70 border border-purple-200/60 dark:border-white/10 p-10 text-center space-y-3">
+                  <div className="rounded-3xl bg-[#FFFBF4]/72 dark:bg-[#13201B]/78 border border-[#DFC9BE]/70 dark:border-[#D4B77A]/16 p-10 text-center space-y-3">
                     <p className="text-sm font-semibold text-rose-500">{fetchError}</p>
                     <button
                       type="button"
                       onClick={() => void loadChannelData(true)}
-                      className="px-5 py-2 rounded-full bg-purple-600 text-white text-xs font-bold cursor-pointer"
+                      className="px-5 py-2 rounded-full bg-[#A52B35] text-white text-xs font-bold cursor-pointer"
                     >
                       {copy.refresh}
                     </button>
                   </div>
                 ) : filteredVideos.length === 0 ? (
-                  <div className="rounded-3xl bg-white/55 dark:bg-[#141020]/65 border border-purple-200/50 dark:border-white/10 p-12 text-center space-y-3">
-                    <PlaySquare className="w-10 h-10 mx-auto text-purple-400" />
-                    <p className="text-sm font-semibold text-purple-800/80 dark:text-purple-200/80">
+                  <div className="rounded-3xl bg-[#FFFBF4]/70 dark:bg-[#13201B]/74 border border-[#DFC9BE]/60 dark:border-[#D4B77A]/14 p-12 text-center space-y-3">
+                    <PlaySquare className="w-10 h-10 mx-auto text-[#D4B77A]" />
+                    <p className="text-sm font-semibold text-[#1F4234]/80 dark:text-[#DFD2BE]/80">
                       {emptyMessage}
                     </p>
                   </div>
@@ -889,17 +889,17 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                             <div className="flex items-center justify-between px-1">
                               <div className="flex items-center gap-2">
                                 <Film className="w-5 h-5 text-[#FF0033]" />
-                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-white">
                                   {copy.videos}
                                 </h2>
-                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/70">
                                   · {stats.videos}
                                 </span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => navigateRoute('videos')}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/55 dark:bg-white/[0.07] hover:bg-white/90 dark:hover:bg-white/[0.14] backdrop-blur-xl border border-white/75 dark:border-white/14 text-[#1e1535] dark:text-purple-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/55 dark:bg-white/[0.07] hover:bg-white/90 dark:hover:bg-white/[0.14] backdrop-blur-xl border border-white/75 dark:border-white/14 text-[#241C18] dark:text-[#F7F1E7] transition-colors cursor-pointer"
                               >
                                 <span>ดูทั้งหมด</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
@@ -928,17 +928,17 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                             <div className="flex items-center justify-between px-1">
                               <div className="flex items-center gap-2">
                                 <Flame className="w-5 h-5 text-[#FF0033]" />
-                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-white">
                                   Shorts
                                 </h2>
-                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/70">
                                   · {stats.shorts}
                                 </span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => navigateRoute('shorts')}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/[0.08] hover:bg-white/95 dark:hover:bg-white/[0.14] border border-white/75 dark:border-white/14 text-[#1e1535] dark:text-purple-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/[0.08] hover:bg-white/95 dark:hover:bg-white/[0.14] border border-white/75 dark:border-white/14 text-[#241C18] dark:text-[#F7F1E7] transition-colors cursor-pointer"
                               >
                                 <span>ดูทั้งหมด</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
@@ -968,17 +968,17 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                             <div className="flex items-center justify-between px-1">
                               <div className="flex items-center gap-2">
                                 <Radio className="w-5 h-5 text-[#FF0033]" />
-                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-white">
                                   {copy.live}
                                 </h2>
-                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/70">
                                   · {stats.lives}
                                 </span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => navigateRoute('live')}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/[0.08] hover:bg-white/95 dark:hover:bg-white/[0.14] border border-white/75 dark:border-white/14 text-[#1e1535] dark:text-purple-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/[0.08] hover:bg-white/95 dark:hover:bg-white/[0.14] border border-white/75 dark:border-white/14 text-[#241C18] dark:text-[#F7F1E7] transition-colors cursor-pointer"
                               >
                                 <span>ดูทั้งหมด</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1006,10 +1006,10 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                           <section className="space-y-4 pt-6 border-t border-white/55 dark:border-white/10 [content-visibility:auto] [contain-intrinsic-size:auto_560px]">
                             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#1a1230] dark:text-white">
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-white">
                                   คลังวิดีโอทั้งหมดตั้งแต่อดีตจนถึงปัจจุบัน
                                 </h2>
-                                <span className="font-mono tabular-nums text-xs text-[#635584] dark:text-purple-200/70">
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/70">
                                   · {archiveShelfPool.length.toLocaleString()}
                                 </span>
                               </div>
@@ -1055,7 +1055,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                             {route !== 'shorts' && (
                               <div className="flex items-center gap-2 px-1">
                                 <Flame className="w-4.5 h-4.5 text-[#FF0033]" />
-                                <h2 className="text-base font-bold text-[#1a1230] dark:text-white">
+                                <h2 className="text-base font-bold text-[#241C18] dark:text-white">
                                   Shorts
                                 </h2>
                               </div>
@@ -1081,7 +1081,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
 
                     {visibleCount < totalLoadTarget && (
                       <div ref={loadMoreRef} className="h-12 flex items-center justify-center">
-                        <Loader2 className="w-5 h-5 animate-spin text-purple-600 dark:text-purple-300" />
+                        <Loader2 className="w-5 h-5 animate-spin text-[#A52B35] dark:text-[#DEC084]" />
                       </div>
                     )}
                   </div>
@@ -1096,7 +1096,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
         {!watchVideoId && (
           <nav
             aria-label="Mobile quick sections"
-            className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex items-center justify-around rounded-full px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] bg-white/75 dark:bg-[#161126]/80 backdrop-blur-xl border border-white/80 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_28px_-12px_rgba(76,29,149,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_28px_-12px_rgba(0,0,0,0.62)]"
+            className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex items-center justify-around rounded-full px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] bg-[#FFFBF4]/88 dark:bg-[#13201B]/88 backdrop-blur-xl border border-[#E3D7C7] dark:border-[#D4B77A]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_28px_-12px_rgba(31,66,52,0.28)] dark:shadow-[inset_0_1px_0_rgba(247,241,231,0.1),0_12px_28px_-12px_rgba(0,0,0,0.62)]"
           >
             {([
               { key: 'home', label: copy.home, icon: Home },
@@ -1112,8 +1112,8 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                   onClick={() => navigateRoute(key)}
                   className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-full text-[10px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#1a1230] dark:bg-white text-white dark:text-[#1a1230]'
-                      : 'text-[#3c2d61] dark:text-purple-100/80'
+                      ? 'bg-[#241C18] dark:bg-white text-white dark:text-[#241C18]'
+                      : 'text-[#3c2d61] dark:text-[#EFE6D7]/80'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

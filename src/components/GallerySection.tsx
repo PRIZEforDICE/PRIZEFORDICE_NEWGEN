@@ -1696,8 +1696,8 @@ export function GallerySection({
   // Shared Separated Hashtag Selector UI (Group/Official vs Individual Member Portraits)
   const renderHashtagSelector = () => (
     <div className="space-y-3">
-      <label className="inline-flex items-center gap-1 font-semibold text-[#22212A] dark:text-[#F4F3F8]">
-        <Hash className="w-3.5 h-3.5 text-[#6D4AFF]" />
+      <label className="inline-flex items-center gap-1 font-semibold text-[#241C18] dark:text-[#F4F3F8]">
+        <Hash className="w-3.5 h-3.5 text-[#A52B35]" />
         <span>
           {isEn
             ? 'Select Group & Individual Member Tags (up to 8)'
@@ -1705,10 +1705,10 @@ export function GallerySection({
         </span>
       </label>
 
-      <div className="rounded-xl bg-[#F7F7FA] dark:bg-[#1A162B] border border-[#E6E3EF] dark:border-[#282438] p-3 space-y-3">
+      <div className="rounded-xl bg-[#F7F7FA] dark:bg-[#1A162B] border border-[#E3D7C7] dark:border-[#263B32] p-3 space-y-3">
         {/* Group & Official Tags */}
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+          <p className="text-[11px] font-semibold text-[#A52B35] dark:text-[#DEC084]">
             {isEn ? 'Group & Official Units (DICE / DICERED / DICEBLUE)' : 'แท็กวง & ยูนิต (DICE / DICERED / DICEBLUE)'}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -1721,8 +1721,8 @@ export function GallerySection({
                   onClick={() => toggleTag(tag)}
                   className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#6D4AFF]/90 text-white shadow-xs'
-                      : 'bg-[#F4F0FF]/80 dark:bg-[#231C3E]/75 text-[#4930A8] dark:text-[#D5C9FF] border border-[#DFD6FF]/80 dark:border-[#392E63] hover:bg-[#EAE3FF] dark:hover:bg-[#2E2552]'
+                      ? 'bg-[#A52B35]/90 text-white shadow-xs'
+                      : 'bg-[#F4F0FF]/80 dark:bg-[#1B2D25]/75 text-[#1F4234] dark:text-[#EBD5A7] border border-[#DFD0BC]/80 dark:border-[#2B4439] hover:bg-[#EAE3FF] dark:hover:bg-[#2E2552]'
                   }`}
                 >
                   {active && <Check className="w-3 h-3" />}
@@ -1734,8 +1734,8 @@ export function GallerySection({
         </div>
 
         {/* Individual Member Tags with Circular Portraits */}
-        <div className="space-y-1.5 pt-2 border-t border-[#E6E3EF] dark:border-[#282438]">
-          <p className="text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
+        <div className="space-y-1.5 pt-2 border-t border-[#E3D7C7] dark:border-[#263B32]">
+          <p className="text-[11px] font-semibold text-[#A52B35] dark:text-[#DEC084]">
             {isEn ? 'Individual Members (Select Artist Tags)' : 'แท็กศิลปินแต่ละคน (เลือกเมมเบอร์)'}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -1748,8 +1748,8 @@ export function GallerySection({
                   onClick={() => toggleTag(member.hashtag)}
                   className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#6D4AFF] text-white'
-                      : 'bg-white dark:bg-[#15131E] text-[#454156] dark:text-[#C5C1D6] border border-[#E6E3EF] dark:border-[#282438] hover:border-[#6D4AFF]'
+                      ? 'bg-[#A52B35] text-white'
+                      : 'bg-white dark:bg-[#13201B] text-[#454156] dark:text-[#C5C1D6] border border-[#E3D7C7] dark:border-[#263B32] hover:border-[#A52B35]'
                   }`}
                 >
                   {member.photo ? (
@@ -1761,7 +1761,7 @@ export function GallerySection({
                       className="w-5 h-5 rounded-full object-cover object-top shrink-0"
                     />
                   ) : (
-                    <span className="w-5 h-5 rounded-full bg-[#6D4AFF]/20 text-[9px] font-bold inline-flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-[#A52B35]/20 text-[9px] font-bold inline-flex items-center justify-center shrink-0">
                       {member.shortName.charAt(0)}
                     </span>
                   )}
@@ -1801,7 +1801,7 @@ export function GallerySection({
     return (
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+          <label className="font-semibold text-[#241C18] dark:text-[#F4F3F8]">
             {isEn
               ? `Select Images (up to ${MAX_GALLERY_IMAGES}, ≤10MB) / Videos (up to ${MAX_GALLERY_VIDEOS}, ≤25MB) *`
               : `เลือกไฟล์รูปภาพ (ไม่เกิน ${MAX_GALLERY_IMAGES} รูป, ≤10MB) / วิดีโอ (ไม่เกิน ${MAX_GALLERY_VIDEOS} คลิป, ≤25MB) *`}
@@ -1811,7 +1811,7 @@ export function GallerySection({
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${
                 queueImageCount >= MAX_GALLERY_IMAGES
                   ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
-                  : 'bg-[#F4F0FF] dark:bg-[#211A38] border-[#DFD6FF] dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF]'
+                  : 'bg-[#F4F0FF] dark:bg-[#211A38] border-[#DFD0BC] dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7]'
               }`}
             >
               <ImageIcon className="w-3 h-3" />
@@ -1823,7 +1823,7 @@ export function GallerySection({
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${
                 queueVideoCount >= MAX_GALLERY_VIDEOS
                   ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
-                  : 'bg-[#F4F0FF] dark:bg-[#211A38] border-[#DFD6FF] dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF]'
+                  : 'bg-[#F4F0FF] dark:bg-[#211A38] border-[#DFD0BC] dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7]'
               }`}
             >
               <Film className="w-3 h-3" />
@@ -1848,10 +1848,10 @@ export function GallerySection({
             type="button"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
-            className={`w-full ${compact ? 'py-7' : 'py-10'} px-4 rounded-2xl border-2 border-dashed border-[#D6D1E6] dark:border-[#302B45] hover:border-[#6D4AFF] bg-[#F8F5FF]/60 dark:bg-[#1A162B]/60 flex flex-col items-center justify-center gap-2 text-[#777584] dark:text-[#A19DB2] transition-colors cursor-pointer`}
+            className={`w-full ${compact ? 'py-7' : 'py-10'} px-4 rounded-2xl border-2 border-dashed border-[#D6D1E6] dark:border-[#302B45] hover:border-[#A52B35] bg-[#FBF5EE]/60 dark:bg-[#1A162B]/60 flex flex-col items-center justify-center gap-2 text-[#6C5E53] dark:text-[#AFA392] transition-colors cursor-pointer`}
           >
-            <Upload className={`${compact ? 'w-6 h-6' : 'w-7 h-7'} text-[#6D4AFF]`} />
-            <span className="font-semibold text-sm text-[#22212A] dark:text-[#F4F3F8]">
+            <Upload className={`${compact ? 'w-6 h-6' : 'w-7 h-7'} text-[#A52B35]`} />
+            <span className="font-semibold text-sm text-[#241C18] dark:text-[#F4F3F8]">
               {isEn
                 ? 'Click to select multiple images or videos'
                 : 'กดเพื่อเลือกรูปภาพหรือวิดีโอ (เลือกพร้อมกันได้หลายไฟล์)'}
@@ -1874,7 +1874,7 @@ export function GallerySection({
               {uploadQueue.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="group relative aspect-square rounded-xl overflow-hidden border border-[#DFD6FF] dark:border-[#342B59] bg-[#0D0C12]"
+                  className="group relative aspect-square rounded-xl overflow-hidden border border-[#DFD0BC] dark:border-[#342B59] bg-[#0C1411]"
                 >
                   {item.mediaKind === 'video' ? (
                     <video
@@ -1920,7 +1920,7 @@ export function GallerySection({
                           disabled={idx === 0}
                           onClick={() => handleMoveQueuedAsset(item.id, -1)}
                           aria-label={isEn ? 'Move left' : 'เลื่อนซ้าย'}
-                          className="w-5 h-5 rounded bg-black/75 hover:bg-[#6D4AFF] disabled:opacity-35 text-white inline-flex items-center justify-center cursor-pointer"
+                          className="w-5 h-5 rounded bg-black/75 hover:bg-[#A52B35] disabled:opacity-35 text-white inline-flex items-center justify-center cursor-pointer"
                         >
                           <ChevronLeft className="w-3 h-3" />
                         </button>
@@ -1929,7 +1929,7 @@ export function GallerySection({
                           disabled={idx === uploadQueue.length - 1}
                           onClick={() => handleMoveQueuedAsset(item.id, 1)}
                           aria-label={isEn ? 'Move right' : 'เลื่อนขวา'}
-                          className="w-5 h-5 rounded bg-black/75 hover:bg-[#6D4AFF] disabled:opacity-35 text-white inline-flex items-center justify-center cursor-pointer"
+                          className="w-5 h-5 rounded bg-black/75 hover:bg-[#A52B35] disabled:opacity-35 text-white inline-flex items-center justify-center cursor-pointer"
                         >
                           <ChevronRight className="w-3 h-3" />
                         </button>
@@ -1950,9 +1950,9 @@ export function GallerySection({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="aspect-square rounded-xl border-2 border-dashed border-[#D6D1E6] dark:border-[#342B59] hover:border-[#6D4AFF] bg-[#F8F5FF]/70 dark:bg-[#1A162B]/70 flex flex-col items-center justify-center gap-1 text-[#4930A8] dark:text-[#D5C9FF] transition-colors cursor-pointer p-2 text-center"
+                  className="aspect-square rounded-xl border-2 border-dashed border-[#D6D1E6] dark:border-[#342B59] hover:border-[#A52B35] bg-[#FBF5EE]/70 dark:bg-[#1A162B]/70 flex flex-col items-center justify-center gap-1 text-[#1F4234] dark:text-[#EBD5A7] transition-colors cursor-pointer p-2 text-center"
                 >
-                  <Plus className="w-5 h-5 text-[#6D4AFF]" />
+                  <Plus className="w-5 h-5 text-[#A52B35]" />
                   <span className="text-[11px] font-semibold leading-tight">
                     {isEn ? 'Add More' : 'เพิ่มไฟล์'}
                   </span>
@@ -1961,7 +1961,7 @@ export function GallerySection({
             </div>
 
             {!isUploading && (
-              <div className="flex items-center justify-between text-[11px] text-[#777584] dark:text-[#A19DB2]">
+              <div className="flex items-center justify-between text-[11px] text-[#6C5E53] dark:text-[#AFA392]">
                 <span>
                   {isEn
                     ? `Selected ${uploadQueue.length} item(s) · First item is the cover`
@@ -1995,7 +1995,7 @@ export function GallerySection({
         <button
           type="button"
           onClick={() => onNavigate?.('/gallery')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#EFEAFF]/75 dark:bg-[#261E42]/75 backdrop-blur-md border border-[#DFD6FF]/75 dark:border-[#3A2F63] text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E5DCFF] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 backdrop-blur-md border border-[#DFD0BC]/75 dark:border-[#2B4439] text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E5DCFF] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{isEn ? 'Back to DICE Gallery' : 'กลับสู่คลังสื่อ DICE'}</span>
@@ -2005,7 +2005,7 @@ export function GallerySection({
           <button
             type="button"
             onClick={openMemberDashboard}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DFD6FF]/80 dark:border-[#392E63] bg-[#EFEAFF]/80 dark:bg-[#261E42]/80 backdrop-blur-md text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DFD0BC]/80 dark:border-[#2B4439] bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 backdrop-blur-md text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] cursor-pointer"
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
             <span>{isEn ? 'My Dashboard' : 'แดชบอร์ดของฉัน'}</span>
@@ -2013,13 +2013,13 @@ export function GallerySection({
         )}
       </div>
 
-      <div className="rounded-3xl bg-white/78 dark:bg-[#15131E]/78 backdrop-blur-xl border border-white/70 dark:border-[#2D2744]/80 shadow-[0_24px_60px_-28px_rgba(109,74,255,0.22)] overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#E6E3EF]/70 dark:border-[#282438]/80 space-y-1">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
+      <div className="rounded-3xl bg-white/78 dark:bg-[#13201B]/78 backdrop-blur-xl border border-white/70 dark:border-[#2D2744]/80 shadow-[0_24px_60px_-28px_rgba(165,43,53,0.22)] overflow-hidden">
+        <div className="px-6 py-5 border-b border-[#E3D7C7]/70 dark:border-[#263B32]/80 space-y-1">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
             <Camera className="w-4 h-4" />
             <span>PRIZE COMMUNITY GALLERY UPLOAD</span>
           </p>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
             {!memberUser
               ? isEn
                 ? 'Verify PRIZE Account to Upload Media'
@@ -2032,8 +2032,8 @@ export function GallerySection({
 
         {!memberUser ? (
           <div className="p-6 sm:p-8 space-y-5 text-xs">
-            <div className="rounded-2xl border border-[#DFD6FF]/80 dark:border-[#392E63] bg-[#F4F0FF]/80 dark:bg-[#1E1736]/80 p-5 flex items-start gap-3.5 text-[#4930A8] dark:text-[#D5C9FF]">
-              <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#6D4AFF]" />
+            <div className="rounded-2xl border border-[#DFD0BC]/80 dark:border-[#2B4439] bg-[#F4F0FF]/80 dark:bg-[#1E1736]/80 p-5 flex items-start gap-3.5 text-[#1F4234] dark:text-[#EBD5A7]">
+              <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#A52B35]" />
               <div className="space-y-1.5 leading-relaxed">
                 <p className="font-bold text-sm">
                   {isEn
@@ -2052,7 +2052,7 @@ export function GallerySection({
               <button
                 type="button"
                 onClick={() => goToLoginWithReturn('/login', '/gallery/upload')}
-                className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#6D4AFF] hover:bg-[#5B35F0] text-white font-semibold shadow-[0_12px_26px_-10px_rgba(109,74,255,0.65)] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#A52B35] hover:bg-[#5B35F0] text-white font-semibold shadow-[0_12px_26px_-10px_rgba(165,43,53,0.65)] transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{isEn ? 'Sign In (Email / Google / X)' : 'เข้าสู่ระบบ (Email / Google / X)'}</span>
@@ -2061,9 +2061,9 @@ export function GallerySection({
               <button
                 type="button"
                 onClick={() => goToLoginWithReturn('/signup', '/gallery/upload')}
-                className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#DFD6FF]/80 dark:border-[#392E63] bg-[#EFEAFF]/78 dark:bg-[#261E42]/78 hover:bg-[#E4DBFF] dark:hover:bg-[#312755] text-[#4930A8] dark:text-[#EFEAFF] font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#DFD0BC]/80 dark:border-[#2B4439] bg-[#F5EAE4]/78 dark:bg-[#1B2D25]/78 hover:bg-[#E7D5CB] dark:hover:bg-[#312755] text-[#1F4234] dark:text-[#F5EAE4] font-semibold transition-colors cursor-pointer"
               >
-                <UserPlus className="w-4 h-4 text-[#6D4AFF] dark:text-[#C5B6FF]" />
+                <UserPlus className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084]" />
                 <span>{isEn ? 'Create PRIZE Account' : 'สมัครสมาชิกพี่ไพรซ์ใหม่'}</span>
               </button>
             </div>
@@ -2072,7 +2072,7 @@ export function GallerySection({
               <button
                 type="button"
                 onClick={() => onNavigate?.('/gallery')}
-                className="px-4 py-2 rounded-full bg-[#EFEAFF]/75 dark:bg-[#241D3D]/75 border border-[#DFD6FF]/75 dark:border-[#382D60] text-[#4930A8] dark:text-[#D5C9FF] font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/75 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] font-semibold cursor-pointer"
               >
                 {isEn ? 'Back to Gallery' : 'กลับคลังสื่อ'}
               </button>
@@ -2106,7 +2106,7 @@ export function GallerySection({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-semibold text-[#22212A] dark:text-[#F4F3F8] mb-1.5">
+                <label className="block font-semibold text-[#241C18] dark:text-[#F4F3F8] mb-1.5">
                   {isEn ? 'Title / Moment *' : 'ชื่อภาพ / เหตุการณ์ *'}
                 </label>
                 <input
@@ -2118,18 +2118,18 @@ export function GallerySection({
                   placeholder={
                     isEn ? 'e.g. DICE Soundcheck Moment' : 'เช่น บรรยากาศงาน DICE Event'
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1E1933] border border-[#E6E3EF] dark:border-[#282438] text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1C2E27] border border-[#E3D7C7] dark:border-[#263B32] text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#22212A] dark:text-[#F4F3F8] mb-1.5">
+                <label className="block font-semibold text-[#241C18] dark:text-[#F4F3F8] mb-1.5">
                   {isEn ? 'Member / Group' : 'ศิลปิน / เมมเบอร์'}
                 </label>
                 <select
                   value={uploadArtist}
                   onChange={(e) => setUploadArtist(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1E1933] border border-[#E6E3EF] dark:border-[#282438] text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1C2E27] border border-[#E3D7C7] dark:border-[#263B32] text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                 >
                   {ARTIST_OPTIONS.map((name) => (
                     <option key={name} value={name}>
@@ -2141,7 +2141,7 @@ export function GallerySection({
             </div>
 
             <div>
-              <label className="block font-semibold text-[#22212A] dark:text-[#F4F3F8] mb-1.5">
+              <label className="block font-semibold text-[#241C18] dark:text-[#F4F3F8] mb-1.5">
                 {isEn ? 'Credit / Your Handle' : 'เครดิตผู้ถ่าย / ชื่อของคุณ'}
               </label>
               <input
@@ -2150,14 +2150,14 @@ export function GallerySection({
                 value={uploadCredit}
                 onChange={(e) => setUploadCredit(e.target.value)}
                 placeholder={memberUser.displayName}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1E1933] border border-[#E6E3EF] dark:border-[#282438] text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1C2E27] border border-[#E3D7C7] dark:border-[#263B32] text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
               />
             </div>
 
             {renderHashtagSelector()}
 
             <div>
-              <label className="block font-semibold text-[#22212A] dark:text-[#F4F3F8] mb-1.5">
+              <label className="block font-semibold text-[#241C18] dark:text-[#F4F3F8] mb-1.5">
                 {isEn ? 'Caption / Story' : 'คำบรรยายเพิ่มเติม'}
               </label>
               <textarea
@@ -2170,13 +2170,13 @@ export function GallerySection({
                     ? 'Share a short memory about this moment...'
                     : 'เล่าความประทับใจสั้น ๆ เกี่ยวกับภาพหรือวิดีโอนี้...'
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1E1933] border border-[#E6E3EF] dark:border-[#282438] text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7FA] dark:bg-[#1C2E27] border border-[#E3D7C7] dark:border-[#263B32] text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
               />
             </div>
 
             {isUploading && (
-              <div className="rounded-xl border border-[#6D4AFF]/40 bg-[#F4F1FF] dark:bg-[#221B3D] px-4 py-3 flex items-center gap-2.5 text-[#4930A8] dark:text-[#D5C9FF] font-semibold">
-                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#6D4AFF]" />
+              <div className="rounded-xl border border-[#A52B35]/40 bg-[#F4F1FF] dark:bg-[#221B3D] px-4 py-3 flex items-center gap-2.5 text-[#1F4234] dark:text-[#EBD5A7] font-semibold">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#A52B35]" />
                 <span>
                   {uploadProgressText ||
                     (isEn
@@ -2197,14 +2197,14 @@ export function GallerySection({
                 type="button"
                 disabled={isUploading}
                 onClick={() => onNavigate?.('/gallery')}
-                className="px-5 py-2.5 rounded-full bg-[#EFEAFF]/75 dark:bg-[#261E42]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-full bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] font-semibold cursor-pointer"
               >
                 {isEn ? 'Cancel' : 'ยกเลิก'}
               </button>
               <button
                 type="submit"
                 disabled={isUploading || uploadQueue.length === 0}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B35F0] disabled:opacity-60 text-white font-semibold shadow-[0_12px_26px_-10px_rgba(109,74,255,0.6)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#A52B35]/90 hover:bg-[#5B35F0] disabled:opacity-60 text-white font-semibold shadow-[0_12px_26px_-10px_rgba(165,43,53,0.6)] cursor-pointer"
               >
                 {isUploading ? (
                   <>
@@ -2238,9 +2238,9 @@ export function GallerySection({
     if (filteredItems.length === 0) {
       const isLibraryEmpty = items.length === 0;
       return (
-        <div className="rounded-3xl border border-dashed border-[#DFD6FF]/80 dark:border-[#342A5B] bg-white/92 dark:bg-[#15131E]/92 p-12 text-center space-y-3">
-          <Camera className="w-8 h-8 mx-auto text-[#6D4AFF]" />
-          <p className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+        <div className="rounded-3xl border border-dashed border-[#DFD0BC]/80 dark:border-[#342A5B] bg-white/92 dark:bg-[#13201B]/92 p-12 text-center space-y-3">
+          <Camera className="w-8 h-8 mx-auto text-[#A52B35]" />
+          <p className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
             {isLibraryEmpty
               ? isEn
                 ? 'Gallery is ready for your first DICE moment'
@@ -2249,7 +2249,7 @@ export function GallerySection({
                 ? 'No matching images or videos yet'
                 : 'ยังไม่มีสื่อที่ตรงกับตัวกรองในขณะนี้'}
           </p>
-          <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+          <p className="text-xs text-[#6C5E53] dark:text-[#AFA392]">
             {isLibraryEmpty
               ? isEn
                 ? 'Sign in with a PRIZE member account to upload and share your favorite DICE photos & videos anytime.'
@@ -2267,7 +2267,7 @@ export function GallerySection({
                   setSelectedArtistOrTag('ALL');
                   setActiveAlbumId('alb-all');
                 }}
-                className="px-4 py-2 rounded-full border border-[#DFD6FF]/80 dark:border-[#382D60] bg-[#EFEAFF]/75 dark:bg-[#261E42]/75 text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF] cursor-pointer"
+                className="px-4 py-2 rounded-full border border-[#DFD0BC]/80 dark:border-[#2B4439] bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB] cursor-pointer"
               >
                 {isEn ? 'Reset Filters' : 'ล้างตัวกรอง'}
               </button>
@@ -2275,7 +2275,7 @@ export function GallerySection({
             <button
               type="button"
               onClick={openUploadExperience}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B35F0] text-white text-xs font-semibold shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#A52B35]/90 hover:bg-[#5B35F0] text-white text-xs font-semibold shadow-sm cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{isEn ? 'Upload Image / Video' : 'เพิ่มรูปภาพ / วิดีโอ'}</span>
@@ -2303,7 +2303,7 @@ export function GallerySection({
                       type="button"
                       onClick={() => onSelectPhoto(photo)}
                       aria-label={photo.title || uploaderName}
-                      className="relative w-full rounded-2xl overflow-hidden bg-[#EAE6F8] dark:bg-[#191529] cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
+                      className="relative w-full rounded-2xl overflow-hidden bg-[#EAE6F8] dark:bg-[#191529] cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
                     >
                       {coverSrc ? (
                         <SmartMedia
@@ -2319,7 +2319,7 @@ export function GallerySection({
                           }`}
                         />
                       ) : (
-                        <div className="aspect-[3/4] w-full flex items-center justify-center text-[#777584] dark:text-[#A19DB2]">
+                        <div className="aspect-[3/4] w-full flex items-center justify-center text-[#6C5E53] dark:text-[#AFA392]">
                           <ImageIcon className="w-6 h-6" />
                         </div>
                       )}
@@ -2350,7 +2350,7 @@ export function GallerySection({
                             ? `View uploads by ${uploaderName}`
                             : `ดูคลังรูปภาพของ ${uploaderName}`
                         }
-                        className="max-w-full inline-flex items-center gap-1 text-left text-xs font-medium text-[#545066] dark:text-[#B9B4CC] hover:text-[#6D4AFF] dark:hover:text-[#D5C9FF] cursor-pointer transition-colors"
+                        className="max-w-full inline-flex items-center gap-1 text-left text-xs font-medium text-[#5D4F45] dark:text-[#B9B4CC] hover:text-[#A52B35] dark:hover:text-[#EBD5A7] cursor-pointer transition-colors"
                       >
                         <span className="truncate">{uploaderName}</span>
                         {Boolean(photo.uploadedById || photo.isFanUpload || photo.uploadedByName) && (
@@ -2372,7 +2372,7 @@ export function GallerySection({
               onClick={() =>
                 setVisibleItemLimit((prev) => Math.min(filteredItems.length, prev + 30))
               }
-              className="px-5 py-2 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#EFEAFF]/70 dark:bg-[#231C3E]/70 text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF] cursor-pointer"
+              className="px-5 py-2 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#F5EAE4]/70 dark:bg-[#1B2D25]/70 text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB] cursor-pointer"
             >
               {isEn ? 'Load more' : 'แสดงเพิ่มเติม'}
             </button>
@@ -2388,7 +2388,7 @@ export function GallerySection({
       {isUploadOpen && (
         <ModalPortal isLocked={isUploadOpen}>
           <div
-            className="fixed inset-0 z-[120] bg-[#0D0C12]/70 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-[120] bg-[#0C1411]/70 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => !isUploading && setIsUploadOpen(false)}
             role="dialog"
             aria-modal="true"
@@ -2396,12 +2396,12 @@ export function GallerySection({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] shadow-2xl overflow-hidden"
+              className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#13201B] border border-[#E3D7C7] dark:border-[#263B32] shadow-2xl overflow-hidden"
             >
-              <div className="px-6 py-4 border-b border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between shrink-0">
+              <div className="px-6 py-4 border-b border-[#E3D7C7] dark:border-[#263B32] flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
-                  <Camera className="w-4 h-4 text-[#6D4AFF]" />
-                  <h2 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                  <Camera className="w-4 h-4 text-[#A52B35]" />
+                  <h2 className="text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
                     {!memberUser
                       ? isEn
                         ? 'PRIZE Member Verification'
@@ -2415,7 +2415,7 @@ export function GallerySection({
                   type="button"
                   disabled={isUploading}
                   onClick={() => setIsUploadOpen(false)}
-                  className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#777584] hover:text-[#22212A] dark:hover:text-[#F4F3F8] cursor-pointer"
+                  className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#6C5E53] hover:text-[#241C18] dark:hover:text-[#F4F3F8] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2423,8 +2423,8 @@ export function GallerySection({
 
               {!memberUser ? (
                 <div className="p-6 space-y-5 overflow-y-auto text-xs">
-                  <div className="rounded-xl border border-[#E0D9FF] dark:border-[#342A5B] bg-[#F8F5FF] dark:bg-[#1D1733] p-4 flex items-start gap-3 text-[#4930A8] dark:text-[#D5C9FF]">
-                    <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#6D4AFF]" />
+                  <div className="rounded-xl border border-[#E0D9FF] dark:border-[#342A5B] bg-[#FBF5EE] dark:bg-[#1D1733] p-4 flex items-start gap-3 text-[#1F4234] dark:text-[#EBD5A7]">
+                    <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5 text-[#A52B35]" />
                     <div className="space-y-1 leading-relaxed">
                       <p className="font-bold text-sm">
                         {isEn
@@ -2446,7 +2446,7 @@ export function GallerySection({
                         setIsUploadOpen(false);
                         goToLoginWithReturn('/login', '/gallery/upload');
                       }}
-                      className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B35F0] text-white font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#A52B35]/90 hover:bg-[#5B35F0] text-white font-semibold transition-colors cursor-pointer"
                     >
                       <LogIn className="w-4 h-4" />
                       <span>{isEn ? 'Sign In (Email / Google / X)' : 'เข้าสู่ระบบ (Email / Google / X)'}</span>
@@ -2458,9 +2458,9 @@ export function GallerySection({
                         setIsUploadOpen(false);
                         goToLoginWithReturn('/signup', '/gallery/upload');
                       }}
-                      className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full border border-[#DFD6FF]/80 dark:border-[#392E63] bg-[#EFEAFF]/80 dark:bg-[#261E42]/80 hover:bg-[#E4DBFF] text-[#4930A8] dark:text-[#EFEAFF] font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full border border-[#DFD0BC]/80 dark:border-[#2B4439] bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 hover:bg-[#E7D5CB] text-[#1F4234] dark:text-[#F5EAE4] font-semibold transition-colors cursor-pointer"
                     >
-                      <UserPlus className="w-4 h-4 text-[#6D4AFF] dark:text-[#C5B6FF]" />
+                      <UserPlus className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084]" />
                       <span>{isEn ? 'Create PRIZE Account' : 'สมัครสมาชิกพี่ไพรซ์ใหม่'}</span>
                     </button>
                   </div>
@@ -2469,7 +2469,7 @@ export function GallerySection({
                     <button
                       type="button"
                       onClick={() => setIsUploadOpen(false)}
-                      className="px-4 py-2 rounded-full bg-[#EFEAFF]/75 dark:bg-[#261E42]/75 border border-[#DFD6FF]/75 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] font-semibold cursor-pointer"
+                      className="px-4 py-2 rounded-full bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/75 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] font-semibold cursor-pointer"
                     >
                       {isEn ? 'Cancel' : 'ปิดหน้าต่าง'}
                     </button>
@@ -2483,7 +2483,7 @@ export function GallerySection({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-semibold text-[#22212A] dark:text-[#F4F3F8] mb-1">
+                      <label className="block font-semibold text-[#241C18] dark:text-[#F4F3F8] mb-1">
                         {isEn ? 'Title / Moment *' : 'ชื่อภาพ / เหตุการณ์ *'}
                       </label>
                       <input
@@ -2493,17 +2493,17 @@ export function GallerySection({
                         value={uploadTitle}
                         onChange={(e) => setUploadTitle(e.target.value)}
                         placeholder={isEn ? 'e.g. DICE Soundcheck Moment' : 'เช่น บรรยากาศงาน DICE Event'}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F7F7FA] dark:bg-[#1E1933] border border-[#E6E3EF] dark:border-[#282438] text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F7F7FA] dark:bg-[#1C2E27] border border-[#E3D7C7] dark:border-[#263B32] text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-[#22212A] dark:text-[#F4F3F8] mb-1">
+                      <label className="block font-semibold text-[#241C18] dark:text-[#F4F3F8] mb-1">
                         {isEn ? 'Member / Group' : 'ศิลปิน / เมมเบอร์'}
                       </label>
                       <select
                         value={uploadArtist}
                         onChange={(e) => setUploadArtist(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F7F7FA] dark:bg-[#1E1933] border border-[#E6E3EF] dark:border-[#282438] text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F7F7FA] dark:bg-[#1C2E27] border border-[#E3D7C7] dark:border-[#263B32] text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                       >
                         {ARTIST_OPTIONS.map((name) => (
                           <option key={name} value={name}>
@@ -2517,8 +2517,8 @@ export function GallerySection({
                   {renderHashtagSelector()}
 
                   {isUploading && (
-                    <div className="rounded-xl border border-[#6D4AFF]/40 bg-[#F4F1FF] dark:bg-[#221B3D] px-3 py-2.5 flex items-center gap-2 text-[#4930A8] dark:text-[#D5C9FF] font-semibold">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#6D4AFF]" />
+                    <div className="rounded-xl border border-[#A52B35]/40 bg-[#F4F1FF] dark:bg-[#221B3D] px-3 py-2.5 flex items-center gap-2 text-[#1F4234] dark:text-[#EBD5A7] font-semibold">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#A52B35]" />
                       <span>
                         {uploadProgressText ||
                           (isEn ? 'Verifying media...' : 'กำลังตรวจสอบและอัปโหลดสื่อ...')}
@@ -2537,14 +2537,14 @@ export function GallerySection({
                       type="button"
                       disabled={isUploading}
                       onClick={() => setIsUploadOpen(false)}
-                      className="px-4 py-2 rounded-xl border border-[#E6E3EF] dark:border-[#282438] text-[#777584] dark:text-[#A19DB2] font-semibold cursor-pointer"
+                      className="px-4 py-2 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] text-[#6C5E53] dark:text-[#AFA392] font-semibold cursor-pointer"
                     >
                       {isEn ? 'Cancel' : 'ยกเลิก'}
                     </button>
                     <button
                       type="submit"
                       disabled={isUploading || uploadQueue.length === 0}
-                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#6D4AFF] hover:bg-[#4930A8] disabled:opacity-60 text-white font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#A52B35] hover:bg-[#1F4234] disabled:opacity-60 text-white font-semibold cursor-pointer"
                     >
                       {isUploading ? (
                         <>
@@ -2585,7 +2585,7 @@ export function GallerySection({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[120] bg-black/40 dark:bg-[#0D0C12]/50 backdrop-blur-md overflow-y-auto"
+              className="fixed inset-0 z-[120] bg-black/40 dark:bg-[#0C1411]/50 backdrop-blur-md overflow-y-auto"
               onClick={() => onSelectPhoto(null)}
               role="dialog"
               aria-modal="true"
@@ -2605,7 +2605,7 @@ export function GallerySection({
                         activeSlideAsset?.mediaKind
                       );
                     }}
-                    className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/45 hover:bg-[#6D4AFF] backdrop-blur-md border border-white/20 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                    className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/45 hover:bg-[#A52B35] backdrop-blur-md border border-white/20 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
                   >
                     {isDownloading ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -2794,7 +2794,7 @@ export function GallerySection({
                             }}
                             className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border-2 transition-[transform,opacity,border-color] duration-200 cursor-pointer shrink-0 bg-black/40 ${
                               isActiveSlide
-                                ? 'border-[#8D72FF] scale-105 shadow-[0_0_0_2px_rgba(109,74,255,0.45)]'
+                                ? 'border-[#8D72FF] scale-105 shadow-[0_0_0_2px_rgba(165,43,53,0.45)]'
                                 : 'border-white/25 opacity-70 hover:opacity-100'
                             }`}
                           >
@@ -2871,7 +2871,7 @@ export function GallerySection({
                             aria-pressed={isLiked}
                             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full backdrop-blur-md border text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
                               isLiked
-                                ? 'bg-rose-500/85 border-rose-300/60 text-white shadow-[0_8px_20px_-6px_rgba(244,63,94,0.6)]'
+                                ? 'bg-rose-500/85 border-rose-300/60 text-white shadow-[0_8px_20px_-6px_rgba(165,43,53,0.6)]'
                                 : 'bg-black/40 hover:bg-black/60 border-white/20 text-white/90 hover:text-white'
                             }`}
                           >
@@ -2944,7 +2944,7 @@ export function GallerySection({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white">
-                        <MessageCircle className="w-4 h-4 text-[#B9A7FF]" />
+                        <MessageCircle className="w-4 h-4 text-[#DEC084]" />
                         <span>
                           {isEn
                             ? `Comments (${comments.length})`
@@ -2952,7 +2952,7 @@ export function GallerySection({
                         </span>
                       </h3>
                       {isLoadingComments && (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B9A7FF]" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#DEC084]" />
                       )}
                     </div>
 
@@ -2968,7 +2968,7 @@ export function GallerySection({
                               className="w-8 h-8 rounded-full object-cover shrink-0 border border-white/20 mt-0.5"
                             />
                           ) : (
-                            <span className="w-8 h-8 rounded-full bg-[#6D4AFF]/80 text-white text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                            <span className="w-8 h-8 rounded-full bg-[#A52B35]/80 text-white text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
                               {memberUser.displayName.charAt(0).toUpperCase()}
                             </span>
                           )}
@@ -3000,7 +3000,7 @@ export function GallerySection({
                               <button
                                 type="submit"
                                 disabled={isSubmittingComment || !commentDraft.trim()}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#6D4AFF] hover:bg-[#5B35F0] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#A52B35] hover:bg-[#5B35F0] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
                               >
                                 {isSubmittingComment ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3027,7 +3027,7 @@ export function GallerySection({
                             onSelectPhoto(null);
                             goToLoginWithReturn('/login', returnPath);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#6D4AFF] hover:bg-[#5B35F0] text-white font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#A52B35] hover:bg-[#5B35F0] text-white font-semibold transition-colors cursor-pointer"
                         >
                           <LogIn className="w-3.5 h-3.5" />
                           <span>{isEn ? 'Sign In' : 'เข้าสู่ระบบ'}</span>
@@ -3065,7 +3065,7 @@ export function GallerySection({
                                   className="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5 border border-white/20"
                                 />
                               ) : (
-                                <span className="w-7 h-7 rounded-full bg-[#6D4AFF]/70 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                                <span className="w-7 h-7 rounded-full bg-[#A52B35]/70 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
                                   {cmt.authorName.charAt(0).toUpperCase()}
                                 </span>
                               )}
@@ -3124,7 +3124,7 @@ export function GallerySection({
                   >
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-white">
                       <div className="space-y-1">
-                        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#B9A7FF] uppercase">
+                        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#DEC084] uppercase">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>
                             {isEn
@@ -3140,7 +3140,7 @@ export function GallerySection({
                       </div>
 
                       <div className="inline-flex items-center gap-1.5 text-xs text-white/75">
-                        <ChevronDown className="w-4 h-4 animate-bounce text-[#B9A7FF]" />
+                        <ChevronDown className="w-4 h-4 animate-bounce text-[#DEC084]" />
                         <span>
                           {isEn
                             ? 'Click any card to explore'
@@ -3161,7 +3161,7 @@ export function GallerySection({
                             <button
                               type="button"
                               onClick={() => onSelectPhoto(rec)}
-                              className="relative w-full rounded-2xl overflow-hidden bg-[#181523]/60 cursor-pointer block"
+                              className="relative w-full rounded-2xl overflow-hidden bg-[#15241E]/60 cursor-pointer block"
                             >
                               {rec.image && (
                                 <SmartMedia
@@ -3185,7 +3185,7 @@ export function GallerySection({
                               <button
                                 type="button"
                                 onClick={() => openUploaderProfile(rec)}
-                                className="max-w-full inline-flex items-center gap-1 text-left text-[11px] font-medium text-white/85 hover:text-[#D5C9FF] cursor-pointer transition-colors"
+                                className="max-w-full inline-flex items-center gap-1 text-left text-[11px] font-medium text-white/85 hover:text-[#EBD5A7] cursor-pointer transition-colors"
                               >
                                 <span className="truncate">{recUploader}</span>
                                 {Boolean(rec.uploadedById || rec.isFanUpload || rec.uploadedByName) && (
@@ -3221,18 +3221,18 @@ export function GallerySection({
         compact
           ? `w-11 h-11 mx-auto flex items-center justify-center rounded-xl font-semibold transition-all cursor-pointer ${
               active
-                ? 'bg-[#EFEAFF] dark:bg-[#2A214B] text-[#4930A8] dark:text-[#EFEAFF] border border-[#DFD6FF] dark:border-[#3D316B] shadow-xs'
-                : 'text-[#5A566B] dark:text-[#A19DB2] hover:bg-[#EFEAFF]/70 dark:hover:bg-[#1D1831]/80 hover:text-[#4930A8] dark:hover:text-[#EFEAFF]'
+                ? 'bg-[#F5EAE4] dark:bg-[#21362D] text-[#1F4234] dark:text-[#F5EAE4] border border-[#DFD0BC] dark:border-[#3D316B] shadow-xs'
+                : 'text-[#5A566B] dark:text-[#AFA392] hover:bg-[#F5EAE4]/70 dark:hover:bg-[#1D1831]/80 hover:text-[#1F4234] dark:hover:text-[#F5EAE4]'
             }`
           : `w-full h-10 flex items-center gap-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               active
-                ? 'bg-[#EFEAFF] dark:bg-[#2A214B] text-[#4930A8] dark:text-[#EFEAFF] border border-[#DFD6FF] dark:border-[#3D316B] shadow-xs'
-                : 'text-[#5A566B] dark:text-[#A19DB2] hover:bg-[#EFEAFF]/65 dark:hover:bg-[#1D1831]/75 hover:text-[#22212A] dark:hover:text-[#F4F3F8]'
+                ? 'bg-[#F5EAE4] dark:bg-[#21362D] text-[#1F4234] dark:text-[#F5EAE4] border border-[#DFD0BC] dark:border-[#3D316B] shadow-xs'
+                : 'text-[#5A566B] dark:text-[#AFA392] hover:bg-[#F5EAE4]/65 dark:hover:bg-[#1D1831]/75 hover:text-[#241C18] dark:hover:text-[#F4F3F8]'
             }`;
 
       const utilityButtonClass = compact
-        ? 'w-11 h-10 mx-auto flex items-center justify-center rounded-xl text-[#5A566B] dark:text-[#A19DB2] hover:bg-[#EFEAFF]/70 dark:hover:bg-[#1D1831]/80 hover:text-[#4930A8] dark:hover:text-[#EFEAFF] transition-colors cursor-pointer'
-        : 'w-full h-9.5 flex items-center gap-2.5 px-3 rounded-xl text-xs font-medium text-[#5A566B] dark:text-[#A19DB2] hover:bg-[#EFEAFF]/65 dark:hover:bg-[#1D1831]/75 hover:text-[#22212A] dark:hover:text-[#F4F3F8] transition-colors cursor-pointer whitespace-nowrap';
+        ? 'w-11 h-10 mx-auto flex items-center justify-center rounded-xl text-[#5A566B] dark:text-[#AFA392] hover:bg-[#F5EAE4]/70 dark:hover:bg-[#1D1831]/80 hover:text-[#1F4234] dark:hover:text-[#F5EAE4] transition-colors cursor-pointer'
+        : 'w-full h-9.5 flex items-center gap-2.5 px-3 rounded-xl text-xs font-medium text-[#5A566B] dark:text-[#AFA392] hover:bg-[#F5EAE4]/65 dark:hover:bg-[#1D1831]/75 hover:text-[#241C18] dark:hover:text-[#F4F3F8] transition-colors cursor-pointer whitespace-nowrap';
 
       return (
         <div
@@ -3254,7 +3254,7 @@ export function GallerySection({
                     onClick={handleGoHomeInGallery}
                     title="PRIZE FOR DICE | GALLERY"
                     aria-label="PRIZE FOR DICE GALLERY"
-                    className="w-11 h-11 rounded-2xl bg-[#EFEAFF] dark:bg-[#241D3D] border border-[#DFD6FF] dark:border-[#3A2F63] flex items-center justify-center text-[#6D4AFF] dark:text-[#C5B6FF] hover:scale-[1.03] transition-transform cursor-pointer"
+                    className="w-11 h-11 rounded-2xl bg-[#F5EAE4] dark:bg-[#1B2D25] border border-[#DFD0BC] dark:border-[#2B4439] flex items-center justify-center text-[#A52B35] dark:text-[#DEC084] hover:scale-[1.03] transition-transform cursor-pointer"
                   >
                     <DiceMark className="w-5 h-5" pips={5} colorful />
                   </button>
@@ -3263,7 +3263,7 @@ export function GallerySection({
                     onClick={toggleDesktopSidebar}
                     title={isEn ? 'Expand sidebar' : 'กางแถบเมนู'}
                     aria-label={isEn ? 'Expand sidebar' : 'กางแถบเมนู'}
-                    className="hidden lg:inline-flex w-11 h-9 rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#F7F7FA] dark:bg-[#1B172B] items-center justify-center text-[#5A566B] dark:text-[#B9B4CC] hover:text-[#6D4AFF] hover:border-[#6D4AFF]/50 transition-colors cursor-pointer"
+                    className="hidden lg:inline-flex w-11 h-9 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-[#F7F7FA] dark:bg-[#13201B] items-center justify-center text-[#5A566B] dark:text-[#B9B4CC] hover:text-[#A52B35] hover:border-[#A52B35]/50 transition-colors cursor-pointer"
                   >
                     <PanelLeftOpen className="w-4 h-4" />
                   </button>
@@ -3298,14 +3298,14 @@ export function GallerySection({
                     onClick={toggleDesktopSidebar}
                     title={isEn ? 'Collapse sidebar' : 'พับแถบเมนู'}
                     aria-label={isEn ? 'Collapse sidebar' : 'พับแถบเมนู'}
-                    className="hidden lg:inline-flex w-8 h-8 rounded-xl border border-[#E6E3EF] dark:border-[#282438] bg-[#F7F7FA] dark:bg-[#1B172B] items-center justify-center text-[#5A566B] dark:text-[#B9B4CC] hover:text-[#6D4AFF] hover:border-[#6D4AFF]/50 transition-colors cursor-pointer shrink-0"
+                    className="hidden lg:inline-flex w-8 h-8 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] bg-[#F7F7FA] dark:bg-[#13201B] items-center justify-center text-[#5A566B] dark:text-[#B9B4CC] hover:text-[#A52B35] hover:border-[#A52B35]/50 transition-colors cursor-pointer shrink-0"
                   >
                     <PanelLeftClose className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setMobileSidebarOpen(false)}
-                    className="lg:hidden w-9 h-9 rounded-xl border border-[#E6E3EF] dark:border-[#282438] inline-flex items-center justify-center text-[#777584] hover:text-[#22212A] dark:hover:text-white cursor-pointer shrink-0"
+                    className="lg:hidden w-9 h-9 rounded-xl border border-[#E3D7C7] dark:border-[#263B32] inline-flex items-center justify-center text-[#6C5E53] hover:text-[#241C18] dark:hover:text-white cursor-pointer shrink-0"
                     aria-label={isEn ? 'Close menu' : 'ปิดเมนู'}
                   >
                     <X className="w-4 h-4" />
@@ -3322,8 +3322,8 @@ export function GallerySection({
               aria-label={isEn ? 'Upload Media' : 'เพิ่มรูปภาพ / วิดีโอ'}
               className={
                 compact
-                  ? 'w-11 h-11 mx-auto rounded-xl bg-[#6D4AFF] hover:bg-[#5A34EC] text-white flex items-center justify-center shadow-[0_10px_22px_-8px_rgba(109,74,255,0.65)] transition-colors cursor-pointer'
-                  : 'w-full h-10 px-3.5 rounded-xl bg-[#6D4AFF] hover:bg-[#5A34EC] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-[0_12px_26px_-10px_rgba(109,74,255,0.65)] transition-colors cursor-pointer whitespace-nowrap'
+                  ? 'w-11 h-11 mx-auto rounded-xl bg-[#A52B35] hover:bg-[#5A34EC] text-white flex items-center justify-center shadow-[0_10px_22px_-8px_rgba(165,43,53,0.65)] transition-colors cursor-pointer'
+                  : 'w-full h-10 px-3.5 rounded-xl bg-[#A52B35] hover:bg-[#5A34EC] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-[0_12px_26px_-10px_rgba(165,43,53,0.65)] transition-colors cursor-pointer whitespace-nowrap'
               }
             >
               <Plus className="w-4 h-4 shrink-0" />
@@ -3392,8 +3392,8 @@ export function GallerySection({
                 aria-label={memberUser.displayName}
                 className={
                   compact
-                    ? 'w-11 h-11 mx-auto flex items-center justify-center rounded-xl bg-[#EFEAFF] dark:bg-[#241D3D] border border-[#DFD6FF] dark:border-[#382D60] text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer'
-                    : 'w-full h-10 flex items-center gap-2.5 px-3 rounded-xl bg-[#EFEAFF]/85 dark:bg-[#241D3D]/85 border border-[#DFD6FF]/80 dark:border-[#382D60] text-xs text-[#4930A8] dark:text-[#D5C9FF] font-semibold cursor-pointer hover:border-[#6D4AFF]'
+                    ? 'w-11 h-11 mx-auto flex items-center justify-center rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] border border-[#DFD0BC] dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] cursor-pointer'
+                    : 'w-full h-10 flex items-center gap-2.5 px-3 rounded-xl bg-[#F5EAE4]/85 dark:bg-[#1B2D25]/85 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-xs text-[#1F4234] dark:text-[#EBD5A7] font-semibold cursor-pointer hover:border-[#A52B35]'
                 }
               >
                 {memberUser.avatarUrl ? (
@@ -3414,7 +3414,7 @@ export function GallerySection({
                     className="w-5 h-5 rounded-full object-cover shrink-0"
                   />
                 ) : (
-                  <UserCheck className="w-4 h-4 shrink-0 text-[#6D4AFF]" />
+                  <UserCheck className="w-4 h-4 shrink-0 text-[#A52B35]" />
                 )}
                 {!compact && (
                   <>
@@ -3431,8 +3431,8 @@ export function GallerySection({
                 aria-label={isEn ? 'Sign In' : 'เข้าสู่ระบบ'}
                 className={
                   compact
-                    ? 'w-11 h-10 mx-auto flex items-center justify-center rounded-xl bg-[#EFEAFF]/80 dark:bg-[#241D3D]/80 border border-[#DFD6FF]/75 dark:border-[#382D60] text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF] transition-colors cursor-pointer'
-                    : 'w-full h-10 flex items-center gap-2.5 px-3 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#241D3D]/75 border border-[#DFD6FF]/75 dark:border-[#382D60] text-xs text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF] dark:hover:bg-[#2F2552] font-semibold transition-colors cursor-pointer whitespace-nowrap'
+                    ? 'w-11 h-10 mx-auto flex items-center justify-center rounded-xl bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 border border-[#DFD0BC]/75 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB] transition-colors cursor-pointer'
+                    : 'w-full h-10 flex items-center gap-2.5 px-3 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/75 dark:border-[#2B4439] text-xs text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB] dark:hover:bg-[#233A30] font-semibold transition-colors cursor-pointer whitespace-nowrap'
                 }
               >
                 <LogIn className="w-4 h-4 shrink-0" />
@@ -3474,7 +3474,7 @@ export function GallerySection({
               <div className="flex flex-col items-center gap-1.5 pt-1.5 border-t border-[#ECE8F6]/85 dark:border-[#252039]">
                 <label
                   title={isEn ? 'Select language' : 'เลือกภาษา'}
-                  className="relative w-11 h-9 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[10px] font-bold text-[#4930A8] dark:text-[#D5C9FF] flex items-center justify-center cursor-pointer"
+                  className="relative w-11 h-9 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[10px] font-bold text-[#1F4234] dark:text-[#EBD5A7] flex items-center justify-center cursor-pointer"
                 >
                   <span>{lang.toUpperCase()}</span>
                   <select
@@ -3484,7 +3484,7 @@ export function GallerySection({
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   >
                     {LANGUAGE_OPTIONS.map((opt) => (
-                      <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#191529] text-[#22212A] dark:text-[#F4F3F8]">
+                      <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#191529] text-[#241C18] dark:text-[#F4F3F8]">
                         {opt.shortLabel} · {opt.nativeLabel}
                       </option>
                     ))}
@@ -3496,7 +3496,7 @@ export function GallerySection({
                     onClick={onToggleTheme}
                     title={isDark ? (isEn ? 'Light mode' : 'โหมดสว่าง') : (isEn ? 'Dark mode' : 'โหมดมืด')}
                     aria-label={isDark ? 'โหมดสว่าง' : 'โหมดมืด'}
-                    className="w-11 h-9 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] flex items-center justify-center cursor-pointer"
+                    className="w-11 h-9 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] flex items-center justify-center cursor-pointer"
                   >
                     {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                   </button>
@@ -3504,7 +3504,7 @@ export function GallerySection({
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#ECE8F6]/85 dark:border-[#252039]">
-                <label className="h-9 inline-flex items-center justify-center gap-1 px-2 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] min-w-0 cursor-pointer">
+                <label className="h-9 inline-flex items-center justify-center gap-1 px-2 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] min-w-0 cursor-pointer">
                   <Globe className="w-3.5 h-3.5 shrink-0" />
                   <select
                     value={lang}
@@ -3513,7 +3513,7 @@ export function GallerySection({
                     className="bg-transparent text-[11px] font-semibold focus:outline-none cursor-pointer min-w-0 truncate"
                   >
                     {LANGUAGE_OPTIONS.map((opt) => (
-                      <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#191529] text-[#22212A] dark:text-[#F4F3F8]">
+                      <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#191529] text-[#241C18] dark:text-[#F4F3F8]">
                         {opt.shortLabel}
                       </option>
                     ))}
@@ -3524,7 +3524,7 @@ export function GallerySection({
                     type="button"
                     onClick={onToggleTheme}
                     aria-label={isDark ? 'โหมดสว่าง' : 'โหมดมืด'}
-                    className="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[11px] font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF] cursor-pointer whitespace-nowrap"
+                    className="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] cursor-pointer whitespace-nowrap"
                   >
                     {isDark ? <Sun className="w-3.5 h-3.5 shrink-0" /> : <Moon className="w-3.5 h-3.5 shrink-0" />}
                     <span>{isDark ? 'Light' : 'Dark'}</span>
@@ -3538,14 +3538,14 @@ export function GallerySection({
     };
 
     return (
-      <div className="relative min-h-screen bg-[#FFFFFF] dark:bg-[#0D0C12] text-[#22212A] dark:text-[#F4F3F8] flex overflow-x-clip">
+      <div className="relative min-h-screen bg-[#FFFFFF] dark:bg-[#0C1411] text-[#241C18] dark:text-[#F4F3F8] flex overflow-x-clip">
         {/* Shared Site Ambient Background */}
         <DiceBackgroundDecor />
 
         {/* Desktop Left Sidebar (Collapsible Rail <-> Full Sidebar) */}
         <aside
           aria-label="Gallery sidebar"
-          className={`hidden lg:block shrink-0 bg-white/90 dark:bg-[#15131E]/92 backdrop-blur-xl border-r border-[#E6E3EF] dark:border-[#282438] sticky top-0 h-screen overflow-y-auto overflow-x-hidden z-20 transition-[width] duration-200 ease-out ${
+          className={`hidden lg:block shrink-0 bg-white/90 dark:bg-[#13201B]/92 backdrop-blur-xl border-r border-[#E3D7C7] dark:border-[#263B32] sticky top-0 h-screen overflow-y-auto overflow-x-hidden z-20 transition-[width] duration-200 ease-out ${
             sidebarCollapsed ? 'w-[76px]' : 'w-64 xl:w-[272px]'
           }`}
         >
@@ -3570,7 +3570,7 @@ export function GallerySection({
                 exit={{ x: '-100%' }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-[min(288px,86vw)] h-full bg-white/95 dark:bg-[#15131E]/95 backdrop-blur-xl border-r border-[#E6E3EF] dark:border-[#282438] shadow-2xl overflow-y-auto"
+                className="w-[min(288px,86vw)] h-full bg-white/95 dark:bg-[#13201B]/95 backdrop-blur-xl border-r border-[#E3D7C7] dark:border-[#263B32] shadow-2xl overflow-y-auto"
               >
                 {renderSidebarContent(false)}
               </motion.aside>
@@ -3581,14 +3581,14 @@ export function GallerySection({
         {/* Right Main Content Area */}
         <div className="relative z-10 flex-1 min-w-0 flex flex-col">
           {/* Mobile & Tablet Top Bar */}
-          <header className="lg:hidden sticky top-0 z-30 bg-white/92 dark:bg-[#15131E]/92 backdrop-blur-xl border-b border-[#E6E3EF] dark:border-[#282438] px-3 sm:px-5 pt-[env(safe-area-inset-top)]">
+          <header className="lg:hidden sticky top-0 z-30 bg-white/92 dark:bg-[#13201B]/92 backdrop-blur-xl border-b border-[#E3D7C7] dark:border-[#263B32] px-3 sm:px-5 pt-[env(safe-area-inset-top)]">
             <div className="h-14 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(true)}
                   aria-label={isEn ? 'Open Gallery menu' : 'เปิดเมนู Gallery'}
-                  className="w-10 h-10 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0 cursor-pointer"
+                  className="w-10 h-10 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] inline-flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
@@ -3616,11 +3616,11 @@ export function GallerySection({
                   type="button"
                   onClick={handleOpenGallerySearch}
                   aria-label={isEn ? 'Search' : 'ค้นหา'}
-                  className="w-9 h-9 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] inline-flex items-center justify-center shrink-0 cursor-pointer"
+                  className="w-9 h-9 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] inline-flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <Search className="w-4 h-4" />
                 </button>
-                <label className="inline-flex items-center gap-1 h-9 px-2 rounded-xl bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] text-[11px] font-semibold shrink-0">
+                <label className="inline-flex items-center gap-1 h-9 px-2 rounded-xl bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] text-[11px] font-semibold shrink-0">
                   <Globe className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
                   <select
                     value={lang}
@@ -3629,7 +3629,7 @@ export function GallerySection({
                     className="bg-transparent text-[11px] font-semibold focus:outline-none cursor-pointer"
                   >
                     {LANGUAGE_OPTIONS.map((opt) => (
-                      <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#191529] text-[#22212A] dark:text-[#F4F3F8]">
+                      <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#191529] text-[#241C18] dark:text-[#F4F3F8]">
                         {opt.shortLabel}
                       </option>
                     ))}
@@ -3639,7 +3639,7 @@ export function GallerySection({
                   type="button"
                   onClick={openUploadExperience}
                   aria-label={isEn ? 'Upload' : 'เพิ่มรูป'}
-                  className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-[#6D4AFF] hover:bg-[#5A34EC] text-white text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-[#A52B35] hover:bg-[#5A34EC] text-white text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden xs:inline sm:inline">{isEn ? 'Upload' : 'เพิ่มรูป'}</span>
@@ -3663,15 +3663,15 @@ export function GallerySection({
                 transition={{ duration: 0.22 }}
                 className="max-w-xl mx-auto py-8 sm:py-12"
               >
-                <div className="rounded-3xl bg-white/80 dark:bg-[#15131E]/85 backdrop-blur-xl border border-white/75 dark:border-[#322B4A] shadow-[0_24px_56px_-22px_rgba(109,74,255,0.25)] p-6 sm:p-8 text-center space-y-5">
-                  <div className="w-16 h-16 rounded-full bg-[#EFEAFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C5B6FF] mx-auto flex items-center justify-center">
+                <div className="rounded-3xl bg-white/80 dark:bg-[#13201B]/85 backdrop-blur-xl border border-white/75 dark:border-[#322B4A] shadow-[0_24px_56px_-22px_rgba(165,43,53,0.25)] p-6 sm:p-8 text-center space-y-5">
+                  <div className="w-16 h-16 rounded-full bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] mx-auto flex items-center justify-center">
                     <FolderHeart className="w-8 h-8" />
                   </div>
                   <div className="space-y-2">
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
                       {isEn ? 'My Archive (PRIZE Profile)' : 'คลังของฉัน (PRIZE Profile)'}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#6C5E53] dark:text-[#AFA392] leading-relaxed">
                       {isEn
                         ? 'Sign in with your PRIZE account to view all photos & videos you have shared in the Gallery.'
                         : 'เข้าสู่ระบบบัญชี พี่ไพรซ์ เพื่อเปิดดูคลังรูปภาพและวิดีโอทั้งหมดที่คุณเคยแบ่งปันไว้ในแกลเลอรี'}
@@ -3681,7 +3681,7 @@ export function GallerySection({
                     <button
                       type="button"
                       onClick={() => goToLoginWithReturn('/login', '/gallery')}
-                      className="w-full py-3 px-4 rounded-full bg-[#6D4AFF]/90 hover:bg-[#5B35F0] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
+                      className="w-full py-3 px-4 rounded-full bg-[#A52B35]/90 hover:bg-[#5B35F0] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
                     >
                       <LogIn className="w-4 h-4" />
                       <span>{isEn ? 'Sign In' : 'เข้าสู่ระบบ'}</span>
@@ -3689,7 +3689,7 @@ export function GallerySection({
                     <button
                       type="button"
                       onClick={() => goToLoginWithReturn('/signup', '/gallery')}
-                      className="w-full py-3 px-4 rounded-full border border-[#DFD6FF] dark:border-[#392E63] bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                      className="w-full py-3 px-4 rounded-full border border-[#DFD0BC] dark:border-[#2B4439] bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                     >
                       <UserPlus className="w-4 h-4" />
                       <span>{isEn ? 'Sign Up' : 'สมัครสมาชิก'}</span>
@@ -3698,7 +3698,7 @@ export function GallerySection({
                   <button
                     type="button"
                     onClick={handleGoHomeInGallery}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer pt-1"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer pt-1"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>{isEn ? 'Back to Gallery Feed' : 'กลับไปดูฟีดรูปภาพทั้งหมด'}</span>
@@ -3722,7 +3722,7 @@ export function GallerySection({
                     type="button"
                     onClick={handleGoHomeInGallery}
                     aria-label={isEn ? 'Back to Gallery' : 'กลับสู่คลังสื่อหลัก'}
-                    className="w-10 h-10 rounded-full bg-white/80 dark:bg-[#15131E]/80 backdrop-blur-md border border-[#DFD6FF]/80 dark:border-[#382D60] shadow-xs hover:border-[#6D4AFF] text-[#4930A8] dark:text-[#EFEAFF] inline-flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-white/80 dark:bg-[#13201B]/80 backdrop-blur-md border border-[#DFD0BC]/80 dark:border-[#2B4439] shadow-xs hover:border-[#A52B35] text-[#1F4234] dark:text-[#F5EAE4] inline-flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </motion.button>
@@ -3731,9 +3731,9 @@ export function GallerySection({
                     <button
                       type="button"
                       onClick={openMemberDashboard}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF]/85 dark:bg-[#261E42]/85 backdrop-blur-md border border-[#DFD6FF]/80 dark:border-[#392E63] hover:border-[#6D4AFF] text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5EAE4]/85 dark:bg-[#1B2D25]/85 backdrop-blur-md border border-[#DFD0BC]/80 dark:border-[#2B4439] hover:border-[#A52B35] text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] transition-colors cursor-pointer"
                     >
-                      <LayoutDashboard className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                      <LayoutDashboard className="w-3.5 h-3.5 text-[#A52B35]" />
                       <span>{isEn ? 'Manage Account & Posts' : 'จัดการบัญชี / โพสต์'}</span>
                     </button>
                   )}
@@ -3764,18 +3764,18 @@ export function GallerySection({
                       initial={{ scale: 0.9, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ duration: 0.25 }}
-                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#6D4AFF] to-[#987CFF] text-white text-3xl sm:text-4xl font-bold flex items-center justify-center border-4 border-white/85 dark:border-[#1E1A2E] shadow-md"
+                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#A52B35] to-[#987CFF] text-white text-3xl sm:text-4xl font-bold flex items-center justify-center border-4 border-white/85 dark:border-[#1E1A2E] shadow-md"
                     >
                       {uploaderProfileInfo.displayName.charAt(0).toUpperCase()}
                     </motion.div>
                   )}
 
                   <div className="space-y-1">
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] inline-flex items-center justify-center gap-2 flex-wrap">
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8] inline-flex items-center justify-center gap-2 flex-wrap">
                       <span>{uploaderProfileInfo.displayName}</span>
                       {uploaderProfileInfo.isPrizeMember && <PrizeVerifiedBadge size="md" />}
                     </h1>
-                    <p className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                    <p className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm text-[#6C5E53] dark:text-[#AFA392] tabular-nums">
                       <ImageIcon className="w-3.5 h-3.5 text-[#8E89A3]" />
                       <span>
                         {isEn
@@ -3793,7 +3793,7 @@ export function GallerySection({
                 </div>
 
                 {/* Centered Underlined Pinterest Navigation Tabs */}
-                <div className="border-b border-[#E6E3EF]/75 dark:border-[#282438]">
+                <div className="border-b border-[#E3D7C7]/75 dark:border-[#263B32]">
                   <div
                     role="tablist"
                     aria-label={isEn ? 'Profile media tabs' : 'แท็บสื่อในโปรไฟล์'}
@@ -3829,8 +3829,8 @@ export function GallerySection({
                           onClick={() => setActiveAlbumId(tab.id)}
                           className={`relative pb-3.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                             active
-                              ? 'text-[#6D4AFF] dark:text-[#B9A7FF]'
-                              : 'text-[#777584] dark:text-[#A19DB2] hover:text-[#22212A] dark:hover:text-[#F4F3F8]'
+                              ? 'text-[#A52B35] dark:text-[#DEC084]'
+                              : 'text-[#6C5E53] dark:text-[#AFA392] hover:text-[#241C18] dark:hover:text-[#F4F3F8]'
                           }`}
                         >
                           {tab.icon}
@@ -3839,7 +3839,7 @@ export function GallerySection({
                           {active && (
                             <motion.span
                               layoutId="pinterest-profile-tab-underline"
-                              className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#6D4AFF] dark:bg-[#B9A7FF]"
+                              className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#A52B35] dark:bg-[#DEC084]"
                             />
                           )}
                         </button>
@@ -3859,21 +3859,21 @@ export function GallerySection({
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="space-y-5"
               >
-                <div className="rounded-3xl bg-white/92 dark:bg-[#14111E]/92 border border-white/75 dark:border-[#2F284A]/80 p-5 sm:p-6 shadow-[0_18px_45px_-22px_rgba(109,74,255,0.2)] space-y-4">
+                <div className="rounded-3xl bg-white/92 dark:bg-[#14111E]/92 border border-white/75 dark:border-[#2F284A]/80 p-5 sm:p-6 shadow-[0_18px_45px_-22px_rgba(165,43,53,0.2)] space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D4AFF] dark:text-[#C5B6FF]">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A52B35] dark:text-[#DEC084]">
                         <Search className="w-3.5 h-3.5" />
                         <span>PRIZE GALLERY SEARCH</span>
                       </p>
-                      <h1 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
                         {isEn ? 'Search DICE Photos & Videos' : 'ค้นหารูปภาพและวิดีโอ DICE'}
                       </h1>
                     </div>
                     <button
                       type="button"
                       onClick={handleGoHomeInGallery}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF]/70 dark:bg-[#261E42]/70 border border-[#DFD6FF]/80 dark:border-[#392E63] text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5EAE4]/70 dark:bg-[#1B2D25]/70 border border-[#DFD0BC]/80 dark:border-[#2B4439] text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB] transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>{isEn ? 'Back to Home Feed' : 'กลับหน้าแรก Gallery'}</span>
@@ -3881,7 +3881,7 @@ export function GallerySection({
                   </div>
 
                   <div className="relative">
-                    <Search className="w-4 h-4 text-[#6D4AFF] absolute left-4 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#A52B35] absolute left-4 top-1/2 -translate-y-1/2" />
                     <input
                       ref={searchInputRef}
                       type="text"
@@ -3892,14 +3892,14 @@ export function GallerySection({
                           ? 'Type member name, event title, hashtag, or photographer...'
                           : 'พิมพ์ชื่อเมมเบอร์ ชื่องาน แฮชแท็ก หรือชื่อผู้ถ่าย...'
                       }
-                      className="w-full h-12 pl-11 pr-10 rounded-full bg-white/70 dark:bg-[#1B172B]/70 border border-[#DFD6FF] dark:border-[#392E63] text-sm text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF] shadow-xs"
+                      className="w-full h-12 pl-11 pr-10 rounded-full bg-white/70 dark:bg-[#13201B]/70 border border-[#DFD0BC] dark:border-[#2B4439] text-sm text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35] shadow-xs"
                     />
                     {searchQuery && (
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="ล้างคำค้นหา"
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E89A3] hover:text-[#22212A] dark:hover:text-white cursor-pointer"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E89A3] hover:text-[#241C18] dark:hover:text-white cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -3920,8 +3920,8 @@ export function GallerySection({
                             }}
                             className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer border ${
                               active
-                                ? 'bg-[#6D4AFF]/90 border-[#6D4AFF] text-white'
-                                : 'bg-[#EFEAFF]/70 dark:bg-[#231C3E]/70 border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF]'
+                                ? 'bg-[#A52B35]/90 border-[#A52B35] text-white'
+                                : 'bg-[#F5EAE4]/70 dark:bg-[#1B2D25]/70 border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB]'
                             }`}
                           >
                             {tag}
@@ -3930,7 +3930,7 @@ export function GallerySection({
                       })}
                     </div>
 
-                    <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#EFEAFF]/65 dark:bg-[#1F1A36]/65 border border-[#DFD6FF]/75 dark:border-[#382D60]">
+                    <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F5EAE4]/65 dark:bg-[#1F1A36]/65 border border-[#DFD0BC]/75 dark:border-[#2B4439]">
                       {normalizedAlbums.map((album) => {
                         const active = activeAlbumId === album.id;
                         return (
@@ -3940,8 +3940,8 @@ export function GallerySection({
                             onClick={() => setActiveAlbumId(album.id)}
                             className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[#6D4AFF] text-white shadow-xs'
-                                : 'text-[#4930A8] dark:text-[#D5C9FF]'
+                                ? 'bg-[#A52B35] text-white shadow-xs'
+                                : 'text-[#1F4234] dark:text-[#EBD5A7]'
                             }`}
                           >
                             {album.title}
@@ -3951,7 +3951,7 @@ export function GallerySection({
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                  <p className="text-xs text-[#6C5E53] dark:text-[#AFA392] tabular-nums">
                     {isEn
                       ? `Showing ${filteredItems.length} matching items`
                       : `พบสื่อที่ตรงกัน ${filteredItems.length} รายการ`}
@@ -3963,10 +3963,10 @@ export function GallerySection({
             ) : (
               <>
                 {/* Search + "สำหรับคุณ" Pill + Member Circular Chips */}
-                <div className="lg:sticky lg:top-3 z-20 rounded-2xl sm:rounded-3xl bg-white/94 dark:bg-[#14111E]/94 border border-[#E4DFF3]/90 dark:border-[#322B4A]/85 p-3 sm:p-4 shadow-[0_14px_38px_-20px_rgba(109,74,255,0.2)] space-y-3">
+                <div className="lg:sticky lg:top-3 z-20 rounded-2xl sm:rounded-3xl bg-white/94 dark:bg-[#14111E]/94 border border-[#E4DFF3]/90 dark:border-[#322B4A]/85 p-3 sm:p-4 shadow-[0_14px_38px_-20px_rgba(165,43,53,0.2)] space-y-3">
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     <div className="relative flex-1 min-w-0">
-                      <Search className="w-4 h-4 text-[#6D4AFF] absolute left-4 top-1/2 -translate-y-1/2" />
+                      <Search className="w-4 h-4 text-[#A52B35] absolute left-4 top-1/2 -translate-y-1/2" />
                       <input
                         ref={searchInputRef}
                         type="text"
@@ -3977,14 +3977,14 @@ export function GallerySection({
                             ? 'Search members, events, tags, or uploader credits...'
                             : 'ค้นหาเมมเบอร์ งาน แท็ก หรือคำอธิบาย...'
                         }
-                        className="w-full h-11 pl-10 pr-9 rounded-full bg-white/62 dark:bg-[#1B172B]/65 border border-[#E4DDFB] dark:border-[#342B59] text-sm text-[#22212A] dark:text-[#F4F3F8] focus:outline-none focus:border-[#6D4AFF]"
+                        className="w-full h-11 pl-10 pr-9 rounded-full bg-white/62 dark:bg-[#13201B]/65 border border-[#E4DDFB] dark:border-[#342B59] text-sm text-[#241C18] dark:text-[#F4F3F8] focus:outline-none focus:border-[#A52B35]"
                       />
                       {searchQuery && (
                         <button
                           type="button"
                           onClick={() => setSearchQuery('')}
                           aria-label="ล้างคำค้นหา"
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E89A3] hover:text-[#22212A] dark:hover:text-white cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E89A3] hover:text-[#241C18] dark:hover:text-white cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -3997,8 +3997,8 @@ export function GallerySection({
                         onClick={() => setForYouMode((prev) => !prev)}
                         className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-4 rounded-full text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                           forYouMode
-                            ? 'bg-[#6D4AFF]/90 border-[#6D4AFF] text-white shadow-[0_10px_24px_-10px_rgba(109,74,255,0.65)]'
-                            : 'bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 border-[#DFD6FF]/85 dark:border-[#3B3066] text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF]'
+                            ? 'bg-[#A52B35]/90 border-[#A52B35] text-white shadow-[0_10px_24px_-10px_rgba(165,43,53,0.65)]'
+                            : 'bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 border-[#DFD0BC]/85 dark:border-[#2E493D] text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB]'
                         }`}
                       >
                         <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -4012,7 +4012,7 @@ export function GallerySection({
                         }
                         title={isEn ? 'Refresh gallery feed' : 'รีเฟรชรูปภาพหน้าแรก'}
                         aria-label={isEn ? 'Refresh gallery feed' : 'รีเฟรชรูปภาพหน้าแรก'}
-                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 border border-[#DFD6FF]/85 dark:border-[#3B3066] text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 border border-[#DFD0BC]/85 dark:border-[#2E493D] text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       >
                         <RefreshCw className="w-4 h-4" />
                       </button>
@@ -4031,8 +4031,8 @@ export function GallerySection({
                             onClick={() => setActiveAlbumId(album.id)}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                               active
-                                ? 'bg-[#6D4AFF]/90 border-[#6D4AFF] text-white shadow-xs'
-                                : 'bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF]'
+                                ? 'bg-[#A52B35]/90 border-[#A52B35] text-white shadow-xs'
+                                : 'bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB]'
                             }`}
                           >
                             {album.id === 'alb-video' && <Film className="w-3.5 h-3.5" />}
@@ -4043,7 +4043,7 @@ export function GallerySection({
                         );
                       })}
 
-                      <span className="hidden sm:inline-block h-5 w-px bg-[#DFDCEB] dark:bg-[#2E2945] mx-0.5 shrink-0" />
+                      <span className="hidden sm:inline-block h-5 w-px bg-[#E8DFD2] dark:bg-[#2E2945] mx-0.5 shrink-0" />
 
                       {GROUP_TAG_FILTERS.map((grp) => {
                         const active = selectedArtistOrTag === grp.id;
@@ -4057,8 +4057,8 @@ export function GallerySection({
                             }}
                             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                               active
-                                ? 'bg-[#6D4AFF]/90 border-[#6D4AFF] text-white shadow-xs'
-                                : 'bg-[#EFEAFF]/75 dark:bg-[#231C3E]/75 border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] hover:bg-[#E4DBFF]'
+                                ? 'bg-[#A52B35]/90 border-[#A52B35] text-white shadow-xs'
+                                : 'bg-[#F5EAE4]/75 dark:bg-[#1B2D25]/75 border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB]'
                             }`}
                           >
                             {isEn ? grp.englishLabel : grp.label}
@@ -4081,8 +4081,8 @@ export function GallerySection({
                             }}
                             className={`inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                               active
-                                ? 'bg-[#6D4AFF]/90 border-[#6D4AFF] text-white shadow-xs'
-                                : 'bg-white/75 dark:bg-[#1B172C]/75 border-[#DFD6FF]/80 dark:border-[#392E63] text-[#4930A8] dark:text-[#D5C9FF] hover:border-[#6D4AFF]'
+                                ? 'bg-[#A52B35]/90 border-[#A52B35] text-white shadow-xs'
+                                : 'bg-white/75 dark:bg-[#13201B]/75 border-[#DFD0BC]/80 dark:border-[#2B4439] text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35]'
                             }`}
                           >
                             {member.photo ? (
@@ -4094,7 +4094,7 @@ export function GallerySection({
                                 className="w-5 h-5 rounded-full object-cover object-top shrink-0"
                               />
                             ) : (
-                              <span className="w-5 h-5 rounded-full bg-[#6D4AFF]/15 text-[10px] font-bold inline-flex items-center justify-center shrink-0">
+                              <span className="w-5 h-5 rounded-full bg-[#A52B35]/15 text-[10px] font-bold inline-flex items-center justify-center shrink-0">
                                 {member.shortName.charAt(0)}
                               </span>
                             )}
@@ -4146,7 +4146,7 @@ export function GallerySection({
   return (
     <section
       id="gallery"
-      className="py-9 sm:py-16 border-t border-[#E6E3EF] dark:border-[#282438] bg-[#F7F7FA] dark:bg-[#110F19]"
+      className="py-9 sm:py-16 border-t border-[#E3D7C7] dark:border-[#263B32] bg-[#F7F7FA] dark:bg-[#0F1A16]"
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-6 sm:space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5">
@@ -4155,10 +4155,10 @@ export function GallerySection({
               <DiceMark className="w-3.5 h-3.5 sm:w-4 sm:h-4" pips={5} colorful />
               <span>VISUAL ARCHIVE &amp; PRIZE COMMUNITY GALLERY</span>
             </p>
-            <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
+            <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#241C18] dark:text-[#F4F3F8]">
               {isEn ? "Share & Explore DICE Moments Together" : 'มาแบ่งปันโมเมนต์น่ารัก ๆ ของน้องไดซ์กันค้าบ'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#6C5E53] dark:text-[#AFA392]">
               {isEn
                 ? "Nong Web-PRIZE collected live photos and short clips shared by P'PRIZE across the community."
                 : 'น้องเว็บไพรซ์รวมรูปภาพและคลิปโมเมนต์ที่พี่ไพรซ์แบ่งปันไว้มาให้เซฟและรับชมกันครบทั้ง Image & Video เลยค้าบ'}
@@ -4169,7 +4169,7 @@ export function GallerySection({
             <button
               type="button"
               onClick={openUploadExperience}
-              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#5B35F0] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#A52B35] hover:bg-[#5B35F0] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{isEn ? 'Upload Media' : 'เพิ่มรูปภาพ / วิดีโอ'}</span>
@@ -4178,7 +4178,7 @@ export function GallerySection({
               <button
                 type="button"
                 onClick={onOpenFullPage}
-                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF]/80 dark:bg-[#251D40]/80 text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] transition-colors cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full border border-[#DFD0BC]/85 dark:border-[#2B4439] bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 text-xs font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] transition-colors cursor-pointer whitespace-nowrap"
               >
                 {isEn ? 'Open Full Gallery →' : 'เปิดหน้าต่างแกลเลอรีเต็ม →'}
               </button>
