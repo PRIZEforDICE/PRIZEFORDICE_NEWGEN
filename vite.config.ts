@@ -173,6 +173,12 @@ export default defineConfig(() => {
         'lucide-react',
         'pocketbase',
         'zustand',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+        'three',
+        'three/examples/jsm/controls/OrbitControls.js',
+        'three/examples/jsm/environments/RoomEnvironment.js',
       ],
     },
     build: {

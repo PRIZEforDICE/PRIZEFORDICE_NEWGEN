@@ -43,6 +43,7 @@ import { registerDicetubeRoutes } from './serverDicetube.ts';
 import { registerMvCounterRoutes } from './serverMvCounter.ts';
 import { registerFansubRoutes } from './serverFansub.ts';
 import { registerBlogTestRoutes } from './serverBlogTest.ts';
+import { registerKetchupShopRoutes } from './serverKetchupShop.ts';
 import { FEATURE_FLAGS } from './src/config/features.ts';
 const MEDIA_MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_MEDIA_EXTENSIONS = new Set([
@@ -8613,6 +8614,7 @@ async function startServer() {
   });
 
   registerBlogTestRoutes(app);
+  registerKetchupShopRoutes(app);
 
   app.use('/backend', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'BACKEND_ENDPOINT_NOT_FOUND' });

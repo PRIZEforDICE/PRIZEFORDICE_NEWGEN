@@ -90,8 +90,14 @@ if (rootEl) {
   }
   try {
     window.sessionStorage.removeItem('pfd_boot_recover_once');
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('_pfd_r')) {
+      url.searchParams.delete('_pfd_r');
+      const clean = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState(window.history.state, '', clean);
+    }
   } catch {
-    // Ignore sessionStorage errors
+    // Ignore sessionStorage or history errors
   }
   try {
     createRoot(rootEl).render(<App />);
@@ -126,7 +132,23 @@ if (rootEl) {
     btn.textContent = 'โหลดหน้าใหม่';
     btn.style.cssText =
       'border:0;border-radius:999px;padding:10px 22px;background:#A52B35;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;';
-    btn.onclick = () => window.location.reload();
+    btn.onclick = () => {
+      try {
+        window.sessionStorage.removeItem('pfd_boot_recover_once');
+        window.sessionStorage.removeItem('pfd_chunk_reload_once');
+      } catch {
+        // Ignore sessionStorage errors
+      }
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('_pfd_r', String(Date.now()));
+        window.location.replace(nextUrl.toString());
+        return;
+      } catch {
+        // Fallback to standard reload
+      }
+      window.location.reload();
+    };
     card.append(title, desc, btn);
     wrap.appendChild(card);
     rootEl.appendChild(wrap);

@@ -654,10 +654,10 @@ export function NativeMobileAppShell({
       {/* Edge-to-Edge Native Top App Bar (52px + safe-area-inset-top) with candy-stripe trim & fairy lights */}
       <header
         aria-label={isEn ? 'App header' : 'แถบหัวแอป'}
-        className={`fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-[#FFFBF4]/94 dark:bg-[#0C1411]/94 backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-200 border-b ${
+        className={`fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/56 dark:bg-[#0B1612]/62 backdrop-blur-[18px] backdrop-saturate-[1.65] transition-[border-color,box-shadow] duration-200 border-b ${
           isScrolled
-            ? 'border-[#DFCEB7] dark:border-[#D4B77A]/25 shadow-[0_6px_22px_-14px_rgba(31,66,52,0.28)] dark:shadow-[0_8px_24px_-14px_rgba(0,0,0,0.72)]'
-            : 'border-[#E7D8C5]/80 dark:border-[#D4B77A]/15'
+            ? 'border-white/75 dark:border-white/18 shadow-[inset_0_-1px_0_rgba(255,255,255,0.55),0_10px_28px_-14px_rgba(24,52,42,0.26)] dark:shadow-[inset_0_-1px_0_rgba(212,183,122,0.14),0_12px_30px_-14px_rgba(0,0,0,0.78)]'
+            : 'border-white/55 dark:border-white/12 shadow-[inset_0_-1px_0_rgba(255,255,255,0.4)]'
         }`}
       >
         <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe opacity-90" />
@@ -771,13 +771,13 @@ export function NativeMobileAppShell({
         </AnimatePresence>
       </header>
 
-      {/* Edge-to-Edge Native Fixed Bottom Tab Bar (60px + safe-area-inset-bottom) */}
+      {/* Floating Liquid Glass Capsule Bottom Tab Dock (62px + safe-area-inset-bottom) */}
       <nav
         aria-label={isEn ? 'Bottom navigation' : 'แถบนำทางด้านล่าง'}
-        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-[#FFFBF4]/95 dark:bg-[#0C1411]/95 backdrop-blur-2xl backdrop-saturate-150 border-t border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[0_-6px_26px_-14px_rgba(31,66,52,0.24)] dark:shadow-[0_-8px_28px_-14px_rgba(0,0,0,0.75)]"
+        className="pfd-liquid-bar fixed bottom-[max(0.55rem,env(safe-area-inset-bottom))] inset-x-2.5 z-40 rounded-[28px] overflow-hidden"
       >
-        <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[2.5px] pfd-xmas-ribbon-rule" />
-        <div className="grid grid-cols-5 h-[62px] items-center px-1">
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] pfd-xmas-ribbon-rule opacity-85" />
+        <div className="grid grid-cols-5 h-[60px] items-center px-1.5">
           {[
             {
               id: 'home',
@@ -828,12 +828,12 @@ export function NativeMobileAppShell({
                   <motion.span
                     layoutId="pfd-native-tab-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute top-1.5 w-12 h-7 rounded-full bg-gradient-to-r from-[#A52B35] to-[#8A222B] dark:from-[#A52B35] dark:to-[#1F4234] border border-[#DEC084]/45 shadow-[0_6px_14px_-6px_rgba(165,43,53,0.48)]"
+                    className="absolute inset-y-1.5 w-[calc(100%-6px)] max-w-[70px] rounded-[22px] bg-[linear-gradient(145deg,rgba(178,52,64,0.92),rgba(130,28,38,0.92))] dark:bg-[linear-gradient(145deg,rgba(182,56,68,0.82),rgba(31,66,52,0.86))] border border-white/40 dark:border-[#DEC084]/45 shadow-[0_8px_18px_-8px_rgba(165,43,53,0.52),inset_0_1px_0.5px_rgba(255,255,255,0.45)]"
                     aria-hidden="true"
                   />
                 )}
                 <motion.span
-                  animate={{ scale: isActive ? 1.07 : 1, y: isActive ? -0.5 : 0 }}
+                  animate={{ scale: isActive ? 1.05 : 1, y: isActive ? -0.5 : 0 }}
                   transition={{ type: 'spring', stiffness: 520, damping: 28 }}
                   className="relative z-10 inline-flex items-center justify-center"
                 >
@@ -841,16 +841,16 @@ export function NativeMobileAppShell({
                     className={`w-[19px] h-[19px] transition-colors ${
                       isActive
                         ? 'text-[#FFF9F0]'
-                        : 'text-[#6D5F53] dark:text-[#A99E8D]'
+                        : 'text-[#5C4F44] dark:text-[#C8BDAE]'
                     }`}
-                    strokeWidth={isActive ? 2.3 : 1.9}
+                    strokeWidth={isActive ? 2.25 : 1.9}
                   />
                 </motion.span>
                 <span
                   className={`relative z-10 text-[10px] leading-tight tracking-tight truncate max-w-full px-0.5 transition-colors ${
                     isActive
-                      ? 'font-bold text-[#A52B35] dark:text-[#DEC084]'
-                      : 'font-medium text-[#6D5F53] dark:text-[#A99E8D]'
+                      ? 'font-bold text-[#FFF9F0]'
+                      : 'font-medium text-[#5C4F44] dark:text-[#C8BDAE]'
                   }`}
                 >
                   {tab.label}
@@ -889,7 +889,7 @@ export function NativeMobileAppShell({
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={handleSheetDragEnd(() => setIsMoreOpen(false))}
-              className="relative z-10 max-h-[86dvh] flex flex-col rounded-t-[28px] bg-[#FAF3E8] dark:bg-[#0E1915] border-t-2 border-[#DEC084]/45 shadow-[0_-16px_48px_-12px_rgba(12,20,17,0.45)] overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
+              className="pfd-glass-modal relative z-10 max-h-[86dvh] flex flex-col rounded-t-[30px] overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
             >
               <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[4px] pfd-candy-stripe" />
               {/* Grab Handle + Header (Swipe-to-Dismiss Zone) */}
@@ -1175,7 +1175,7 @@ export function NativeMobileAppShell({
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={handleSheetDragEnd(() => setIsNotifOpen(false))}
-              className="relative z-10 max-h-[82dvh] flex flex-col rounded-t-[28px] overflow-hidden bg-[#FAF3E8] dark:bg-[#0E1915] border-t border-[#DFCEB7] dark:border-[#D4B77A]/25 shadow-[0_-16px_48px_-12px_rgba(11,22,17,0.48)] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              className="pfd-glass-modal relative z-10 max-h-[82dvh] flex flex-col rounded-t-[30px] overflow-hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             >
               {/* Festive candy-stripe top edge */}
               <div aria-hidden="true" className="h-[3px] w-full pfd-candy-stripe shrink-0" />

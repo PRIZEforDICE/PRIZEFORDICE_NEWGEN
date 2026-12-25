@@ -194,7 +194,7 @@ export function BlogHomeView({
   };
 
   return (
-    <div className="bg-[#F7F3EC] text-[#1F1A17] flex-1 pt-[64px] sm:pt-[70px]">
+    <div className="bg-transparent text-[#1F1A17] flex-1 pt-[64px] sm:pt-[70px]">
       {/* ACT 1: ARCHIVAL BROADSHEET MASTHEAD & FRONT PAGE */}
       <section aria-label="The Latest" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-10 pb-16 sm:pb-24">
         {/* Broadsheet Masthead */}
@@ -325,7 +325,7 @@ export function BlogHomeView({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.06 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full bg-[#101F19] text-[#F5EFE5] border-y border-[#C9A96E]/28 py-16 sm:py-24"
+          className="bt-liquid-dark w-full text-[#F5EFE5] border-y py-16 sm:py-24"
         >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 mb-10 border-b border-[#EAE2D3]/16">
@@ -422,7 +422,7 @@ export function BlogHomeView({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.06 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full bg-[#FCF9F4] border-y border-[#D8CFC0] py-16 sm:py-24"
+        className="bt-liquid-glass w-full border-y border-white/75 py-16 sm:py-24"
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <SectionHeading

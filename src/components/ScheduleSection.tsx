@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Bell,
   BellRing,
+  Cake,
   Calendar as CalendarIcon,
   CalendarPlus,
   Check,
@@ -11,6 +12,7 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
+  Gift,
   List,
   MapPin,
   Search,
@@ -23,9 +25,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLanguageOption, useLanguage } from '../context/LanguageContext';
+import { artistMembers as defaultArtistMembers } from '../data/artists';
 import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { cmsStore } from '../services/cmsStore';
-import { normalizeScheduleMode, ScheduleEvent } from '../types/cms';
+import { ArtistMember, normalizeScheduleMode, ScheduleEvent } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import {
   buildGoogleCalendarUrl,
@@ -42,10 +45,140 @@ import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 
 interface ScheduleSectionProps {
   events: ScheduleEvent[];
+  members?: ArtistMember[];
   selectedEvent: ScheduleEvent | null;
   onSelectEvent: (event: ScheduleEvent | null) => void;
   isFullPage?: boolean;
   onOpenFullPage?: () => void;
+}
+
+interface MemberBirthdayEntry {
+  member: ArtistMember;
+  shortName: string;
+  unit: ScheduleUnitKey;
+  monthIndex: number; // 0-11
+  day: number; // 1-31
+  birthYear: number | null;
+}
+
+function extractShortMemberName(stageName: string): string {
+  const clean = (stageName || '').trim();
+  const parenIdx = clean.indexOf('(');
+  return (parenIdx > 0 ? clean.slice(0, parenIdx) : clean).trim().toUpperCase();
+}
+
+function normalizeMemberUnit(raw?: string): ScheduleUnitKey {
+  const u = (raw || '').toUpperCase();
+  if (u.includes('DICERED')) return 'DICERED';
+  if (u.includes('DICEBLUE')) return 'DICEBLUE';
+  return 'DICE';
+}
+
+function parseBirthdayFallback(
+  member: ArtistMember
+): { monthIndex: number; day: number; birthYear: number | null } | null {
+  const iso = (member.birthDateIso || '').trim();
+  const isoMatch = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    const birthYear = Number(isoMatch[1]);
+    const monthIndex = Number(isoMatch[2]) - 1;
+    const day = Number(isoMatch[3]);
+    if (monthIndex >= 0 && monthIndex <= 11 && day >= 1 && day <= 31) {
+      return { monthIndex, day, birthYear: Number.isFinite(birthYear) ? birthYear : null };
+    }
+  }
+
+  const rawYear = (member.birthYear || '').trim();
+  const parsedYearMatch = rawYear.match(/\d{4}/);
+  const parsedYearNum = parsedYearMatch ? Number(parsedYearMatch[0]) : null;
+  const birthYear =
+    parsedYearNum && Number.isFinite(parsedYearNum)
+      ? parsedYearNum > 2400
+        ? parsedYearNum - 543
+        : parsedYearNum
+      : null;
+
+  const text = (member.birthday || '').trim();
+  if (text) {
+    const dayMatch = text.match(/(\d{1,2})/);
+    const day = dayMatch ? Number(dayMatch[1]) : 0;
+    if (day >= 1 && day <= 31) {
+      const lower = text.toLowerCase();
+      let monthIndex = THAI_MONTHS.findIndex((m) => text.includes(m));
+      if (monthIndex < 0) {
+        monthIndex = SHORT_MONTHS_TH.findIndex((m) => text.includes(m));
+      }
+      if (monthIndex < 0) {
+        monthIndex = EN_MONTHS.findIndex((m) => lower.includes(m.toLowerCase()));
+      }
+      if (monthIndex < 0) {
+        monthIndex = SHORT_MONTHS_EN.findIndex((m) => lower.includes(m.toLowerCase()));
+      }
+      if (monthIndex >= 0) {
+        return { monthIndex, day, birthYear };
+      }
+    }
+  }
+
+  const shortName = extractShortMemberName(member.stageName);
+  const def = defaultArtistMembers.find(
+    (d) => d.id === member.id || extractShortMemberName(d.stageName) === shortName
+  );
+  if (def?.birthDateIso) {
+    const defMatch = def.birthDateIso.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (defMatch) {
+      return {
+        birthYear: Number(defMatch[1]),
+        monthIndex: Number(defMatch[2]) - 1,
+        day: Number(defMatch[3]),
+      };
+    }
+  }
+  return null;
+}
+
+function buildMemberBirthdays(members: ArtistMember[]): MemberBirthdayEntry[] {
+  const sourceMembers = members && members.length > 0 ? members : defaultArtistMembers;
+  const entries: MemberBirthdayEntry[] = [];
+  for (const member of sourceMembers) {
+    const parsed = parseBirthdayFallback(member);
+    if (!parsed) continue;
+    entries.push({
+      member,
+      shortName: extractShortMemberName(member.stageName),
+      unit: normalizeMemberUnit(member.unit),
+      monthIndex: parsed.monthIndex,
+      day: parsed.day,
+      birthYear: parsed.birthYear,
+    });
+  }
+  return entries.sort((a, b) => a.monthIndex - b.monthIndex || a.day - b.day);
+}
+
+function isUnifiedBrandPlaceholder(photo?: string): boolean {
+  const raw = (photo || '').trim();
+  return !raw || raw.includes('PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png');
+}
+
+function resolveNextBirthdayYearMonth(
+  monthIndex: number,
+  _day: number,
+  todayYear: number,
+  todayMonthIndex: number,
+  _todayDay: number,
+  minScheduleTotal: number
+): { year: number; monthIndex: number } {
+  const minTotal = minScheduleTotal;
+  const candidateThisYear = todayYear * 12 + monthIndex;
+  const isPastThisYear = monthIndex < todayMonthIndex;
+  let targetTotal = isPastThisYear ? (todayYear + 1) * 12 + monthIndex : candidateThisYear;
+  if (targetTotal < minTotal) {
+    while (targetTotal < minTotal) targetTotal += 12;
+  }
+  return {
+    year: Math.floor(targetTotal / 12),
+    monthIndex: targetTotal % 12,
+  };
 }
 
 type ScheduleUnitKey = 'DICE' | 'DICERED' | 'DICEBLUE';
@@ -284,6 +417,7 @@ function getTodayInfo(locale: string) {
 
 export function ScheduleSection({
   events,
+  members = defaultArtistMembers,
   selectedEvent,
   onSelectEvent,
   isFullPage = false,
@@ -292,6 +426,7 @@ export function ScheduleSection({
   const { lang, isEn } = useLanguage();
   const locale = getLanguageOption(lang).locale;
   const today = useMemo(() => getTodayInfo(locale), [locale]);
+  const allBirthdays = useMemo(() => buildMemberBirthdays(members), [members]);
   const pageContent = usePageContent('schedule', {
     eyebrow: isEn ? 'DICE SCHEDULE' : 'ตารางงาน DICE',
     heading: isEn ? "DICE Schedule — P'PRIZE Calendar" : 'ตารางงานของน้องไดซ์',
@@ -425,12 +560,51 @@ export function ScheduleSection({
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }, [filteredByMemberAndType, today.isoDate]);
 
+  // Filter DICE member birthdays with active artist & search filters
+  const filteredBirthdays = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allBirthdays.filter((b) => {
+      const matchArtist =
+        artistFilter === 'ALL' || artistFilter === 'DICE'
+          ? true
+          : artistFilter === 'DICERED' || artistFilter === 'DICEBLUE'
+            ? b.unit === artistFilter
+            : b.shortName === artistFilter;
+      const matchSearch =
+        !q ||
+        'birthday'.includes(q) ||
+        'วันเกิด'.includes(q) ||
+        b.shortName.toLowerCase().includes(q) ||
+        b.member.stageName.toLowerCase().includes(q) ||
+        b.member.thaiName.toLowerCase().includes(q) ||
+        b.member.fullName.toLowerCase().includes(q) ||
+        b.member.birthday.toLowerCase().includes(q);
+      return matchArtist && matchSearch;
+    });
+  }, [allBirthdays, artistFilter, searchQuery]);
+
+  // Birthdays strictly TODAY (Homepage)
+  const todayBirthdays = useMemo(
+    () =>
+      allBirthdays.filter(
+        (b) => b.monthIndex === today.now.getMonth() && b.day === today.dayOfMonth
+      ),
+    [allBirthdays, today]
+  );
+
   // Events in active month (Nov 2026 onward)
   const monthEvents = useMemo(() => {
     return filteredByMemberAndType
       .filter((ev) => resolveEventYearMonth(ev, baseYm) === activeMonth.ymKey)
       .sort((a, b) => a.dayOfMonth - b.dayOfMonth);
   }, [filteredByMemberAndType, activeMonth.ymKey, baseYm]);
+
+  // Birthdays in active month
+  const monthBirthdays = useMemo(() => {
+    return filteredBirthdays
+      .filter((b) => b.monthIndex === activeMonth.monthIndex)
+      .sort((a, b) => a.day - b.day);
+  }, [filteredBirthdays, activeMonth.monthIndex]);
 
   // Selected Day inside Full Page Calendar — strictly anchored to Today initially
   const [selectedDay, setSelectedDay] = useState<number>(() => today.dayOfMonth);
@@ -752,15 +926,20 @@ export function ScheduleSection({
   }, [isFullPage, monthEvents, selectedDay, focusedDetailEvent]);
 
   const calendarDays = useMemo(() => {
-    const days: { day: number; events: ScheduleEvent[] }[] = [];
+    const days: {
+      day: number;
+      events: ScheduleEvent[];
+      birthdays: MemberBirthdayEntry[];
+    }[] = [];
     for (let d = 1; d <= activeMonth.daysInMonth; d += 1) {
       days.push({
         day: d,
         events: monthEvents.filter((ev) => ev.dayOfMonth === d),
+        birthdays: monthBirthdays.filter((b) => b.day === d),
       });
     }
     return days;
-  }, [activeMonth.daysInMonth, monthEvents]);
+  }, [activeMonth.daysInMonth, monthEvents, monthBirthdays]);
 
   const trailingBlankCount = useMemo(() => {
     const totalUsed = activeMonth.startWeekday + activeMonth.daysInMonth;
@@ -773,6 +952,11 @@ export function ScheduleSection({
     [monthEvents, selectedDay]
   );
 
+  const selectedDayBirthdays = useMemo(
+    () => monthBirthdays.filter((b) => b.day === selectedDay),
+    [monthBirthdays, selectedDay]
+  );
+
   const activeRightEvent =
     selectedDayEvents.find((ev) => ev.id === focusedDetailEvent?.id) ??
     selectedDayEvents[0] ??
@@ -780,6 +964,24 @@ export function ScheduleSection({
 
   const isViewingToday =
     activeMonth.ymKey === today.ymKey && selectedDay === today.dayOfMonth;
+
+  const agendaItems = useMemo(() => {
+    type AgendaEntry =
+      | { kind: 'birthday'; day: number; key: string; entry: MemberBirthdayEntry }
+      | { kind: 'event'; day: number; key: string; event: ScheduleEvent };
+    const list: AgendaEntry[] = [];
+    for (const entry of monthBirthdays) {
+      list.push({ kind: 'birthday', day: entry.day, key: `bday-${entry.member.id}`, entry });
+    }
+    for (const event of monthEvents) {
+      list.push({ kind: 'event', day: event.dayOfMonth, key: `ev-${event.id}`, event });
+    }
+    return list.sort((a, b) => {
+      if (a.day !== b.day) return a.day - b.day;
+      if (a.kind !== b.kind) return a.kind === 'birthday' ? -1 : 1;
+      return 0;
+    });
+  }, [monthBirthdays, monthEvents]);
 
   const handleSelectCalendarDay = (day: number, dayEvents: ScheduleEvent[]) => {
     setSelectedDay(day);
@@ -819,8 +1021,32 @@ export function ScheduleSection({
       setSelectedDay(nextMonthEvs[0].dayOfMonth);
       setFocusedDetailEvent(nextMonthEvs[0]);
     } else {
-      setSelectedDay(1);
+      const nextMonthBday = filteredBirthdays.find((b) => b.monthIndex === clamped.monthIndex);
+      setSelectedDay(nextMonthBday ? nextMonthBday.day : 1);
       setFocusedDetailEvent(null);
+    }
+  };
+
+  const handleJumpToBirthday = (entry: MemberBirthdayEntry) => {
+    const targetYm = resolveNextBirthdayYearMonth(
+      entry.monthIndex,
+      entry.day,
+      today.now.getFullYear(),
+      today.now.getMonth(),
+      today.dayOfMonth,
+      minScheduleTotal
+    );
+    setActiveYearMonth(targetYm);
+    setSelectedDay(entry.day);
+    const ymStr = `${targetYm.year}-${String(targetYm.monthIndex + 1).padStart(2, '0')}`;
+    const evsOnDay = filteredByMemberAndType.filter(
+      (ev) => resolveEventYearMonth(ev, baseYm) === ymStr && ev.dayOfMonth === entry.day
+    );
+    setFocusedDetailEvent(evsOnDay[0] ?? null);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.requestAnimationFrame(() => {
+        detailsPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
   };
 
@@ -1031,6 +1257,34 @@ export function ScheduleSection({
                     : 'ไม่มีตารางงานวันนี้'}
               </span>
             </div>
+
+            {todayBirthdays.length > 0 && (
+              <div className="rounded-2xl border-2 border-[#C8941A] dark:border-[#F6D365] bg-[linear-gradient(135deg,#FFF6D6_0%,#FDE89B_55%,#F6CC5B_100%)] dark:bg-[linear-gradient(135deg,#5A3F0A_0%,#7A5612_55%,#4B3308_100%)] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_10px_26px_-10px_rgba(180,122,16,0.5)]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#A52B35] text-[#FFF4CC] flex items-center justify-center shrink-0 shadow-xs">
+                    <Cake className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#8A222B] dark:text-[#FCE394]">
+                      HAPPY BIRTHDAY
+                    </p>
+                    <p className="text-sm sm:text-base font-bold text-[#3E2504] dark:text-[#FFF8DF] truncate">
+                      {todayBirthdays.map((b) => b.member.stageName).join(', ')}
+                    </p>
+                  </div>
+                </div>
+                {onOpenFullPage && (
+                  <button
+                    type="button"
+                    onClick={onOpenFullPage}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#A52B35] hover:bg-[#8E202A] text-[#FFF8E1] text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    <Gift className="w-3.5 h-3.5" />
+                    <span>{isEn ? 'Celebrate on Calendar' : 'ดูการ์ดวันเกิดในปฏิทิน'}</span>
+                  </button>
+                )}
+              </div>
+            )}
 
             {todayEvents.length === 0 ? (
               <div className="py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1339,6 +1593,11 @@ export function ScheduleSection({
                           </h3>
                           <p className="text-[11px] text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                             {isEn ? `${monthEvents.length} events` : `${monthEvents.length} งานในเดือนนี้`}
+                            {monthBirthdays.length > 0 && (
+                              <span className="font-bold text-[#9E6B09] dark:text-[#FAD770]">
+                                {' '}· {isEn ? `${monthBirthdays.length} birthday` : `วันเกิด ${monthBirthdays.length} คน`}
+                              </span>
+                            )}
                           </p>
                         </div>
                       </div>
@@ -1417,46 +1676,73 @@ export function ScheduleSection({
                         />
                       ))}
 
-                      {calendarDays.map(({ day, events: dayEvents }) => {
+                      {calendarDays.map(({ day, events: dayEvents, birthdays: dayBirthdays }) => {
                         const isToday =
                           activeMonth.ymKey === today.ymKey && today.dayOfMonth === day;
                         const isSelected = selectedDay === day;
                         const hasEvents = dayEvents.length > 0;
+                        const hasBirthday = dayBirthdays.length > 0;
                         const dayUnits = Array.from(
                           new Set(dayEvents.map((ev) => resolveScheduleUnit(ev)))
                         );
                         const primaryUnit: ScheduleUnitKey = dayUnits[0] || 'DICE';
                         const primaryStyle = UNIT_STYLE[primaryUnit];
                         const dayHasPinnedReminder = dayEvents.some((ev) => Boolean(savedReminders[ev.id]));
+                        const bdayTooltip = hasBirthday
+                          ? isEn
+                            ? `Birthday: ${dayBirthdays.map((b) => b.member.stageName).join(', ')}`
+                            : `วันเกิด ${dayBirthdays.map((b) => b.member.stageName).join(', ')}`
+                          : undefined;
 
                         return (
                           <button
                             key={day}
                             type="button"
+                            title={bdayTooltip}
                             onClick={() => handleSelectCalendarDay(day, dayEvents)}
-                            aria-label={`${day} ${activeMonth.shortLabel}${hasEvents ? ` (${dayEvents.length})` : ''}`}
+                            aria-label={`${day} ${activeMonth.shortLabel}${
+                              hasBirthday
+                                ? ` - ${bdayTooltip}`
+                                : ''
+                            }${hasEvents ? ` (${dayEvents.length})` : ''}`}
                             aria-pressed={isSelected}
-                            className={`relative min-h-[46px] sm:min-h-[52px] rounded-xl sm:rounded-2xl p-1 sm:p-1.5 flex flex-col items-center justify-between transition-[background-color,border-color,color,box-shadow] cursor-pointer border ${
-                              isSelected
-                                ? hasEvents
-                                  ? `${primaryStyle.selectedTileClass}${
-                                      isToday
-                                        ? ' ring-2 ring-amber-400 ring-offset-1 dark:ring-offset-[#13201B]'
-                                        : ''
-                                    }`
-                                  : isToday
-                                    ? 'bg-amber-500 border-amber-500 text-white shadow-[0_8px_18px_-6px_rgba(245,158,11,0.55)]'
-                                    : 'bg-[#A52B35] border-[#A52B35] text-white shadow-[0_8px_18px_-6px_rgba(165,43,53,0.6)]'
-                                : isToday
+                            className={`relative min-h-[54px] sm:min-h-[60px] rounded-xl sm:rounded-2xl p-1 sm:p-1.5 flex flex-col items-center justify-between transition-[transform,background-color,border-color,color,box-shadow] cursor-pointer ${
+                              hasBirthday
+                                ? isSelected
+                                  ? 'z-10 border-2 bg-[linear-gradient(145deg,#A52B35_0%,#8E202A_55%,#66151C_100%)] border-[#FAD770] text-[#FFF8E1] ring-2 ring-[#F5C542] ring-offset-2 dark:ring-offset-[#0E1A15] shadow-[0_14px_30px_-8px_rgba(165,43,53,0.78)] scale-[1.03]'
+                                  : 'z-10 border-2 bg-[linear-gradient(145deg,#FFF6D1_0%,#FDE182_55%,#EAB844_100%)] dark:bg-[linear-gradient(145deg,#6F4C0B_0%,#926612_55%,#533807_100%)] border-[#A66F08] dark:border-[#FAD770] text-[#3F2503] dark:text-[#FFF8DC] ring-2 ring-[#EAB844]/60 dark:ring-[#FAD770]/45 shadow-[0_10px_22px_-6px_rgba(180,122,16,0.62)] hover:scale-[1.04]'
+                                : isSelected
                                   ? hasEvents
-                                    ? `${primaryStyle.tileClass} border-amber-500 dark:border-amber-400 ring-2 ring-amber-400/75 dark:ring-amber-400/60`
-                                    : 'bg-amber-50/95 dark:bg-amber-950/40 border-amber-500 dark:border-amber-400 text-amber-900 dark:text-amber-200 ring-2 ring-amber-400/65'
-                                  : hasEvents
-                                    ? primaryStyle.tileClass
-                                    : 'pfd-glass-subtle text-[#62544A] dark:text-[#BEB3A2] hover:border-[#A52B35]/45'
+                                    ? `border ${primaryStyle.selectedTileClass}${
+                                        isToday
+                                          ? ' ring-2 ring-amber-400 ring-offset-1 dark:ring-offset-[#13201B]'
+                                          : ''
+                                      }`
+                                    : isToday
+                                      ? 'border bg-amber-500 border-amber-500 text-white shadow-[0_8px_18px_-6px_rgba(245,158,11,0.55)]'
+                                      : 'border bg-[#A52B35] border-[#A52B35] text-white shadow-[0_8px_18px_-6px_rgba(165,43,53,0.6)]'
+                                  : isToday
+                                    ? hasEvents
+                                      ? `border ${primaryStyle.tileClass} border-amber-500 dark:border-amber-400 ring-2 ring-amber-400/75 dark:ring-amber-400/60`
+                                      : 'border bg-amber-50/95 dark:bg-amber-950/40 border-amber-500 dark:border-amber-400 text-amber-900 dark:text-amber-200 ring-2 ring-amber-400/65'
+                                    : hasEvents
+                                      ? `border ${primaryStyle.tileClass}`
+                                      : 'border pfd-glass-subtle text-[#62544A] dark:text-[#BEB3A2] hover:border-[#A52B35]/45'
                             }`}
                           >
-                            {dayHasPinnedReminder && (
+                            {hasBirthday && (
+                              <span
+                                aria-hidden="true"
+                                className={`absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center shadow-sm border ${
+                                  isSelected
+                                    ? 'bg-[#FAD770] border-[#8E202A] text-[#66151C]'
+                                    : 'bg-[#A52B35] border-[#FFF6D1] text-[#FFF6D1]'
+                                }`}
+                              >
+                                <Cake className="w-2.5 h-2.5" />
+                              </span>
+                            )}
+                            {!hasBirthday && dayHasPinnedReminder && (
                               <span
                                 title={isEn ? 'You have a reminder set on this day' : 'คุณมีนัดงานศิลปินในวันนี้'}
                                 className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-1 ring-white dark:ring-[#13201B] ${
@@ -1464,13 +1750,43 @@ export function ScheduleSection({
                                 }`}
                               />
                             )}
-                            <span className="text-xs font-bold tabular-nums leading-none mt-0.5">
+                            <span
+                              className={`tabular-nums leading-none mt-0.5 ${
+                                hasBirthday ? 'text-[13px] sm:text-[14px] font-black' : 'text-xs font-bold'
+                              }`}
+                            >
                               {day}
                             </span>
 
-                            <div className="flex items-center justify-center gap-0.5 min-h-[10px]">
-                              {hasEvents ? (
+                            <div className="flex flex-col items-center justify-center gap-0.5 min-h-[14px] w-full">
+                              {hasBirthday ? (
                                 <>
+                                  <span
+                                    className={`text-[7.5px] sm:text-[8.5px] font-extrabold tracking-wide uppercase leading-none truncate max-w-full px-0.5 ${
+                                      isSelected
+                                        ? 'text-[#FCE69B]'
+                                        : 'text-[#8C2028] dark:text-[#FDE49B]'
+                                    }`}
+                                  >
+                                    {dayBirthdays.length > 1
+                                      ? `${dayBirthdays.length} BDAY`
+                                      : dayBirthdays[0].shortName}
+                                  </span>
+                                  {hasEvents && (
+                                    <div className="flex items-center justify-center gap-0.5">
+                                      {dayUnits.slice(0, 2).map((unitKey) => (
+                                        <span
+                                          key={unitKey}
+                                          className={`w-1.5 h-1.5 rounded-full ${
+                                            isSelected ? 'bg-[#FFF8E1]' : UNIT_STYLE[unitKey].dotClass
+                                          }`}
+                                        />
+                                      ))}
+                                    </div>
+                                  )}
+                                </>
+                              ) : hasEvents ? (
+                                <div className="flex items-center justify-center gap-0.5">
                                   {dayUnits.slice(0, 2).map((unitKey) => (
                                     <span
                                       key={unitKey}
@@ -1488,7 +1804,7 @@ export function ScheduleSection({
                                       ×{dayEvents.length}
                                     </span>
                                   )}
-                                </>
+                                </div>
                               ) : isToday && !isSelected ? (
                                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
                               ) : (
@@ -1502,14 +1818,20 @@ export function ScheduleSection({
                       {Array.from({ length: trailingBlankCount }).map((_, i) => (
                         <div
                           key={`trail-${i}`}
-                          className="min-h-[46px] sm:min-h-[52px] rounded-xl sm:rounded-2xl bg-white/40 dark:bg-white/[0.025]"
+                          className="min-h-[54px] sm:min-h-[60px] rounded-xl sm:rounded-2xl bg-white/40 dark:bg-white/[0.025]"
                         />
                       ))}
                     </div>
 
-                    {/* Unit Color Legend */}
+                    {/* Unit & Birthday Color Legend */}
                     <div className="px-4 py-2.5 border-t border-white/55 dark:border-white/10 bg-white/45 dark:bg-white/[0.03] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
                       <div className="flex flex-wrap items-center gap-3">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-[#8A5A06] dark:text-[#FAD770]">
+                          <span className="w-4 h-4 rounded-[5px] border-2 border-[#A66F08] dark:border-[#FAD770] bg-[linear-gradient(145deg,#FFF4CC,#EAB844)] dark:bg-[linear-gradient(145deg,#6F4C0B,#926612)] inline-flex items-center justify-center">
+                            <Cake className="w-2.5 h-2.5 text-[#8E202A] dark:text-[#FFF8DC]" />
+                          </span>
+                          <span>{isEn ? 'DICE Birthday' : 'วันเกิด DICE'}</span>
+                        </span>
                         <span className="inline-flex items-center gap-1.5 font-medium text-amber-800 dark:text-amber-300">
                           <span className="w-2.5 h-2.5 rounded-[4px] border-2 border-amber-500 bg-amber-100 dark:bg-amber-950/60" />
                           <span>{isEn ? 'Today' : 'วันนี้'}</span>
@@ -1533,16 +1855,74 @@ export function ScheduleSection({
                     </div>
                   </div>
 
-                  {/* 3. MONTH QUICK-JUMP INDEX & OVERVIEW POSTERS (Appears after Details on mobile, under Calendar on desktop) */}
-                  {(monthEvents.length > 0 || activeMonth.ymKey === '2026-12') && (
-                    <div className="order-3 lg:order-none space-y-4">
-                      {monthEvents.length > 0 && (
-                        <div className="rounded-3xl pfd-glass-surface p-4 space-y-2.5">
-                          <p className="text-xs font-bold text-[#241C18] dark:text-[#F4F3F8]">
-                            {isEn
-                              ? `All Events in ${activeMonth.label} (${monthEvents.length})`
-                              : `สรุปตารางงาน ${activeMonth.label} (${monthEvents.length} งาน)`}
-                          </p>
+                  {/* 3. MONTH QUICK-JUMP INDEX & ALL 10 BIRTHDAYS DIRECTORY */}
+                  <div className="order-3 lg:order-none space-y-4">
+                    {(monthEvents.length > 0 || monthBirthdays.length > 0) && (
+                      <div className="rounded-3xl pfd-glass-surface p-4 space-y-2.5">
+                        <p className="text-xs font-bold text-[#241C18] dark:text-[#F4F3F8]">
+                          {isEn
+                            ? `Summary for ${activeMonth.label}`
+                            : `สรุปประจำเดือน ${activeMonth.label}`}
+                        </p>
+
+                        {/* Highlighted birthdays in this month pinned right at the top */}
+                        {monthBirthdays.length > 0 && (
+                          <div className="space-y-1.5">
+                            {monthBirthdays.map((b) => {
+                              const isSelectedBday = selectedDay === b.day;
+                              return (
+                                <button
+                                  key={`bday-jump-${b.member.id}`}
+                                  type="button"
+                                  onClick={() => handleSelectCalendarDay(b.day, monthEvents.filter((e) => e.dayOfMonth === b.day))}
+                                  className={`w-full text-left p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+                                    isSelectedBday
+                                      ? 'bg-[linear-gradient(135deg,#A52B35_0%,#7C1B24_100%)] border-[#FAD770] text-[#FFF8E1] shadow-[0_8px_20px_-8px_rgba(165,43,53,0.6)]'
+                                      : 'bg-[linear-gradient(135deg,#FFF5D2_0%,#FCE084_100%)] dark:bg-[linear-gradient(135deg,#5D3F09_0%,#7E5810_100%)] border-[#B47A10] dark:border-[#FAD770] text-[#402603] dark:text-[#FFF7D6] hover:brightness-[1.03]'
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <span
+                                      className={`w-9 h-9 rounded-xl flex flex-col items-center justify-center shrink-0 border ${
+                                        isSelectedBday
+                                          ? 'bg-[#FAD770] border-[#FFF8E1] text-[#6A161E]'
+                                          : 'bg-[#A52B35] border-[#FFF4CC] text-[#FFF4CC]'
+                                      }`}
+                                    >
+                                      <Cake className="w-3.5 h-3.5" />
+                                      <span className="text-[9px] font-black leading-none tabular-nums">
+                                        {b.day}
+                                      </span>
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-extrabold leading-snug truncate">
+                                        {isEn ? `Birthday: ${b.member.stageName}` : `วันเกิด ${b.member.stageName}`}
+                                      </p>
+                                      <p
+                                        className={`text-[10.5px] font-medium truncate ${
+                                          isSelectedBday
+                                            ? 'text-[#FCE59A]'
+                                            : 'text-[#6B4608] dark:text-[#FDE49B]'
+                                        }`}
+                                      >
+                                        {b.member.birthday} · {b.unit}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <span
+                                    className={`text-[10px] font-black tracking-wider uppercase shrink-0 ${
+                                      isSelectedBday ? 'text-[#FAD770]' : 'text-[#8E202A] dark:text-[#FCE59A]'
+                                    }`}
+                                  >
+                                    BDAY
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {monthEvents.length > 0 && (
                           <div className="max-h-60 overflow-y-auto divide-y divide-[#EFEBF7]/85 dark:divide-[#242034] pr-0.5">
                             {monthEvents.map((ev) => {
                               const unitKey = resolveScheduleUnit(ev);
@@ -1589,12 +1969,56 @@ export function ScheduleSection({
                               );
                             })}
                           </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* All 10 DICE Member Birthdays Quick-Jump Directory */}
+                    {allBirthdays.length > 0 && (
+                      <div className="rounded-3xl pfd-xmas-card p-4 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F4234] dark:text-[#FAF4EC]">
+                            <Cake className="w-3.5 h-3.5 text-[#B47A10] dark:text-[#FAD770]" />
+                            <span>{isEn ? 'All 10 DICE Birthdays' : 'วันเกิดน้อง DICE ทั้ง 10 คน'}</span>
+                          </p>
+                          <span className="text-[10px] font-medium text-[#7C6B5B] dark:text-[#A39887]">
+                            {isEn ? 'Tap to jump' : 'กดเพื่อไปเดือนเกิด'}
+                          </span>
                         </div>
-                      )}
-
-
-                    </div>
-                  )}
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {allBirthdays.map((b) => {
+                            const isThisMonth = b.monthIndex === activeMonth.monthIndex;
+                            const shortMonth = isEn
+                              ? SHORT_MONTHS_EN[b.monthIndex]
+                              : SHORT_MONTHS_TH[b.monthIndex];
+                            return (
+                              <button
+                                key={`all-bday-${b.member.id}`}
+                                type="button"
+                                onClick={() => handleJumpToBirthday(b)}
+                                className={`text-left px-2.5 py-2 rounded-xl border flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
+                                  isThisMonth
+                                    ? 'bg-[linear-gradient(135deg,#FFF4CC,#FDE082)] dark:bg-[linear-gradient(135deg,#664509,#8B6111)] border-[#B47A10] dark:border-[#FAD770] text-[#3F2503] dark:text-[#FFF8DC] shadow-xs'
+                                    : 'bg-white/65 dark:bg-white/[0.04] border-[#E3D7C7] dark:border-white/10 text-[#241C18] dark:text-[#EDE4D8] hover:border-[#B47A10] dark:hover:border-[#FAD770]/60'
+                                }`}
+                              >
+                                <span className="text-[11px] font-bold truncate">{b.shortName}</span>
+                                <span
+                                  className={`text-[10px] font-semibold tabular-nums shrink-0 ${
+                                    isThisMonth
+                                      ? 'text-[#8A222B] dark:text-[#FCE394]'
+                                      : 'text-[#756558] dark:text-[#AFA492]'
+                                  }`}
+                                >
+                                  {b.day} {shortMonth}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* 2. SELECTED DAY EVENT DETAILS PANEL (Appears directly below Calendar on mobile, sticky Right Column on desktop) */}
@@ -1656,6 +2080,107 @@ export function ScheduleSection({
                       </div>
                     )}
 
+                    {/* Featured Birthday Celebration Card(s) when selected day is a DICE birthday */}
+                    {selectedDayBirthdays.length > 0 && (
+                      <div className="divide-y divide-[#D4A32A]/40">
+                        {selectedDayBirthdays.map((b) => {
+                          const ageTurning = b.birthYear ? activeMonth.year - b.birthYear : null;
+                          const hasCustomPhoto = !isUnifiedBrandPlaceholder(b.member.photo);
+                          return (
+                            <article
+                              key={`bday-detail-${b.member.id}`}
+                              className="relative overflow-hidden bg-[linear-gradient(145deg,#FFF8DE_0%,#FDE89D_52%,#F4CA5E_100%)] dark:bg-[linear-gradient(145deg,#4B3409_0%,#6A490D_55%,#3F2A07_100%)] p-5 sm:p-6 space-y-4 border-b-2 border-[#B47A10]/60 dark:border-[#FAD770]/50"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-0 inset-x-0 h-[4px] bg-[linear-gradient(90deg,#A52B35_0%,#FAD770_50%,#A52B35_100%)]"
+                              />
+                              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-[#A52B35] dark:border-[#FAD770] bg-[#A52B35] shadow-[0_12px_26px_-10px_rgba(165,43,53,0.65)] flex items-center justify-center mx-auto sm:mx-0">
+                                  {hasCustomPhoto ? (
+                                    <img
+                                      src={resolveOptimizedImageUrl(b.member.photo, 260)}
+                                      alt={b.member.stageName}
+                                      referrerPolicy="no-referrer"
+                                      className="w-full h-full object-cover object-top"
+                                    />
+                                  ) : (
+                                    <div className="flex flex-col items-center justify-center text-[#FFF4CC] gap-1">
+                                      <Cake className="w-8 h-8" />
+                                      <span className="text-[9px] font-black tracking-widest uppercase">
+                                        {b.shortName}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div className="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
+                                  <p className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.14em] uppercase text-[#8E202A] dark:text-[#FCE394]">
+                                    <Cake className="w-3.5 h-3.5" />
+                                    <span>HAPPY BIRTHDAY · {b.unit}</span>
+                                  </p>
+                                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#3E2504] dark:text-[#FFF8DF] leading-tight">
+                                    {isEn
+                                      ? `Happy Birthday, ${b.member.stageName}!`
+                                      : `สุขสันต์วันเกิด ${b.member.stageName}!`}
+                                  </h3>
+                                  <p className="text-xs sm:text-sm font-medium text-[#5C3A06] dark:text-[#FBE8AE] leading-relaxed">
+                                    <span>{b.member.thaiName}</span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>{b.member.fullName}</span>
+                                  </p>
+                                  <p className="text-xs font-semibold text-[#7A4E08] dark:text-[#FAD770] tabular-nums">
+                                    {b.member.birthday}
+                                    {b.birthYear ? ` ${b.birthYear}` : ''}
+                                    {ageTurning !== null && ageTurning > 0 && (
+                                      <>
+                                        <span aria-hidden="true"> · </span>
+                                        <span>
+                                          {isEn
+                                            ? `Turning ${ageTurning} in ${activeMonth.year}`
+                                            : `อายุครบ ${ageTurning} ปี ในปี ${activeMonth.year + 543}`}
+                                        </span>
+                                      </>
+                                    )}
+                                    {b.member.hashtag && (
+                                      <>
+                                        <span aria-hidden="true"> · </span>
+                                        <span>{b.member.hashtag}</span>
+                                      </>
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="pt-3 border-t border-[#B47A10]/30 dark:border-[#FAD770]/25 flex flex-wrap items-center justify-center sm:justify-between gap-2.5">
+                                <p className="text-xs text-[#593805] dark:text-[#F8E7B2]">
+                                  {isEn
+                                    ? `Wishing ${b.shortName} a bright, healthy, and joyful year ahead with PRIZE.`
+                                    : `ขอให้ ${b.member.stageName} มีความสุข สุขภาพแข็งแรง และเปล่งประกายเคียงข้างพี่ไพรซ์ไปนาน ๆ`}
+                                </p>
+                                {b.member.officialLinks && b.member.officialLinks.length > 0 && (
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {b.member.officialLinks.slice(0, 2).map((lnk) => (
+                                      <a
+                                        key={lnk.url}
+                                        href={lnk.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#A52B35] hover:bg-[#8E202A] text-[#FFF8E1] text-[11px] font-semibold transition-colors"
+                                      >
+                                        <span>{lnk.label}</span>
+                                        <ExternalLink className="w-3 h-3" />
+                                      </a>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     {selectedDayEvents.length > 0 ? (
                       <div className="divide-y divide-[#E3D7C7]/85 dark:divide-[#263B32]">
                         {selectedDayEvents.map((ev, idx) => {
@@ -1714,7 +2239,7 @@ export function ScheduleSection({
                           );
                         })}
                       </div>
-                    ) : (
+                    ) : selectedDayBirthdays.length === 0 ? (
                       <div className="p-6 sm:p-10 text-center space-y-4">
                         <div className="w-12 h-12 rounded-2xl bg-[#F5EAE4] dark:bg-[#1B3128] flex items-center justify-center mx-auto">
                           <CalendarIcon className="w-6 h-6 text-[#A52B35]" />
@@ -1766,7 +2291,7 @@ export function ScheduleSection({
                           )}
                         </div>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -1819,10 +2344,15 @@ export function ScheduleSection({
                   </div>
                   <span className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
                     {monthEvents.length} {isEn ? 'events' : 'รายการ'}
+                    {monthBirthdays.length > 0 && (
+                      <span className="font-bold text-[#9E6B09] dark:text-[#FAD770]">
+                        {' '}· {isEn ? `${monthBirthdays.length} birthday` : `วันเกิด ${monthBirthdays.length} คน`}
+                      </span>
+                    )}
                   </span>
                 </div>
 
-                {monthEvents.length === 0 ? (
+                {agendaItems.length === 0 ? (
                   <div className="rounded-3xl pfd-glass-surface p-8 sm:p-10 text-center text-sm text-[#62544A] dark:text-[#BEB3A2] space-y-3">
                     <p>
                       {onlyMyAppointments
@@ -1846,7 +2376,49 @@ export function ScheduleSection({
                   </div>
                 ) : (
                   <div className="rounded-3xl pfd-glass-surface divide-y divide-[#E3D7C7]/60 dark:divide-white/10 overflow-hidden">
-                    {monthEvents.map((ev) => {
+                    {agendaItems.map((item) => {
+                      if (item.kind === 'birthday') {
+                        const b = item.entry;
+                        const ageTurning = b.birthYear ? activeMonth.year - b.birthYear : null;
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => {
+                              setViewMode('calendar');
+                              handleSelectCalendarDay(b.day, monthEvents.filter((e) => e.dayOfMonth === b.day));
+                            }}
+                            className="w-full p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-left bg-[linear-gradient(135deg,#FFF7DC_0%,#FDE593_60%,#F5CB58_100%)] dark:bg-[linear-gradient(135deg,#5B3E0A_0%,#7A5510_60%,#4B3307_100%)] hover:brightness-[1.02] transition-all cursor-pointer border-l-4 border-[#A52B35] dark:border-[#FAD770]"
+                          >
+                            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                              <div className="w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-[#A52B35] border-2 border-[#FFF6D1] dark:border-[#FAD770] text-[#FFF6D1] flex flex-col items-center justify-center shrink-0 shadow-sm">
+                                <Cake className="w-4 h-4 mb-0.5" />
+                                <span className="text-lg font-black tabular-nums leading-none">
+                                  {b.day}
+                                </span>
+                              </div>
+                              <div className="min-w-0 space-y-1 flex-1">
+                                <p className="text-[11px] font-black tracking-[0.1em] uppercase text-[#8E202A] dark:text-[#FCE394]">
+                                  HAPPY BIRTHDAY · {b.unit}
+                                  {ageTurning !== null && ageTurning > 0 && ` · ${isEn ? `TURNING ${ageTurning}` : `ครบ ${ageTurning} ปี`}`}
+                                </p>
+                                <h3 className="text-sm sm:text-base font-extrabold text-[#3E2504] dark:text-[#FFF8DF] leading-snug">
+                                  {isEn ? `Birthday of ${b.member.stageName}` : `วันเกิด ${b.member.stageName}`}
+                                </h3>
+                                <p className="text-xs font-medium text-[#6B4507] dark:text-[#FBE8AE] truncate">
+                                  {b.member.birthday} · {b.member.thaiName} ({b.member.fullName})
+                                </p>
+                              </div>
+                            </div>
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#8E202A] dark:text-[#FAD770] whitespace-nowrap pl-[70px] sm:pl-0">
+                              <span>{isEn ? 'View Card' : 'ดูการ์ดวันเกิด'}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </span>
+                          </button>
+                        );
+                      }
+
+                      const ev = item.event;
                       const isToday =
                         activeMonth.ymKey === today.ymKey && today.dayOfMonth === ev.dayOfMonth;
                       const mode = normalizeScheduleMode(ev.eventType);

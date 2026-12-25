@@ -82,7 +82,7 @@ export function CookieConsentBanner({ onNavigate }: CookieConsentBannerProps) {
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] [[data-app-mode=standalone]_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:[[data-app-mode=standalone]_&]:bottom-4 inset-x-4 z-30 pointer-events-none flex justify-center"
         >
-          <div className="pointer-events-auto w-full max-w-4xl rounded-2xl bg-[#FFFBF4]/88 dark:bg-[#13201B]/88 backdrop-blur-2xl backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[0_20px_50px_-12px_rgba(31,66,52,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(247,241,231,0.08)] p-4 sm:p-5">
+          <div className="pointer-events-auto w-full max-w-4xl rounded-2xl bg-[#FFFBF4]/88 dark:bg-[#13201B]/88 backdrop-blur-lg backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[0_20px_50px_-12px_rgba(31,66,52,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(247,241,231,0.08)] p-4 sm:p-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-2xl bg-[#F5EAE4] dark:bg-[#1D2F27] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0 mt-0.5">

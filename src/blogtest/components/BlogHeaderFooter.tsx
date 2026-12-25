@@ -149,10 +149,10 @@ export function BlogHeader({
       <motion.div
         animate={hidden ? { opacity: 0, y: -76 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-        className={`pointer-events-auto w-full border-b transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`pointer-events-auto w-full border-b transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] backdrop-blur-[18px] backdrop-saturate-[1.65] ${
           scrolled || mobileMenuOpen
-            ? 'bg-[#F7F3EC]/96 backdrop-blur-md border-[#D8CFC0] shadow-[0_8px_28px_-20px_rgba(31,26,23,0.35)]'
-            : 'bg-[#F7F3EC]/92 backdrop-blur-sm border-[#D8CFC0]/75'
+            ? 'bg-white/54 border-white/82 shadow-[inset_0_-1px_0_rgba(255,255,255,0.65),0_12px_34px_-18px_rgba(24,42,34,0.24)]'
+            : 'bg-white/44 border-white/70 shadow-[inset_0_-1px_0_rgba(255,255,255,0.5)]'
         }`}
       >
         {/* Subtle winter-edition hairline along top edge */}
@@ -244,7 +244,7 @@ export function BlogHeader({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute right-0 mt-1.5 w-44 rounded-[3px] bg-[#FCF9F4] border border-[#D8CFC0] shadow-[0_14px_34px_-12px_rgba(31,26,23,0.2)] p-1.5 z-50"
+                    className="bt-liquid-glass absolute right-0 mt-1.5 w-44 rounded-2xl p-1.5 z-50"
                   >
                     {BLOG_LANGUAGES.map((l) => {
                       const active = l.code === lang;
@@ -303,7 +303,7 @@ export function BlogHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto ml-auto w-full sm:w-[340px] bg-[#FBF8F3] border-b sm:border-l border-[#D8CFC0] shadow-[0_20px_48px_-16px_rgba(31,26,23,0.22)] px-5 py-4 flex flex-col divide-y divide-[#E4DCD0]"
+            className="bt-liquid-glass pointer-events-auto ml-auto w-full sm:w-[340px] rounded-b-3xl sm:rounded-bl-3xl px-5 py-4 flex flex-col divide-y divide-[#E4DCD0]/70"
             aria-label="Mobile blog navigation"
           >
             <button
@@ -368,7 +368,7 @@ export function BlogFooter({
   onOpenSearch: () => void;
 }) {
   return (
-    <footer className="bg-[#101F19] text-[#EAE2D3] border-t border-[#C9A96E]/25 pb-24 md:pb-0">
+    <footer className="bt-liquid-dark text-[#EAE2D3] border-t pb-24 md:pb-0">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-14 sm:pt-20 pb-10 sm:pb-12">
         {/* Top Colophon Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-[#EAE2D3]/14 items-end">
@@ -488,7 +488,7 @@ export function BlogMobileTabBar({
   return (
     <nav
       aria-label="Mobile blog navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[#F7F3EC]/96 backdrop-blur-md border-t border-[#D8CFC0] pb-[max(0.4rem,env(safe-area-inset-bottom))]"
+      className="pfd-liquid-bar md:hidden fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] inset-x-2.5 z-50 rounded-[26px] overflow-hidden"
     >
       <div className="grid grid-cols-5 h-[54px]">
         {tabs.map((tab) => {

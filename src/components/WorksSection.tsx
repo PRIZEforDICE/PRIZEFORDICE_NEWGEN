@@ -273,7 +273,7 @@ export function WorksSection({
                 e.preventDefault();
                 handleBlockAction('works-dicetube-hero', () => onNavigateWorks(DICETUBE_URL));
               }}
-              className="group relative block overflow-hidden rounded-3xl border border-[#DEC084]/30 bg-gradient-to-br from-[#0C1914]/95 via-[#163026]/92 to-[#3A161C]/92 backdrop-blur-2xl backdrop-saturate-150 p-7 sm:p-9 text-white shadow-[0_24px_56px_-18px_rgba(12,25,20,0.62),inset_0_1px_0_rgba(246,227,184,0.22)] hover:-translate-y-0.5 transition-transform duration-200"
+              className="group relative block overflow-hidden rounded-3xl border border-[#DEC084]/30 bg-gradient-to-br from-[#0C1914] via-[#163026] to-[#3A161C] p-7 sm:p-9 text-white shadow-[0_24px_56px_-18px_rgba(12,25,20,0.62),inset_0_1px_0_rgba(246,227,184,0.22)] hover:-translate-y-0.5 transition-transform duration-200"
             >
               {/* Ambient Cinema Light Blooms (pure radial gradients — zero blur-3xl) */}
               <div
@@ -542,7 +542,7 @@ export function WorksSection({
                   e.preventDefault();
                   handleBlockAction('works-dicetube-compact', () => onNavigateWorks(DICETUBE_URL));
                 }}
-                className="group relative block overflow-hidden rounded-3xl border border-[#DEC084]/30 bg-gradient-to-r from-[#0C1914]/95 via-[#163026]/92 to-[#3A161C]/92 backdrop-blur-2xl backdrop-saturate-150 p-5 sm:p-7 text-white shadow-[0_18px_44px_-16px_rgba(12,25,20,0.52),inset_0_1px_0_rgba(246,227,184,0.2)] hover:-translate-y-0.5 transition-transform duration-200"
+                className="group relative block overflow-hidden rounded-3xl border border-[#DEC084]/30 bg-gradient-to-r from-[#0C1914] via-[#163026] to-[#3A161C] p-5 sm:p-7 text-white shadow-[0_18px_44px_-16px_rgba(12,25,20,0.52),inset_0_1px_0_rgba(246,227,184,0.2)] hover:-translate-y-0.5 transition-transform duration-200"
               >
                 <div
                   aria-hidden="true"

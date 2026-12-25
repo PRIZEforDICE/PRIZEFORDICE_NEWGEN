@@ -100,9 +100,8 @@ function SnowflakeSvg({
 }
 
 /**
- * 30 layered GPU-only winter snow particles tuned for crisp visibility
- * on both Warm Ivory (frosted ice-slate/pearl + warm gold glints) and
- * Midnight Pine (soft snow-white + champagne gold).
+ * 24 layered GPU-only winter snow particles (12 on mobile) tuned for smooth
+ * 60-120fps scrolling on both Warm Ivory and Midnight Pine themes.
  */
 const SNOW_FLAKES: Array<{
   left: string;
@@ -114,48 +113,30 @@ const SNOW_FLAKES: Array<{
   kind: 'dot' | 'crystal' | 'spark';
   mobile?: boolean;
 }> = [
-  { left: '1.5%', size: 6, dur: '15s', delay: '-2s', sway: '24px', op: 0.8, kind: 'dot', mobile: true },
-  { left: '5%', size: 15, dur: '21s', delay: '-11s', sway: '-22px', op: 0.72, kind: 'crystal', mobile: true },
-  { left: '8%', size: 4, dur: '13s', delay: '-5s', sway: '16px', op: 0.84, kind: 'dot', mobile: true },
-  { left: '11%', size: 7, dur: '18s', delay: '-14s', sway: '-24px', op: 0.74, kind: 'dot', mobile: true },
-  { left: '14%', size: 12, dur: '23s', delay: '-8s', sway: '20px', op: 0.66, kind: 'crystal' },
-  { left: '17%', size: 5, dur: '14s', delay: '-1s', sway: '-15px', op: 0.78, kind: 'spark', mobile: true },
-  { left: '20%', size: 6, dur: '19s', delay: '-16s', sway: '22px', op: 0.74, kind: 'dot', mobile: true },
-  { left: '24%', size: 16, dur: '25s', delay: '-4s', sway: '-28px', op: 0.68, kind: 'crystal' },
-  { left: '27%', size: 5, dur: '16s', delay: '-12s', sway: '18px', op: 0.8, kind: 'dot' },
-  { left: '30%', size: 8, dur: '20s', delay: '-6s', sway: '-20px', op: 0.7, kind: 'dot', mobile: true },
-  { left: '33%', size: 4, dur: '13s', delay: '-9s', sway: '14px', op: 0.76, kind: 'spark' },
-  { left: '36%', size: 13, dur: '22s', delay: '-3s', sway: '-22px', op: 0.66, kind: 'crystal', mobile: true },
-  { left: '40%', size: 5, dur: '15s', delay: '-13s', sway: '19px', op: 0.8, kind: 'dot' },
-  { left: '43%', size: 7, dur: '18s', delay: '-7s', sway: '-18px', op: 0.72, kind: 'dot', mobile: true },
-  { left: '46%', size: 15, dur: '24s', delay: '-15s', sway: '24px', op: 0.64, kind: 'crystal' },
-  { left: '49%', size: 4, dur: '12s', delay: '-10s', sway: '-14px', op: 0.86, kind: 'dot', mobile: true },
-  { left: '52%', size: 6, dur: '17s', delay: '-2s', sway: '20px', op: 0.76, kind: 'dot' },
-  { left: '55%', size: 11, dur: '21s', delay: '-12s', sway: '-21px', op: 0.72, kind: 'spark', mobile: true },
-  { left: '58%', size: 5, dur: '14s', delay: '-6s', sway: '16px', op: 0.8, kind: 'dot' },
-  { left: '61%', size: 16, dur: '24s', delay: '-9s', sway: '-26px', op: 0.68, kind: 'crystal', mobile: true },
-  { left: '64%', size: 6, dur: '16s', delay: '-4s', sway: '-18px', op: 0.76, kind: 'dot', mobile: true },
-  { left: '67%', size: 4, dur: '13s', delay: '-8s', sway: '-12px', op: 0.78, kind: 'dot' },
-  { left: '70%', size: 9, dur: '20s', delay: '-17s', sway: '18px', op: 0.7, kind: 'crystal' },
-  { left: '73%', size: 5, dur: '17s', delay: '-1s', sway: '-16px', op: 0.76, kind: 'dot', mobile: true },
-  { left: '76%', size: 4, dur: '13s', delay: '-18s', sway: '14px', op: 0.8, kind: 'spark' },
-  { left: '79%', size: 14, dur: '23s', delay: '-14s', sway: '22px', op: 0.64, kind: 'crystal' },
-  { left: '82%', size: 5, dur: '15s', delay: '-7s', sway: '20px', op: 0.76, kind: 'dot', mobile: true },
-  { left: '85%', size: 7, dur: '19s', delay: '-19s', sway: '-19px', op: 0.74, kind: 'dot', mobile: true },
-  { left: '88%', size: 5, dur: '16s', delay: '-3s', sway: '15px', op: 0.8, kind: 'dot' },
-  { left: '91%', size: 13, dur: '22s', delay: '-16s', sway: '18px', op: 0.66, kind: 'crystal', mobile: true },
-  { left: '94%', size: 6, dur: '14s', delay: '-5s', sway: '-20px', op: 0.82, kind: 'dot', mobile: true },
-  { left: '97%', size: 5, dur: '18s', delay: '-11s', sway: '-16px', op: 0.76, kind: 'spark' },
-  { left: '13%', size: 4, dur: '19s', delay: '-20s', sway: '15px', op: 0.7, kind: 'dot' },
-  { left: '29%', size: 6, dur: '15s', delay: '-21s', sway: '-17px', op: 0.72, kind: 'dot' },
-  { left: '47%', size: 5, dur: '17s', delay: '-22s', sway: '19px', op: 0.74, kind: 'dot' },
-  { left: '65%', size: 12, dur: '23s', delay: '-20s', sway: '-22px', op: 0.62, kind: 'crystal' },
-  { left: '84%', size: 4, dur: '13s', delay: '-21s', sway: '14px', op: 0.76, kind: 'dot' },
-  { left: '9%', size: 5, dur: '16s', delay: '-10s', sway: '18px', op: 0.72, kind: 'dot', mobile: true },
-  { left: '38%', size: 4, dur: '14s', delay: '-17s', sway: '-15px', op: 0.78, kind: 'dot' },
-  { left: '57%', size: 7, dur: '20s', delay: '-23s', sway: '22px', op: 0.7, kind: 'dot' },
-  { left: '74%', size: 5, dur: '15s', delay: '-4s', sway: '-18px', op: 0.76, kind: 'spark', mobile: true },
-  { left: '93%', size: 11, dur: '22s', delay: '-13s', sway: '-20px', op: 0.64, kind: 'crystal' },
+  { left: '2%', size: 6, dur: '15s', delay: '-2s', sway: '22px', op: 0.78, kind: 'dot', mobile: true },
+  { left: '6%', size: 14, dur: '22s', delay: '-11s', sway: '-20px', op: 0.68, kind: 'crystal', mobile: true },
+  { left: '11%', size: 5, dur: '14s', delay: '-5s', sway: '16px', op: 0.8, kind: 'dot', mobile: true },
+  { left: '16%', size: 6, dur: '18s', delay: '-14s', sway: '-22px', op: 0.72, kind: 'spark', mobile: true },
+  { left: '21%', size: 13, dur: '24s', delay: '-8s', sway: '20px', op: 0.64, kind: 'crystal' },
+  { left: '26%', size: 5, dur: '16s', delay: '-12s', sway: '-18px', op: 0.78, kind: 'dot', mobile: true },
+  { left: '31%', size: 7, dur: '20s', delay: '-6s', sway: '20px', op: 0.7, kind: 'dot' },
+  { left: '36%', size: 13, dur: '23s', delay: '-3s', sway: '-22px', op: 0.64, kind: 'crystal', mobile: true },
+  { left: '41%', size: 5, dur: '15s', delay: '-13s', sway: '18px', op: 0.78, kind: 'dot' },
+  { left: '46%', size: 4, dur: '13s', delay: '-9s', sway: '-14px', op: 0.82, kind: 'spark', mobile: true },
+  { left: '51%', size: 15, dur: '25s', delay: '-15s', sway: '24px', op: 0.62, kind: 'crystal' },
+  { left: '56%', size: 6, dur: '17s', delay: '-2s', sway: '-18px', op: 0.76, kind: 'dot', mobile: true },
+  { left: '61%', size: 5, dur: '14s', delay: '-7s', sway: '16px', op: 0.78, kind: 'dot' },
+  { left: '65%', size: 14, dur: '24s', delay: '-10s', sway: '-24px', op: 0.66, kind: 'crystal', mobile: true },
+  { left: '70%', size: 6, dur: '16s', delay: '-4s', sway: '18px', op: 0.74, kind: 'dot' },
+  { left: '74%', size: 5, dur: '18s', delay: '-16s', sway: '-16px', op: 0.76, kind: 'spark', mobile: true },
+  { left: '79%', size: 13, dur: '23s', delay: '-14s', sway: '20px', op: 0.64, kind: 'crystal' },
+  { left: '83%', size: 5, dur: '15s', delay: '-7s', sway: '-18px', op: 0.76, kind: 'dot', mobile: true },
+  { left: '87%', size: 7, dur: '19s', delay: '-18s', sway: '18px', op: 0.72, kind: 'dot' },
+  { left: '91%', size: 13, dur: '22s', delay: '-12s', sway: '-20px', op: 0.66, kind: 'crystal', mobile: true },
+  { left: '95%', size: 5, dur: '14s', delay: '-5s', sway: '-16px', op: 0.8, kind: 'dot' },
+  { left: '24%', size: 4, dur: '19s', delay: '-20s', sway: '15px', op: 0.68, kind: 'dot' },
+  { left: '53%', size: 5, dur: '17s', delay: '-21s', sway: '18px', op: 0.72, kind: 'dot' },
+  { left: '81%', size: 4, dur: '16s', delay: '-19s', sway: '-15px', op: 0.74, kind: 'dot' },
 ];
 
 export function DiceBackgroundDecor() {
@@ -166,44 +147,44 @@ export function DiceBackgroundDecor() {
     >
       {/* Cool frosted winter sky tint at top-left & crisp hearth crimson/gold at top-right */}
       <div
-        className="absolute -top-44 -left-32 w-[680px] h-[620px] rounded-full opacity-90 dark:opacity-55"
+        className="absolute -top-44 -left-32 w-[720px] h-[660px] rounded-full opacity-95 dark:opacity-75"
         style={{
           background:
-            'radial-gradient(circle, rgba(169,198,212,0.22) 0%, rgba(226,237,242,0.12) 45%, transparent 72%)',
+            'radial-gradient(circle, rgba(132,188,214,0.34) 0%, rgba(206,229,240,0.20) 46%, transparent 74%)',
         }}
       />
       <div
-        className="absolute -top-40 -right-24 w-[760px] h-[720px] rounded-full opacity-85 dark:opacity-50"
+        className="absolute -top-40 -right-24 w-[800px] h-[740px] rounded-full opacity-95 dark:opacity-65"
         style={{
           background:
-            'radial-gradient(circle, rgba(165,43,53,0.16) 0%, rgba(180,154,101,0.13) 44%, transparent 72%)',
+            'radial-gradient(circle, rgba(182,58,68,0.24) 0%, rgba(202,168,108,0.20) 46%, transparent 74%)',
         }}
       />
 
       {/* Mid-left Deep Pine Green Aura */}
       <div
-        className="absolute top-[28%] -left-44 w-[660px] h-[620px] rounded-full opacity-85 dark:opacity-55"
+        className="absolute top-[28%] -left-44 w-[700px] h-[660px] rounded-full opacity-90 dark:opacity-70"
         style={{
           background:
-            'radial-gradient(circle, rgba(31,66,52,0.16) 0%, rgba(169,198,212,0.12) 46%, transparent 74%)',
+            'radial-gradient(circle, rgba(42,102,78,0.26) 0%, rgba(146,192,212,0.18) 46%, transparent 74%)',
         }}
       />
 
       {/* Mid-center Soft Frosted Mist & Hearth Gold Band */}
       <div
-        className="absolute top-[54%] right-[14%] w-[600px] h-[500px] rounded-full opacity-75 dark:opacity-38"
+        className="absolute top-[52%] right-[12%] w-[640px] h-[540px] rounded-full opacity-90 dark:opacity-52"
         style={{
           background:
-            'radial-gradient(circle, rgba(180,154,101,0.14) 0%, rgba(165,43,53,0.08) 48%, transparent 72%)',
+            'radial-gradient(circle, rgba(206,174,112,0.24) 0%, rgba(178,56,66,0.14) 48%, transparent 72%)',
         }}
       />
 
       {/* Bottom Evergreen & Winter Blue-Frost Aura */}
       <div
-        className="absolute -bottom-44 left-[12%] w-[780px] h-[620px] rounded-full opacity-85 dark:opacity-55"
+        className="absolute -bottom-44 left-[10%] w-[820px] h-[660px] rounded-full opacity-95 dark:opacity-70"
         style={{
           background:
-            'radial-gradient(circle, rgba(31,66,52,0.17) 0%, rgba(169,198,212,0.14) 44%, rgba(165,43,53,0.09) 68%, transparent 78%)',
+            'radial-gradient(circle, rgba(42,100,78,0.26) 0%, rgba(146,190,210,0.20) 44%, rgba(178,56,66,0.14) 68%, transparent 78%)',
         }}
       />
 
@@ -248,7 +229,7 @@ export function DiceBackgroundDecor() {
               <span
                 key={idx}
                 style={style}
-                className={`pfd-xmas-snow-dot ${visibilityCls} absolute text-[#89A6B5] dark:text-[#EDF4F7] drop-shadow-[0_1px_2px_rgba(31,66,52,0.12)]`}
+                className={`pfd-xmas-snow-dot ${visibilityCls} absolute text-[#89A6B5] dark:text-[#EDF4F7]`}
               >
                 <svg
                   width={flake.size}
@@ -296,7 +277,7 @@ export function DiceBackgroundDecor() {
                 width: `${flake.size}px`,
                 height: `${flake.size}px`,
               }}
-              className={`pfd-xmas-snow-dot ${visibilityCls} absolute rounded-full bg-white border border-[#9BB5C2]/45 dark:border-transparent dark:bg-[#F7F1E7]/90 shadow-[0_0_5px_rgba(155,181,194,0.45)] dark:shadow-[0_0_6px_rgba(247,241,231,0.45)]`}
+              className={`pfd-xmas-snow-dot ${visibilityCls} absolute rounded-full bg-white/95 border border-[#9BB5C2]/40 dark:border-transparent dark:bg-[#F7F1E7]/90`}
             />
           );
         })}

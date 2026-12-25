@@ -46,7 +46,7 @@ export function BlogLatestSubPage({
   }
 
   return (
-    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#F7F3EC] min-h-screen">
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-transparent min-h-screen">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <header className="mb-12 pb-7 border-b border-[#1F1A17] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -161,7 +161,7 @@ export function BlogDiscographySubPage({
   );
 
   return (
-    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#101F19] text-[#F5EFE5] min-h-screen">
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bt-liquid-dark text-[#F5EFE5] min-h-screen">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <header className="mb-12 pb-7 border-b border-[#EAE2D3]/20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -247,7 +247,7 @@ export function BlogCriticInterviewSubPage({
   };
 
   return (
-    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#F7F3EC] min-h-screen">
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-transparent min-h-screen">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <header className="mb-10 text-center">
           <button
@@ -374,7 +374,7 @@ export function BlogAllThingsSubPage({
   const rest = filtered.slice(3);
 
   return (
-    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-[#F7F3EC] min-h-screen">
+    <section className="pt-[84px] sm:pt-[102px] pb-24 bg-transparent min-h-screen">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <header className="mb-10 text-center">
           <button
@@ -555,7 +555,7 @@ export function BlogArticlePage({
   const hasLyrics = Boolean(article.originalLyrics?.trim() || article.thaiLyrics?.trim());
 
   return (
-    <article className="bg-[#F7F3EC] min-h-screen">
+    <article className="bg-transparent min-h-screen">
       <motion.div
         style={{ scaleX: scrollYProgress, transformOrigin: 'left center' }}
         className="fixed top-0 inset-x-0 h-[3px] bg-[#A52B35] z-[60]"

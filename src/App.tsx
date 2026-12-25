@@ -135,6 +135,9 @@ const ScheduleSection = lazyWithRetry(() =>
 const WorksSection = lazyWithRetry(() =>
   import('./components/WorksSection').then((m) => ({ default: m.WorksSection }))
 );
+const DiceMerchSection = lazyWithRetry(() =>
+  import('./components/DiceMerchSection').then((m) => ({ default: m.DiceMerchSection }))
+);
 
 const AboutWebsitePage = lazyWithRetry(() =>
   import('./components/AboutWebsitePage').then((m) => ({ default: m.AboutWebsitePage }))
@@ -406,8 +409,26 @@ class RouteErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Route boundary caught error:', error, info);
+    const msg = error?.message || '';
+    if (
+      typeof window !== 'undefined' &&
+      /reading 'use(?:State|Effect|Context|Ref|Memo|Callback|Reducer)'|invalid hook call|outdated optimize dep/i.test(
+        msg
+      )
+    ) {
+      try {
+        const key = 'pfd_chunk_reload_once';
+        if (!window.sessionStorage.getItem(key)) {
+          window.sessionStorage.setItem(key, '1');
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
     reportClientError(
-      error?.message || 'RouteErrorBoundary caught error',
+      msg || 'RouteErrorBoundary caught error',
       error?.stack || info?.componentStack || undefined,
       'route-boundary'
     );
@@ -545,6 +566,7 @@ function AppContent() {
         void import('./components/DiceRollGimmick').catch(() => null);
         void import('./components/ScheduleSection').catch(() => null);
         void import('./components/WorksSection').catch(() => null);
+        void import('./components/DiceMerchSection').catch(() => null);
         void import('./components/ArtistInfoSection').catch(() => null);
         void import('./components/Footer').catch(() => null);
       }
@@ -1167,6 +1189,7 @@ function AppContent() {
       return (
         <ScheduleSection
           events={schedules}
+          members={artistInfo.members}
           selectedEvent={activeEvent}
           onSelectEvent={handleSelectScheduleEvent}
           isFullPage
@@ -1339,6 +1362,7 @@ function AppContent() {
                   <Suspense fallback={<div className="min-h-[260px]" />}>
                     <ScheduleSection
                       events={schedules}
+                      members={artistInfo.members}
                       selectedEvent={activeEvent}
                       onSelectEvent={setSelectedEvent}
                       onOpenFullPage={() => navigateTo('/schedule')}
@@ -1367,20 +1391,29 @@ function AppContent() {
               );
             case 'information':
               return (
-                <div
-                  key="information"
-                  data-live-section="information"
-                  data-live-label="ข้อมูลศิลปิน & เมมเบอร์"
-                >
-                  <Suspense fallback={<div className="min-h-[260px]" />}>
-                    <ArtistInfoSection
-                      members={artistInfo.members}
-                      facts={artistInfo.facts}
-                      socialLinks={OFFICIAL_DICE_SOCIAL_LINKS}
-                      artistLogo={siteSettings.artistLogo}
-                      onOpenFullPage={() => navigateTo('/dice/members')}
-                    />
-                  </Suspense>
+                <div key="information-and-merch">
+                  <div
+                    data-live-section="information"
+                    data-live-label="ข้อมูลศิลปิน & เมมเบอร์"
+                  >
+                    <Suspense fallback={<div className="min-h-[260px]" />}>
+                      <ArtistInfoSection
+                        members={artistInfo.members}
+                        facts={artistInfo.facts}
+                        socialLinks={OFFICIAL_DICE_SOCIAL_LINKS}
+                        artistLogo={siteSettings.artistLogo}
+                        onOpenFullPage={() => navigateTo('/dice/members')}
+                      />
+                    </Suspense>
+                  </div>
+                  <div
+                    data-live-section="official-merch"
+                    data-live-label="สินค้าทางการ (Official Merch)"
+                  >
+                    <Suspense fallback={<div className="min-h-[260px]" />}>
+                      <DiceMerchSection />
+                    </Suspense>
+                  </div>
                 </div>
               );
             default:

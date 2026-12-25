@@ -122,7 +122,7 @@ export function Footer({
 
       <footer
         id="footer"
-        className="relative bg-[#FAF4EA]/92 dark:bg-[#0D1613]/94 backdrop-blur-2xl backdrop-saturate-150 border-t border-[#E3D7C7] dark:border-[#263B32] pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))]"
+        className="relative bg-white/54 dark:bg-[#0B1612]/66 backdrop-blur-lg backdrop-saturate-[1.55] border-t border-white/80 dark:border-white/15 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.92),0_-18px_46px_-26px_rgba(24,52,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.72)] pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))]"
       >
         <div
           aria-hidden="true"

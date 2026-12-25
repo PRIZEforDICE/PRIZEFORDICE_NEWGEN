@@ -61,12 +61,6 @@
     </script>
     <link rel="dns-prefetch" href="https://i.ytimg.com" />
     <link rel="dns-prefetch" href="https://www.youtube.com" />
-    <link
-      rel="preload"
-      as="image"
-      href="/api/media/opt?src=%2Fassets%2Faistudio%2FPRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png&w=800"
-      fetchpriority="high"
-    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -117,27 +111,67 @@
           removeFallback();
         }
 
-        function resetCachesAndReload() {
+        function resetCachesAndReload(isManual) {
+          var done = false;
+          function doReload() {
+            if (done) return;
+            done = true;
+            try {
+              if (isManual) {
+                window.sessionStorage.removeItem('pfd_boot_recover_once');
+                window.sessionStorage.removeItem('pfd_chunk_reload_once');
+              }
+            } catch (e) {}
+            try {
+              var nextUrl = new URL(window.location.href);
+              nextUrl.searchParams.set('_pfd_r', String(Date.now()));
+              window.location.replace(nextUrl.toString());
+              return;
+            } catch (e) {}
+            window.location.reload();
+          }
+
           var tasks = [];
           try {
             if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
               tasks.push(
                 navigator.serviceWorker.getRegistrations().then(function (regs) {
                   return Promise.all(regs.map(function (r) { return r.unregister(); }));
-                })
+                }).catch(function () {})
               );
             }
             if ('caches' in window && caches.keys) {
               tasks.push(
                 caches.keys().then(function (keys) {
                   return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-                })
+                }).catch(function () {})
               );
             }
           } catch (e) {}
+
+          if (tasks.length === 0) {
+            doReload();
+            return;
+          }
+          var guardTimer = setTimeout(doReload, 1200);
           Promise.all(tasks).finally(function () {
-            window.location.reload();
+            clearTimeout(guardTimer);
+            doReload();
           });
+        }
+
+        function shouldAutoRecover() {
+          try {
+            var raw = window.sessionStorage.getItem('pfd_boot_recover_once');
+            var lastTs = raw ? Number(raw) : 0;
+            if (!lastTs || isNaN(lastTs) || Date.now() - lastTs > 15000) {
+              window.sessionStorage.setItem('pfd_boot_recover_once', String(Date.now()));
+              return true;
+            }
+            return false;
+          } catch (e) {
+            return false;
+          }
         }
 
         function reportEarlyBootError(msg, stack) {
@@ -149,9 +183,9 @@
               source: 'boot-guard',
             });
             if (navigator.sendBeacon) {
-              navigator.sendBeacon('/api/client-errors', new Blob([body], { type: 'application/json' }));
+              navigator.sendBeacon('/backend/client-errors', new Blob([body], { type: 'application/json' }));
             } else if (window.fetch) {
-              window.fetch('/api/client-errors', {
+              window.fetch('/backend/client-errors', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 keepalive: true,
@@ -178,7 +212,7 @@
           btn.type = 'button';
           btn.textContent = 'โหลดหน้าใหม่';
           btn.style.cssText = 'border:0;border-radius:999px;padding:10px 22px;background:#A52B35;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;';
-          btn.onclick = resetCachesAndReload;
+          btn.onclick = function () { resetCachesAndReload(true); };
           card.appendChild(title);
           card.appendChild(desc);
           card.appendChild(btn);
@@ -215,13 +249,10 @@
             var src = target.getAttribute ? (target.getAttribute('src') || target.src) : target.src;
             if (!isSameOriginAppUrl(src)) return;
             reportEarlyBootError('Entry script failed: ' + src);
-            try {
-              if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
-                window.sessionStorage.setItem('pfd_boot_recover_once', '1');
-                resetCachesAndReload();
-                return;
-              }
-            } catch (e) {}
+            if (shouldAutoRecover()) {
+              resetCachesAndReload(false);
+              return;
+            }
             renderFallback(undefined, 'Script load failed');
             return;
           }
@@ -233,13 +264,10 @@
               return;
             }
             reportEarlyBootError(rMsg, reason && reason.stack);
-            try {
-              if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
-                window.sessionStorage.setItem('pfd_boot_recover_once', '1');
-                resetCachesAndReload();
-                return;
-              }
-            } catch (e) {}
+            if (shouldAutoRecover()) {
+              resetCachesAndReload(false);
+              return;
+            }
             renderFallback(undefined, rMsg);
             return;
           }
@@ -250,13 +278,10 @@
             var fromApp = filename ? isSameOriginAppUrl(filename) : /module|import|syntaxerror|chunk|dynamically|outdated optimize dep/i.test(msg);
             if (!fromApp) return;
             reportEarlyBootError(msg || 'Runtime boot error', (ev.error && ev.error.stack) || filename);
-            try {
-              if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
-                window.sessionStorage.setItem('pfd_boot_recover_once', '1');
-                resetCachesAndReload();
-                return;
-              }
-            } catch (e) {}
+            if (shouldAutoRecover()) {
+              resetCachesAndReload(false);
+              return;
+            }
             renderFallback(undefined, msg);
           }
         }
@@ -277,7 +302,7 @@
           if (!mounted && !isAppMounted()) {
             renderFallback('การเชื่อมต่อใช้เวลานานกว่าปกติ กรุณากดโหลดหน้าใหม่อีกครั้ง');
           }
-        }, 20000);
+        }, 30000);
       })();
     </script>
   </body>

@@ -487,10 +487,8 @@ export function FloatingHeader({
         <header
           data-live-section="header"
           data-live-label="แถบเมนูนำทาง (Navbar)"
-          className={`relative overflow-visible flex items-center justify-between gap-2 sm:gap-4 h-[54px] sm:h-[60px] px-4 sm:px-6 rounded-xl sm:rounded-2xl border transition-[background-color,border-color,box-shadow] duration-300 backdrop-blur-2xl backdrop-saturate-150 ${
-            isScrolled || isMegaOpen || isMobileOpen
-              ? 'bg-[#FFFBF4]/84 dark:bg-[#111E19]/84 border-[#E3D7C7] dark:border-[#D4B77A]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_18px_42px_-16px_rgba(31,66,52,0.22)] dark:shadow-[inset_0_1px_0_rgba(247,241,231,0.08),0_18px_44px_-14px_rgba(0,0,0,0.7)]'
-              : 'bg-[#FFFBF4]/72 dark:bg-[#111E19]/70 border-[#E3D7C7]/85 dark:border-[#D4B77A]/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_12px_34px_-16px_rgba(31,66,52,0.16)] dark:shadow-[inset_0_1px_0_rgba(247,241,231,0.06),0_14px_36px_-14px_rgba(0,0,0,0.52)]'
+          className={`pfd-liquid-bar relative overflow-visible flex items-center justify-between gap-2 sm:gap-4 h-[54px] sm:h-[60px] px-4 sm:px-6 rounded-2xl sm:rounded-[22px] transition-[background-color,border-color,box-shadow] duration-300 ${
+            isScrolled || isMegaOpen || isMobileOpen ? 'shadow-[0_22px_54px_-18px_rgba(24,52,42,0.28)] dark:shadow-[0_24px_58px_-16px_rgba(0,0,0,0.85)]' : ''
           }`}
         >
           <span
@@ -728,7 +726,7 @@ export function FloatingHeader({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.96 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute right-0 top-full mt-2 w-52 max-h-80 overflow-y-auto rounded-2xl bg-[#FFFBF4]/92 dark:bg-[#13201B]/92 backdrop-blur-2xl backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_22px_50px_-14px_rgba(12,20,17,0.25)] p-1.5 z-50"
+                    className="pfd-glass-modal absolute right-0 top-full mt-2 w-52 max-h-80 overflow-y-auto rounded-2xl p-1.5 z-50"
                   >
                     <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2]">
                       {isEn ? 'Language' : 'เลือกภาษา'}
@@ -861,9 +859,9 @@ export function FloatingHeader({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.96 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-[#FFFBF4]/92 dark:bg-[#13201B]/92 backdrop-blur-2xl backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_22px_50px_-14px_rgba(12,20,17,0.25)] p-2 z-50 space-y-1"
+                    className="pfd-glass-modal absolute right-0 top-full mt-2 w-60 rounded-2xl p-2 z-50 space-y-1"
                   >
-                    <div className="px-3 py-2.5 rounded-xl bg-[#F5EAE4] dark:bg-[#1D2F27] border border-[#E3D7C7] dark:border-[#2F4A3E] text-[11px] leading-relaxed text-[#5D4F45] dark:text-[#DFD2BE]">
+                    <div className="pfd-glass-subtle px-3 py-2.5 rounded-xl text-[11px] leading-relaxed text-[#5D4F45] dark:text-[#DFD2BE]">
                       {isEn
                         ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
                         : 'เพื่อให้ใช้งานได้สะดวกยิ่งขึ้น ทางเราจะปิดใช้งานระบบเข้าสู่ระบบเพื่อให้ทุกคนสามารถเข้าใช้งานได้ทุกส่วนของเว็บไซต์'}
@@ -985,7 +983,7 @@ export function FloatingHeader({
               animate={isCompactViewport ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
               exit={isCompactViewport ? { opacity: 0, y: 20 } : { opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:top-full sm:mt-2.5 w-full sm:w-[396px] max-h-[82dvh] sm:max-h-[480px] flex flex-col rounded-t-2xl sm:rounded-2xl bg-[#FFFBF4]/94 dark:bg-[#13201B]/94 backdrop-blur-2xl backdrop-saturate-150 border-t sm:border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[0_-12px_40px_-8px_rgba(17,15,25,0.22)] sm:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_22px_50px_-14px_rgba(12,20,17,0.25)] overflow-hidden z-50 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-0"
+              className="pfd-glass-modal fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:top-full sm:mt-2.5 w-full sm:w-[396px] max-h-[82dvh] sm:max-h-[480px] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden z-50 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-0"
             >
               {/* Mobile Grab Handle */}
               <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
@@ -1143,7 +1141,7 @@ export function FloatingHeader({
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               onMouseEnter={openMegaMenu}
-              className="hidden lg:block mt-2.5 rounded-2xl bg-[#FFFBF4]/92 dark:bg-[#13201B]/92 backdrop-blur-2xl backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_56px_-16px_rgba(12,20,17,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-16px_rgba(0,0,0,0.68)] px-8 py-7"
+              className="hidden lg:block mt-2.5 rounded-2xl bg-[#FFFBF4]/92 dark:bg-[#13201B]/92 backdrop-blur-lg backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_56px_-16px_rgba(12,20,17,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-16px_rgba(0,0,0,0.68)] px-8 py-7"
             >
               <div className="grid grid-cols-12 gap-6">
                 <div className="col-span-9 flex flex-col justify-between pr-6 border-r border-[#EFEBF7] dark:border-[#242034]">
@@ -1285,7 +1283,7 @@ export function FloatingHeader({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:hidden mt-2 rounded-2xl bg-[#FFFBF4]/94 dark:bg-[#13201B]/94 backdrop-blur-2xl backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-16px_rgba(17,15,25,0.38)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4 space-y-5"
+              className="lg:hidden mt-2 rounded-2xl bg-[#FFFBF4]/94 dark:bg-[#13201B]/94 backdrop-blur-lg backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-16px_rgba(17,15,25,0.38)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4 space-y-5"
             >
               {/* Section 1: Main Quick Navigation (2-col clean icon cards with active highlight) */}
               <div className="space-y-2.5">

@@ -334,7 +334,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                   handleOpenLightbox();
                 }
               }}
-              className="group relative w-full h-[210px] sm:h-[340px] md:h-[380px] lg:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3D7C7]/80 dark:border-[#D4B77A]/20 bg-[#13201B]/85 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_28px_64px_-18px_rgba(31,66,52,0.26),inset_0_1px_0_rgba(255,255,255,0.25)] dark:shadow-[0_28px_64px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(247,241,231,0.1)] ring-1 ring-[#A52B35]/15 dark:ring-white/10 cursor-zoom-in [contain:layout_paint]"
+              className="group relative w-full h-[210px] sm:h-[340px] md:h-[380px] lg:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3D7C7]/80 dark:border-[#D4B77A]/20 bg-[#13201B] shadow-[0_28px_64px_-18px_rgba(31,66,52,0.26),inset_0_1px_0_rgba(255,255,255,0.25)] dark:shadow-[0_28px_64px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(247,241,231,0.1)] ring-1 ring-[#A52B35]/15 dark:ring-white/10 cursor-zoom-in [contain:layout_paint]"
             >
               {/* Subtle atmospheric radial gradient behind portrait/square assets without heavy blur recomposition */}
               <div

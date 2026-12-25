@@ -40,6 +40,7 @@ import {
   isSafeHttpOrRelativeUrl,
 } from './SmartMedia';
 import { WinterGreetingStrip } from './WinterIllustrations';
+import { DiceMerchSection } from './DiceMerchSection';
 
 interface NativeMobileHomeProps {
   banners: HeroBannerItem[];
@@ -551,7 +552,7 @@ export function NativeMobileHome({
                   className="pfd-native-tap w-full px-3.5 py-3 flex items-center gap-3.5 text-left active:bg-[#F7ECE2] dark:active:bg-[#1D352B] cursor-pointer"
                 >
                   {/* Festive Date Tile */}
-                  <div className="w-[46px] h-[50px] rounded-[14px] bg-[#F5EAE4] dark:bg-[#1E352B] border border-[#DFCEB7] dark:border-[#D4B77A]/30 flex flex-col items-center justify-center shrink-0 tabular-nums">
+                  <div className="w-[46px] h-[50px] rounded-[14px] bg-white/58 dark:bg-white/[0.08] backdrop-blur-md border border-white/75 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col items-center justify-center shrink-0 tabular-nums">
                     <span className="text-[9.5px] font-bold tracking-wider uppercase text-[#A52B35] dark:text-[#DEC084] leading-none">
                       {ev.monthShort}
                     </span>
@@ -594,13 +595,13 @@ export function NativeMobileHome({
       {/* 5. Compact Paired Daily Dice Card */}
       {currentPick && (
         <section aria-label={isEn ? 'Daily DICE pick' : 'ทอยลูกเต๋าสุ่มเมนู'} className="px-4">
-          <div className="pfd-xmas-card relative overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#F5EAE4_0%,#FFFDF9_55%,#E7F0EC_100%)] dark:bg-[linear-gradient(135deg,#172B23_0%,#101F19_55%,#241517_100%)] p-3 flex items-center gap-3">
+          <div className="pfd-xmas-card relative overflow-hidden rounded-[22px] p-3 flex items-center gap-3">
             <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe" />
             <button
               type="button"
               onClick={handleRollDice}
               aria-label={isEn ? 'Roll dice' : 'ทอยลูกเต๋า'}
-              className="pfd-native-tap w-[74px] h-[74px] rounded-[18px] bg-white dark:bg-[#1B3128] border border-[#DFCEB7] dark:border-[#D4B77A]/30 shadow-[0_8px_18px_-10px_rgba(165,43,53,0.35)] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer"
+              className="pfd-native-tap pfd-glass-btn w-[74px] h-[74px] rounded-[18px] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer"
             >
               <motion.span
                 animate={{ rotate: isRolling ? 360 : 0, scale: isRolling ? 0.88 : 1 }}
@@ -888,6 +889,9 @@ export function NativeMobileHome({
         </div>
       </section>
 
+      {/* 7.5 Official DICE Merchandise — Swipeable Shelf (below Artist Information) */}
+      <DiceMerchSection variant="mobile" />
+
       {/* 8. Official Socials & Quiet App Footer */}
       <footer className="px-4 pt-1 pb-2 space-y-3 text-center">
         {socialLinks.length > 0 && (
@@ -898,7 +902,7 @@ export function NativeMobileHome({
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pfd-native-tap shrink-0 inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full bg-white dark:bg-[#14251F] border border-[#E6D8C6] dark:border-[#2A4439] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7]"
+                className="pfd-native-tap pfd-glass-btn shrink-0 inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7]"
               >
                 <span>{social.label}</span>
                 <ArrowUpRight className="w-3 h-3 opacity-70" />
@@ -942,7 +946,7 @@ export function NativeMobileHome({
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={handleSheetDragEnd}
-              className="relative z-10 max-h-[85dvh] flex flex-col rounded-t-[28px] overflow-hidden bg-[#FAF3E8] dark:bg-[#0E1915] border-t border-[#DFCEB7] dark:border-[#D4B77A]/25 shadow-[0_-16px_48px_-12px_rgba(11,22,17,0.48)] pb-[max(1rem,env(safe-area-inset-bottom))]"
+              className="pfd-glass-modal relative z-10 max-h-[85dvh] flex flex-col rounded-t-[30px] overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
             >
               <div aria-hidden="true" className="h-[3px] w-full pfd-candy-stripe shrink-0" />
               <div

@@ -400,7 +400,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
 
           {/* สรุปยูนิต: DICEBLUE vs DICERED */}
           <div className="grid grid-cols-2 gap-2.5 sm:gap-6">
-            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#141722]/74 backdrop-blur-xl backdrop-saturate-150 border border-sky-200/80 dark:border-[#243952] shadow-[0_18px_44px_-18px_rgba(14,165,233,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
+            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#141722]/74 backdrop-blur-md backdrop-saturate-[1.45] border border-sky-200/80 dark:border-[#243952] shadow-[0_18px_44px_-18px_rgba(14,165,233,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
                 <h3 className="text-xs sm:text-lg font-bold text-sky-700 dark:text-sky-300 leading-snug">
                   DICEBLUE · เปลวไฟสีน้ำเงิน
@@ -417,7 +417,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               </p>
             </article>
 
-            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#1B1319]/74 backdrop-blur-xl backdrop-saturate-150 border border-rose-200/80 dark:border-[#522434] shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
+            <article className="min-w-0 rounded-2xl bg-white/70 dark:bg-[#1B1319]/74 backdrop-blur-md backdrop-saturate-[1.45] border border-rose-200/80 dark:border-[#522434] shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-3 sm:p-7 space-y-1.5 sm:space-y-3 transition-colors duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
                 <h3 className="text-xs sm:text-lg font-bold text-rose-700 dark:text-rose-300 leading-snug">
                   DICERED · เส้นชีพจร
@@ -443,7 +443,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <div
                   key={faq.id}
-                  className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
+                  className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
                 >
                   <button
                     type="button"
@@ -554,7 +554,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                       );
                     }
                   }}
-                  className="group min-w-0 rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 hover:border-[#A52B35]/60 dark:hover:border-[#D24B57]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  className="group min-w-0 rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 hover:border-[#A52B35]/60 dark:hover:border-[#D24B57]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
                   <div className="space-y-2 sm:space-y-4 min-w-0">
                     <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
@@ -599,7 +599,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <article
                   key={step.stepNumber}
-                  className="min-w-0 last:col-span-2 md:last:col-span-1 rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 space-y-2 sm:space-y-4"
+                  className="min-w-0 last:col-span-2 md:last:col-span-1 rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-3 sm:p-7 space-y-2 sm:space-y-4"
                 >
                   <div className="flex items-center justify-between gap-2 sm:gap-3">
                     <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
@@ -641,7 +641,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <div
                   key={faq.id}
-                  className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
+                  className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden transition-colors duration-150"
                 >
                   <button
                     type="button"
@@ -704,7 +704,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* YouTube Channels */}
-            <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+            <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                   <Youtube className="w-5 h-5" />
@@ -746,7 +746,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             </div>
 
             {/* Streaming Platforms */}
-            <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+            <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0">
                   <Headphones className="w-5 h-5" />
@@ -789,7 +789,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
           </div>
 
           {/* SONRAY MUSIC Emails */}
-          <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
+          <div className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-7 space-y-5">
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#8A222B] dark:text-[#EBD5A7] flex items-center justify-center shrink-0">
                 <Mail className="w-5 h-5" />
@@ -857,7 +857,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         </section>
 
         {/* 7. Terms & Contact */}
-        <section className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-8 space-y-6">
+        <section className="rounded-2xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-8 space-y-6">
           <div className="space-y-2 max-w-[65ch]">
             <h2 className="text-xl sm:text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
               ข้อกำหนดและการติดต่อ
@@ -899,7 +899,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
         </section>
 
         {/* 8. Editorial Closing */}
-        <section className="rounded-2xl bg-[#F5EAE4]/65 dark:bg-[#171329]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-7 sm:p-10 text-center space-y-6">
+        <section className="rounded-2xl bg-[#F5EAE4]/65 dark:bg-[#171329]/72 backdrop-blur-md backdrop-saturate-[1.45] border border-white/75 dark:border-white/12 shadow-[0_18px_44px_-18px_rgba(165,43,53,0.18),inset_0_1px_0_rgba(255,255,255,0.85)] p-7 sm:p-10 text-center space-y-6">
           <p className="text-[15px] sm:text-lg leading-[1.8] max-w-[60ch] mx-auto text-[#241C18] dark:text-[#ECE8FA]">
             ขอบคุณพี่ไพรซ์ที่แวะมาอ่านคู่มือของน้องเว็บไพรซ์นะค้าบ หวังว่าพี่ ๆ จะสนุกกับการใช้งานเว็บไซต์
             PRIZE FOR DICE และได้เจอเรื่องราวดี ๆ ของน้องไดซ์กันเยอะ ๆ เลย 💜
