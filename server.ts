@@ -3,7 +3,7 @@ import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { execFile, spawn } from 'child_process';
 import crypto from 'crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { accessSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import fs from 'fs/promises';
 import http from 'http';
 import path from 'path';
@@ -697,12 +697,38 @@ interface StoredAdminKeyAuth {
   updatedAt: number;
 }
 
+let cachedWritableDataDir: string | null = null;
+function resolveWritableDataDir(): string {
+  if (cachedWritableDataDir) return cachedWritableDataDir;
+  const defaultDir = path.resolve(__dirname, 'data');
+  const rawEnvDir = (process.env.DATA_DIR || '').trim();
+  if (rawEnvDir) {
+    const candidate = path.resolve(rawEnvDir);
+    try {
+      mkdirSync(candidate, { recursive: true });
+      accessSync(candidate, fsConstants.R_OK | fsConstants.W_OK);
+      cachedWritableDataDir = candidate;
+      return candidate;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(
+        `[Server] DATA_DIR "${candidate}" is not writable (${msg}); falling back to "${defaultDir}".`
+      );
+    }
+  }
+  try {
+    mkdirSync(defaultDir, { recursive: true });
+  } catch {
+    // Will be surfaced on actual write if local directory is somehow unavailable
+  }
+  cachedWritableDataDir = defaultDir;
+  return defaultDir;
+}
+
 function resolvePersistentAdminSessionSecret(): string {
   const fromEnv = (process.env.ADMIN_SESSION_SECRET || process.env.MEMBER_SESSION_SECRET || '').trim();
   if (fromEnv) return fromEnv;
-  const fallbackDataDir = process.env.DATA_DIR
-    ? path.resolve(process.env.DATA_DIR)
-    : path.resolve(__dirname, 'data');
+  const fallbackDataDir = resolveWritableDataDir();
   const secretFile = path.resolve(fallbackDataDir, '.admin-session-secret');
   try {
     if (existsSync(secretFile)) {
@@ -2613,9 +2639,7 @@ async function startServer() {
   const uploadsDir = path.resolve(__dirname, 'public', 'uploads');
   const fanUploadsDir = path.resolve(uploadsDir, 'fan-gallery');
   const fanAvatarsDir = path.resolve(uploadsDir, 'fan-avatars');
-  const dataDir = process.env.DATA_DIR
-    ? path.resolve(process.env.DATA_DIR)
-    : path.resolve(__dirname, 'data');
+  const dataDir = resolveWritableDataDir();
   const dataUploadsDir = path.resolve(dataDir, 'uploads');
   const dataFanUploadsDir = path.resolve(dataUploadsDir, 'fan-gallery');
   const dataFanAvatarsDir = path.resolve(dataUploadsDir, 'fan-avatars');
@@ -2922,7 +2946,11 @@ async function startServer() {
       try {
         lastUpstreamPullAt = Date.now();
         const pbBase = getPocketBaseConfigSummary().baseUrl;
-        const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+        const remoteBase = (
+          process.env.REMOTE_CMS_SYNC_URL || 'https://prizefordice.com'
+        )
+          .trim()
+          .replace(/\/+$/, '');
         const selfAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
 
         let peerOrigin = '';
@@ -3172,19 +3200,29 @@ async function startServer() {
         }
       }
     }
-    const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+    const remoteBase = (
+      process.env.REMOTE_CMS_SYNC_URL || 'https://prizefordice.com'
+    )
+      .trim()
+      .replace(/\/+$/, '');
+    const selfAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
     const safeRemoteKey = normalizeSafeMediaObjectKey(rel);
     if (remoteBase && safeRemoteKey) {
       try {
         const parsed = new URL(remoteBase);
-        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        const parsedSelf = selfAppUrl ? new URL(selfAppUrl) : null;
+        const isSelf =
+          parsed.hostname === 'localhost' ||
+          parsed.hostname === '127.0.0.1' ||
+          (parsedSelf && parsed.origin === parsedSelf.origin);
+        if (!isSelf && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
           const remoteUrl = `${parsed.origin}/uploads/${safeRemoteKey
             .split('/')
             .map((seg) => encodeURIComponent(seg))
             .join('/')}`;
           const upstream = await fetch(remoteUrl, { signal: AbortSignal.timeout(8000) });
           const ct = (upstream.headers.get('content-type') || '').toLowerCase();
-          if (upstream.ok && (ct.startsWith('image/') || ct.startsWith('video/'))) {
+          if (upstream.ok && (ct.startsWith('image/') || ct.startsWith('video/') || ct.startsWith('audio/'))) {
             const arr = await upstream.arrayBuffer();
             const buf = Buffer.from(arr);
             if (buf.length > 0 && buf.length <= MEDIA_MAX_BYTES) {
@@ -8413,7 +8451,7 @@ async function startServer() {
     ];
     const iconFile = logoCandidates.find((p) => existsSync(p));
     if (iconFile) {
-      safeSetHeader(res, 'Cache-Control', 'public, max-age=86400');
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=3600, must-revalidate');
       safeSetHeader(res, 'Content-Type', 'image/x-icon');
       res.sendFile(iconFile, (err) => {
         if (err && !res.headersSent) {
@@ -9135,6 +9173,7 @@ async function startServer() {
           setTimeout(() => {
             void (async () => {
               try {
+                await pullLatestCmsFromUpstreams({ force: true }).catch(() => {});
                 await readGalleryCommentsMap().catch(() => ({}));
                 cmsLiteResponseCache = await buildCmsPayload({ bypassCache: false, lite: true });
               } catch {

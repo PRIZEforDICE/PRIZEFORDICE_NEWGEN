@@ -171,7 +171,7 @@ export const CURATED_EDITORIAL_IMAGES = [
 ] as const;
 
 export const BLOG_BRAND_ASSETS = {
-  favicon: '/favicon-192x192.png',
+  favicon: '/favicon-192x192.png?v=20261225',
   wordmarkBlogDark: '/assets/aistudio/d5adcf17-ee54-4ec4-bbed-2cbfff5836bb-Photoroom_744deb93.png',
   wordmarkBlogWhite: '/assets/aistudio/6483cdd6-7235-4d71-bb90-de10b76dac8a-Photoroom_bad86ee3.png',
   wordmarkDark: '/assets/aistudio/d5adcf17-ee54-4ec4-bbed-2cbfff5836bb-Photoroom_744deb93.png',

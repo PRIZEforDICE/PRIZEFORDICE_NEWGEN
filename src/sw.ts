@@ -40,6 +40,7 @@ self.addEventListener('activate', (event: any) => {
   if (typeof caches !== 'undefined') {
     tasks.push(caches.delete('pfd-nav-shell-v1').catch(() => {}));
     tasks.push(caches.delete('pfd-optimized-media-v1').catch(() => {}));
+    tasks.push(caches.delete('pfd-public-images-v1').catch(() => {}));
   }
   if (tasks.length > 0 && typeof event?.waitUntil === 'function') {
     event.waitUntil(Promise.all(tasks));
@@ -297,7 +298,7 @@ registerRoute(
     return isStaticImagePath && /\.(?:png|jpe?g|webp|avif|gif|svg|ico)$/i.test(url.pathname);
   },
   new StaleWhileRevalidate({
-    cacheName: 'pfd-public-images-v1',
+    cacheName: 'pfd-public-images-v2',
     plugins: [
       new ExpirationPlugin({
         maxEntries: 200,

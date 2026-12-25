@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { DiceBackgroundDecor } from './components/DiceBackgroundDecor';
 import type { DiceSubPage } from './components/DicePages';
 import { FloatingHeader } from './components/FloatingHeader';
@@ -1632,6 +1633,20 @@ function AppContent() {
             onOpenFullAdminPage={handleNavigateAdminLogin}
           />
         </Suspense>
+      )}
+
+      {!isPreviewIframe && (
+        <BackgroundMusicPlayer
+          suppressed={
+            isAdminRoute ||
+            isDiceTubeRoutePath(pathname) ||
+            isLittleGalaxyRoutePath(pathname) ||
+            pathname === '/game' ||
+            pathname.startsWith('/game/') ||
+            shouldShowMaintenanceScreen
+          }
+          isStandalone={isStandalone}
+        />
       )}
 
       <OfflineIndicator />
