@@ -966,7 +966,10 @@ function AppContent() {
       }
 
       const target = trimmed.startsWith('#') ? `/${trimmed.slice(1)}` : trimmed;
-      const [targetPathOnly, targetSearchRaw] = target.split('?');
+      const hashIdx = target.indexOf('#');
+      const targetWithoutHash = hashIdx >= 0 ? target.slice(0, hashIdx) : target;
+      const targetHash = hashIdx >= 0 ? target.slice(hashIdx + 1).trim() : '';
+      const [targetPathOnly, targetSearchRaw] = targetWithoutHash.split('?');
       const normalized = normalizePath(targetPathOnly || '/');
       if (isFansubExternalPath(normalized)) {
         const a = document.createElement('a');
@@ -983,14 +986,30 @@ function AppContent() {
 
       const serializedQuery = queryParams.toString();
       const browserPath = toBrowserHistoryPath(normalized);
-      const nextUrlWithQuery = serializedQuery ? `${browserPath}?${serializedQuery}` : browserPath;
+      const nextUrlBase = serializedQuery ? `${browserPath}?${serializedQuery}` : browserPath;
+      const nextUrlWithQuery = targetHash ? `${nextUrlBase}#${targetHash}` : nextUrlBase;
 
       hasNavigatedRef.current = true;
-      if (`${window.location.pathname}${window.location.search}` !== nextUrlWithQuery) {
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentFull !== nextUrlWithQuery) {
         window.history.pushState({}, '', nextUrlWithQuery);
       }
       setPathname((prev) => (prev === normalized ? prev : normalized));
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      if (targetHash) {
+        const tryScrollToHash = (attemptsLeft: number) => {
+          const el = document.getElementById(targetHash);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          if (attemptsLeft > 0) {
+            window.setTimeout(() => tryScrollToHash(attemptsLeft - 1), 80);
+          }
+        };
+        window.setTimeout(() => tryScrollToHash(12), 40);
+      } else {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      }
 
       if (effectiveItemId) {
         const matchedEvent = schedules.find((s) => s.id === effectiveItemId);

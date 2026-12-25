@@ -580,12 +580,11 @@ export function NativeMobileAppShell({
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col items-center gap-3.5"
             >
-              <div className="relative w-24 h-24 rounded-[26px] bg-white dark:bg-[#14251F] shadow-[0_22px_48px_-14px_rgba(165,43,53,0.42)] border-2 border-[#DEC084]/65 overflow-hidden flex items-center justify-center p-2.5">
-                <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe" />
+              <div className="relative w-24 h-24 rounded-[26px] bg-[#8B22F0] shadow-[0_22px_48px_-14px_rgba(139,34,240,0.5)] border-2 border-[#DEC084]/65 overflow-hidden flex items-center justify-center">
                 <img
-                  src="/pwa-192x192.png"
+                  src="/pwa-192x192.png?v=20261225"
                   alt="PRIZE FOR DICE"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <p className="text-sm font-bold tracking-[0.16em] text-[#1F4234] dark:text-[#F7F1E7]">
@@ -903,11 +902,11 @@ export function NativeMobileAppShell({
 
                 <div className="px-5 pb-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#172B23] border border-[#DFCEB7] dark:border-[#D4B77A]/30 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                    <div className="w-10 h-10 rounded-xl bg-[#8B22F0] border border-[#8B22F0]/30 overflow-hidden shrink-0 flex items-center justify-center">
                       <img
-                        src="/pwa-192x192.png"
+                        src="/pwa-192x192.png?v=20261225"
                         alt="PRIZE FOR DICE"
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="min-w-0">

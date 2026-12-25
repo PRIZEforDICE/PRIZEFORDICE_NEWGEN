@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Database,
   Globe,
-  History,
   Info,
   Loader2,
   Megaphone,
@@ -23,7 +22,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { isPocketBaseEnvConfigured, probePocketBaseHealth } from '../lib/pocketbaseClient';
 import { cmsStore } from '../services/cmsStore';
-import { ChangelogEntry, SystemNoticeItem, SystemNoticeType } from '../types/cms';
+import { SystemNoticeItem, SystemNoticeType } from '../types/cms';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 
@@ -61,7 +60,6 @@ interface SystemStatusPayload {
     totalFaqs: number;
   };
   notices?: SystemNoticeItem[];
-  changelog?: ChangelogEntry[];
 }
 
 interface SystemStatusPageProps {
@@ -121,33 +119,6 @@ function getNoticeTypeBadge(type: SystemNoticeType, isEn: boolean) {
   }
 }
 
-function getChangelogCategoryBadge(category: ChangelogEntry['category'], isEn: boolean) {
-  switch (category) {
-    case 'release':
-      return {
-        label: isEn ? 'Release' : 'เวอร์ชันใหม่',
-        className: 'bg-[#A52B35] text-white border-[#A52B35]',
-      };
-    case 'security':
-      return {
-        label: isEn ? 'Security' : 'ความปลอดภัย',
-        className:
-          'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-      };
-    case 'fix':
-      return {
-        label: isEn ? 'Bug Fix' : 'แก้ไขปัญหา',
-        className: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30',
-      };
-    default:
-      return {
-        label: isEn ? 'Feature' : 'ฟีเจอร์ใหม่',
-        className:
-          'bg-[#F5EAE4] dark:bg-[#21362D] text-[#1F4234] dark:text-[#EBD5A7] border-[#A52B35]/25',
-      };
-  }
-}
-
 export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
   const { isEn } = useLanguage();
   const [data, setData] = useState<SystemStatusPayload | null>(null);
@@ -156,9 +127,6 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
 
   const [cmsNotices, setCmsNotices] = useState<SystemNoticeItem[]>(() =>
     cmsStore.getSystemNotices()
-  );
-  const [cmsChangelog, setCmsChangelog] = useState<ChangelogEntry[]>(() =>
-    cmsStore.getChangelogEntries()
   );
   const [noticeFilter, setNoticeFilter] = useState<NoticeFilter>('all');
 
@@ -177,8 +145,8 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
       ? 'System Status, Announcements & Feedback'
       : 'สถานะระบบ ศูนย์ประกาศ และแจ้งปัญหาเว็บไซต์',
     subtitle: isEn
-      ? 'Live operational status across core services, official platform announcements, version changelog, and a direct channel for bug reports or suggestions.'
-      : 'ตรวจสอบสถานะบริการหลักของเว็บไซต์ ติดตามประกาศแจ้งเตือน อัปเดตเวอร์ชัน (Changelog) และส่งรายงานปัญหาหรือข้อเสนอแนะถึงทีมดูแลระบบได้โดยตรง',
+      ? 'Live operational status across core services, official platform announcements, and a direct channel for bug reports or suggestions.'
+      : 'ตรวจสอบสถานะบริการหลักของเว็บไซต์ ติดตามประกาศแจ้งเตือน และส่งรายงานปัญหาหรือข้อเสนอแนะถึงทีมดูแลระบบได้โดยตรง',
   });
 
   const loadStatus = useCallback(async () => {
@@ -219,11 +187,27 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
     void loadStatus();
     const syncCms = () => {
       setCmsNotices(cmsStore.getSystemNotices());
-      setCmsChangelog(cmsStore.getChangelogEntries());
     };
     window.addEventListener('pfd-cms-updated', syncCms);
     return () => window.removeEventListener('pfd-cms-updated', syncCms);
   }, [loadStatus]);
+
+  useEffect(() => {
+    const scrollToHash = () => {
+      const id = window.location.hash.replace(/^#/, '').trim();
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    const timer = window.setTimeout(scrollToHash, 140);
+    window.addEventListener('hashchange', scrollToHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('hashchange', scrollToHash);
+    };
+  }, []);
 
   const activeNotices = useMemo(() => {
     const source =
@@ -240,18 +224,6 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         return b.date.localeCompare(a.date);
       });
   }, [cmsNotices, data?.notices, noticeFilter]);
-
-  const activeChangelog = useMemo(() => {
-    const source =
-      cmsChangelog.length > 0
-        ? cmsChangelog
-        : Array.isArray(data?.changelog) && data.changelog.length > 0
-          ? data.changelog
-          : [];
-    return source
-      .filter((c) => c.isVisible !== false)
-      .sort((a, b) => b.date.localeCompare(a.date));
-  }, [cmsChangelog, data?.changelog]);
 
   if (pageContent.isHidden) return null;
 
@@ -458,12 +430,6 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                 {isEn ? 'Announcements' : 'ประกาศล่าสุด'}
               </a>
               <a
-                href="#changelog"
-                className="px-3 py-1 rounded-full bg-white/80 dark:bg-black/25 text-xs font-semibold hover:underline"
-              >
-                Changelog
-              </a>
-              <a
                 href="#feedback"
                 className="px-3 py-1 rounded-full bg-white/80 dark:bg-black/25 text-xs font-semibold hover:underline"
               >
@@ -654,70 +620,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
           )}
         </div>
 
-        {/* 3. Changelog Timeline */}
-        <div
-          id="changelog"
-          className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"
-        >
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[#A52B35]" />
-              <h2 className="text-base sm:text-lg font-bold text-[#241C18] dark:text-[#F4F3F8]">
-                {isEn ? 'Changelog & Version History' : 'Changelog ประวัติการปรับปรุงเว็บไซต์'}
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
-              {isEn
-                ? 'Version history, feature releases, security hardening, and resolved bug fixes.'
-                : 'บันทึกเวอร์ชัน วันที่อัปเดต รายละเอียดฟีเจอร์ใหม่ และการแก้ไขปัญหาทางเทคนิค'}
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {activeChangelog.map((entry) => {
-              const cat = getChangelogCategoryBadge(entry.category, isEn);
-              const itemsList =
-                isEn && entry.itemsEn && entry.itemsEn.length > 0 ? entry.itemsEn : entry.items;
-              return (
-                <div
-                  key={entry.id}
-                  className="rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/70 dark:border-white/10 p-4 sm:p-5 space-y-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#141724] dark:bg-[#21362D] text-white font-mono text-xs font-bold">
-                        {entry.version}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cat.className}`}
-                      >
-                        {cat.label}
-                      </span>
-                    </div>
-                    <time className="text-[11px] font-mono text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
-                      {entry.date}
-                    </time>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8]">
-                    {isEn ? entry.titleEn?.trim() || entry.title : entry.title}
-                  </h3>
-                  <ul className="space-y-1.5 pl-4 list-disc marker:text-[#A52B35] dark:marker:text-[#DEC084]">
-                    {itemsList.map((line, i) => (
-                      <li
-                        key={i}
-                        className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]"
-                      >
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 4. Feedback Center */}
+        {/* 3. Feedback Center */}
         <div
           id="feedback"
           className="scroll-mt-24 rounded-3xl bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/75 dark:border-white/12 shadow-[0_20px_54px_-24px_rgba(165,43,53,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_20px_54px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] p-5 sm:p-7 space-y-5"

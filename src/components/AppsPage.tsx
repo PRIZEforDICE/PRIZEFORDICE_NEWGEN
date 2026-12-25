@@ -227,11 +227,11 @@ export function AppsPage({ websiteLogo, onNavigate }: AppsPageProps) {
           <div className="lg:col-span-7 rounded-3xl pfd-glass-card p-5 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-4 sm:space-y-5">
               <div className="flex items-center gap-4">
-                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-[22px] sm:rounded-[26px] bg-white dark:bg-[#191529] border border-[#E6DFFD] dark:border-white/12 shadow-[0_14px_34px_-12px_rgba(165,43,53,0.35)] overflow-hidden flex items-center justify-center p-2 shrink-0">
+                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-[22px] sm:rounded-[26px] bg-[#8B22F0] border border-[#8B22F0]/30 shadow-[0_14px_34px_-12px_rgba(139,34,240,0.45)] overflow-hidden flex items-center justify-center shrink-0">
                   <img
-                    src="/pwa-192x192.png"
+                    src="/pwa-192x192.png?v=20261225"
                     alt="PRIZE FOR DICE App Icon"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">

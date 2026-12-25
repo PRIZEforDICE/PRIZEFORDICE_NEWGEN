@@ -711,8 +711,8 @@ function resolveWritableDataDir(): string {
       return candidate;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.warn(
-        `[Server] DATA_DIR "${candidate}" is not writable (${msg}); falling back to "${defaultDir}".`
+      console.info(
+        `[Server] DATA_DIR "${candidate}" is not writable in this environment (${msg}); using "${defaultDir}".`
       );
     }
   }
@@ -8451,7 +8451,7 @@ async function startServer() {
     ];
     const iconFile = logoCandidates.find((p) => existsSync(p));
     if (iconFile) {
-      safeSetHeader(res, 'Cache-Control', 'public, max-age=3600, must-revalidate');
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=300, must-revalidate');
       safeSetHeader(res, 'Content-Type', 'image/x-icon');
       res.sendFile(iconFile, (err) => {
         if (err && !res.headersSent) {
@@ -8907,6 +8907,13 @@ async function startServer() {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
           } else if (base === 'sw.js' || /^workbox-.*\.js$/i.test(base) || base === 'offline.html') {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          } else if (
+            base === 'favicon.ico' ||
+            /^favicon-\d+x\d+\.png$/i.test(base) ||
+            base === 'apple-touch-icon.png' ||
+            /^pwa-.*\.png$/i.test(base)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
           }
         },
       })

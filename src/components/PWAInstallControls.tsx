@@ -141,11 +141,11 @@ export function PWAInstallGuideModal() {
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 rounded-2xl border border-[#E2DCFF] dark:border-[#2F274B] bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl border border-[#8B22F0]/30 bg-[#8B22F0] overflow-hidden shrink-0 flex items-center justify-center">
                   <img
-                    src="/pwa-192x192.png"
+                    src="/pwa-192x192.png?v=20261225"
                     alt="PRIZE FOR DICE"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="min-w-0">

@@ -11,6 +11,9 @@ interface SwGlobalScope {
     navigationPreload?: { enable: () => Promise<void> };
   };
   skipWaiting: () => Promise<void>;
+  clients?: {
+    matchAll: (opts?: { type?: string; includeUncontrolled?: boolean }) => Promise<Array<{ postMessage: (msg: unknown) => void }>>;
+  };
   addEventListener: (type: string, listener: (event: any) => void) => void;
 }
 
@@ -41,6 +44,18 @@ self.addEventListener('activate', (event: any) => {
     tasks.push(caches.delete('pfd-nav-shell-v1').catch(() => {}));
     tasks.push(caches.delete('pfd-optimized-media-v1').catch(() => {}));
     tasks.push(caches.delete('pfd-public-images-v1').catch(() => {}));
+  }
+  if (self.clients?.matchAll) {
+    tasks.push(
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clientList) => {
+          for (const client of clientList) {
+            client.postMessage({ type: 'PFD_ICON_UPDATED', version: '20261225' });
+          }
+        })
+        .catch(() => {})
+    );
   }
   if (tasks.length > 0 && typeof event?.waitUntil === 'function') {
     event.waitUntil(Promise.all(tasks));

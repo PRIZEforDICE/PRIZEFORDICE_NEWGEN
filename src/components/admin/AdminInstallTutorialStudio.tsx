@@ -1036,7 +1036,7 @@ export function AdminInstallTutorialStudio() {
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = '/pwa-512x512.png';
+    img.src = '/pwa-512x512.png?v=20261225';
     img.onload = () => {
       logoImgRef.current = img;
       setLogoLoaded(true);

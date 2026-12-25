@@ -9,6 +9,12 @@ const STORAGE_VOLUME_KEY = 'pfd_site_bgm_volume_v3';
 const DEFAULT_VOLUME = 0.04;
 const MIN_SOFT_VOLUME = 0.01;
 const MAX_SOFT_VOLUME = 0.15;
+// Auto-remove background music on 26 December 2026 at 00:00 (Thailand time, UTC+7)
+const BGM_END_TIMESTAMP_MS = new Date('2026-12-26T00:00:00+07:00').getTime();
+
+function isBgmExpired(): boolean {
+  return Date.now() >= BGM_END_TIMESTAMP_MS;
+}
 
 function readStoredMuted(): boolean {
   try {
@@ -45,6 +51,7 @@ export function BackgroundMusicPlayer({
   const [volume, setVolume] = useState<number>(() =>
     typeof window !== 'undefined' ? readStoredVolume() : DEFAULT_VOLUME
   );
+  const [expired, setExpired] = useState<boolean>(() => isBgmExpired());
   const [isPlaying, setIsPlaying] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [externalMediaActive, setExternalMediaActive] = useState(false);
@@ -54,12 +61,14 @@ export function BackgroundMusicPlayer({
   const mutedRef = useRef(muted);
   const volumeRef = useRef(volume);
   const suppressedRef = useRef(suppressed);
+  const expiredRef = useRef(expired);
   const externalActiveRef = useRef(externalMediaActive);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   mutedRef.current = muted;
   volumeRef.current = volume;
   suppressedRef.current = suppressed;
+  expiredRef.current = expired;
   externalActiveRef.current = externalMediaActive;
 
   const clearFade = useCallback(() => {
@@ -109,7 +118,16 @@ export function BackgroundMusicPlayer({
   );
 
   const tryPlay = useCallback(async (): Promise<boolean> => {
-    if (mutedRef.current || suppressedRef.current || externalActiveRef.current) {
+    if (
+      expiredRef.current ||
+      isBgmExpired() ||
+      mutedRef.current ||
+      suppressedRef.current ||
+      externalActiveRef.current
+    ) {
+      if (isBgmExpired() && !expiredRef.current) {
+        setExpired(true);
+      }
       return false;
     }
     const audio = ensureAudio();
@@ -124,6 +142,63 @@ export function BackgroundMusicPlayer({
       return false;
     }
   }, [ensureAudio, fadeToVolume]);
+
+  // Automatically remove music on 2026-12-26 00:00 (Asia/Bangkok, UTC+7)
+  useEffect(() => {
+    if (expired) {
+      clearFade();
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        audio.src = '';
+        audioRef.current = null;
+      }
+      setIsPlaying(false);
+      return;
+    }
+
+    let expireTimer: number | null = null;
+    const triggerExpiry = () => {
+      if (!isBgmExpired()) return;
+      const audio = audioRef.current;
+      if (audio && !audio.paused) {
+        fadeToVolume(0, 1200, true);
+        window.setTimeout(() => {
+          setExpired(true);
+        }, 1250);
+      } else {
+        setExpired(true);
+      }
+    };
+
+    const scheduleCheck = () => {
+      if (expireTimer !== null) {
+        window.clearTimeout(expireTimer);
+        expireTimer = null;
+      }
+      const remaining = BGM_END_TIMESTAMP_MS - Date.now();
+      if (remaining <= 0) {
+        triggerExpiry();
+        return;
+      }
+      // Cap setTimeout to 1 hour chunks to avoid 32-bit timer overflow
+      const delay = Math.min(remaining + 250, 60 * 60 * 1000);
+      expireTimer = window.setTimeout(scheduleCheck, delay);
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        scheduleCheck();
+      }
+    };
+
+    scheduleCheck();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      if (expireTimer !== null) window.clearTimeout(expireTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [expired, clearFade, fadeToVolume]);
 
   // Attempt soft autoplay and fall back gracefully to the first user interaction
   useEffect(() => {
@@ -149,7 +224,7 @@ export function BackgroundMusicPlayer({
       window.removeEventListener('keydown', onFirstGesture, true);
     };
 
-    if (!muted && !suppressed && !externalMediaActive) {
+    if (!expired && !muted && !suppressed && !externalMediaActive) {
       void tryPlay().then((started) => {
         if (!started && !cancelled) {
           window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
@@ -163,7 +238,7 @@ export function BackgroundMusicPlayer({
       cancelled = true;
       cleanupGestures();
     };
-  }, [muted, suppressed, externalMediaActive, tryPlay]);
+  }, [expired, muted, suppressed, externalMediaActive, tryPlay]);
 
   // Pause/resume when entering or leaving audio-heavy sections (/admin, /dicetube, /little-galaxy, /game)
   useEffect(() => {
@@ -300,7 +375,7 @@ export function BackgroundMusicPlayer({
     }
   };
 
-  if (suppressed) return null;
+  if (expired || suppressed) return null;
 
   const volumePercent = Math.round(volume * 100);
 

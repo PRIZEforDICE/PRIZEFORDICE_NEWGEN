@@ -41,6 +41,21 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     }
   } else {
     const startSwRegistration = () => {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event?.data?.type === 'PFD_ICON_UPDATED' && typeof event.data.version === 'string') {
+          const ver = event.data.version;
+          const key = 'pfd_icon_ver_reloaded';
+          try {
+            if (window.localStorage.getItem(key) !== ver) {
+              window.localStorage.setItem(key, ver);
+              window.location.reload();
+            }
+          } catch {
+            // Ignore storage errors
+          }
+        }
+      });
+
       registerSW({
         immediate: true,
         onRegisteredSW(_swUrl, registration) {
@@ -50,6 +65,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
               registration.update().catch(() => {});
             }
           };
+          checkUpdate();
           window.setInterval(checkUpdate, 60 * 60 * 1000);
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
