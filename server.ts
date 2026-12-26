@@ -2641,7 +2641,28 @@ async function startServer() {
   });
   // 10 Little Wishes uses the same shared tree as the original campaign.
   const wishAssets = new Map<string,{at:number,data:Buffer,mime:string}>();
-  app.use('/HNY2027', express.raw({type:'application/json',limit:5000}), async (req: Request,res: Response) => {
+  const wishJson = express.raw({type:'application/json',limit:5000,inflate:false});
+  const wishBudget = {minute:0,posts:0,streams:0};
+  app.use('/HNY2027', (req: Request,res: Response,next: NextFunction) => {
+    res.set({'Cache-Control':'private, no-store','X-Frame-Options':'DENY',
+      'Content-Security-Policy':"default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'",
+      'Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});
+    if(req.method!=='POST')return next();
+    const origin=req.get('origin'),site=req.get('sec-fetch-site');
+    if((origin && origin!=='https://prizefordice.com')||(site && site!=='same-origin')){
+      res.status(403).json({error:'origin'});return;
+    }
+    if(!req.is('application/json')){res.status(415).json({error:'json'});return;}
+    const minute=Math.floor(Date.now()/60000);
+    if(wishBudget.minute!==minute){wishBudget.minute=minute;wishBudget.posts=0;}
+    if(++wishBudget.posts>2400){
+      res.status(429).set('Retry-After','60').json({error:'limited',retry:60});return;
+    }
+    wishJson(req,res,(err?:any)=>{
+      if(!err)return next();
+      res.status(err.status===413?413:err.status===415?415:400).json({error:'payload'});
+    });
+  }, async (req: Request,res: Response) => {
     if (!req.originalUrl.startsWith('/HNY2027/')) {
       res.redirect(307, '/HNY2027/');
       return;
@@ -2653,23 +2674,27 @@ async function startServer() {
     const stream = route === '/api/stream';
     // Keep campaign photographs and fonts across visits. Never cache the live feed.
     const media = route.startsWith('/media/') || route.startsWith('/type/');
-    const version = req.query.v === '9' || req.query.v === '10' ? req.query.v : '';
+    const version=typeof req.query.v==='string' && /^\d{1,5}$/.test(req.query.v)?req.query.v:'';
     const assetKey = version ? route + '?v=' + version : route;
     const maxAge = media ? (version || route.startsWith('/type/') ? 604800 : 3600) :
-      route === '/' || route === '/index.html' ? 30 : 300;
+      route === '/' || route === '/index.html' ? 0 : 300;
     if (api) {
       if (!(post ? ['/api/remove','/api/wishes'].includes(route) : read && (stream || route==='/api/wishes'))) {
         res.sendStatus(405); return;
       }
-      if (post && (req.headers['sec-fetch-site']==='cross-site' || !Buffer.isBuffer(req.body))) {
-        res.sendStatus(403); return;
+      if(post&&!Buffer.isBuffer(req.body)){res.status(400).json({error:'payload'});return;}
+      if(req.query.after!==undefined&&(typeof req.query.after!=='string'||!/^(?:t[1-9]\d{0,15}-)?\d{1,16}$/.test(req.query.after))){
+        res.status(400).json({error:'cursor'});return;
+      }
+      if(stream&&wishBudget.streams>=500){
+        res.status(503).set('Retry-After','5').json({error:'busy'});return;
       }
       res.set({'Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'});
     } else {
       if (!read || !/^\/(?:index\.html|(?:garden|canopy|camera|scene|tree|horizon|shared|grove)\.js|style\.css|(?:media|type)\/[a-z0-9-]+\.(?:webp|woff2|svg|txt))?$/.test(route)) {
         res.sendStatus(404); return;
       }
-      res.set('Cache-Control','public, max-age=' + maxAge);
+      if(maxAge)res.set('Cache-Control','public, max-age=' + maxAge);
       const hit = wishAssets.get(assetKey);
       if (hit && Date.now()-hit.at < Math.min(maxAge,3600)*1000) {
         res.set('Content-Type',hit.mime).send(hit.data); return;
@@ -2679,6 +2704,7 @@ async function startServer() {
     target.pathname = route;
     if (api) target.searchParams.set('after',String(req.query.after || '0'));
     const controller = new AbortController();
+    if(stream)wishBudget.streams++;
     const timer = setTimeout(()=>controller.abort(),stream?40000:12000);
     res.once('close',()=>controller.abort());
     try {
@@ -2688,20 +2714,30 @@ async function startServer() {
       if (api && !/^(application\/json|text\/event-stream)(;|$)/i.test(mime)) throw Error('Invalid response');
       if (!api && !result.ok) {res.sendStatus(result.status);return;}
       res.status(result.status).set('Content-Type',mime);
-      if (stream && result.body) {
+      const retry=result.headers.get('retry-after');
+      if(retry&&/^\d{1,3}$/.test(retry))res.set('Retry-After',retry);
+      if (stream && result.ok && result.body && /^text\/event-stream/i.test(mime)) {
         const reader=result.body.getReader();
         res.flushHeaders();
         while (!res.destroyed) {
           const chunk=await reader.read();
           if(chunk.done)break;
-          res.write(chunk.value);
+          if(!res.write(chunk.value)){
+            await new Promise<void>(resolve=>{
+              const ready=()=>{
+                res.off('drain',ready);res.off('close',ready);
+                controller.signal.removeEventListener('abort',ready);resolve();
+              };
+              res.once('drain',ready);res.once('close',ready);
+              controller.signal.addEventListener('abort',ready,{once:true});
+              if(res.destroyed||controller.signal.aborted)ready();
+            });
+          }
         }
         res.end();return;
       }
-      const data=route==='/shared.js'
-        ? Buffer.from((await result.text()).replaceAll("'/api/","'/HNY2027/api/"))
-        : Buffer.from(await result.arrayBuffer());
-      if(!api) {
+      const data=Buffer.from(await result.arrayBuffer());
+      if(!api&&maxAge) {
         if(wishAssets.size>=64 && !wishAssets.has(assetKey)) wishAssets.clear();
         wishAssets.set(assetKey,{at:Date.now(),mime,data});
       }
@@ -2709,7 +2745,7 @@ async function startServer() {
     } catch {
       if (!res.headersSent) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
       else res.end();
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer);if(stream)wishBudget.streams--; }
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
     const cleanReqPath = (req.path || '/').replace(/\/+$/, '') || '/';
