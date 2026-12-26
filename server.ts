@@ -2612,6 +2612,69 @@ async function startServer() {
     }
     next();
   });
+  // 10 Little Wishes uses the same shared tree as the original campaign.
+  const wishAssets = new Map<string,{at:number,data:Buffer,mime:string}>();
+  app.use('/HNY2027', express.raw({type:'application/json',limit:5000}), async (req: Request,res: Response) => {
+    if (!req.originalUrl.startsWith('/HNY2027/')) {
+      res.redirect(307, '/HNY2027/');
+      return;
+    }
+    const route = req.path;
+    const api = route.startsWith('/api/');
+    const post = req.method === 'POST';
+    const read = req.method === 'GET' || req.method === 'HEAD';
+    const stream = route === '/api/stream';
+    if (api) {
+      if (!(post ? ['/api/remove','/api/wishes'].includes(route) : read && (stream || route==='/api/wishes'))) {
+        res.sendStatus(405); return;
+      }
+      if (post && (req.headers['sec-fetch-site']==='cross-site' || !Buffer.isBuffer(req.body))) {
+        res.sendStatus(403); return;
+      }
+      res.set({'Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'});
+    } else {
+      if (!read || !/^\/(?:index\.html|(?:garden|canopy|camera|scene|tree|horizon|shared|grove)\.js|style\.css|(?:media|type)\/[a-z0-9-]+\.(?:webp|woff2|svg|txt))?$/.test(route)) {
+        res.sendStatus(404); return;
+      }
+      res.set('Cache-Control','public, max-age=300');
+      const hit = wishAssets.get(route);
+      if (hit && Date.now()-hit.at<300000) {
+        res.set('Content-Type',hit.mime).send(hit.data); return;
+      }
+    }
+    const target = new URL('https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site');
+    target.pathname = route;
+    if (api) target.searchParams.set('after',String(req.query.after || '0'));
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),stream?40000:12000);
+    res.once('close',()=>controller.abort());
+    try {
+      const result = await fetch(target,{method:post?'POST':'GET',redirect:'error',signal:controller.signal,
+        ...(post ? {headers:{'Content-Type':'application/json'},body:req.body} : {})});
+      const mime = result.headers.get('content-type') || '';
+      if (api && !/^(application\/json|text\/event-stream)(;|$)/i.test(mime)) throw Error('Invalid response');
+      if (!api && !result.ok) {res.sendStatus(result.status);return;}
+      res.status(result.status).set('Content-Type',mime);
+      if (stream && result.body) {
+        const reader=result.body.getReader();
+        res.flushHeaders();
+        while (!res.destroyed) {
+          const chunk=await reader.read();
+          if(chunk.done)break;
+          res.write(chunk.value);
+        }
+        res.end();return;
+      }
+      const data=route==='/shared.js'
+        ? Buffer.from((await result.text()).replaceAll("'/api/","'/HNY2027/api/"))
+        : Buffer.from(await result.arrayBuffer());
+      if(!api && wishAssets.size<64) wishAssets.set(route,{at:Date.now(),mime,data});
+      res.send(data);
+    } catch {
+      if (!res.headersSent) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
+      else res.end();
+    } finally { clearTimeout(timer); }
+  });
   app.use((req: Request, res: Response, next: NextFunction) => {
     const cleanReqPath = (req.path || '/').replace(/\/+$/, '') || '/';
     if (
