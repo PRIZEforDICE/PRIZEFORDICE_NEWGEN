@@ -2651,6 +2651,12 @@ async function startServer() {
     const post = req.method === 'POST';
     const read = req.method === 'GET' || req.method === 'HEAD';
     const stream = route === '/api/stream';
+    // Keep campaign photographs and fonts across visits. Never cache the live feed.
+    const media = route.startsWith('/media/') || route.startsWith('/type/');
+    const version = req.query.v === '9' || req.query.v === '10' ? req.query.v : '';
+    const assetKey = version ? route + '?v=' + version : route;
+    const maxAge = media ? (version || route.startsWith('/type/') ? 604800 : 3600) :
+      route === '/' || route === '/index.html' ? 30 : 300;
     if (api) {
       if (!(post ? ['/api/remove','/api/wishes'].includes(route) : read && (stream || route==='/api/wishes'))) {
         res.sendStatus(405); return;
@@ -2663,9 +2669,9 @@ async function startServer() {
       if (!read || !/^\/(?:index\.html|(?:garden|canopy|camera|scene|tree|horizon|shared|grove)\.js|style\.css|(?:media|type)\/[a-z0-9-]+\.(?:webp|woff2|svg|txt))?$/.test(route)) {
         res.sendStatus(404); return;
       }
-      res.set('Cache-Control','public, max-age=300');
-      const hit = wishAssets.get(route);
-      if (hit && Date.now()-hit.at<300000) {
+      res.set('Cache-Control','public, max-age=' + maxAge);
+      const hit = wishAssets.get(assetKey);
+      if (hit && Date.now()-hit.at < Math.min(maxAge,3600)*1000) {
         res.set('Content-Type',hit.mime).send(hit.data); return;
       }
     }
@@ -2695,7 +2701,10 @@ async function startServer() {
       const data=route==='/shared.js'
         ? Buffer.from((await result.text()).replaceAll("'/api/","'/HNY2027/api/"))
         : Buffer.from(await result.arrayBuffer());
-      if(!api && wishAssets.size<64) wishAssets.set(route,{at:Date.now(),mime,data});
+      if(!api) {
+        if(wishAssets.size>=64 && !wishAssets.has(assetKey)) wishAssets.clear();
+        wishAssets.set(assetKey,{at:Date.now(),mime,data});
+      }
       res.send(data);
     } catch {
       if (!res.headersSent) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
