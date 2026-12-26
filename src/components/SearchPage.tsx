@@ -1,4 +1,4 @@
-import { Calendar, HelpCircle, Newspaper, PlayCircle, Search, User } from 'lucide-react';
+import { Calendar, HelpCircle, PlayCircle, Search, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
@@ -7,20 +7,18 @@ import {
   getLoadedEnTranslations,
   loadEnTranslationsModule,
 } from '../services/contentRepository';
-import { NewsItem, ScheduleEvent, WorkItem } from '../types/cms';
+import { ScheduleEvent, WorkItem } from '../types/cms';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 
 interface SearchPageProps {
-  onSelectNews: (item: NewsItem) => void;
   onSelectSchedule: (item: ScheduleEvent) => void;
   onSelectWork: (item: WorkItem) => void;
   onNavigate: (path: string) => void;
 }
 
-type TabKey = 'all' | 'news' | 'schedules' | 'works' | 'artists' | 'faqs';
+type TabKey = 'all' | 'schedules' | 'works' | 'artists' | 'faqs';
 
 export function SearchPage({
-  onSelectNews,
   onSelectSchedule,
   onSelectWork,
   onNavigate,
@@ -48,7 +46,6 @@ export function SearchPage({
   }, [query, lang, enReady]);
 
   const total =
-    results.news.length +
     results.schedules.length +
     results.works.length +
     results.artists.length +
@@ -58,7 +55,6 @@ export function SearchPage({
 
   const tabs: { id: TabKey; label: string; count: number }[] = [
     { id: 'all', label: isEn ? 'All' : 'ทั้งหมด', count: total },
-    { id: 'news', label: 'BLOG', count: results.news.length },
     { id: 'schedules', label: isEn ? 'Schedule' : 'ตารางงาน', count: results.schedules.length },
     { id: 'works', label: isEn ? 'Works' : 'ผลงาน', count: results.works.length },
     { id: 'artists', label: isEn ? 'DICE Members' : 'สมาชิก DICE', count: results.artists.length },
@@ -81,8 +77,8 @@ export function SearchPage({
           </h1>
           <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
             {isEn
-              ? 'Search BLOG articles, #DICESCHEDULE events, songs, albums, shows, and all 10 members in one place.'
-              : 'พิมพ์หาบทความ BLOG ตารางงาน #DICESCHEDULE เพลง อัลบั้ม หรือชื่อเมมเบอร์ทั้ง 10 คนได้เลยค้าบ'}
+              ? 'Search #DICESCHEDULE events, songs, albums, shows, and all 10 members in one place.'
+              : 'พิมพ์หาตารางงาน #DICESCHEDULE เพลง อัลบั้ม หรือชื่อเมมเบอร์ทั้ง 10 คนได้เลยค้าบ'}
           </p>
         </div>
 
@@ -181,42 +177,6 @@ export function SearchPage({
                     </div>
                   </div>
                 )}
-
-              {(activeTab === 'all' || activeTab === 'news') && results.news.length > 0 && (
-                <div className="space-y-2.5">
-                  <h2 className="text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2]">
-                    {isEn ? 'BLOG Articles' : 'บทความ BLOG'} ({results.news.length})
-                  </h2>
-                  <div className="rounded-2xl border border-white/75 dark:border-white/12 bg-white/70 dark:bg-[#13201B]/72 backdrop-blur-xl backdrop-saturate-150 shadow-[0_16px_38px_-18px_rgba(165,43,53,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] divide-y divide-[#E3D7C7]/60 dark:divide-white/10 overflow-hidden">
-                    {results.news.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        data-pfd-block={`search-news-${item.id}`}
-                        data-touch-armed={isArmed(`search-news-${item.id}`) ? 'true' : undefined}
-                        onClick={(e) =>
-                          handleBlockAction(
-                            `search-news-${item.id}`,
-                            () => onSelectNews(item),
-                            e
-                          )
-                        }
-                        className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#FBF5EE] dark:hover:bg-[#1C2E27] transition-colors cursor-pointer"
-                      >
-                        <Newspaper className="w-4 h-4 text-[#A52B35] shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-sm font-semibold leading-[1.45] pb-[1px]">
-                            <span className="pfd-card-title">{item.title}</span>
-                          </p>
-                          <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5">
-                            {item.category} · {item.displayDate}
-                          </p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {(activeTab === 'all' || activeTab === 'works') && results.works.length > 0 && (
                 <div className="space-y-2.5">

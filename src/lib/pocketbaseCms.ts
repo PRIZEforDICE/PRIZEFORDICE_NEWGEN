@@ -34,7 +34,7 @@ export interface PocketBaseMediaRecord {
 
 const CMS_REFERENCE_COLLECTIONS: Array<{ name: string; label: string }> = [
   { name: 'banners', label: 'Hero Banners' },
-  { name: 'news', label: 'News & Blog' },
+  { name: 'news', label: 'News' },
   { name: 'schedules', label: 'Schedules' },
   { name: 'announcements', label: 'Announcements / Today Update' },
   { name: 'campaigns', label: 'Campaigns / Works / Artists' },
@@ -538,7 +538,7 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
           title: raw.title,
           description: raw.description || '',
           content: Array.isArray(raw.content) ? raw.content : [],
-          category: raw.category || 'Blog',
+          category: raw.category || 'News',
           status: raw.status || 'published',
           placement: raw.placement || 'auto',
           order: Number(raw.order || 1),
@@ -835,7 +835,7 @@ export async function syncCmsKeysToPocketBase(
           title: sanitizePlainText(item.title || 'Story', 380),
           description: sanitizePlainText(item.description || '', 1900),
           content: Array.isArray(item.content) ? item.content : [],
-          category: sanitizePlainText(item.category || 'Blog', 90),
+          category: sanitizePlainText(item.category || 'News', 90),
           status,
           placement: sanitizePlainText(item.placement || 'auto', 50),
           order: Number(item.order ?? idx + 1),

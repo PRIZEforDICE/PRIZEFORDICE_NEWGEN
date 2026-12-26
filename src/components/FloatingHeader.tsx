@@ -18,7 +18,6 @@ import {
   Mail,
   Menu,
   Moon,
-  Newspaper,
   Puzzle,
   Search,
   Sparkles,
@@ -420,24 +419,6 @@ export function FloatingHeader({
     setIsMobileOpen(false);
     const trimmed = (href || '').trim();
     if (/^(javascript|data|vbscript):/i.test(trimmed)) {
-      return;
-    }
-    if (
-      /blog\.prizefordice\.com/i.test(trimmed) ||
-      trimmed === '/blog' ||
-      trimmed.startsWith('/blog/') ||
-      trimmed === '/blog-test' ||
-      trimmed.startsWith('/blog-test/') ||
-      trimmed === '/news' ||
-      trimmed.startsWith('/news/')
-    ) {
-      const targetPath =
-        trimmed.startsWith('/blog') && !trimmed.startsWith('/blog-test')
-          ? trimmed
-          : trimmed.startsWith('/blog-test')
-            ? trimmed.replace(/^\/blog-test/, '/blog')
-            : '/blog';
-      onNavigatePage(targetPath, targetId);
       return;
     }
     if (/^https?:\/\//i.test(trimmed)) {
@@ -1307,12 +1288,6 @@ export function FloatingHeader({
 
                     const getNavIcon = () => {
                       if (item.href === '/') return <Home className="w-4 h-4 shrink-0" />;
-                      if (
-                        item.href.includes('blog.prizefordice.com') ||
-                        item.href === '/blog' ||
-                        item.href === '/news'
-                      )
-                        return <Newspaper className="w-4 h-4 shrink-0" />;
                       if (item.href === '/schedule') return <Calendar className="w-4 h-4 shrink-0" />;
                       if (item.href === '/prize-guide') return <BookOpen className="w-4 h-4 shrink-0" />;
                       if (item.href.startsWith('/works')) return <Disc3 className="w-4 h-4 shrink-0" />;

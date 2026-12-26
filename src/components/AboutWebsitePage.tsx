@@ -33,12 +33,6 @@ const POLICY_TOC: PolicyTocItem[] = [
 
 const SCOPE_ITEMS = [
   {
-    name: 'BLOG & Editorial',
-    href: 'https://blog.prizefordice.com',
-    descTh: 'พื้นที่รวบรวมบทความ เรื่องราวเบื้องหลัง และความเคลื่อนไหวของวง DICE',
-    descEn: 'Editorial stories, behind-the-scenes features, and updates related to DICE.',
-  },
-  {
     name: 'Schedule',
     href: '/schedule',
     descTh: 'พื้นที่รวบรวมตารางงาน กิจกรรม และกำหนดการต่าง ๆ ของศิลปิน',

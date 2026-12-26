@@ -186,7 +186,7 @@ export function AdminLoginPage({
                 {needsKeySetup
                   ? 'กำหนด KEY ADMIN ส่วนตัวที่ต้องการใช้สำหรับเข้าสู่ระบบจัดการเว็บไซต์ (บันทึกแบบเข้ารหัสบนเซิร์ฟเวอร์)'
                   : loginMode === 'staff'
-                    ? 'เข้าสู่ระบบด้วยบัญชี Editor / Admin ที่ Super Admin สร้างไว้สำหรับจัดการบทความ BLOG และระบบ'
+                    ? 'เข้าสู่ระบบด้วยบัญชี Editor / Admin ที่ Super Admin สร้างไว้สำหรับจัดการข้อมูลและระบบ'
                     : 'กรอก KEY ADMIN ที่กำหนดไว้เพื่อเข้าสู่ระบบจัดการเว็บไซต์ Admin Dashboard'}
               </p>
             </div>

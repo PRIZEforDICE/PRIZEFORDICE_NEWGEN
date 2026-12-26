@@ -631,7 +631,7 @@ export function AdminTodayUpdateManager() {
         rawImage ||
         (rawVideo ? '' : '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png'),
       imageAlt: newUpdate.title.trim(),
-      linkUrl: newUpdate.linkUrl.trim() || 'https://blog.prizefordice.com',
+      linkUrl: newUpdate.linkUrl.trim() || '/schedule',
       videoUrl: rawVideo || undefined,
       mediaType: hasVideo ? 'video' : 'image',
     };
@@ -734,7 +734,7 @@ export function AdminTodayUpdateManager() {
                     className={inputCls}
                     value={newUpdate.linkUrl}
                     onChange={(e) => setNewUpdate({ ...newUpdate, linkUrl: e.target.value })}
-                    placeholder="ตัวอย่าง: https://blog.prizefordice.com หรือ /schedule"
+                    placeholder="ตัวอย่าง: /schedule หรือ /works"
                   />
                   <button
                     type="submit"
@@ -4933,7 +4933,7 @@ export function AdminMenusManager() {
               className={inputCls}
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="ตัวอย่าง: BLOG หรือ แฟนเบส"
+              placeholder="ตัวอย่าง: แฟนเบส หรือ คลังวิดีโอ"
             />
             <input
               className={inputCls}
@@ -5301,7 +5301,7 @@ export function AdminSpotlightsManager() {
     date: '',
     title: '',
     thumbnail: '',
-    targetSection: 'https://blog.prizefordice.com',
+    targetSection: '/schedule',
   });
 
   const persistSpotlights = async (list: MegaMenuSpotlight[]) => {
@@ -5331,7 +5331,7 @@ export function AdminSpotlightsManager() {
     };
     const nextList = [nextItem, ...spotlights];
     const resetForm = () => {
-      setNewSpot({ category: '', date: '', title: '', thumbnail: '', targetSection: 'https://blog.prizefordice.com' });
+      setNewSpot({ category: '', date: '', title: '', thumbnail: '', targetSection: '/schedule' });
       setShowAdd(false);
       setPendingConfirm(null);
     };
@@ -5411,7 +5411,6 @@ export function AdminSpotlightsManager() {
                 >
                   <option value="/">/</option>
                   <option value="/search">/search</option>
-                  <option value="https://blog.prizefordice.com">BLOG (blog.prizefordice.com)</option>
                   <option value="/schedule">/schedule</option>
                   <option value="/prize-guide">/prize-guide</option>
                   <option value="/works">/works</option>
@@ -6812,7 +6811,7 @@ export function AdminPageBlocksManager({
                   className={inputCls}
                   value={blockCtaUrl}
                   onChange={(e) => setBlockCtaUrl(e.target.value)}
-                  placeholder="https://blog.prizefordice.com หรือ /schedule"
+                  placeholder="/schedule หรือ /works"
                 />
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { Calendar, HelpCircle, Newspaper, PlayCircle, Search, User, X } from 'lucide-react';
+import { Calendar, HelpCircle, PlayCircle, Search, User, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -7,24 +7,22 @@ import {
   getLoadedEnTranslations,
   loadEnTranslationsModule,
 } from '../services/contentRepository';
-import { NewsItem, ScheduleEvent, WorkItem } from '../types/cms';
+import { ScheduleEvent, WorkItem } from '../types/cms';
 import { ModalPortal, useBodyScrollLock } from './ModalPortal';
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectNews: (item: NewsItem) => void;
   onSelectSchedule: (item: ScheduleEvent) => void;
   onSelectWork: (item: WorkItem) => void;
   onJumpToSection: (sectionId: string) => void;
 }
 
-type SearchFilterTab = 'all' | 'news' | 'schedules' | 'works' | 'artists' | 'faqs';
+type SearchFilterTab = 'all' | 'schedules' | 'works' | 'artists' | 'faqs';
 
 export function SearchModal({
   isOpen,
   onClose,
-  onSelectNews,
   onSelectSchedule,
   onSelectWork,
   onJumpToSection,
@@ -79,7 +77,6 @@ export function SearchModal({
   }, [query, lang, enReady]);
 
   const totalMatches =
-    results.news.length +
     results.schedules.length +
     results.works.length +
     results.artists.length +
@@ -91,7 +88,6 @@ export function SearchModal({
 
   const tabs: { id: SearchFilterTab; label: string; count: number }[] = [
     { id: 'all', label: isEn ? 'All' : 'ทั้งหมด', count: totalMatches },
-    { id: 'news', label: 'BLOG', count: results.news.length },
     { id: 'schedules', label: isEn ? 'Schedule' : 'ตารางงาน', count: results.schedules.length },
     { id: 'works', label: isEn ? 'Works' : 'ผลงาน', count: results.works.length },
     { id: 'artists', label: isEn ? 'Members' : 'ศิลปิน', count: results.artists.length },
@@ -132,8 +128,8 @@ export function SearchModal({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   isEn
-                    ? 'Search BLOG, #DICESCHEDULE, songs, works, or members...'
-                    : 'ค้นหาบทความ BLOG ตารางงาน DICE ผลงาน หรือสมาชิก...'
+                    ? 'Search #DICESCHEDULE, songs, works, or members...'
+                    : 'ค้นหาตารางงาน DICE ผลงาน หรือสมาชิก...'
                 }
                 className="w-full bg-transparent text-sm sm:text-base text-[#241C18] dark:text-[#F4F3F8] placeholder:text-[#62544A] dark:placeholder:text-[#BEB3A2] focus:outline-none"
               />
@@ -209,35 +205,6 @@ export function SearchModal({
                 </div>
               ) : (
                 <>
-                  {(activeTab === 'all' || activeTab === 'news') && results.news.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] px-2">
-                        {isEn ? 'BLOG & Editorial' : 'บทความ BLOG'}
-                      </p>
-                      {results.news.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            onClose();
-                            onSelectNews(item);
-                          }}
-                          className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FBF5EE] dark:hover:bg-[#1D2F27] text-left transition-colors cursor-pointer"
-                        >
-                          <Newspaper className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0 mt-0.5" />
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-[#241C18] dark:text-[#F4F3F8] line-clamp-1">
-                              {item.title}
-                            </p>
-                            <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5">
-                              {item.category} · {item.displayDate}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
                   {(activeTab === 'all' || activeTab === 'schedules') &&
                     results.schedules.length > 0 && (
                       <div className="space-y-2">

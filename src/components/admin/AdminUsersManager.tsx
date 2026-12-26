@@ -349,10 +349,10 @@ export function AdminUsersManager() {
           <div>
             <h2 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2">
               <UserPlus className="w-4 h-4 text-[#6D4AFF]" />
-              <span>บัญชีทีมงาน &amp; นักเขียน BLOG (Multi-Account Login · {staffAccounts.length} บัญชี)</span>
+              <span>บัญชีทีมงาน (Multi-Account Login · {staffAccounts.length} บัญชี)</span>
             </h2>
             <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
-              สร้างบัญชีชื่อผู้ใช้/รหัสผ่านให้ทีมงานเข้าสู่ระบบหลังบ้าน: <strong>Editor</strong> แก้ไขได้เฉพาะบทความ BLOG และดูประวัติ, <strong>Admin</strong> จัดการเนื้อหาทั้งหมด
+              สร้างบัญชีชื่อผู้ใช้/รหัสผ่านให้ทีมงานเข้าสู่ระบบหลังบ้าน: <strong>Editor</strong> แก้ไขข้อมูลเนื้อหาและดูประวัติ, <strong>Admin</strong> จัดการเนื้อหาทั้งหมด
             </p>
           </div>
           <button
@@ -431,7 +431,7 @@ export function AdminUsersManager() {
                   onChange={(e) => setNewStaffRole(e.target.value as StaffRole)}
                   className="h-9 px-3 rounded-lg bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] text-xs w-full focus:outline-none focus:border-[#6D4AFF]"
                 >
-                  <option value="Editor">Editor (นักเขียน — เฉพาะ BLOG)</option>
+                  <option value="Editor">Editor (ผู้ช่วยแก้ไขเนื้อหา)</option>
                   <option value="Admin">Admin (ผู้ดูแลเนื้อหาทั้งหมด)</option>
                   <option value="Super Admin">Super Admin (ผู้ดูแลสูงสุด)</option>
                 </select>
@@ -609,7 +609,7 @@ export function AdminUsersManager() {
             </p>
           </div>
           <div className="rounded-xl bg-[#FAF9FC] dark:bg-[#1A1628] border border-[#ECE8F6] dark:border-[#2B2542] px-3.5 py-2.5">
-            <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">Editor (BLOG)</p>
+            <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">Editor</p>
             <p className="text-lg font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">
               {roleCounts.editors}
             </p>

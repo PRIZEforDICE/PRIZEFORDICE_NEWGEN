@@ -1077,8 +1077,7 @@ select {
   .pfd-glass-card,
   .dark .pfd-glass-card,
   .pfd-xmas-card,
-  .dark .pfd-xmas-card,
-  .bt-liquid-glass {
+  .dark .pfd-xmas-card {
     backdrop-filter: blur(9px) saturate(1.38);
     -webkit-backdrop-filter: blur(9px) saturate(1.38);
   }
@@ -1393,100 +1392,6 @@ select {
 
 .pfd-mouse-dot {
   animation: pfdMouseScroll 1.8s ease-in-out infinite;
-}
-
-/* =========================================================
-   PRIZE FOR DICE | BLOG (/blog) — Archival Editorial Journal
-   ========================================================= */
-.bt-root {
-  font-family: "IBM Plex Sans Thai", "Prompt", -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #f4f1ea;
-  background-image:
-    radial-gradient(ellipse 68% 48% at 10% 8%, rgba(169, 206, 224, 0.30), transparent 62%),
-    radial-gradient(ellipse 60% 44% at 90% 14%, rgba(226, 178, 174, 0.20), transparent 60%),
-    radial-gradient(ellipse 64% 48% at 50% 62%, rgba(226, 205, 162, 0.18), transparent 64%),
-    radial-gradient(ellipse 60% 46% at 18% 92%, rgba(138, 188, 168, 0.20), transparent 62%);
-  color: #1f1a17;
-  overflow-x: clip;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-.bt-paper-grain {
-  background-color: transparent;
-  background-image:
-    radial-gradient(rgba(31, 26, 23, 0.022) 1px, transparent 0);
-  background-size: 28px 28px;
-}
-
-.bt-liquid-glass {
-  background-color: rgba(255, 253, 249, 0.56);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 238, 0.42) 52%, rgba(244, 238, 228, 0.58) 100%);
-  backdrop-filter: blur(14px) saturate(1.55) brightness(1.03);
-  -webkit-backdrop-filter: blur(14px) saturate(1.55) brightness(1.03);
-  border: 1px solid rgba(255, 255, 255, 0.80);
-  box-shadow:
-    0 20px 52px -24px rgba(24, 42, 34, 0.20),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 1px 0 0 rgba(255, 255, 255, 0.52),
-    inset 0 -1px 0 rgba(180, 154, 101, 0.16);
-}
-
-.bt-liquid-dark {
-  background-color: #10201A;
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(16, 36, 28, 0.92) 50%, rgba(10, 22, 17, 0.98) 100%);
-  border-color: rgba(212, 183, 122, 0.24);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(212, 183, 122, 0.14);
-}
-
-.bt-root [data-blog-card-id] {
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bt-root [data-blog-card-id]:hover {
-    transform: translate3d(0, -2px, 0);
-  }
-}
-
-.bt-cv-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
-}
-
-.bt-root h1,
-.bt-root h2,
-.bt-root h3,
-.bt-root h4 {
-  font-family: "IBM Plex Sans Thai", "Prompt", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  text-wrap: balance;
-}
-
-.bt-root .bt-font-serif {
-  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-}
-
-.bt-root .bt-font-display {
-  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-}
-
-.bt-root .bt-font-en {
-  font-family: "Plus Jakarta Sans", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.bt-font-for {
-  font-family: "Barlow Condensed", sans-serif;
-  font-style: italic;
-  font-weight: 800;
-}
-
-.bt-font-script {
-  font-family: "Sedgwick Ave", "Barlow Condensed", cursive, sans-serif;
 }
 
 .cc-outline-text {

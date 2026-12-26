@@ -36,7 +36,6 @@ interface AdminNotificationManagerProps {
 const QUICK_ROUTE_OPTIONS = [
   { label: 'หน้าแรก', value: '/' },
   { label: 'ตารางงาน (#DICESCHEDULE)', value: '/schedule' },
-  { label: 'BLOG (blog.prizefordice.com)', value: 'https://blog.prizefordice.com' },
   { label: 'ผลงานของ DICE', value: '/works' },
   { label: 'คู่มือพี่ไพรซ์', value: '/prize-guide' },
   { label: 'บ้านแฟนเบส', value: '/fanbase' },
@@ -642,18 +641,6 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
                 jumpTo: 'schedule' as const,
                 jumpLabel: 'จัดการตารางงาน',
               },
-              {
-                key: 'news' as const,
-                title: 'บทความ BLOG ล่าสุด (blog.prizefordice.com)',
-                subtitle: `มีบทความเผยแพร่ ${news.filter((n) => n.status === 'published').length} บทความ`,
-                enabled: draft.showNews,
-                max: draft.maxNews,
-                onToggle: () => setDraft((p) => ({ ...p, showNews: !p.showNews })),
-                onChangeMax: (val: number) => setDraft((p) => ({ ...p, maxNews: val })),
-                jumpTo: undefined,
-                externalHref: 'https://blog.prizefordice.com',
-                jumpLabel: 'เปิด blog.prizefordice.com',
-              },
             ].map((row) => (
               <div
                 key={row.key}
@@ -673,16 +660,6 @@ export function AdminNotificationManager({ onJumpSection }: AdminNotificationMan
                         <span>{row.jumpLabel}</span>
                         <ExternalLink className="w-2.5 h-2.5" />
                       </button>
-                    ) : 'externalHref' in row && row.externalHref ? (
-                      <a
-                        href={row.externalHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline inline-flex items-center gap-0.5"
-                      >
-                        <span>{row.jumpLabel}</span>
-                        <ExternalLink className="w-2.5 h-2.5" />
-                      </a>
                     ) : null}
                   </div>
                   <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] mt-0.5">

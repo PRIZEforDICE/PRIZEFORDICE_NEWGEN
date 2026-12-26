@@ -387,14 +387,6 @@ export function isKnownSpaRoute(rawPath: string, cmsState?: Record<string, unkno
   if (pathname.startsWith('/extension/dice-chart/') && pathname.length > '/extension/dice-chart/'.length) {
     return true;
   }
-  if (
-    pathname === '/blog' ||
-    pathname.startsWith('/blog/') ||
-    pathname === '/blog-test' ||
-    pathname.startsWith('/blog-test/')
-  ) {
-    return true;
-  }
   if (pathname.startsWith('/admin/') && pathname.length > '/admin/'.length) {
     return true;
   }
@@ -939,7 +931,6 @@ export function buildLlmsTxt(origin: string, cmsState?: Record<string, unknown>)
     `- [DICE Artist Hub](${origin}/dice): Complete overview of DICE, unit concepts (DICEBLUE / DICERED), and fandom PRIZE`,
     `- [All 10 DICE Members](${origin}/dice/members): Detailed profiles of MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO, and FRAME`,
     `- [Schedule (#DICESCHEDULE)](${origin}/schedule): Calendar of upcoming open events, closed events, and broadcasts`,
-    `- [BLOG & Editorial Stories](https://blog.prizefordice.com): Latest stories, editorial articles, lyrics, and DICE highlights on blog.prizefordice.com`,
     `- [Music & Discography](${origin}/works): Complete catalog of singles, POSSIBILITIES (1st Studio Album), and unit releases`,
     `- [P'PRIZE Guide](${origin}/prize-guide): Starter guide and official SONRAY MUSIC / DICE links`,
     `- [FANSUB](https://fansub.prizefordice.com): Thai and English fansub video archive on fansub.prizefordice.com`,
@@ -1031,7 +1022,6 @@ export function renderMarkdownForRoute(
     lines.push(`- [Home](${origin}/)`);
     lines.push(`- [About](${origin}/about)`);
     lines.push(`- [Schedule](${origin}/schedule)`);
-    lines.push(`- [BLOG](https://blog.prizefordice.com)`);
     lines.push(`- [DICE Members](${origin}/dice/members)`);
     lines.push(`- [Works](${origin}/works)`);
     lines.push(`- [Contact](${origin}/contact)`);
@@ -1092,16 +1082,6 @@ export function renderMarkdownForRoute(
     lines.push('');
   }
 
-  if (pathname === '/') {
-    lines.push('## Latest BLOG Stories (blog.prizefordice.com)');
-    for (const n of snap.news.slice(0, 10)) {
-      lines.push(
-        `- **[${n.title}](https://blog.prizefordice.com)** (${n.displayDate}): ${n.description}`
-      );
-    }
-    lines.push('');
-  }
-
   lines.push('## Site Navigation & Policies');
   lines.push(
     `- [About](${origin}/about) | [Contact](${origin}/contact) | [Help](${origin}/help) | [Terms of Service](${origin}/terms) | [Privacy Policy](${origin}/privacy) | [Disclaimer](${origin}/disclaimer)`
@@ -1131,7 +1111,7 @@ export function renderCompactSsrBody(
 
   let mainSectionHtml = '';
   if (isNotFound) {
-    mainSectionHtml = `<section><h2>Navigation</h2><p>ไม่พบเส้นทาง <code>${escapeHtml(pathname)}</code> บนเว็บไซต์ สามารถกลับไปยัง <a href="/">หน้าหลัก</a>, <a href="https://blog.prizefordice.com" rel="noopener noreferrer">BLOG</a>, <a href="/schedule">ตารางงาน DICE</a> หรือ <a href="/dice/members">สมาชิกวง DICE</a></p></section>`;
+    mainSectionHtml = `<section><h2>Navigation</h2><p>ไม่พบเส้นทาง <code>${escapeHtml(pathname)}</code> บนเว็บไซต์ สามารถกลับไปยัง <a href="/">หน้าหลัก</a>, <a href="/schedule">ตารางงาน DICE</a> หรือ <a href="/dice/members">สมาชิกวง DICE</a></p></section>`;
   } else if (matchedNews) {
     const paragraphs = matchedNews.content
       .map((p) => `<p>${escapeHtml(p)}</p>`)
@@ -1139,7 +1119,7 @@ export function renderCompactSsrBody(
     const sourceHtml = matchedNews.sourceUrl
       ? `<p>แหล่งอ้างอิง: <a href="${escapeHtml(matchedNews.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(matchedNews.sourceName || matchedNews.sourceUrl)}</a></p>`
       : '';
-    mainSectionHtml = `<article><p>วันที่: ${escapeHtml(matchedNews.displayDate || matchedNews.publishedAt)} · โดย ${escapeHtml(matchedNews.author)}</p>${paragraphs}${sourceHtml}<p><a href="https://blog.prizefordice.com" rel="noopener noreferrer">อ่านต่อที่ blog.prizefordice.com →</a></p></article>`;
+    mainSectionHtml = `<article><p>วันที่: ${escapeHtml(matchedNews.displayDate || matchedNews.publishedAt)} · โดย ${escapeHtml(matchedNews.author)}</p>${paragraphs}${sourceHtml}</article>`;
   } else if (matchedSchedule) {
     mainSectionHtml = `<article><dl><dt>วันที่</dt><dd>${escapeHtml(matchedSchedule.date)}</dd><dt>เวลา</dt><dd>${escapeHtml(matchedSchedule.timeDisplay || 'TBA')} (${escapeHtml(matchedSchedule.timezone || 'ICT')})</dd><dt>สถานที่ / ช่องทาง</dt><dd>${escapeHtml(matchedSchedule.location || '-')}</dd><dt>สมาชิก / ยูนิต</dt><dd>${escapeHtml(matchedSchedule.relatedArtist)}</dd></dl><p>${escapeHtml(matchedSchedule.description)}</p><p><a href="/schedule">← กลับไปปฏิทินตารางงาน DICE ทั้งหมด</a></p></article>`;
   } else if (pathname === '/contact') {
@@ -1204,13 +1184,6 @@ export function renderCompactSsrBody(
   ) {
     mainSectionHtml = `<section><p>เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว</p><p>- จากทีมงาน PRIZE FOR DICE -</p><p>Due to an unexpected error, this service has been temporarily suspended.</p><p>- PRIZE FOR DICE Team -</p></section>`;
   } else {
-    const newsList = snap.news
-      .slice(0, 5)
-      .map(
-        (n) =>
-          `<li><a href="https://blog.prizefordice.com" rel="noopener noreferrer"><strong>${escapeHtml(n.title)}</strong></a> (${escapeHtml(n.displayDate)})</li>`
-      )
-      .join('');
     const schedList = snap.schedules
       .slice(0, 5)
       .map(
@@ -1231,7 +1204,6 @@ export function renderCompactSsrBody(
     mainSectionHtml = [
       `<section><h2>วง DICE (ไดซ์) — SONRAY MUSIC</h2><p>DICE is a 10-member T-Pop boy group under SONRAY MUSIC (debuted March 19, 2024): ${membersSummary}. <a href="/dice/members">ดูประวัติสมาชิกทั้ง 10 คน</a> · <a href="/dice/about">ความหมายชื่อวงและยูนิต</a></p></section>`,
       `<section><h2>ตารางงาน DICE ล่าสุด (#DICESCHEDULE)</h2><ul>${schedList}</ul><p><a href="/schedule">ดูปฏิทินตารางงาน DICE ทั้งหมด →</a></p></section>`,
-      `<section><h2>BLOG ล่าสุด (blog.prizefordice.com)</h2><ul>${newsList}</ul><p><a href="https://blog.prizefordice.com" rel="noopener noreferrer">อ่านบทความ BLOG ทั้งหมดบน blog.prizefordice.com →</a></p></section>`,
       `<section><h2>ผลงานเพลงและอัลบั้มของ DICE</h2><ul>${worksList}</ul><p>${worksExtraLinks}</p></section>`,
     ].join('');
   }

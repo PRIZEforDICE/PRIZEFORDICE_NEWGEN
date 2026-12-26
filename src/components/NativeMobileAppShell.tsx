@@ -18,7 +18,6 @@ import {
   Map,
   Megaphone,
   Moon,
-  Newspaper,
   Puzzle,
   RefreshCw,
   Search,
@@ -115,7 +114,6 @@ function getPageTitle(pathname: string, isEn: boolean): string {
   if (pathname === '/privacy' || pathname === '/privacy-policy') return isEn ? 'Privacy' : 'ความเป็นส่วนตัว';
   if (pathname === '/disclaimer') return isEn ? 'Disclaimer' : 'ข้อจำกัดความรับผิด';
   if (pathname === '/copyright' || pathname === '/copyright-policy') return isEn ? 'Copyright' : 'ลิขสิทธิ์';
-  if (pathname === '/blog' || pathname === '/news') return 'BLOG';
   return 'PRIZE FOR DICE';
 }
 
@@ -501,15 +499,6 @@ export function NativeMobileAppShell({
   }, [currentPath, isMoreOpen]);
 
   const primaryMenuItems = [
-    {
-      href: '/blog',
-      icon: Newspaper,
-      tint: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300',
-      title: 'BLOG',
-      subtitle: isEn
-        ? 'Articles, stories & lyrics'
-        : 'บทความ เรื่องราว และเนื้อเพลง DICE',
-    },
     {
       href: '/roadmap',
       icon: Map,

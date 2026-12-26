@@ -17,7 +17,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { DiceBackgroundDecor } from './components/DiceBackgroundDecor';
 import type { DiceSubPage } from './components/DicePages';
 import { FloatingHeader } from './components/FloatingHeader';
@@ -89,26 +88,10 @@ const FeatureMaintenancePage = lazyWithRetry(() =>
   }))
 );
 const DiceTubeApp = lazyWithRetry(() => import('./dicetube/DiceTubeApp'));
-const BlogTestApp = lazyWithRetry(() => import('./blogtest/BlogTestApp'));
 
 function isDiceTubeRoutePath(pathname: string): boolean {
   const clean = (pathname || '/').split('?')[0];
   return clean === '/dicetube' || clean.startsWith('/dicetube/');
-}
-
-function isBlogRoutePath(pathname: string): boolean {
-  const clean = (pathname || '/').split('?')[0];
-  return (
-    clean === '/blog' ||
-    clean.startsWith('/blog/') ||
-    clean === '/blog-test' ||
-    clean.startsWith('/blog-test/')
-  );
-}
-
-function isLegacyBlogTestPath(pathname: string): boolean {
-  const clean = (pathname || '/').split('?')[0];
-  return clean === '/blog-test' || clean.startsWith('/blog-test/');
 }
 import {
   buildScheduleItemSeoMeta,
@@ -232,23 +215,7 @@ import {
 import { ScheduleEvent, WorkItem, WorkSectionSlug } from './types/cms';
 
 const WORK_SECTION_SLUGS: WorkSectionSlug[] = ['music', 'albums'];
-const BLOG_INTERNAL_PATH = '/blog';
 const FANSUB_EXTERNAL_URL = 'https://fansub.prizefordice.com';
-
-function isBlogExternalPath(pathname: string): boolean {
-  return pathname === '/news' || pathname.startsWith('/news/');
-}
-
-function isBlogTargetUrl(raw: string): boolean {
-  const trimmed = (raw || '').trim();
-  if (!trimmed) return false;
-  if (/^https?:\/\/blog\.prizefordice\.com(?:[/?#]|$)/i.test(trimmed)) {
-    return true;
-  }
-  const pathOnly = trimmed.split('?')[0].split('#')[0];
-  const norm = normalizePath(pathOnly);
-  return norm === '/blog' || norm.startsWith('/blog/') || norm === '/blog-test' || norm.startsWith('/blog-test/') || isBlogExternalPath(norm);
-}
 
 function isFansubExternalPath(pathname: string): boolean {
   return (
@@ -713,7 +680,7 @@ function AppContent() {
     : null;
 
   useEffect(() => {
-    if (isDiceTubeRoutePath(pathname) || isBlogRoutePath(pathname)) return;
+    if (isDiceTubeRoutePath(pathname)) return;
     const normalizePathSeg = (p: string, prefix: string) => {
       if (!p.startsWith(prefix)) return null;
       const raw = p.slice(prefix.length).trim();
@@ -734,7 +701,6 @@ function AppContent() {
 
     const knownStaticOrPrefix =
       pathname === '/' ||
-      isBlogExternalPath(pathname) ||
       pathname === '/about' ||
       pathname === '/contact' ||
       pathname === '/terms' ||
@@ -768,7 +734,6 @@ function AppContent() {
       pathname.startsWith('/dice/') ||
       pathname === '/information' ||
       isDiceTubeRoutePath(pathname) ||
-      isBlogRoutePath(pathname) ||
       isLittleGalaxyRoutePath(pathname) ||
       isGalleryRoutePath(pathname) ||
       isFansubExternalPath(pathname) ||
@@ -851,7 +816,7 @@ function AppContent() {
   }, [pathname, activeEvent, schedules]);
 
   useEffect(() => {
-    if (isDiceTubeRoutePath(pathname) || isBlogRoutePath(pathname)) return;
+    if (isDiceTubeRoutePath(pathname)) return;
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
@@ -890,13 +855,6 @@ function AppContent() {
   useEffect(() => {
     if (isFansubExternalPath(pathname)) {
       window.location.replace(FANSUB_EXTERNAL_URL);
-    } else if (isLegacyBlogTestPath(pathname)) {
-      const next = pathname.replace(/^\/blog-test/, '/blog') + window.location.search;
-      window.history.replaceState({}, '', next);
-      setPathname(pathname.replace(/^\/blog-test/, '/blog'));
-    } else if (isBlogExternalPath(pathname)) {
-      window.history.replaceState({}, '', BLOG_INTERNAL_PATH);
-      setPathname(BLOG_INTERNAL_PATH);
     }
   }, [pathname]);
 
@@ -943,19 +901,6 @@ function AppContent() {
   const navigateTo = useCallback(
     (nextTarget: string, targetItemId?: string) => {
       const trimmed = nextTarget.trim();
-      if (isBlogTargetUrl(trimmed)) {
-        const nextPath =
-          trimmed.startsWith('/blog') && !trimmed.startsWith('/blog-test')
-            ? trimmed
-            : trimmed.startsWith('/blog-test')
-              ? trimmed.replace(/^\/blog-test/, '/blog')
-              : BLOG_INTERNAL_PATH;
-        const browserUrl = toBrowserHistoryPath(nextPath);
-        window.history.pushState({}, '', browserUrl);
-        setPathname(normalizePath(nextPath.split('?')[0]));
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-        return;
-      }
       if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
         const a = document.createElement('a');
         a.href = trimmed;
@@ -1104,7 +1049,6 @@ function AppContent() {
     if (pathname === '/search') {
       return (
         <SearchPage
-          onSelectNews={() => navigateTo(BLOG_INTERNAL_PATH)}
           onSelectSchedule={(item) => navigateTo('/schedule', item.id)}
           onSelectWork={(item) => navigateTo(`/works/${item.categorySlug}`, item.id)}
           onNavigate={(path) => navigateTo(path)}
@@ -1242,10 +1186,6 @@ function AppContent() {
     }
 
     if (isFansubExternalPath(pathname)) {
-      return null;
-    }
-
-    if (isBlogExternalPath(pathname)) {
       return null;
     }
 
@@ -1476,16 +1416,6 @@ function AppContent() {
         >
           <DiceTubeApp onNavigateMainSite={(p) => navigateTo(p)} />
         </Suspense>
-      ) : isBlogRoutePath(pathname) ? (
-        <Suspense
-          fallback={
-            <div className="min-h-screen bg-white text-[#241C18] flex items-center justify-center text-xs font-bold tracking-[0.22em] uppercase">
-              LOADING BLOG...
-            </div>
-          }
-        >
-          <BlogTestApp onNavigateMainSite={(p) => navigateTo(p)} />
-        </Suspense>
       ) : shouldShowMaintenanceScreen ? (
         <Suspense fallback={<div className="min-h-screen bg-[#0C1411]" />}>
           <MaintenanceScreen
@@ -1599,9 +1529,6 @@ function AppContent() {
               <SearchModal
                 isOpen={isSearchOpen}
                 onClose={() => setIsSearchOpen(false)}
-                onSelectNews={() => {
-                  navigateTo(BLOG_INTERNAL_PATH);
-                }}
                 onSelectSchedule={(item) => {
                   navigateTo('/schedule', item.id);
                 }}
@@ -1652,20 +1579,6 @@ function AppContent() {
             onOpenFullAdminPage={handleNavigateAdminLogin}
           />
         </Suspense>
-      )}
-
-      {!isPreviewIframe && (
-        <BackgroundMusicPlayer
-          suppressed={
-            isAdminRoute ||
-            isDiceTubeRoutePath(pathname) ||
-            isLittleGalaxyRoutePath(pathname) ||
-            pathname === '/game' ||
-            pathname.startsWith('/game/') ||
-            shouldShowMaintenanceScreen
-          }
-          isStandalone={isStandalone}
-        />
       )}
 
       <OfflineIndicator />

@@ -560,7 +560,7 @@
   "_meta": {
     "works": 1797700999963,
     "banners": 1798050096433,
-    "todayUpdates": 1797702384636,
+    "todayUpdates": 1798268218672,
     "dicePicks": 1797702246406,
     "galleryItems": 1796223407046,
     "charts": 1795954439171,
@@ -577,7 +577,7 @@
     "schedules": 1798050075550,
     "prizeGuide": 1796223594795,
     "menus": 1797705495211,
-    "systemNotices": 1797702500586,
+    "systemNotices": 1798198342418,
     "changelogEntries": 1797702500586,
     "notificationCenter": 1797859946257,
     "cmsTranslations": 1797859946480,
@@ -585,7 +585,7 @@
     "fanbases": 1797758340092
   },
   "_updatedBy": "superadmin@prizefordice.com",
-  "_updatedAt": 1798177068670,
+  "_updatedAt": 1798275572280,
   "banners": [
     {
       "id": "banner-1795944072847",
@@ -598,6 +598,25 @@
     }
   ],
   "todayUpdates": [
+    {
+      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+      "authorName": "PRIZE FOR DICE",
+      "id": "tu-1798204582560",
+      "image": "https://prizefordice.com/api/files/pbc_4100000008/kt391d9o5e8yqe9/ha_ym5_x_ac_aako5j_6rqel4yo82.webp",
+      "imageAlt": "[ENG SUB] DICE - ผ่านทุกด่านให้ได้ ใครจะเป็น CHRISTMAS CHAMPION! 🏆🎄",
+      "likesCount": 1,
+      "linkUrl": "youtu.be/49PFBDObC0U",
+      "mediaType": "image",
+      "publishedDate": "Dec 25, 2026",
+      "readTime": "2 min read",
+      "sharesCount": 0,
+      "summary": "Merry Christmas! 🎅 ของขวัญคริสต์มาสปีนี้มาแล้ววว! มาเล่นเกมไปด้วยกัน ชิงแชมป์ CHRISTMAS CHAMPION ค้าบบ ✨",
+      "tags": [
+        "TODAY UPDATE!"
+      ],
+      "title": "[ENG SUB] DICE - ผ่านทุกด่านให้ได้ ใครจะเป็น CHRISTMAS CHAMPION! 🏆🎄",
+      "viewsCount": 2
+    },
     {
       "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "authorName": "PRIZE FOR DICE",
@@ -619,10 +638,47 @@
     {
       "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "authorName": "PRIZE FOR DICE",
+      "id": "tu-1798193728654",
+      "image": "https://prizefordice.com/api/files/pbc_4100000008/qqchtra9xv4n4z5/ha_teroca_yaimkl5_e6xymaox52.webp",
+      "imageAlt": "It's Beginning to Sound Like Christmas! คริสต์มาสอีฟปีนี้ พวกเรามีอะไรจะให้ทุกคน 🎅🏻🎶💋✨",
+      "likesCount": 3,
+      "linkUrl": "youtu.be/3b-51Af4GtU",
+      "mediaType": "image",
+      "publishedDate": "Dec 25, 2026",
+      "readTime": "2 min read",
+      "sharesCount": 0,
+      "summary": "Christmas Medley | Cover by DICERED",
+      "tags": [
+        "TODAY UPDATE!"
+      ],
+      "title": "It's Beginning to Sound Like Christmas! คริสต์มาสอีฟปีนี้ พวกเรามีอะไรจะให้ทุกคน 🎅🏻🎶💋✨",
+      "viewsCount": 3
+    },
+    {
+      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+      "authorName": "PRIZE FOR DICE",
+      "id": "tu-1798193827982",
+      "image": "https://prizefordice.com/api/files/pbc_4100000008/ogs0q61bbcl0ies/x2_twitter_12hq6pl0k7.R19fnBiOlphOgqP.webp",
+      "imageAlt": "Thank you for all the love and support for ‘รอ SIS (TER)’ 🦮✨",
+      "likesCount": 0,
+      "linkUrl": "https://x.com/DICE_SONRAY/status/2135388148439871654",
+      "mediaType": "image",
+      "publishedDate": "Dec 25, 2026",
+      "readTime": "2 min read",
+      "summary": "37 MILLION Plays on YouTube Music , 21 MILLION Views on YouTube , 11 MILLION Streams on Spotify | ดีใจที่มีทุกคนคอยอยู่ตรงนี้ และพาเพลงของพวกเราเดินทางไปด้วยกันนะค้าบ ขอให้เราได้เติบโตไปพร้อมกันแบบนี้อีกนาน ๆ เลย 🤟🏻🐶",
+      "tags": [
+        "TODAY UPDATE"
+      ],
+      "title": "Thank you for all the love and support for ‘รอ SIS (TER)’ 🦮✨",
+      "viewsCount": 1
+    },
+    {
+      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+      "authorName": "PRIZE FOR DICE",
       "id": "tu-1797702346866",
       "image": "https://prizefordice.com/api/files/pbc_4100000008/ev0p2n72ly8rj8t/teach_me_performance_2mnbxuw8zs.webp",
       "imageAlt": "DICERED feat. GALCHANIE ‘สอนที (Teach Me)’ Performance Video (THAI EDITION)",
-      "likesCount": 0,
+      "likesCount": 1,
       "linkUrl": "https://youtu.be/ugSSdv0zSFQ",
       "mediaType": "image",
       "publishedDate": "Dec 20, 2026",
@@ -632,7 +688,7 @@
         "TODAY UPDATE!"
       ],
       "title": "DICERED feat. GALCHANIE ‘สอนที (Teach Me)’ Performance Video (THAI EDITION)",
-      "viewsCount": 1
+      "viewsCount": 2
     }
   ],
   "dicePicks": [
@@ -1228,30 +1284,7 @@
     }
   ],
   "fanGalleryItems": [],
-  "news": [
-    {
-      "id": "news-1",
-      "slug": "dice-fancon-thedicecovery-taipei",
-      "title": "DICERED \"สอนที (Teach Me)\" ยอดวิวครบ 1,000,000 ครั้งใน YouTube ภายในเวลาแค่ 5 วันเท่านั้น!!!",
-      "category": "Official News",
-      "publishedAt": "2026-11-21",
-      "displayDate": "21 พ.ย. 2569",
-      "readTime": "3 นาทีในการอ่าน",
-      "description": "",
-      "content": [],
-      "coverImage": "/uploads/1796129031533-yt_teachme1m-8fe69a62.mp4",
-      "author": "Editorial Desk",
-      "tags": [
-        "#DICERED_สอนที_MV"
-      ],
-      "isFeatured": true,
-      "status": "published",
-      "likesCount": 284,
-      "viewsCount": 1641,
-      "sourceUrl": "https://www.youtube.com/watch?v=WumsLvZhHhk",
-      "sourceName": "Watch MV NOW!!"
-    }
-  ],
+  "news": [],
   "schedules": [
     {
       "accessType": "Ticket / Closed",
@@ -2129,19 +2162,11 @@
     },
     {
       "hasMegaMenu": false,
-      "href": "/blog",
-      "id": "nav-blog",
-      "isVisible": true,
-      "label": "BLOG",
-      "order": 2
-    },
-    {
-      "hasMegaMenu": false,
       "href": "/schedule",
       "id": "nav-schedule",
       "isVisible": true,
       "label": "ตารางงาน",
-      "order": 3
+      "order": 2
     },
     {
       "hasMegaMenu": false,
@@ -2149,7 +2174,7 @@
       "id": "nav-prize-guide",
       "isVisible": true,
       "label": "คู่มือพี่ไพรซ์",
-      "order": 4
+      "order": 3
     },
     {
       "hasMegaMenu": false,
@@ -2157,7 +2182,7 @@
       "id": "nav-works",
       "isVisible": true,
       "label": "ผลงาน",
-      "order": 5
+      "order": 4
     },
     {
       "hasMegaMenu": false,
@@ -2165,7 +2190,7 @@
       "id": "nav-dice",
       "isVisible": true,
       "label": "DICE",
-      "order": 6
+      "order": 5
     },
     {
       "hasMegaMenu": false,
@@ -2173,7 +2198,7 @@
       "id": "nav-extension",
       "isVisible": true,
       "label": "Extension",
-      "order": 7
+      "order": 6
     }
   ],
   "systemNotices": [
@@ -2264,12 +2289,6 @@
           "id": "mm-exp-home",
           "label": "หน้าหลัก",
           "href": "/",
-          "isVisible": true
-        },
-        {
-          "id": "mm-exp-blog",
-          "label": "BLOG",
-          "href": "/blog",
           "isVisible": true
         },
         {

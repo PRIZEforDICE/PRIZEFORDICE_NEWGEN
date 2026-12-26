@@ -14,7 +14,6 @@ import {
   Megaphone,
   Menu,
   MessageCircleQuestion,
-  Newspaper,
   PlayCircle,
   Puzzle,
   Search,
@@ -35,7 +34,7 @@ interface MenuGuideItem {
   title: string;
   description: string;
   href: string;
-  icon: typeof Newspaper;
+  icon: typeof Calendar;
 }
 
 interface StepGuideItem {
@@ -118,13 +117,6 @@ const WEBSITE_FAQS: FaqItem[] = [
 ];
 
 const MAIN_MENUS: MenuGuideItem[] = [
-  {
-    id: 'menu-blog',
-    title: 'BLOG — บทความและเรื่องราว DICE',
-    description: 'อ่านบทความพิเศษ เรื่องราวเบื้องหลัง และความหมายเพลงของ DICE ได้ที่นี่',
-    href: 'https://blog.prizefordice.com',
-    icon: Newspaper,
-  },
   {
     id: 'menu-schedule',
     title: 'Schedule — ตารางงาน',

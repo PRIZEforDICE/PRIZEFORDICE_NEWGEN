@@ -113,7 +113,7 @@ export const defaultTodayUpdates: TodayUpdateItem[] = [
     viewsCount: 940,
     image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
     imageAlt: 'TODAY UPDATE DICE Showcase',
-    linkUrl: '/blog',
+    linkUrl: '/schedule',
   },
   {
     id: 'tu-2',
@@ -145,7 +145,7 @@ export const defaultTodayUpdates: TodayUpdateItem[] = [
     viewsCount: 2180,
     image: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
     imageAlt: 'DICE FANCON The DICEcovery in Taipei',
-    linkUrl: '/blog',
+    linkUrl: '/schedule',
   },
 ];
 
@@ -411,7 +411,7 @@ export const defaultNotificationCenterConfig: NotificationCenterConfig = {
   maxTodayUpdates: 2,
   showSchedules: true,
   maxSchedules: 3,
-  showNews: true,
+  showNews: false,
   maxNews: 3,
   showSystemNotices: true,
   maxSystemNotices: 2,

@@ -31,7 +31,6 @@ const DEFAULT_NAV_LABELS_TH = new Map(defaultNavMenuItems.map((m) => [m.id, m.la
 
 const NAV_LABELS_EN: Record<string, string> = {
   'nav-home': 'Home',
-  'nav-blog': 'BLOG',
   'nav-schedule': 'Schedule',
   'nav-prize-guide': "P'PRIZE Guide",
   'nav-works': 'Works',
@@ -45,7 +44,6 @@ const MEGA_COLUMN_EN: Record<string, { heading: string; links: Record<string, st
     heading: 'Main & Updates',
     links: {
       'mm-exp-home': 'Home',
-      'mm-exp-blog': 'BLOG',
       'mm-exp-schedule': 'Schedule',
       'mm-exp-roadmap': 'ROADMAP',
       'mm-exp-search': 'Search',

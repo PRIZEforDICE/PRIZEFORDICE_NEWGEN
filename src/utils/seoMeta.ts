@@ -23,7 +23,7 @@ export const HOME_DEFAULT_TITLE =
   'PRIZE FOR DICE | HOME';
 
 export const HOME_DEFAULT_DESCRIPTION =
-  'เว็บไซต์แฟนคลับ PRIZE FOR DICE รวบรวมบทความ BLOG ตารางงาน DICE (#DICESCHEDULE) ประวัติสมาชิกทั้ง 10 คน ผลงานเพลง และข้อมูลวงไดซ์ (SONRAY MUSIC)';
+  'เว็บไซต์แฟนคลับ PRIZE FOR DICE รวบรวมตารางงาน DICE (#DICESCHEDULE) ประวัติสมาชิกทั้ง 10 คน ผลงานเพลง และข้อมูลวงไดซ์ (SONRAY MUSIC)';
 
 export const PRIMARY_SITELINK_ITEMS: PrimarySitelinkItem[] = [
   {
@@ -170,8 +170,8 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       return {
         title: HOME_DEFAULT_TITLE,
         description: HOME_DEFAULT_DESCRIPTION,
-        h1: 'PRIZE FOR DICE — รวมบทความ BLOG ตารางงาน และข้อมูลวง DICE โดยแฟนคลับ',
-        lead: 'พื้นที่แฟนคลับอิสระสำหรับติดตามวง DICE (ไดซ์) ค่าย SONRAY MUSIC ทั้งบทความ BLOG ตารางงาน #DICESCHEDULE ผลงานเพลง คลังภาพ และประวัติสมาชิกทั้ง 10 คน',
+        h1: 'PRIZE FOR DICE — รวมตารางงาน ผลงาน และข้อมูลวง DICE โดยแฟนคลับ',
+        lead: 'พื้นที่แฟนคลับอิสระสำหรับติดตามวง DICE (ไดซ์) ค่าย SONRAY MUSIC ทั้งตารางงาน #DICESCHEDULE ผลงานเพลง คลังภาพ และประวัติสมาชิกทั้ง 10 คน',
         pageType: 'WebPage',
         canonicalPath: '/',
         breadcrumbLabel: 'Home',

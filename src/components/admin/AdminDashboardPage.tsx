@@ -27,7 +27,6 @@ import {
   Menu,
   Monitor,
   Moon,
-  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
@@ -1018,16 +1017,6 @@ function AdminDashboardShell({
             <Calendar className="w-3.5 h-3.5" />
             <span>ตารางงาน</span>
           </button>
-          <a
-            href="https://blog.prizefordice.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-9 px-3.5 rounded-xl bg-[#F4F0FF] dark:bg-[#231C3A] text-xs font-semibold text-[#4930A8] dark:text-[#DFD5FF] hover:bg-[#EAE2FF] dark:hover:bg-[#2C2447] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Newspaper className="w-3.5 h-3.5" />
-            <span>BLOG</span>
-            <ExternalLink className="w-3 h-3 opacity-70" />
-          </a>
           {!isEditorOnly && (
             <button
               type="button"
@@ -1077,35 +1066,21 @@ function AdminDashboardShell({
 
         <div className="rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-5 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between text-xs text-[#5D5870] dark:text-[#B0AAC4]">
-            <span className="font-medium">BLOG &amp; ผลงาน</span>
+            <span className="font-medium">ผลงาน &amp; สมาชิก</span>
             <span className="w-8 h-8 rounded-xl bg-[#F4F0FF] dark:bg-[#231C3A] text-[#6D4AFF] dark:text-[#C5B6FF] flex items-center justify-center shrink-0">
-              <Newspaper className="w-4 h-4" />
+              <FolderKanban className="w-4 h-4" />
             </span>
           </div>
           <div>
             <p className="text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8] tabular-nums tracking-tight">
-              {overviewStats ? overviewStats.publishedNews : cmsCounts.news}{' '}
-              <span className="text-xs font-normal text-[#6D6882] dark:text-[#A49EB8]">บทความ</span>{' '}
-              <span className="text-[#C9C4DA] dark:text-[#3A3550]">/</span>{' '}
               {overviewStats ? overviewStats.totalWorks : cmsCounts.works}{' '}
               <span className="text-xs font-normal text-[#6D6882] dark:text-[#A49EB8]">ผลงาน</span>
             </p>
             <p className="text-xs text-[#6D6882] dark:text-[#A49EB8] mt-1 tabular-nums">
-              {overviewStats && overviewStats.draftNews > 0
-                ? `ฉบับร่าง/ซ่อน ${overviewStats.draftNews} บทความ · สมาชิก ${overviewStats.totalMembers} คน`
-                : `สมาชิก ${overviewStats ? overviewStats.totalMembers : cmsCounts.members} คน · FAQ ${overviewStats ? overviewStats.totalFaqs : cmsCounts.faqs} ข้อ`}
+              สมาชิก {overviewStats ? overviewStats.totalMembers : cmsCounts.members} คน · FAQ {overviewStats ? overviewStats.totalFaqs : cmsCounts.faqs} ข้อ
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <a
-              href="https://blog.prizefordice.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-semibold text-[#6D4AFF] dark:text-[#C5B6FF] hover:underline inline-flex items-center gap-1 cursor-pointer"
-            >
-              <span>เปิด BLOG</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
             <button
               type="button"
               onClick={() => requestSectionChange('works')}

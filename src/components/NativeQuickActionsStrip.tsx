@@ -4,7 +4,6 @@ import {
   Disc3,
   Map,
   Megaphone,
-  Newspaper,
   Puzzle,
   Users,
 } from 'lucide-react';
@@ -51,14 +50,6 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       icon: Users,
       tileClass:
         'bg-[#F8F1E2] dark:bg-[#2B2418] text-[#8F7035] dark:text-[#E5C98B] border-[#E4D3B2] dark:border-[#54462A]',
-    },
-    {
-      id: 'blog',
-      href: '/blog',
-      label: 'BLOG',
-      icon: Newspaper,
-      tileClass:
-        'bg-[#F6EBE4] dark:bg-[#2D1E19] text-[#9A342B] dark:text-[#EFA594] border-[#E4C9BD] dark:border-[#56332A]',
     },
     {
       id: 'guide',

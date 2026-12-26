@@ -318,29 +318,6 @@ export function buildNotificationFeed(params: {
     }
   }
 
-  // 5. Published Blog Articles
-  if (cfg.showNews && cfg.maxNews > 0) {
-    const latestNews = [...(params.news || [])]
-      .filter((n) => n?.id && n.status === 'published')
-      .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
-      .slice(0, cfg.maxNews);
-
-    for (const art of latestNews) {
-      const id = `news:${art.id}`;
-      if (excludedSet.has(id) && !includeExcluded) continue;
-      items.push(
-        applyAutoOverride(id, 'news', {
-          badge: isEn ? 'Blog' : 'บทความใหม่',
-          title: art.title,
-          meta: art.displayDate || art.publishedAt || '',
-          href: 'https://blog.prizefordice.com',
-          targetId: art.id,
-          image: art.coverImage?.trim() || undefined,
-        })
-      );
-    }
-  }
-
   // Keep pinned notifications cleanly on top while preserving relative order
   return [
     ...items.filter((item) => Boolean(item.isPinned)),
