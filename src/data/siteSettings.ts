@@ -295,10 +295,10 @@ export const defaultPrizeGuideConfig: PrizeGuideConfig = {
       isVisible: true,
     },
   ],
-  showDocumentary: true,
-  documentaryButtonLabel: 'DOCUMENTARY OF DICE',
-  documentaryUrl: 'https://documentary.prizefordice.com',
-  documentaryMembersImage: '/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png',
+  showDocumentary: false,
+  documentaryButtonLabel: '',
+  documentaryUrl: '',
+  documentaryMembersImage: '',
   directory: {
     showDirectory: true,
     groupSocials: OFFICIAL_DICE_SOCIAL_LINKS.map((s, idx) => ({

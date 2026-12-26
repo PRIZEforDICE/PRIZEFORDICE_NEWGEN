@@ -210,6 +210,7 @@ function getLiveBroadcastChannel(): BroadcastChannel | null {
       } else if (msg.type === 'committed') {
         invalidateTranslationsCache();
         window.dispatchEvent(new Event('pfd-cms-updated'));
+        void cmsStore.hydrateFromServer({ force: true });
       }
     });
   } catch {
@@ -274,6 +275,51 @@ function isLegacyBlogUrl(raw?: string): boolean {
     trimmed === '/news' ||
     trimmed.startsWith('/news/')
   );
+}
+
+function isLegacyDocumentaryUrl(raw?: string): boolean {
+  if (!raw) return false;
+  return /documentary\.prizefordice\.com/i.test(raw.trim());
+}
+
+const DELETED_FAN_GALLERY_IDS_KEY = 'pfd_deleted_fan_gallery_ids_v1';
+
+function readDeletedFanGalleryIds(): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = window.localStorage.getItem(DELETED_FAN_GALLERY_IDS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((id): id is string => typeof id === 'string' && id.length > 0));
+    }
+  } catch {
+    // Ignore
+  }
+  return new Set();
+}
+
+function markFanGalleryDeleted(id: string) {
+  if (!id || typeof window === 'undefined') return;
+  try {
+    const set = readDeletedFanGalleryIds();
+    set.add(id);
+    const trimmed = Array.from(set).slice(-200);
+    window.localStorage.setItem(DELETED_FAN_GALLERY_IDS_KEY, JSON.stringify(trimmed));
+  } catch {
+    // Ignore
+  }
+}
+
+function unmarkFanGalleryDeleted(id: string) {
+  if (!id || typeof window === 'undefined') return;
+  try {
+    const set = readDeletedFanGalleryIds();
+    if (!set.delete(id)) return;
+    window.localStorage.setItem(DELETED_FAN_GALLERY_IDS_KEY, JSON.stringify(Array.from(set)));
+  } catch {
+    // Ignore
+  }
 }
 
 function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
@@ -602,7 +648,6 @@ function scheduleServerSync(logicalKey: LogicalCmsKey) {
   }
   syncTimer = window.setTimeout(() => {
     const batch = Array.from(pendingSyncKeys);
-    removePendingSyncKeys(batch);
     syncTimer = null;
     void pushKeysToServer(batch);
   }, 350);
@@ -684,6 +729,10 @@ function writeValue<T>(logicalKey: LogicalCmsKey, value: T): T {
 }
 
 function removeKey<T>(key: string, fallback: T): T {
+  const logicalKey = STORAGE_KEY_TO_LOGICAL[key];
+  if (logicalKey) {
+    return writeValue(logicalKey, fallback);
+  }
   if (key === KEYS.cmsTranslations) {
     invalidateTranslationsCache();
   }
@@ -1140,13 +1189,23 @@ export const cmsStore = {
           if (shouldHydrate) {
             if (logicalKey === 'fanGalleryItems' && Array.isArray(serverData[logicalKey])) {
               const serverFan = serverData[logicalKey] as GalleryItem[];
-              const localFan = readArray<GalleryItem>(KEYS.fanGalleryItems, []);
-              const seenIds = new Set(serverFan.map((i) => i.id));
-              const recentThreshold = Date.now() - 120_000;
-              const pendingLocal = localFan.filter(
-                (i) => !seenIds.has(i.id) && typeof i.uploadedAt === 'number' && i.uploadedAt >= recentThreshold
-              );
-              window.localStorage.setItem(storageKey, JSON.stringify([...pendingLocal, ...serverFan]));
+              const deletedIds = readDeletedFanGalleryIds();
+              const filteredServerFan = serverFan.filter((i) => !deletedIds.has(i.id));
+              if (options?.force) {
+                window.localStorage.setItem(storageKey, JSON.stringify(filteredServerFan));
+              } else {
+                const localFan = readArray<GalleryItem>(KEYS.fanGalleryItems, []);
+                const seenIds = new Set(filteredServerFan.map((i) => i.id));
+                const recentThreshold = Date.now() - 120_000;
+                const pendingLocal = localFan.filter(
+                  (i) =>
+                    !seenIds.has(i.id) &&
+                    !deletedIds.has(i.id) &&
+                    typeof i.uploadedAt === 'number' &&
+                    i.uploadedAt >= recentThreshold
+                );
+                window.localStorage.setItem(storageKey, JSON.stringify([...pendingLocal, ...filteredServerFan]));
+              }
             } else {
               window.localStorage.setItem(storageKey, JSON.stringify(serverData[logicalKey]));
             }
@@ -1247,7 +1306,6 @@ export const cmsStore = {
         window.dispatchEvent(new Event('pfd-cms-updated'));
       }
 
-      removePendingSyncKeys(Array.from(pendingSyncKeys));
       if (keysToUpload.length > 0) {
         await pushKeysToServer(keysToUpload);
       }
@@ -1326,12 +1384,7 @@ export const cmsStore = {
   getNews: () => {
     const list = readArray<NewsItem>(KEYS.news, newsItems);
     const seedById = new Map(newsItems.map((seed) => [seed.id, seed]));
-    const existingIds = new Set(list.map((item) => item.id));
-    const looksLikeLegacySeedOnly =
-      list.length <= 5 && list.every((item) => seedById.has(item.id));
-    const combined = looksLikeLegacySeedOnly
-      ? [...list, ...newsItems.filter((seed) => !existingIds.has(seed.id))]
-      : list;
+    const combined = list;
     const overlay = readEngagementOverlay().news;
     const hydrated = combined.map((item, idx) => {
       const seed = seedById.get(item.id);
@@ -1544,15 +1597,18 @@ export const cmsStore = {
 
   getWorkCategoryBlocks: (): WorkCategoryBlock[] => {
     const saved = readArray<WorkCategoryBlock>(KEYS.workCategoryBlocks, workCategoryBlocks);
-    return workCategoryBlocks.map((defBlock) => {
-      const match = saved.find((s) => s.slug === defBlock.slug);
-      return match
+    if (!Array.isArray(saved) || saved.length === 0) return workCategoryBlocks;
+    const defBySlug = new Map(workCategoryBlocks.map((b) => [b.slug, b]));
+    return saved.map((item) => {
+      const defBlock = defBySlug.get(item.slug);
+      return defBlock
         ? {
             ...defBlock,
-            coverImage: match.coverImage ?? defBlock.coverImage,
-            images: match.images ?? defBlock.images,
+            ...item,
+            coverImage: item.coverImage ?? defBlock.coverImage,
+            images: item.images ?? defBlock.images,
           }
-        : defBlock;
+        : item;
     });
   },
   saveWorkCategoryBlocks: (blocks: WorkCategoryBlock[]) =>
@@ -1562,6 +1618,7 @@ export const cmsStore = {
   getFanGalleryItems: () => readArray<GalleryItem>(KEYS.fanGalleryItems, []),
   saveFanGalleryItems: (items: GalleryItem[]) => writeValue('fanGalleryItems', items),
   addFanGalleryItem: (item: GalleryItem) => {
+    unmarkFanGalleryDeleted(item.id);
     const existing = readArray<GalleryItem>(KEYS.fanGalleryItems, []);
     const next = [item, ...existing.filter((x) => x.id !== item.id)];
     try {
@@ -1572,10 +1629,12 @@ export const cmsStore = {
     } catch {
       // Ignore storage quota errors
     }
+    getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
     window.dispatchEvent(new Event('pfd-cms-updated'));
     return next;
   },
   removeFanGalleryItem: (id: string) => {
+    markFanGalleryDeleted(id);
     const existingFan = readArray<GalleryItem>(KEYS.fanGalleryItems, []);
     const nextFan = existingFan.filter((x) => x.id !== id);
     const existingAdmin = readArray<GalleryItem>(KEYS.galleryItems, galleryItems);
@@ -1591,6 +1650,7 @@ export const cmsStore = {
     } catch {
       // Ignore storage quota errors
     }
+    getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
     window.dispatchEvent(new Event('pfd-cms-updated'));
     return nextFan;
   },
@@ -1600,13 +1660,19 @@ export const cmsStore = {
       if (!res.ok) return cmsStore.getGalleryItems();
       const data = (await res.json()) as { items?: GalleryItem[] };
       if (Array.isArray(data.items)) {
+        const deletedIds = readDeletedFanGalleryIds();
+        const filteredServer = data.items.filter((i) => !deletedIds.has(i.id));
         const localFan = readArray<GalleryItem>(KEYS.fanGalleryItems, []);
-        const seen = new Set(data.items.map((i) => i.id));
+        const seen = new Set(filteredServer.map((i) => i.id));
         const recentThreshold = Date.now() - 120_000;
         const recentLocalOnly = localFan.filter(
-          (i) => !seen.has(i.id) && typeof i.uploadedAt === 'number' && i.uploadedAt >= recentThreshold
+          (i) =>
+            !seen.has(i.id) &&
+            !deletedIds.has(i.id) &&
+            typeof i.uploadedAt === 'number' &&
+            i.uploadedAt >= recentThreshold
         );
-        const merged = [...recentLocalOnly, ...data.items];
+        const merged = [...recentLocalOnly, ...filteredServer];
         window.localStorage.setItem(KEYS.fanGalleryItems, JSON.stringify(merged));
         const meta = readLocalMeta();
         meta.fanGalleryItems = Date.now();
@@ -1678,15 +1744,18 @@ export const cmsStore = {
     writeValue('artistFacts', items),
   getDiceCategoryBlocks: (): DiceCategoryBlock[] => {
     const saved = readArray<DiceCategoryBlock>(KEYS.diceCategoryBlocks, defaultDiceCategoryBlocks);
-    return defaultDiceCategoryBlocks.map((defBlock) => {
-      const match = saved.find((s) => s.slug === defBlock.slug);
-      return match
+    if (!Array.isArray(saved) || saved.length === 0) return defaultDiceCategoryBlocks;
+    const defBySlug = new Map(defaultDiceCategoryBlocks.map((b) => [b.slug, b]));
+    return saved.map((item) => {
+      const defBlock = defBySlug.get(item.slug);
+      return defBlock
         ? {
             ...defBlock,
-            coverImage: match.coverImage ?? defBlock.coverImage,
-            images: match.images ?? defBlock.images,
+            ...item,
+            coverImage: item.coverImage ?? defBlock.coverImage,
+            images: item.images ?? defBlock.images,
           }
-        : defBlock;
+        : item;
     });
   },
   saveDiceCategoryBlocks: (blocks: DiceCategoryBlock[]) =>
@@ -1716,7 +1785,13 @@ export const cmsStore = {
             href: normalizeDicetubeUrl(col.href) || col.href,
             links: Array.isArray(col.links)
               ? col.links
-                  .filter((lnk) => lnk.id !== 'mm-exp-blog' && !isLegacyBlogUrl(lnk.href))
+                  .filter(
+                    (lnk) =>
+                      lnk.id !== 'mm-exp-blog' &&
+                      lnk.id !== 'mm-w-documentary' &&
+                      !isLegacyBlogUrl(lnk.href) &&
+                      !isLegacyDocumentaryUrl(lnk.href)
+                  )
                   .map((lnk) => {
                     const normalizedHref =
                       lnk.id === 'mm-w-dicetube' || /^https?:\/\/dicetube\.prizefordice\.com/i.test(String(lnk.href || ''))
@@ -1828,16 +1903,14 @@ export const cmsStore = {
 
   getPrizeGuideConfig: (): PrizeGuideConfig => {
     const saved = readObject<PrizeGuideConfig>(KEYS.prizeGuide, defaultPrizeGuideConfig);
-    const rawDocLabel = (saved.documentaryButtonLabel || '').trim();
-    const resolvedDocLabel =
-      !rawDocLabel || rawDocLabel === 'สารคดีน้องไดซ์'
-        ? defaultPrizeGuideConfig.documentaryButtonLabel
-        : rawDocLabel;
 
     return {
       ...defaultPrizeGuideConfig,
       ...saved,
-      documentaryButtonLabel: resolvedDocLabel,
+      showDocumentary: false,
+      documentaryButtonLabel: '',
+      documentaryUrl: '',
+      documentaryMembersImage: '',
       banners: (() => {
         const defaultBanners = defaultPrizeGuideConfig.banners.filter(
           (b) => b.id !== 'pg-gallery' && b.href !== '/gallery'
@@ -2040,11 +2113,11 @@ export const cmsStore = {
         pollTimer = null;
       }
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', onOnline);
       window.removeEventListener('pagehide', closeSse);
     };
 
     const openSseStream = () => {
-      if (!isAdminRouteActive()) return;
       if (sseDisabled || sseOpenAttempted || es || backendDisabled || typeof EventSource === 'undefined') return;
       if (document.visibilityState !== 'visible') return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
@@ -2091,7 +2164,7 @@ export const cmsStore = {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       if (!forceCheck && realtimeSseConnected) return;
       const now = Date.now();
-      if (!forceCheck && now - lastHeartbeatAt < 8_000) return;
+      if (!forceCheck && now - lastHeartbeatAt < 6_000) return;
       lastHeartbeatAt = now;
       try {
         const res = await fetch('/backend/cms/version', {
@@ -2110,10 +2183,8 @@ export const cmsStore = {
         const data = (await res.json()) as { _updatedAt?: number; updatedAt?: number };
         const ts = typeof data._updatedAt === 'number' ? data._updatedAt : data.updatedAt;
         if (typeof ts === 'number' && ts > 0 && ts !== lastKnownUpdatedAt) {
-          if (lastKnownUpdatedAt > 0) {
-            triggerHydrate();
-          }
           lastKnownUpdatedAt = ts;
+          triggerHydrate();
         }
       } catch {
         // Ignore transient network errors
@@ -2131,14 +2202,25 @@ export const cmsStore = {
         const wasConnected = realtimeSseConnected;
         openSseStream();
         if (!wasConnected) {
-          void checkVersionHeartbeat(false);
+          void checkVersionHeartbeat(true);
         }
       }
+    };
+
+    const onOnline = () => {
+      if (backendDisabled) return;
+      consecutiveErrors = 0;
+      sseDisabled = false;
+      openSseStream();
+      void cmsStore.flushServerSync();
+      void checkVersionHeartbeat(true);
     };
 
     const probeAndConnect = async () => {
       if (backendDisabled) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const savedTs = readSavedServerUpdatedAt();
+      lastKnownUpdatedAt = savedTs;
       try {
         const res = await fetch('/backend/cms/version', {
           cache: 'no-cache',
@@ -2154,7 +2236,10 @@ export const cmsStore = {
         }
         const data = (await res.json()) as { _updatedAt?: number; updatedAt?: number };
         const ts = typeof data._updatedAt === 'number' ? data._updatedAt : data.updatedAt;
-        if (typeof ts === 'number') {
+        if (typeof ts === 'number' && ts > 0) {
+          if (savedTs > 0 && ts !== savedTs) {
+            triggerHydrate();
+          }
           lastKnownUpdatedAt = ts;
           lastHeartbeatAt = Date.now();
         }
@@ -2166,6 +2251,7 @@ export const cmsStore = {
       if (backendDisabled) return;
 
       document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('online', onOnline);
       window.addEventListener('pagehide', closeSse);
       openSseStream();
 
@@ -2174,7 +2260,7 @@ export const cmsStore = {
         if (!realtimeSseConnected) {
           void checkVersionHeartbeat(false);
         }
-      }, 25_000);
+      }, 10_000);
     };
 
     const scheduleAfterLoad = () => {

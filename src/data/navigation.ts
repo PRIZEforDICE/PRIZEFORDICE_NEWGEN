@@ -60,7 +60,6 @@ export const megaMenuColumns: MegaMenuColumn[] = [
       { id: 'mm-w-music', label: 'All Song', href: '/works/music', isVisible: true },
       { id: 'mm-w-albums', label: 'Album', href: '/works/albums', isVisible: true },
       { id: 'mm-w-dicetube', label: 'DICETUBE', href: '/dicetube', isVisible: true },
-      { id: 'mm-w-documentary', label: 'สารคดีน้องไดซ์', href: 'https://documentary.prizefordice.com', isVisible: true },
     ],
   },
   {

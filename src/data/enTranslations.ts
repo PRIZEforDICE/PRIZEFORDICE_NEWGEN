@@ -74,7 +74,6 @@ const MEGA_COLUMN_EN: Record<string, { heading: string; links: Record<string, st
       'mm-w-music': 'All Song',
       'mm-w-albums': 'Album',
       'mm-w-dicetube': 'DICETUBE',
-      'mm-w-documentary': 'DICE Documentary',
     },
   },
   'col-extension': {

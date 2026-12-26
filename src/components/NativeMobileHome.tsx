@@ -39,6 +39,8 @@ import {
   isAnyVideoUrl,
   isSafeHttpOrRelativeUrl,
 } from './SmartMedia';
+import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
+import { NewYearGreetingStrip } from './NewYearIllustrations';
 import { WinterGreetingStrip } from './WinterIllustrations';
 import { DiceMerchSection } from './DiceMerchSection';
 
@@ -126,6 +128,7 @@ export function NativeMobileHome({
   onNavigate,
 }: NativeMobileHomeProps) {
   const { isEn } = useLanguage();
+  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
 
   // Hero carousel state
   const [heroIndex, setHeroIndex] = useState(0);
@@ -395,9 +398,13 @@ export function NativeMobileHome({
       {/* 2. Quick-Launch App Icon Dock (Wrapped Gift Tags) */}
       <NativeQuickActionsStrip onNavigate={(href) => onNavigate(href)} />
 
-      {/* 2.5 Grand Winter Wonderland Showcase Card & Live Holiday Countdown */}
+      {/* 2.5 Seasonal Showcase Card & Live Countdown */}
       <div className="-mt-1">
-        <WinterGreetingStrip isEn={isEn} />
+        {isNewYear ? (
+          <NewYearGreetingStrip isEn={isEn} />
+        ) : (
+          <WinterGreetingStrip isEn={isEn} />
+        )}
       </div>
 
       {/* 3. Today Updates — Swipeable App Feed Cards */}
@@ -910,8 +917,18 @@ export function NativeMobileHome({
             ))}
           </div>
         )}
-        <p className="font-xmas-serif text-[10px] uppercase tracking-[0.2em] text-[#A52B35] dark:text-[#DEC084]">
-          Winter &amp; Christmas 2026 · PRIZE FOR DICE
+        <p
+          className={`text-[10px] tracking-[0.12em] ${
+            isNewYear
+              ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
+              : 'font-xmas-serif uppercase tracking-[0.2em] text-[#A52B35] dark:text-[#DEC084]'
+          }`}
+        >
+          {isNewYear
+            ? isEn
+              ? `Happy New Year ${targetYear} · PRIZE FOR DICE`
+              : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai} · PRIZE FOR DICE`
+            : 'Winter & Christmas 2026 · PRIZE FOR DICE'}
         </p>
         <p className="text-[10.5px] text-[#7C6D5F] dark:text-[#9E9482]">
           {LOCKED_COPYRIGHT}

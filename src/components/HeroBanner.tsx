@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PointerEvent, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
 import { cmsStore } from '../services/cmsStore';
 import { HeroBannerItem } from '../types/cms';
 import {
@@ -21,6 +22,7 @@ const AUTO_SLIDE_INTERVAL_MS = 5500;
 
 export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
   const { isEn } = useLanguage();
+  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
   const [bannerSizing, setBannerSizing] = useState(() => {
     const s = cmsStore.getSiteSettings().mediaSizing;
     return {
@@ -138,21 +140,23 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
       </h1>
 
-      {/* Christmas 2026 ambient warmth orbs */}
+      {/* Seasonal ambient warmth orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-[6%] w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px] rounded-full opacity-75 dark:opacity-50"
+        className="pointer-events-none absolute -top-20 left-[6%] w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px] rounded-full opacity-75 dark:opacity-55"
         style={{
-          background:
-            'radial-gradient(circle, rgba(165,43,53,0.18) 0%, rgba(180,154,101,0.14) 48%, transparent 74%)',
+          background: isNewYear
+            ? 'radial-gradient(circle, rgba(226,188,100,0.22) 0%, rgba(201,123,141,0.14) 50%, transparent 74%)'
+            : 'radial-gradient(circle, rgba(165,43,53,0.18) 0%, rgba(180,154,101,0.14) 48%, transparent 74%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[6%] right-[4%] w-[260px] h-[240px] sm:w-[420px] sm:h-[380px] lg:w-[480px] lg:h-[440px] rounded-full opacity-75 dark:opacity-45"
+        className="pointer-events-none absolute bottom-[6%] right-[4%] w-[260px] h-[240px] sm:w-[420px] sm:h-[380px] lg:w-[480px] lg:h-[440px] rounded-full opacity-75 dark:opacity-50"
         style={{
-          background:
-            'radial-gradient(circle, rgba(31,66,52,0.2) 0%, rgba(180,154,101,0.12) 46%, transparent 74%)',
+          background: isNewYear
+            ? 'radial-gradient(circle, rgba(36,48,86,0.22) 0%, rgba(226,188,100,0.16) 46%, transparent 74%)'
+            : 'radial-gradient(circle, rgba(31,66,52,0.2) 0%, rgba(180,154,101,0.12) 46%, transparent 74%)',
         }}
       />
 
@@ -295,18 +299,37 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
               <span className="inline-flex items-center sm:px-3 sm:py-1.5 sm:rounded-xl sm:bg-[#162720]/70 sm:backdrop-blur-xl sm:backdrop-saturate-150 sm:border sm:border-[#D4B77A]/35 sm:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)] text-[11px] sm:text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2] sm:text-[#F7F1E7] tabular-nums pl-0.5">
                 {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A52B35]/88 backdrop-blur-xl border border-[#DEC084]/45 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#FFF8EE] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)]">
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[#F6E4B7]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17M12 6L9.5 8.5M12 6L14.5 8.5M12 18L9.5 15.5M12 18L14.5 15.5" />
-                </svg>
-                Winter &amp; Christmas 2026
-              </span>
-              <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A52B35]/12 dark:bg-[#DEC084]/15 border border-[#A52B35]/25 dark:border-[#DEC084]/30 text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#A52B35] dark:text-[#DEC084]">
-                <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17" />
-                </svg>
-                Winter 2026
-              </span>
+              {isNewYear ? (
+                <>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1328]/92 backdrop-blur-xl border border-[#E6C77A]/60 font-thai-royal text-[10.5px] font-semibold tracking-[0.08em] text-[#F9E8BC] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)]">
+                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#F5D687]" fill="currentColor" aria-hidden="true">
+                      <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
+                    </svg>
+                    {isEn ? `Happy New Year ${targetYear}` : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai}`}
+                  </span>
+                  <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#9E2436]/12 dark:bg-[#E6C77A]/16 border border-[#C9A24E]/45 font-thai-royal text-[9.5px] font-semibold tracking-[0.06em] text-[#8E2436] dark:text-[#F5DC9A]">
+                    <svg viewBox="0 0 16 16" className="w-2.5 h-2.5" fill="currentColor" aria-hidden="true">
+                      <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
+                    </svg>
+                    {isEn ? `New Year ${targetYear}` : `${thaiZodiac} ${buddhistYearThai}`}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A52B35]/88 backdrop-blur-xl border border-[#DEC084]/45 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#FFF8EE] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)]">
+                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[#F6E4B7]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17M12 6L9.5 8.5M12 6L14.5 8.5M12 18L9.5 15.5M12 18L14.5 15.5" />
+                    </svg>
+                    Winter &amp; Christmas 2026
+                  </span>
+                  <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A52B35]/12 dark:bg-[#DEC084]/15 border border-[#A52B35]/25 dark:border-[#DEC084]/30 text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#A52B35] dark:text-[#DEC084]">
+                    <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17" />
+                    </svg>
+                    Winter 2026
+                  </span>
+                </>
+              )}
             </div>
 
             <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-full sm:rounded-xl bg-[#162720]/85 sm:bg-[#162720]/70 backdrop-blur-xl backdrop-saturate-150 border border-[#D4B77A]/28 sm:border-[#D4B77A]/35 shadow-[0_10px_24px_-10px_rgba(12,20,17,0.42),inset_0_1px_0_rgba(255,255,255,0.14)]">

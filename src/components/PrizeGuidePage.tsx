@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Copy,
   FileText,
-  Film,
   Headphones,
   Home,
   Image as ImageIcon,
@@ -123,13 +122,6 @@ const MAIN_MENUS: MenuGuideItem[] = [
     description: 'เช็กวัน เวลา และสถานที่ทำงานของน้องไดซ์ เพื่อเตรียมตัวไปเจอกัน',
     href: '/schedule',
     icon: Calendar,
-  },
-  {
-    id: 'menu-documentary',
-    title: 'Documentary — สารคดีน้องไดซ์',
-    description: 'ย้อนชมเรื่องราวและเส้นทางของน้องไดซ์ผ่านสารคดี',
-    href: 'https://documentary.prizefordice.com',
-    icon: Film,
   },
   {
     id: 'menu-dicetube',

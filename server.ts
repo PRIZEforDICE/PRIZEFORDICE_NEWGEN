@@ -1475,18 +1475,44 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
   if (nextState.prizeGuide && typeof nextState.prizeGuide === 'object' && !Array.isArray(nextState.prizeGuide)) {
     const pg = { ...(nextState.prizeGuide as Record<string, unknown>) };
     let pgChanged = false;
-    if (pg.documentaryButtonLabel === 'สารคดีน้องไดซ์') {
-      pg.documentaryButtonLabel = 'DOCUMENTARY OF DICE';
+    if (pg.showDocumentary !== false || pg.documentaryButtonLabel || pg.documentaryUrl) {
+      pg.showDocumentary = false;
+      pg.documentaryButtonLabel = '';
+      pg.documentaryUrl = '';
+      pg.documentaryMembersImage = '';
       pgChanged = true;
     }
     if (Array.isArray(pg.banners)) {
-      pg.banners = (pg.banners as Array<Record<string, unknown>>).filter(
+      const nextBanners = (pg.banners as Array<Record<string, unknown>>).filter(
         (b) => b && b.id !== 'pg-gallery' && b.href !== '/gallery'
       );
-      pgChanged = true;
+      if (nextBanners.length !== pg.banners.length) {
+        pg.banners = nextBanners;
+        pgChanged = true;
+      }
     }
     if (pgChanged) {
       nextState = { ...nextState, prizeGuide: pg };
+    }
+  }
+
+  if (Array.isArray(nextState.megaColumns)) {
+    let colsChanged = false;
+    const nextCols = (nextState.megaColumns as Array<Record<string, unknown>>).map((col) => {
+      if (!col || !Array.isArray(col.links)) return col;
+      const filteredLinks = (col.links as Array<Record<string, unknown>>).filter((lnk) => {
+        const id = String(lnk?.id || '');
+        const href = String(lnk?.href || '').toLowerCase();
+        return id !== 'mm-w-documentary' && !href.includes('documentary.prizefordice.com');
+      });
+      if (filteredLinks.length !== col.links.length) {
+        colsChanged = true;
+        return { ...col, links: filteredLinks };
+      }
+      return col;
+    });
+    if (colsChanged) {
+      nextState = { ...nextState, megaColumns: nextCols };
     }
   }
 

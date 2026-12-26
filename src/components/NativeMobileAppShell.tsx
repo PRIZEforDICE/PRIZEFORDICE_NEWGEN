@@ -53,7 +53,9 @@ import {
   subscribeReadNotifIds,
   writeStoredNotifIds,
 } from '../utils/notifications';
+import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
 import { useBodyScrollLock } from './ModalPortal';
+import { NewYearLightsGarland } from './NewYearIllustrations';
 import { FairyLightsGarland } from './WinterIllustrations';
 
 interface NativeMobileAppShellProps {
@@ -131,6 +133,7 @@ export function NativeMobileAppShell({
   onNavigatePage,
 }: NativeMobileAppShellProps) {
   const { lang, setLang, isEn, preloadLanguage } = useLanguage();
+  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
 
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -579,8 +582,18 @@ export function NativeMobileAppShell({
               <p className="text-sm font-bold tracking-[0.16em] text-[#1F4234] dark:text-[#F7F1E7]">
                 PRIZE FOR DICE
               </p>
-              <p className="font-xmas-serif text-[11px] uppercase tracking-[0.22em] text-[#A52B35] dark:text-[#DEC084]">
-                Winter &amp; Christmas 2026
+              <p
+                className={`text-[11px] tracking-[0.12em] ${
+                  isNewYear
+                    ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
+                    : 'font-xmas-serif uppercase tracking-[0.22em] text-[#A52B35] dark:text-[#DEC084]'
+                }`}
+              >
+                {isNewYear
+                  ? isEn
+                    ? `Happy New Year ${targetYear}`
+                    : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai}`
+                  : 'Winter & Christmas 2026'}
               </p>
             </motion.div>
           </motion.div>
@@ -648,9 +661,14 @@ export function NativeMobileAppShell({
             : 'border-white/55 dark:border-white/12 shadow-[inset_0_-1px_0_rgba(255,255,255,0.4)]'
         }`}
       >
-        <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe opacity-90" />
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-0 inset-x-0 h-[3px] opacity-95 ${
+            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-90'
+          }`}
+        />
         <div className="pointer-events-none absolute inset-x-1 top-full z-0">
-          <FairyLightsGarland compact />
+          {isNewYear ? <NewYearLightsGarland compact /> : <FairyLightsGarland compact />}
         </div>
         <div className="relative h-[52px] px-2 flex items-center justify-between gap-2">
           {/* Left Slot: Brand Logo (Home) or Back Chevron (Sub-page) */}
@@ -764,7 +782,12 @@ export function NativeMobileAppShell({
         aria-label={isEn ? 'Bottom navigation' : 'แถบนำทางด้านล่าง'}
         className="pfd-liquid-bar fixed bottom-[max(0.55rem,env(safe-area-inset-bottom))] inset-x-2.5 z-40 rounded-[28px] overflow-hidden"
       >
-        <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] pfd-xmas-ribbon-rule opacity-85" />
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-0 inset-x-8 h-[1.5px] opacity-90 ${
+            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-xmas-ribbon-rule opacity-85'
+          }`}
+        />
         <div className="grid grid-cols-5 h-[60px] items-center px-1.5">
           {[
             {
@@ -902,8 +925,18 @@ export function NativeMobileAppShell({
                       <p className="text-[15px] font-bold text-[#1F4234] dark:text-[#F7F1E7] truncate">
                         PRIZE FOR DICE
                       </p>
-                      <p className="font-xmas-serif text-[10px] uppercase tracking-[0.18em] text-[#A52B35] dark:text-[#DEC084] truncate">
-                        Winter &amp; Christmas 2026
+                      <p
+                        className={`text-[10px] tracking-[0.1em] truncate ${
+                          isNewYear
+                            ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
+                            : 'font-xmas-serif uppercase tracking-[0.18em] text-[#A52B35] dark:text-[#DEC084]'
+                        }`}
+                      >
+                        {isNewYear
+                          ? isEn
+                            ? `Happy New Year ${targetYear}`
+                            : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai}`
+                          : 'Winter & Christmas 2026'}
                       </p>
                     </div>
                   </div>

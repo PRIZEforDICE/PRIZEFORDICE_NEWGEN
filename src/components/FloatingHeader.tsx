@@ -52,6 +52,8 @@ import {
 import { PWAInstallButton } from './PWAInstallControls';
 import { useBodyScrollLock } from './ModalPortal';
 import { PrizeVerifiedBadge } from './PrizeVerifiedBadge';
+import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
+import { NewYearHangingStar, NewYearLightsGarland } from './NewYearIllustrations';
 import { SmartMedia } from './SmartMedia';
 import { FairyLightsGarland, HangingOrnament } from './WinterIllustrations';
 
@@ -170,6 +172,7 @@ export function FloatingHeader({
   onNavigatePage,
 }: FloatingHeaderProps) {
   const { lang, setLang, isEn, preloadLanguage } = useLanguage();
+  const { isNewYear } = useSeasonalTheme();
   const { memberUser, signOut } = useMemberAuth();
   const [isMegaOpen, setIsMegaOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -474,46 +477,70 @@ export function FloatingHeader({
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-3 right-3 h-[3px] rounded-full pfd-candy-stripe opacity-90"
+            className={`pointer-events-none absolute top-0 left-3 right-3 h-[3px] rounded-full opacity-95 ${
+              isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-90'
+            }`}
           />
           {/* Draped warm twinkling fairy lights beneath the floating navbar */}
           <div className="pointer-events-none hidden lg:block absolute inset-x-4 top-[57px] z-0">
-            <FairyLightsGarland />
+            {isNewYear ? <NewYearLightsGarland /> : <FairyLightsGarland />}
           </div>
           <div className="pointer-events-none lg:hidden absolute inset-x-3 top-[52px] z-0">
-            <FairyLightsGarland compact />
+            {isNewYear ? <NewYearLightsGarland compact /> : <FairyLightsGarland compact />}
           </div>
-          {/* Subtle snow-dusted corner caps along top edge of navbar */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 120 14"
-            fill="none"
-            className="pointer-events-none hidden sm:block absolute -top-[4px] left-5 w-24 h-3 opacity-90 dark:opacity-80"
-          >
-            <path
-              d="M2 8C14 2 28 3 38 7C50 1 66 2 76 6C88 2 104 3 118 8C110 11 96 10 86 12C70 9 54 11 40 12C24 9 10 11 2 8Z"
-              className="fill-white/95 dark:fill-[#E9F1F4]/85"
-            />
-          </svg>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 96 14"
-            fill="none"
-            className="pointer-events-none hidden sm:block absolute -top-[4px] right-7 w-20 h-3 opacity-90 dark:opacity-80"
-          >
-            <path
-              d="M2 8C14 3 28 2 40 6C54 1 70 2 82 6C88 4 92 6 94 8C84 11 70 10 56 12C40 9 20 11 2 8Z"
-              className="fill-white/95 dark:fill-[#E9F1F4]/85"
-            />
-          </svg>
-          {/* Delicate swaying ornaments tucked beneath far outer edges (never obstruct nav links) */}
+          {!isNewYear && (
+            <>
+              {/* Subtle snow-dusted corner caps along top edge of navbar */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 120 14"
+                fill="none"
+                className="pointer-events-none hidden sm:block absolute -top-[4px] left-5 w-24 h-3 opacity-90 dark:opacity-80"
+              >
+                <path
+                  d="M2 8C14 2 28 3 38 7C50 1 66 2 76 6C88 2 104 3 118 8C110 11 96 10 86 12C70 9 54 11 40 12C24 9 10 11 2 8Z"
+                  className="fill-white/95 dark:fill-[#E9F1F4]/85"
+                />
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 96 14"
+                fill="none"
+                className="pointer-events-none hidden sm:block absolute -top-[4px] right-7 w-20 h-3 opacity-90 dark:opacity-80"
+              >
+                <path
+                  d="M2 8C14 3 28 2 40 6C54 1 70 2 82 6C88 4 92 6 94 8C84 11 70 10 56 12C40 9 20 11 2 8Z"
+                  className="fill-white/95 dark:fill-[#E9F1F4]/85"
+                />
+              </svg>
+            </>
+          )}
+          {/* Delicate swaying ornaments/stars tucked beneath far outer edges */}
           <div className="pointer-events-none hidden xl:flex items-start gap-1.5 absolute top-[57px] left-6 z-0 opacity-95 drop-shadow-[0_3px_6px_rgba(12,20,17,0.28)]">
-            <HangingOrnament variant="crimson" stringLength={16} delay="0s" />
-            <HangingOrnament variant="gold" stringLength={28} delay="1.2s" />
+            {isNewYear ? (
+              <>
+                <NewYearHangingStar variant="gold" stringLength={16} delay="0s" />
+                <NewYearHangingStar variant="pearl" stringLength={28} delay="1.2s" />
+              </>
+            ) : (
+              <>
+                <HangingOrnament variant="crimson" stringLength={16} delay="0s" />
+                <HangingOrnament variant="gold" stringLength={28} delay="1.2s" />
+              </>
+            )}
           </div>
           <div className="pointer-events-none hidden xl:flex items-start gap-1.5 absolute top-[57px] right-6 z-0 opacity-95 drop-shadow-[0_3px_6px_rgba(12,20,17,0.28)]">
-            <HangingOrnament variant="pine" stringLength={24} delay="0.6s" />
-            <HangingOrnament variant="crimson" stringLength={14} delay="1.8s" />
+            {isNewYear ? (
+              <>
+                <NewYearHangingStar variant="rose" stringLength={24} delay="0.6s" />
+                <NewYearHangingStar variant="gold" stringLength={14} delay="1.8s" />
+              </>
+            ) : (
+              <>
+                <HangingOrnament variant="pine" stringLength={24} delay="0.6s" />
+                <HangingOrnament variant="crimson" stringLength={14} delay="1.8s" />
+              </>
+            )}
           </div>
           {/* Left: Stacked PRIZE FOR DICE Logo + Clean Flat Navigation Links */}
           <div className="flex items-center min-w-0 flex-1">

@@ -779,8 +779,43 @@ function useHolidayCountdown() {
 
   const [state, setState] = useState(compute);
   useEffect(() => {
-    const id = window.setInterval(() => setState(compute()), 1000);
-    return () => window.clearInterval(id);
+    let id: number | null = null;
+    const tick = () => {
+      const next = compute();
+      setState((prev) =>
+        prev.mode === next.mode &&
+        prev.days === next.days &&
+        prev.hours === next.hours &&
+        prev.mins === next.mins &&
+        prev.secs === next.secs
+          ? prev
+          : next
+      );
+    };
+    const start = () => {
+      if (id !== null || document.visibilityState === 'hidden') return;
+      id = window.setInterval(tick, 1000);
+    };
+    const stop = () => {
+      if (id !== null) {
+        window.clearInterval(id);
+        id = null;
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        start();
+      } else {
+        stop();
+      }
+    };
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
   return state;
 }

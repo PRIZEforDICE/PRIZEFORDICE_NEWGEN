@@ -1,4 +1,7 @@
 import type { CSSProperties } from 'react';
+import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
+import { NewYearFireworksCanvas } from './NewYearFireworksCanvas';
+import { NewYearCornerAccent, NewYearFireworksLayer } from './NewYearIllustrations';
 import { BotanicalPineCorner } from './WinterIllustrations';
 
 function WireframeDiceSvg({
@@ -140,6 +143,144 @@ const SNOW_FLAKES: Array<{
 ];
 
 export function DiceBackgroundDecor() {
+  const { isNewYear } = useSeasonalTheme();
+
+  if (isNewYear) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none transform-gpu [contain:strict]"
+      >
+        {/* Single-layer multi-radial Benjarong aura backdrop (Gold Leaf, Royal Crimson, Emerald Jade, Midnight Indigo) */}
+        <div
+          className="absolute inset-0 opacity-90 dark:opacity-72"
+          style={{
+            backgroundImage: [
+              'radial-gradient(circle 420px at 8% 4%, rgba(226,188,100,0.28) 0%, rgba(246,232,200,0.14) 50%, transparent 78%)',
+              'radial-gradient(circle 460px at 92% 6%, rgba(201,123,141,0.22) 0%, rgba(224,186,102,0.14) 52%, transparent 78%)',
+              'radial-gradient(circle 340px at 74% 24%, rgba(30,91,82,0.18) 0%, rgba(201,160,68,0.1) 52%, transparent 78%)',
+              'radial-gradient(circle 390px at 6% 42%, rgba(44,58,104,0.18) 0%, rgba(220,185,104,0.12) 50%, transparent 78%)',
+              'radial-gradient(circle 360px at 86% 60%, rgba(214,174,88,0.22) 0%, rgba(196,112,134,0.12) 52%, transparent 78%)',
+              'radial-gradient(circle 480px at 42% 98%, rgba(38,52,96,0.22) 0%, rgba(224,188,102,0.14) 50%, rgba(158,36,54,0.1) 72%, transparent 82%)',
+            ].join(', '),
+          }}
+        />
+
+        {/* Traditional Thai silk Lai Prachamyam / Phum Khao Bin diamond lattice */}
+        <div className="pfd-ny-thai-lattice absolute inset-0 opacity-[0.65] dark:opacity-[0.55]" />
+
+        {/* Gilded gala frame vignette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_72px_rgba(202,162,74,0.16)] dark:shadow-[inset_0_0_88px_rgba(232,198,116,0.12)]"
+        />
+
+        {/* Four-corner gilded starburst laurel accents */}
+        <NewYearCornerAccent className="hidden sm:block absolute -top-2 -left-2 w-48 lg:w-64 opacity-85 dark:opacity-80" />
+        <NewYearCornerAccent className="hidden sm:block absolute -top-2 -right-2 w-48 lg:w-64 opacity-85 dark:opacity-80" flipX />
+        <NewYearCornerAccent className="hidden xl:block absolute -bottom-2 -left-2 w-48 opacity-45 dark:opacity-45 -scale-y-100" />
+        <NewYearCornerAccent className="hidden xl:block absolute -bottom-2 -right-2 w-48 opacity-45 dark:opacity-45 -scale-x-100 -scale-y-100" />
+
+        {/* Ambient geometric starbursts + real-time ballistic Canvas 2D fireworks */}
+        <NewYearFireworksLayer />
+        <NewYearFireworksCanvas />
+
+        {/* Layered GPU-only Falling Champagne Sparkles & Metallic Confetti */}
+        <div className="absolute inset-0 overflow-hidden">
+          {SNOW_FLAKES.map((flake, idx) => {
+            const style = {
+              left: flake.left,
+              top: '-28px',
+              '--snow-dur': flake.dur,
+              '--snow-delay': flake.delay,
+              '--snow-sway': flake.sway,
+              '--snow-op': String(flake.op),
+            } as CSSProperties;
+            const visibilityCls = flake.mobile ? '' : 'hidden sm:block';
+
+            if (flake.kind === 'crystal' || flake.kind === 'spark') {
+              const starColor =
+                idx % 3 === 0
+                  ? 'text-[#C87B8F] dark:text-[#E8A5B5]'
+                  : 'text-[#C59D42] dark:text-[#F6DFA2]';
+              return (
+                <span
+                  key={idx}
+                  style={style}
+                  className={`pfd-ny-spark-drift ${visibilityCls} absolute ${starColor}`}
+                >
+                  <svg
+                    width={flake.kind === 'crystal' ? flake.size : flake.size + 4}
+                    height={flake.kind === 'crystal' ? flake.size : flake.size + 4}
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
+                  </svg>
+                </span>
+              );
+            }
+
+            const isGoldLeaf = idx % 3 === 0;
+            const isEmerald = idx % 7 === 0;
+            const confettiBg = isEmerald
+              ? 'bg-[#1E5B52]/75 border border-[#E6C268]/40 dark:bg-[#2E8072]/75'
+              : idx % 4 === 0
+                ? 'bg-[#D66982]/85 dark:bg-[#E79EB0]/85'
+                : isGoldLeaf
+                  ? 'bg-[linear-gradient(135deg,#FFF4CC_0%,#D9AB44_55%,#9E6F1A_100%)]'
+                  : 'bg-[#FFFDF5] border border-[#D4AE56]/50 dark:bg-[#FFF8E6]/90 dark:border-transparent';
+            return (
+              <span
+                key={idx}
+                style={{
+                  ...style,
+                  width: `${isGoldLeaf ? flake.size + 3 : flake.size + 1}px`,
+                  height: `${isGoldLeaf ? flake.size + 2 : Math.max(4, flake.size - 1)}px`,
+                }}
+                className={`pfd-ny-spark-drift ${visibilityCls} absolute ${
+                  isGoldLeaf ? 'rounded-[1px]' : 'rounded-[60%_40%_60%_40%]'
+                } ${confettiBg}`}
+              />
+            );
+          })}
+        </div>
+
+        {/* Benjarong Isometric Dice in Imperial Gold, Royal Crimson, Emerald Jade & Indigo */}
+        <div className="hidden sm:block absolute top-28 right-[4%] opacity-72 dark:opacity-60 pfd-bg-float-a will-change-transform">
+          <WireframeDiceSvg
+            className="w-28 h-28 lg:w-32 lg:h-32"
+            pips={5}
+            primaryHex="#C9A044"
+            secondaryHex="#9E2436"
+            tertiaryHex="#1E5B52"
+          />
+        </div>
+
+        <div className="hidden md:block absolute top-[50%] left-[2.5%] opacity-66 dark:opacity-56 pfd-bg-float-c will-change-transform">
+          <WireframeDiceSvg
+            className="w-24 h-24 lg:w-30 lg:h-30"
+            pips={6}
+            primaryHex="#1E5B52"
+            secondaryHex="#C9A044"
+            tertiaryHex="#9E2436"
+          />
+        </div>
+
+        <div className="hidden lg:block absolute bottom-[14%] right-[5.5%] opacity-66 dark:opacity-56 pfd-bg-float-d will-change-transform">
+          <WireframeDiceSvg
+            className="w-24 h-24 lg:w-28 lg:h-28"
+            pips={3}
+            primaryHex="#9E2436"
+            secondaryHex="#C9A044"
+            tertiaryHex="#243052"
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       aria-hidden="true"

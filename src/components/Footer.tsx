@@ -5,6 +5,8 @@ import { LANGUAGE_OPTIONS, useLanguage } from '../context/LanguageContext';
 import { LOCKED_COPYRIGHT, MegaMenuColumn, SiteSettings } from '../types/cms';
 import { getAdaptiveLogoClass, resolveAppAssetUrl, resolveTrimmedLogoUrl } from '../utils/assetUrl';
 import { DiceMark, DicePrismStrip } from './DiceMark';
+import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
+import { NewYearHorizon } from './NewYearIllustrations';
 import { PWAInstallButton } from './PWAInstallControls';
 import { WinterVillageHorizon } from './WinterIllustrations';
 
@@ -64,6 +66,7 @@ export function Footer({
   onOpenAdmin,
 }: FooterProps) {
   const { lang, setLang, isEn } = useLanguage();
+  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
   const adminTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
@@ -117,16 +120,26 @@ export function Footer({
 
   return (
     <div className="pfd-cv-section relative w-full">
-      {/* Hand-illustrated Nordic Winter Village, Snowman, Santa & Sleigh Horizon */}
-      <WinterVillageHorizon className="-mb-px" />
+      {/* Seasonal Panoramic Horizon */}
+      {isNewYear ? (
+        <NewYearHorizon targetYear={targetYear} className="-mb-px" />
+      ) : (
+        <WinterVillageHorizon className="-mb-px" />
+      )}
 
       <footer
         id="footer"
-        className="relative bg-white/54 dark:bg-[#0B1612]/66 backdrop-blur-lg backdrop-saturate-[1.55] border-t border-white/80 dark:border-white/15 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.92),0_-18px_46px_-26px_rgba(24,52,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.72)] pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))]"
+        className={`relative backdrop-blur-lg backdrop-saturate-[1.55] border-t pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))] ${
+          isNewYear
+            ? 'bg-[#FCF8EE]/66 dark:bg-[#0B1020]/76 border-[#D4B574]/40 dark:border-[#E6C77A]/22 shadow-[inset_0_1.5px_0_rgba(255,248,228,0.85),0_-18px_46px_-26px_rgba(26,35,58,0.22)] dark:shadow-[inset_0_1px_0_rgba(246,228,178,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.78)]'
+            : 'bg-white/54 dark:bg-[#0B1612]/66 border-white/80 dark:border-white/15 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.92),0_-18px_46px_-26px_rgba(24,52,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.72)]'
+        }`}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-xmas-ribbon-rule"
+          className={`pointer-events-none absolute top-0 inset-x-0 h-[3px] ${
+            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-xmas-ribbon-rule'
+          }`}
         />
 
       {/* Translucent Two-Dice (6 and 5) Watermark Background */}
@@ -206,10 +219,26 @@ export function Footer({
               mono
               className="text-[#1F4234] dark:text-[#DEC084]"
             />
-            <p className="font-xmas-serif text-xs uppercase tracking-[0.22em] text-[#A52B35] dark:text-[#DEC084]">
-              Winter &amp; Christmas 2026 · PRIZE FOR DICE
+            <p
+              className={`text-xs tracking-[0.12em] ${
+                isNewYear
+                  ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
+                  : 'font-xmas-serif uppercase tracking-[0.22em] text-[#A52B35] dark:text-[#DEC084]'
+              }`}
+            >
+              {isNewYear
+                ? isEn
+                  ? `Happy New Year ${targetYear} · PRIZE FOR DICE`
+                  : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai} · PRIZE FOR DICE`
+                : 'Winter & Christmas 2026 · PRIZE FOR DICE'}
             </p>
-            <p className="text-sm font-medium bg-gradient-to-r from-[#A52B35] via-[#B49A65] to-[#1F4234] dark:from-[#E16B76] dark:via-[#DEC084] dark:to-[#79B49B] bg-clip-text text-transparent">
+            <p
+              className={`text-sm font-medium bg-clip-text text-transparent ${
+                isNewYear
+                  ? 'bg-gradient-to-r from-[#9E2436] via-[#C69A3C] to-[#1E5B52] dark:from-[#F6DC94] dark:via-[#E69FB2] dark:to-[#6EC9B6]'
+                  : 'bg-gradient-to-r from-[#A52B35] via-[#B49A65] to-[#1F4234] dark:from-[#E16B76] dark:via-[#DEC084] dark:to-[#79B49B]'
+              }`}
+            >
               {settings.tagline}
             </p>
             <p className="text-sm leading-[1.7] text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch]">

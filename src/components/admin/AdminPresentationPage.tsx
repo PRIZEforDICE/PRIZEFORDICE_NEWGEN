@@ -407,23 +407,6 @@ export const PRESENTATION_SLIDES: PresentationSlideItem[] = [
     icon: Users,
   },
   {
-    id: 'documentary',
-    order: 20,
-    category: 'คลังภาพ กาแล็กซี และแฟนคลับ',
-    title: 'สารคดีวง DICE (DOCUMENTARY OF DICE)',
-    subtitle: 'ลิงก์เชื่อมต่อเว็บไซต์สารคดีในเมนูหลักของ PRIZE FOR DICE',
-    routePath: 'https://documentary.prizefordice.com',
-    summary:
-      'หน้าสารคดีเชิงโต้ตอบที่เล่าเรื่องราวความฝันและเส้นทางของสมาชิกวง DICE ผ่านงานภาพและบรรยากาศแบบหอสมุดโบราณ',
-    highlights: [
-      'งานภาพและ Motion Storytelling เฉพาะตัวในโหมดเต็มหน้าจอ',
-      'รวบรวมเรื่องราวการเติบโตและเหตุการณ์สำคัญของวง',
-      'รองรับการเปิดใช้งานเป็นหน้าอิสระสำหรับการนำเสนอพิเศษ',
-    ],
-    audienceNote: 'แสดงขีดความสามารถด้าน Visual Storytelling ขั้นสูงของเว็บไซต์',
-    icon: BookOpen,
-  },
-  {
     id: 'extension-hub',
     order: 21,
     category: 'เครื่องมือสถิติและสมาชิก',
