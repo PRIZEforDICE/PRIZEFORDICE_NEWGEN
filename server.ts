@@ -2719,7 +2719,7 @@ async function startServer() {
   const wishBudget = {minute:0,posts:0,streams:0};
   app.use('/HNY2027', (req: Request,res: Response,next: NextFunction) => {
     res.set({'Cache-Control':'private, no-store','X-Frame-Options':'DENY',
-      'Content-Security-Policy':"default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'",
+      'Content-Security-Policy':"default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; media-src https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site/media/love-song.mp3; frame-ancestors 'none'",
       'Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});
     if(req.method!=='POST')return next();
     const origin=req.get('origin'),site=req.get('sec-fetch-site');
