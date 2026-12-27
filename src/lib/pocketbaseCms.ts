@@ -10,6 +10,12 @@ import {
   withPocketBaseReadRetry,
 } from './pocketbaseClient';
 import type { OptimizedImageResult } from '../utils/imageOptimizer';
+import {
+  partitionAnnouncementsByKind,
+  selectStaleRecordIds,
+  shouldEmitManagedList,
+  type PruneOptions,
+} from '../utils/cmsSyncLogic';
 
 export interface PocketBaseMediaRecord {
   id: string;
@@ -328,18 +334,36 @@ async function upsertByKey(
 async function pruneStaleRecords(
   collection: string,
   uniqueField: string,
-  keepKeys: Set<string>
+  keepKeys: Set<string>,
+  options?: PruneOptions
 ): Promise<void> {
   const pb = getPocketBaseClient();
-  if (!pb || keepKeys.size === 0) return;
+  if (!pb || (keepKeys.size === 0 && !options?.allowEmpty)) return;
   try {
-    const list = await pb.collection(collection).getList(1, 250);
-    for (const rec of list.items) {
-      const raw = rec as unknown as Record<string, unknown>;
-      const val = String(raw[uniqueField] || '');
-      if (val && !keepKeys.has(val)) {
-        await pb.collection(collection).delete(rec.id).catch(() => {});
+    let items: Array<Record<string, unknown>> = [];
+    if (options?.matchField && options.matchValue !== undefined) {
+      const cleanMatch = options.matchValue.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      try {
+        items = (await pb.collection(collection).getFullList({
+          filter: `${options.matchField} = "${cleanMatch}"`,
+        })) as unknown as Array<Record<string, unknown>>;
+      } catch {
+        const list = await pb.collection(collection).getList(1, 250);
+        items = list.items as unknown as Array<Record<string, unknown>>;
       }
+    } else {
+      try {
+        items = (await pb.collection(collection).getFullList()) as unknown as Array<
+          Record<string, unknown>
+        >;
+      } catch {
+        const list = await pb.collection(collection).getList(1, 250);
+        items = list.items as unknown as Array<Record<string, unknown>>;
+      }
+    }
+    const staleIds = selectStaleRecordIds(items, uniqueField, keepKeys, options);
+    for (const id of staleIds) {
+      await pb.collection(collection).delete(id).catch(() => {});
     }
   } catch {
     // Non-blocking stale cleanup
@@ -468,26 +492,48 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
       });
     }
 
-    if (announcementsRes && announcementsRes.items.length > 0) {
-      hasAny = true;
+    let todayAnnouncementRows: Array<Record<string, unknown>> = [];
+    let noticeAnnouncementRows: Array<Record<string, unknown>> = [];
+    let changelogAnnouncementRows: Array<Record<string, unknown>> = [];
+    if (announcementsRes !== null) {
+      const partitioned = partitionAnnouncementsByKind(
+        announcementsRes.items as unknown as Array<Record<string, unknown>>
+      );
+      todayAnnouncementRows = partitioned.todayRows;
+      noticeAnnouncementRows = partitioned.noticeRows;
+      changelogAnnouncementRows = partitioned.changelogRows;
+
+      if (announcementsRes.items.length > 0) {
+        hasAny = true;
+      }
       const todayUpdates: unknown[] = [];
       const systemNotices: unknown[] = [];
       const changelogEntries: unknown[] = [];
-      for (const r of announcementsRes.items) {
-        const raw = r as unknown as Record<string, unknown>;
+      for (const raw of todayAnnouncementRows) {
         const extra =
           raw.extraJson && typeof raw.extraJson === 'object'
             ? (raw.extraJson as Record<string, unknown>)
             : {};
-        if (raw.kind === 'today_update') {
-          todayUpdates.push({ ...extra, id: raw.itemId, title: raw.title, summary: raw.summary, image: raw.image, linkUrl: raw.linkUrl, publishedDate: raw.publishedDate });
-        } else if (raw.kind === 'system_notice') {
-          systemNotices.push({ ...extra, id: raw.itemId, type: raw.noticeType || 'update', severity: raw.severity || 'info', title: raw.title, titleEn: raw.titleEn, summary: raw.summary, summaryEn: raw.summaryEn, date: raw.publishedDate, isPinned: Boolean(raw.isPinned), isVisible: raw.isVisible !== false });
-        } else if (raw.kind === 'changelog') {
-          changelogEntries.push({ ...extra, id: raw.itemId, title: raw.title, titleEn: raw.titleEn, date: raw.publishedDate, isVisible: raw.isVisible !== false });
-        }
+        todayUpdates.push({ ...extra, id: raw.itemId, title: raw.title, summary: raw.summary, image: raw.image, linkUrl: raw.linkUrl, publishedDate: raw.publishedDate });
       }
-      if (todayUpdates.length > 0) snapshot.todayUpdates = todayUpdates;
+      for (const raw of noticeAnnouncementRows) {
+        const extra =
+          raw.extraJson && typeof raw.extraJson === 'object'
+            ? (raw.extraJson as Record<string, unknown>)
+            : {};
+        systemNotices.push({ ...extra, id: raw.itemId, type: raw.noticeType || 'update', severity: raw.severity || 'info', title: raw.title, titleEn: raw.titleEn, summary: raw.summary, summaryEn: raw.summaryEn, date: raw.publishedDate, isPinned: Boolean(raw.isPinned), isVisible: raw.isVisible !== false });
+      }
+      for (const raw of changelogAnnouncementRows) {
+        const extra =
+          raw.extraJson && typeof raw.extraJson === 'object'
+            ? (raw.extraJson as Record<string, unknown>)
+            : {};
+        changelogEntries.push({ ...extra, id: raw.itemId, title: raw.title, titleEn: raw.titleEn, date: raw.publishedDate, isVisible: raw.isVisible !== false });
+      }
+      if (shouldEmitManagedList(todayUpdates.length, pbMeta.todayUpdates)) {
+        hasAny = true;
+        snapshot.todayUpdates = todayUpdates;
+      }
       if (systemNotices.length > 0) snapshot.systemNotices = systemNotices;
       if (changelogEntries.length > 0) snapshot.changelogEntries = changelogEntries;
     }
@@ -631,9 +677,9 @@ export async function fetchCmsSnapshotFromPocketBase(): Promise<Record<string, u
       };
       if (snapshot.homepageSections) bump('homepageSections', sectionsRes?.items);
       if (snapshot.banners) bump('banners', bannersRes?.items);
-      if (snapshot.todayUpdates) bump('todayUpdates', announcementsRes?.items);
-      if (snapshot.systemNotices) bump('systemNotices', announcementsRes?.items);
-      if (snapshot.changelogEntries) bump('changelogEntries', announcementsRes?.items);
+      if (snapshot.todayUpdates) bump('todayUpdates', todayAnnouncementRows);
+      if (snapshot.systemNotices) bump('systemNotices', noticeAnnouncementRows);
+      if (snapshot.changelogEntries) bump('changelogEntries', changelogAnnouncementRows);
       if (snapshot.schedules) bump('schedules', schedulesRes?.items);
       if (snapshot.news) bump('news', newsRes?.items);
       if (snapshot.menus) bump('menus', navRes?.items);
@@ -678,7 +724,8 @@ export async function syncCmsKeysToPocketBase(
       keys.includes('megaColumns') ||
       keys.includes('fanbases') ||
       keys.includes('cmsTranslations') ||
-      keys.includes('notificationCenter')
+      keys.includes('notificationCenter') ||
+      keys.includes('todayUpdates')
     ) {
       const pb = getPocketBaseClient();
       const existingSettings = pb
@@ -805,10 +852,13 @@ export async function syncCmsKeysToPocketBase(
     }
 
     if (keys.includes('todayUpdates') && Array.isArray(payloadByKey.todayUpdates)) {
+      const keepTodayIds = new Set<string>();
       for (let idx = 0; idx < payloadByKey.todayUpdates.length; idx += 1) {
         const item = payloadByKey.todayUpdates[idx] as Record<string, unknown>;
         if (!item?.id) continue;
-        await upsertByKey('announcements', 'itemId', String(item.id), {
+        const itemId = String(item.id);
+        keepTodayIds.add(itemId);
+        await upsertByKey('announcements', 'itemId', itemId, {
           kind: 'today_update',
           title: sanitizePlainText(item.title || 'Update', 360),
           summary: sanitizePlainText(item.summary || '', 1800),
@@ -822,6 +872,11 @@ export async function syncCmsKeysToPocketBase(
           extraJson: item,
         });
       }
+      await pruneStaleRecords('announcements', 'itemId', keepTodayIds, {
+        matchField: 'kind',
+        matchValue: 'today_update',
+        allowEmpty: true,
+      });
     }
 
     if (keys.includes('news') && Array.isArray(payloadByKey.news)) {

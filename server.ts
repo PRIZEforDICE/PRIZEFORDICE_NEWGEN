@@ -1871,6 +1871,23 @@ async function fetchPocketBaseCmsSnapshotServer(
     }
   };
 
+  const fetchCollectionNullable = async (
+    collection: string,
+    query: string
+  ): Promise<Array<Record<string, unknown>> | null> => {
+    try {
+      const res = await fetch(`${cleanBase}/api/collections/${collection}/records?${query}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as { items?: unknown };
+      return Array.isArray(json?.items) ? (json.items as Array<Record<string, unknown>>) : null;
+    } catch {
+      return null;
+    }
+  };
+
   const maxTsOf = (items: Array<Record<string, unknown>>): number => {
     let max = 0;
     for (const item of items) {
@@ -1885,7 +1902,7 @@ async function fetchPocketBaseCmsSnapshotServer(
       fetchCollection('site_settings', 'perPage=10'),
       fetchCollection('homepage_sections', 'perPage=50&sort=order'),
       fetchCollection('banners', 'perPage=50&sort=order'),
-      fetchCollection('announcements', 'perPage=100&sort=order,-created'),
+      fetchCollectionNullable('announcements', 'perPage=200&sort=order,-created'),
       fetchCollection('schedules', 'perPage=200&sort=-date'),
       fetchCollection('news', 'perPage=100&sort=order,-created'),
       fetchCollection('campaigns', 'perPage=250&sort=order'),
@@ -1955,8 +1972,8 @@ async function fetchPocketBaseCmsSnapshotServer(
     if (ts > 0) meta.banners = ts;
   }
 
-  if (announcementsItems.length > 0) {
-    hasAny = true;
+  if (announcementsItems !== null) {
+    if (announcementsItems.length > 0) hasAny = true;
     const todayRows: Array<Record<string, unknown>> = [];
     const noticeRows: Array<Record<string, unknown>> = [];
     const changelogRows: Array<Record<string, unknown>> = [];
@@ -2004,20 +2021,21 @@ async function fetchPocketBaseCmsSnapshotServer(
         });
       }
     }
-    if (todayUpdates.length > 0) {
+    if (todayUpdates.length > 0 || (meta.todayUpdates || 0) > 0) {
+      hasAny = true;
       data.todayUpdates = todayUpdates;
       const ts = maxTsOf(todayRows);
-      if (ts > 0) meta.todayUpdates = ts;
+      if (ts > (meta.todayUpdates || 0)) meta.todayUpdates = ts;
     }
     if (systemNotices.length > 0) {
       data.systemNotices = systemNotices;
       const ts = maxTsOf(noticeRows);
-      if (ts > 0) meta.systemNotices = ts;
+      if (ts > (meta.systemNotices || 0)) meta.systemNotices = ts;
     }
     if (changelogEntries.length > 0) {
       data.changelogEntries = changelogEntries;
       const ts = maxTsOf(changelogRows);
-      if (ts > 0) meta.changelogEntries = ts;
+      if (ts > (meta.changelogEntries || 0)) meta.changelogEntries = ts;
     }
   }
 

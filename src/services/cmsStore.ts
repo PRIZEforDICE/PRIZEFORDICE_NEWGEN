@@ -29,6 +29,7 @@ import {
   fetchCmsSnapshotFromPocketBase,
   syncCmsKeysToPocketBase,
 } from '../lib/pocketbaseCms';
+import { shouldAcceptServerSnapshot } from '../utils/cmsSyncLogic';
 import {
   ArtistMember,
   ChangelogEntry,
@@ -566,6 +567,7 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
   let errorStatus = 0;
   let errorCode = 'SYNC_FAILED';
   let errorMessage = 'ไม่สามารถบันทึกข้อมูลขึ้นเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่อ';
+  let serverResultMeta: Record<string, number> = {};
   try {
     const res = await fetch('/backend/admin/cms', {
       method: 'PUT',
@@ -585,7 +587,15 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
         writeSavedServerUpdatedAt(serverResult._updatedAt);
       }
       if (serverResult?._meta && typeof serverResult._meta === 'object') {
-        writeLocalMeta({ ...readLocalMeta(), ...serverResult._meta });
+        serverResultMeta = serverResult._meta;
+        const latestLocalMeta = readLocalMeta();
+        const mergedMeta = { ...latestLocalMeta };
+        for (const [k, v] of Object.entries(serverResult._meta)) {
+          if (typeof v === 'number' && Number.isFinite(v) && v >= (latestLocalMeta[k] || 0)) {
+            mergedMeta[k] = v;
+          }
+        }
+        writeLocalMeta(mergedMeta);
       }
     } else {
       errorStatus = res.status;
@@ -613,10 +623,18 @@ async function pushKeysToServer(keysToPush: LogicalCmsKey[]): Promise<boolean> {
 
   if (backendSynced || (pbSynced && errorStatus === 404)) {
     lastSyncError = null;
+    const latestLocalMeta = readLocalMeta();
+    const completedKeys: LogicalCmsKey[] = [];
     for (const k of keysToPush) {
-      delete latestWrittenValues[k];
+      const pushedTs = Math.max(meta[k] || 0, serverResultMeta[k] || 0);
+      if ((latestLocalMeta[k] || 0) <= pushedTs) {
+        delete latestWrittenValues[k];
+        completedKeys.push(k);
+      }
     }
-    removePendingSyncKeys(keysToPush);
+    if (completedKeys.length > 0) {
+      removePendingSyncKeys(completedKeys);
+    }
     getLiveBroadcastChannel()?.postMessage({ type: 'committed' });
     window.dispatchEvent(new Event('pfd-cms-sync-ok'));
     return true;
@@ -830,12 +848,12 @@ function applyEngagementMetricsOverlay(rawEng: unknown): boolean {
       const hasLocal = window.localStorage.getItem(storageKey) !== null;
       const serverTs = typeof serverMeta[logicalKey] === 'number' ? serverMeta[logicalKey] : 0;
       const localTs = typeof localMeta[logicalKey] === 'number' ? localMeta[logicalKey] : 0;
-      if (!hasLocal || (serverTs > 0 && serverTs !== localTs)) {
+      if (shouldAcceptServerSnapshot(hasLocal, false, serverTs, localTs)) {
         window.localStorage.setItem(storageKey, JSON.stringify(boot[logicalKey]));
         if (logicalKey === 'cmsTranslations') {
           invalidateTranslationsCache();
         }
-        localMeta[logicalKey] = serverTs || Date.now();
+        if (serverTs > 0) localMeta[logicalKey] = serverTs;
         changed = true;
       }
     }
@@ -1180,11 +1198,13 @@ export const cmsStore = {
           const serverTs = typeof serverMeta[logicalKey] === 'number' ? serverMeta[logicalKey] : 0;
           const localTs = typeof localMeta[logicalKey] === 'number' ? localMeta[logicalKey] : 0;
 
-          // Always converge non-pending keys to the exact server snapshot so web & mobile stay identical
-          const shouldHydrate =
-            !hasLocal ||
-            Boolean(options?.force) ||
-            (serverTs > 0 && (localTs === 0 || serverTs !== localTs));
+          // Converge non-pending keys only to strictly newer snapshots so older in-flight GETs cannot revert fresh deletes
+          const shouldHydrate = shouldAcceptServerSnapshot(
+            hasLocal,
+            Boolean(options?.force),
+            serverTs,
+            localTs
+          );
 
           if (shouldHydrate) {
             if (logicalKey === 'fanGalleryItems' && Array.isArray(serverData[logicalKey])) {
@@ -1212,7 +1232,7 @@ export const cmsStore = {
             if (logicalKey === 'cmsTranslations') {
               invalidateTranslationsCache();
             }
-            localMeta[logicalKey] = serverTs || Date.now();
+            if (serverTs > 0) localMeta[logicalKey] = serverTs;
             didUpdate = true;
           }
         }
@@ -1290,13 +1310,13 @@ export const cmsStore = {
 
         if (pendingSyncKeys.has(logicalKey) || (hasLocal && !hasServer)) {
           keysToUpload.push(logicalKey);
-        } else if (hasServer && (!hasLocal || (serverTs > 0 && serverTs !== localTs))) {
-          // Pull newer/different server state rather than clobbering cloud with stale browser cache
+        } else if (hasServer && shouldAcceptServerSnapshot(hasLocal, false, serverTs, localTs)) {
+          // Pull strictly newer server state rather than clobbering fresh local edits with stale cache
           window.localStorage.setItem(storageKey, JSON.stringify(serverData[logicalKey]));
           if (logicalKey === 'cmsTranslations') {
             invalidateTranslationsCache();
           }
-          localMeta[logicalKey] = serverTs || Date.now();
+          if (serverTs > 0) localMeta[logicalKey] = serverTs;
           didHydrateFromServer = true;
         }
       }
