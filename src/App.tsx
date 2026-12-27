@@ -194,6 +194,11 @@ const ExtensionHubPage = lazyWithRetry(() =>
     default: m.ExtensionHubPage,
   }))
 );
+const LiveToolsSpotlight = lazyWithRetry(() =>
+  import('./components/extensions/LiveToolsSpotlight').then((m) => ({
+    default: m.LiveToolsSpotlight,
+  }))
+);
 const LiveSiteEditor = lazyWithRetry(() =>
   import('./components/admin/LiveSiteEditor').then((m) => ({
     default: m.LiveSiteEditor,
@@ -1302,6 +1307,9 @@ function AppContent() {
                     websiteLogo={siteSettings.websiteLogo}
                     onNavigate={(path) => navigateTo(path)}
                   />
+                  <Suspense fallback={<div className="min-h-[160px]" />}>
+                    <LiveToolsSpotlight onNavigate={(path) => navigateTo(path)} />
+                  </Suspense>
                 </div>
               );
             case 'dice-roll':
