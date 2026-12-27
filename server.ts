@@ -2642,22 +2642,58 @@ async function startServer() {
   // 10 Little Wishes uses the same shared tree as the original campaign.
   const wishAssets = new Map<string,{at:number,data:Buffer,mime:string}>();
   // Coalesce identical public snapshots/deltas. Never share private writes or cookies.
-  type WishPage = {status:number,data:Buffer};
+  type WishPage = {status:number,data:Buffer,frame?:Buffer,next?:string,count?:number,active?:boolean};
+  // Keep upstream concurrency bounded independently for reads and writes.
+  function wishPool(limit:number,capacity:number){
+    let running=0;
+    const waiting:Array<()=>void>=[];
+    return async function<T>(job:()=>Promise<T>):Promise<T>{
+      if(running>=limit){
+        if(waiting.length>=capacity)throw new Error('queue full');
+        await new Promise<void>(resolve=>waiting.push(resolve));
+      }else running++;
+      try{return await job()}
+      finally{const resume=waiting.shift();if(resume)resume();else running--}
+    };
+  }
+  const readSlot=wishPool(12,512),writeSlot=wishPool(20,1400);
+  // One shared clock for the room. No polling or disk activity when empty.
+  let pulse:Promise<void>|undefined;
+  function nextPulse(){
+    if(!pulse)pulse=new Promise<void>(resolve=>setTimeout(()=>{pulse=undefined;resolve()},1500));
+    return pulse;
+  }
   const wishPages = new Map<string,Promise<WishPage>>();
   function wishPage(after:string):Promise<WishPage>{
     const prior=wishPages.get(after);
     if(prior)return prior;
-    if(wishPages.size>=64)return Promise.resolve({status:503,data:Buffer.from('{"error":"busy"}')});
-    const call=(async()=>{
+    const call=readSlot(async():Promise<WishPage>=>{
       const url=new URL('https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site/api/wishes');
       url.searchParams.set('after',after);
-      const result=await fetch(url,{redirect:'error',method:'GET',signal:AbortSignal.timeout(8500)});
-      if(!/^application\/json(;|$)/i.test(result.headers.get('content-type')||''))throw Error('Invalid response');
-      return {status:result.status,data:Buffer.from(await result.arrayBuffer())};
-    })();
-    wishPages.set(after,call);
+      for(let attempt=0;;attempt++){
+        try{
+          const result=await fetch(url,{redirect:'error',method:'GET',signal:AbortSignal.timeout(3700)});
+          const data=Buffer.from(await result.arrayBuffer());
+          if(!/^application\/json(;|$)/i.test(result.headers.get('content-type')||''))throw Error('Invalid response');
+          if(!result.ok){
+            if(!attempt&&result.status>=500&&!result.headers.has('retry-after')&&data.length<512&&
+               !data.toString().includes('maintenance'))throw Error('Retry read');
+            return {status:result.status,data};
+          }
+          const {rows,tree,current}=JSON.parse(data.toString());
+          if(!Array.isArray(rows)||!Number.isSafeInteger(tree)||!Number.isSafeInteger(current))throw Error('Invalid snapshot');
+          const cursor=rows.length?rows[rows.length-1].revision:after.split('-').pop();
+          return {status:200,data,active:tree===current,count:rows.length,next:'t'+tree+'-'+cursor,
+            frame:Buffer.from('data: '+JSON.stringify({rows,tree})+'\n\n')};
+        }catch(err){
+          if(attempt)throw err;
+          await new Promise(resolve=>setTimeout(resolve,180+Math.random()*200));
+        }
+      }
+    });
+    if(wishPages.size<560)wishPages.set(after,call);
     const expire=()=>{if(wishPages.get(after)===call)wishPages.delete(after)};
-    call.then(result=>{if(result.status===200)setTimeout(expire,350);else expire()},expire);
+    call.then(result=>{if(result.status===200&&(result.data.length<8192||wishPages.size<=32))setTimeout(expire,350);else expire()},expire);
     return call;
   }
   type WishAsset={at:number,data:Buffer,mime:string};
@@ -2675,8 +2711,10 @@ async function startServer() {
     if(wishDownloads.size<64)wishDownloads.set(key,get);
     try{
       const obj=await get;
-      if(wishAssets.size>=64&&!wishAssets.has(key))wishAssets.clear();
-      wishAssets.set(key,obj);
+      if(route!=='/'&&route!=='/index.html'){
+        if(wishAssets.size>=64&&!wishAssets.has(key))wishAssets.delete(wishAssets.keys().next().value!);
+        wishAssets.set(key,obj);
+      }
       return obj;
     }finally{wishDownloads.delete(key)}
   }
@@ -2728,8 +2766,8 @@ async function startServer() {
       if(req.query.after!==undefined&&(typeof req.query.after!=='string'||!/^(?:t[1-9]\d{0,15}-)?\d{1,16}$/.test(req.query.after))){
         res.status(400).json({error:'cursor'});return;
       }
-      if(stream&&wishBudget.streams>=500){
-        res.status(503).set('Retry-After','5').json({error:'busy'});return;
+      if(stream&&wishBudget.streams>=1800){
+        res.status(429).set('Retry-After','5').json({error:'busy'});return;
       }
       res.set({'Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'});
     } else {
@@ -2747,10 +2785,10 @@ async function startServer() {
     if (api) target.searchParams.set('after',String(req.query.after || '0'));
     const controller = new AbortController();
     if(stream)wishBudget.streams++;
-    const timer = setTimeout(()=>controller.abort(),stream?40000:12000);
+    const timer = stream?undefined:setTimeout(()=>controller.abort(),8900);
     res.once('close',()=>controller.abort());
     try {
-      if(!api&&maxAge){
+      if(!api){
         const obj=await wishAsset(route,assetKey);
         res.set('Content-Type',obj.mime).send(obj.data);return;
       }
@@ -2760,53 +2798,50 @@ async function startServer() {
           const page=await wishPage(after);
           res.status(page.status).type('application/json').send(page.data);return;
         }
-        // Each reader has its own cursor and backpressure, but shared upstream reads.
-        for(let i=0;i<18&&!controller.signal.aborted;i++){
+        // All readers at one revision share a single query and encoded event.
+        const until=Date.now()+26000+Math.random()*6000;
+        let heartbeat=0;
+        while(!controller.signal.aborted&&Date.now()<until){
           const page=await wishPage(after);
-          if(controller.signal.aborted)break;
-          if(page.status!==200){
-            if(!res.headersSent)res.status(page.status).type('application/json').send(page.data);
-            else res.end();
-            return;
-          }
-          const {rows,tree,current}=JSON.parse(page.data.toString());
-          if(!Array.isArray(rows)||tree!==current){
-            if(!res.headersSent)res.status(409).json({error:'refresh'});
-            else res.end();
+          if(controller.signal.aborted)return;
+          if(!page.active||!page.frame||!page.next){
+            if(res.headersSent)res.end();
+            else if(page.status===200)res.status(409).json({error:'refresh'});
+            else res.status(page.status).type('application/json').send(page.data);
             return;
           }
           if(!res.headersSent){
             res.type('text/event-stream');res.flushHeaders();
-            res.write('retry: 1000\n: connected\n\n');
+            res.write('retry: 2000\n: connected\n\n');
           }
-          if(rows.length||i%5===0){
-            if(rows.length)after='t'+tree+'-'+rows[rows.length-1].revision;
-            const ok=res.write('data: '+JSON.stringify({rows,tree})+'\n\n');
-            if(!ok){res.end();return;}
+          if(page.count||Date.now()>=heartbeat){
+            after=page.next;
+            heartbeat=Date.now()+5900;
+            if(res.writableLength>262144){res.end();return}
+            res.write(page.frame);
           }
-          if(i<17&&rows.length<400)await new Promise<void>(resolve=>{
-            const done=()=>{clearTimeout(wait);controller.signal.removeEventListener('abort',done);resolve()};
-            const wait=setTimeout(done,1700);
-            controller.signal.addEventListener('abort',done,{once:true});
-            if(controller.signal.aborted)done();
-          });
+          if(page.count!==400)await nextPulse();
         }
         if(!res.destroyed)res.end('event: renew\ndata: {}\n\n');
         return;
       }
-      const result = await fetch(target,{method:post?'POST':'GET',redirect:'error',signal:controller.signal,
-        ...(post ? {headers:{'Content-Type':'application/json'},body:req.body} : {})});
+      // Bound concurrent writes. Never retry a POST in the proxy.
+      const result=await writeSlot(async()=>{
+        if(controller.signal.aborted)throw Error('Cancelled');
+        return fetch(target,{method:'POST',redirect:'error',signal:controller.signal,
+          headers:{'Content-Type':'application/json'},body:req.body});
+      });
       const mime = result.headers.get('content-type') || '';
       if (api && !/^(application\/json|text\/event-stream)(;|$)/i.test(mime)) throw Error('Invalid response');
       if (!api && !result.ok) {res.sendStatus(result.status);return;}
       res.status(result.status).set('Content-Type',mime);
       const retry=result.headers.get('retry-after');
       if(retry&&/^\d{1,3}$/.test(retry))res.set('Retry-After',retry);
-      if(post&&result.ok)wishPages.clear();
+      if(result.ok)wishPages.delete("0");
       const data=Buffer.from(await result.arrayBuffer());
       res.send(data);
     } catch {
-      if (!res.headersSent) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
+      if (!res.headersSent&&!res.destroyed) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
       else res.end();
     } finally { clearTimeout(timer);if(stream)wishBudget.streams--; }
   });
