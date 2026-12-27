@@ -2641,6 +2641,45 @@ async function startServer() {
   });
   // 10 Little Wishes uses the same shared tree as the original campaign.
   const wishAssets = new Map<string,{at:number,data:Buffer,mime:string}>();
+  // Coalesce identical public snapshots/deltas. Never share private writes or cookies.
+  type WishPage = {status:number,data:Buffer};
+  const wishPages = new Map<string,Promise<WishPage>>();
+  function wishPage(after:string):Promise<WishPage>{
+    const prior=wishPages.get(after);
+    if(prior)return prior;
+    if(wishPages.size>=64)return Promise.resolve({status:503,data:Buffer.from('{"error":"busy"}')});
+    const call=(async()=>{
+      const url=new URL('https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site/api/wishes');
+      url.searchParams.set('after',after);
+      const result=await fetch(url,{redirect:'error',method:'GET',signal:AbortSignal.timeout(8500)});
+      if(!/^application\/json(;|$)/i.test(result.headers.get('content-type')||''))throw Error('Invalid response');
+      return {status:result.status,data:Buffer.from(await result.arrayBuffer())};
+    })();
+    wishPages.set(after,call);
+    const expire=()=>{if(wishPages.get(after)===call)wishPages.delete(after)};
+    call.then(result=>{if(result.status===200)setTimeout(expire,350);else expire()},expire);
+    return call;
+  }
+  type WishAsset={at:number,data:Buffer,mime:string};
+  const wishDownloads=new Map<string,Promise<WishAsset>>();
+  async function wishAsset(route:string,key:string){
+    const prior=wishDownloads.get(key);
+    if(prior)return prior;
+    const get=(async()=>{
+      const url=new URL('https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site');
+      url.pathname=route;
+      const result=await fetch(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(12000)});
+      if(!result.ok)throw Error('Campaign asset unavailable');
+      return {at:Date.now(),mime:result.headers.get('content-type')||'',data:Buffer.from(await result.arrayBuffer())};
+    })();
+    if(wishDownloads.size<64)wishDownloads.set(key,get);
+    try{
+      const obj=await get;
+      if(wishAssets.size>=64&&!wishAssets.has(key))wishAssets.clear();
+      wishAssets.set(key,obj);
+      return obj;
+    }finally{wishDownloads.delete(key)}
+  }
   const wishJson = express.raw({type:'application/json',limit:5000,inflate:false});
   const wishBudget = {minute:0,posts:0,streams:0};
   app.use('/HNY2027', (req: Request,res: Response,next: NextFunction) => {
@@ -2668,6 +2707,9 @@ async function startServer() {
       return;
     }
     const route = req.path;
+    if(route==='/admin'&&req.method==='GET'){
+      res.redirect(302,'https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site/admin');return;
+    }
     const api = route.startsWith('/api/');
     const post = req.method === 'POST';
     const read = req.method === 'GET' || req.method === 'HEAD';
@@ -2708,6 +2750,50 @@ async function startServer() {
     const timer = setTimeout(()=>controller.abort(),stream?40000:12000);
     res.once('close',()=>controller.abort());
     try {
+      if(!api&&maxAge){
+        const obj=await wishAsset(route,assetKey);
+        res.set('Content-Type',obj.mime).send(obj.data);return;
+      }
+      if(api&&!post){
+        let after=String(req.query.after||'0');
+        if(!stream){
+          const page=await wishPage(after);
+          res.status(page.status).type('application/json').send(page.data);return;
+        }
+        // Each reader has its own cursor and backpressure, but shared upstream reads.
+        for(let i=0;i<18&&!controller.signal.aborted;i++){
+          const page=await wishPage(after);
+          if(controller.signal.aborted)break;
+          if(page.status!==200){
+            if(!res.headersSent)res.status(page.status).type('application/json').send(page.data);
+            else res.end();
+            return;
+          }
+          const {rows,tree,current}=JSON.parse(page.data.toString());
+          if(!Array.isArray(rows)||tree!==current){
+            if(!res.headersSent)res.status(409).json({error:'refresh'});
+            else res.end();
+            return;
+          }
+          if(!res.headersSent){
+            res.type('text/event-stream');res.flushHeaders();
+            res.write('retry: 1000\n: connected\n\n');
+          }
+          if(rows.length||i%5===0){
+            if(rows.length)after='t'+tree+'-'+rows[rows.length-1].revision;
+            const ok=res.write('data: '+JSON.stringify({rows,tree})+'\n\n');
+            if(!ok){res.end();return;}
+          }
+          if(i<17&&rows.length<400)await new Promise<void>(resolve=>{
+            const done=()=>{clearTimeout(wait);controller.signal.removeEventListener('abort',done);resolve()};
+            const wait=setTimeout(done,1700);
+            controller.signal.addEventListener('abort',done,{once:true});
+            if(controller.signal.aborted)done();
+          });
+        }
+        if(!res.destroyed)res.end('event: renew\ndata: {}\n\n');
+        return;
+      }
       const result = await fetch(target,{method:post?'POST':'GET',redirect:'error',signal:controller.signal,
         ...(post ? {headers:{'Content-Type':'application/json'},body:req.body} : {})});
       const mime = result.headers.get('content-type') || '';
@@ -2716,31 +2802,8 @@ async function startServer() {
       res.status(result.status).set('Content-Type',mime);
       const retry=result.headers.get('retry-after');
       if(retry&&/^\d{1,3}$/.test(retry))res.set('Retry-After',retry);
-      if (stream && result.ok && result.body && /^text\/event-stream/i.test(mime)) {
-        const reader=result.body.getReader();
-        res.flushHeaders();
-        while (!res.destroyed) {
-          const chunk=await reader.read();
-          if(chunk.done)break;
-          if(!res.write(chunk.value)){
-            await new Promise<void>(resolve=>{
-              const ready=()=>{
-                res.off('drain',ready);res.off('close',ready);
-                controller.signal.removeEventListener('abort',ready);resolve();
-              };
-              res.once('drain',ready);res.once('close',ready);
-              controller.signal.addEventListener('abort',ready,{once:true});
-              if(res.destroyed||controller.signal.aborted)ready();
-            });
-          }
-        }
-        res.end();return;
-      }
+      if(post&&result.ok)wishPages.clear();
       const data=Buffer.from(await result.arrayBuffer());
-      if(!api&&maxAge) {
-        if(wishAssets.size>=64 && !wishAssets.has(assetKey)) wishAssets.clear();
-        wishAssets.set(assetKey,{at:Date.now(),mime,data});
-      }
       res.send(data);
     } catch {
       if (!res.headersSent) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
