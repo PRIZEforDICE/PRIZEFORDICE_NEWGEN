@@ -137,9 +137,6 @@ const DicePages = lazyWithRetry(() =>
 const FanbasePage = lazyWithRetry(() =>
   import('./components/FanbasePage').then((m) => ({ default: m.FanbasePage }))
 );
-const FanchantPage = lazyWithRetry(() =>
-  import('./components/FanchantPage').then((m) => ({ default: m.FanchantPage }))
-);
 const AppsPage = lazyWithRetry(() =>
   import('./components/AppsPage').then((m) => ({ default: m.AppsPage }))
 );
@@ -192,11 +189,6 @@ const DiceMvViewCounterPage = lazyWithRetry(() =>
 const ExtensionHubPage = lazyWithRetry(() =>
   import('./components/extensions/ExtensionHubPage').then((m) => ({
     default: m.ExtensionHubPage,
-  }))
-);
-const LiveToolsSpotlight = lazyWithRetry(() =>
-  import('./components/extensions/LiveToolsSpotlight').then((m) => ({
-    default: m.LiveToolsSpotlight,
   }))
 );
 const LiveSiteEditor = lazyWithRetry(() =>
@@ -726,7 +718,6 @@ function AppContent() {
       pathname === '/prize-guide' ||
       pathname === '/fanbase' ||
       pathname === '/fanbases' ||
-      pathname === '/fanchant' ||
       pathname === '/roadmap' ||
       pathname === '/extension' ||
       pathname.startsWith('/extension/') ||
@@ -1072,10 +1063,6 @@ function AppContent() {
       return <FanbasePage onNavigate={(path) => navigateTo(path)} />;
     }
 
-    if (pathname === '/fanchant') {
-      return <FanchantPage onNavigate={(path) => navigateTo(path)} />;
-    }
-
     if (pathname === '/roadmap') {
       return <RoadmapPage onNavigate={(path) => navigateTo(path)} />;
     }
@@ -1307,9 +1294,6 @@ function AppContent() {
                     websiteLogo={siteSettings.websiteLogo}
                     onNavigate={(path) => navigateTo(path)}
                   />
-                  <Suspense fallback={<div className="min-h-[160px]" />}>
-                    <LiveToolsSpotlight onNavigate={(path) => navigateTo(path)} />
-                  </Suspense>
                 </div>
               );
             case 'dice-roll':

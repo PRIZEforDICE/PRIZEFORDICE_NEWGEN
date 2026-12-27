@@ -16,7 +16,6 @@ import {
   LayoutGrid,
   Mail,
   Map,
-  Megaphone,
   Moon,
   Puzzle,
   RefreshCw,
@@ -102,7 +101,6 @@ function getPageTitle(pathname: string, isEn: boolean): string {
   if (pathname === '/roadmap') return isEn ? 'DICE Roadmap' : 'เส้นทางของ DICE';
   if (pathname === '/prize-guide') return isEn ? 'PRIZE Guide' : 'คู่มือไพรซ์';
   if (pathname === '/fanbase' || pathname === '/fanbases') return isEn ? 'Fanbases' : 'ฐานแฟนคลับ';
-  if (pathname === '/fanchant') return isEn ? 'Fanchant' : 'แฟนแชนท์';
   if (pathname === '/extension' || pathname.startsWith('/extension/')) {
     return isEn ? 'Extensions' : 'ส่วนเสริม & ชาร์ต';
   }
@@ -522,13 +520,6 @@ export function NativeMobileAppShell({
       tint: 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300',
       title: isEn ? 'Fanbases' : 'ฐานแฟนคลับ',
       subtitle: isEn ? 'Community & fanbase directory' : 'รวมบ้านแฟนเบสของวง',
-    },
-    {
-      href: '/fanchant',
-      icon: Megaphone,
-      tint: 'bg-[#F8EAE6] dark:bg-[#2C191C]/50 text-[#A52B35] dark:text-[#DEC084]',
-      title: isEn ? 'Fanchant' : 'แฟนแชนท์',
-      subtitle: isEn ? 'Cheer guides for live shows' : 'รวมบทเชียร์หน้าเวที',
     },
     {
       href: '/extension',

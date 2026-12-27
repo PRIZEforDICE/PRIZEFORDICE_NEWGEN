@@ -3,7 +3,6 @@ import {
   Calendar,
   Disc3,
   Map,
-  Megaphone,
   Puzzle,
   Users,
 } from 'lucide-react';
@@ -58,14 +57,6 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       icon: BookOpen,
       tileClass:
         'bg-[#E9F1EC] dark:bg-[#152821] text-[#244E3D] dark:text-[#94CEB6] border-[#C5D8CD] dark:border-[#2B4E41]',
-    },
-    {
-      id: 'fanchant',
-      href: '/fanchant',
-      label: isEn ? 'Fanchant' : 'แฟนแชนท์',
-      icon: Megaphone,
-      tileClass:
-        'bg-[#F6E8E8] dark:bg-[#2C191C] text-[#9B2938] dark:text-[#EEA0AA] border-[#E3C4C8] dark:border-[#542D33]',
     },
     {
       id: 'roadmap',
