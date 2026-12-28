@@ -2638,8 +2638,29 @@ async function startServer() {
   });
   // 10 Little Wishes uses the same shared tree as the original campaign.
   const wishAssets = new Map<string,{at:number,data:Buffer,mime:string}>();
+  // Share one compression job per public buffer. Never compress an event stream or an owner response.
+  const packedWishes=new WeakMap<Buffer,Promise<Buffer>>();
+  async function sendWishBuffer(req:Request,res:Response,mime:string,data:Buffer){
+    res.set('Content-Type',mime);
+    if(data.length<1024||!/^((?:text|application)\/(?:css|javascript|html|json)|image\/svg\+xml)(?:;|$)/i.test(mime)){
+      res.send(data);return;
+    }
+    res.vary('Accept-Encoding');
+    if(!req.get('Accept-Encoding')||req.acceptsEncodings('gzip','identity')!=='gzip'){
+      res.send(data);return;
+    }
+    let job=packedWishes.get(data);
+    if(!job){
+      job=gzipAsync(data,{level:4}).catch(()=>data);
+      packedWishes.set(data,job);
+    }
+    const packed=await job;
+    if(res.destroyed)return;
+    if(packed.length<data.length)res.set('Content-Encoding','gzip').send(packed);
+    else res.send(data);
+  }
   // Coalesce identical public snapshots/deltas. Never share private writes or cookies.
-  type WishPage = {status:number,data:Buffer,frame?:Buffer,next?:string,count?:number,active?:boolean};
+  type WishPage = {status:number,data:Buffer,frame?:Buffer,next?:string,count?:number,active?:boolean,rollover?:Buffer};
   // Keep upstream concurrency bounded independently for reads and writes.
   function wishPool(limit:number,capacity:number){
     let running=0;
@@ -2653,7 +2674,7 @@ async function startServer() {
       finally{const resume=waiting.shift();if(resume)resume();else running--}
     };
   }
-  const readSlot=wishPool(12,512),writeSlot=wishPool(20,1400);
+  const readSlot=wishPool(12,512),writeSlot=wishPool(20,2048);
   // One shared clock for the room. No polling or disk activity when empty.
   let pulse:Promise<void>|undefined;
   function nextPulse(){
@@ -2681,6 +2702,7 @@ async function startServer() {
           if(!Array.isArray(rows)||!Number.isSafeInteger(tree)||!Number.isSafeInteger(current))throw Error('Invalid snapshot');
           const cursor=rows.length?rows[rows.length-1].revision:after.split('-').pop();
           return {status:200,data,active:tree===current,count:rows.length,next:'t'+tree+'-'+cursor,
+            rollover:current>tree?Buffer.from('event: rollover\ndata: '+JSON.stringify({tree,current})+'\n\n'):undefined,
             frame:Buffer.from('data: '+JSON.stringify({rows,tree})+'\n\n')};
         }catch(err){
           if(attempt)throw err;
@@ -2708,7 +2730,8 @@ async function startServer() {
     if(wishDownloads.size<64)wishDownloads.set(key,get);
     try{
       const obj=await get;
-      if(route!=='/'&&route!=='/index.html'){
+      // The public shell has no user data. Collapse a burst of first visits for one second.
+      if(route!=='/admin-panel'){
         if(wishAssets.size>=64&&!wishAssets.has(key))wishAssets.delete(wishAssets.keys().next().value!);
         wishAssets.set(key,obj);
       }
@@ -2800,7 +2823,7 @@ async function startServer() {
       if(req.query.after!==undefined&&(typeof req.query.after!=='string'||!/^(?:t[1-9]\d{0,15}-)?\d{1,16}$/.test(req.query.after))){
         res.status(400).json({error:'cursor'});return;
       }
-      if(stream&&wishBudget.streams>=1800){
+      if(stream&&wishBudget.streams>=2200){
         res.status(429).set('Retry-After','5').json({error:'busy'});return;
       }
       res.set({'Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'});
@@ -2810,8 +2833,8 @@ async function startServer() {
       }
       if(maxAge)res.set('Cache-Control','public, max-age=' + maxAge);
       const hit = wishAssets.get(assetKey);
-      if (hit && Date.now()-hit.at < Math.min(maxAge,3600)*1000) {
-        res.set('Content-Type',hit.mime).send(hit.data); return;
+      if (hit && Date.now()-hit.at < Math.min(maxAge||1,3600)*1000) {
+        await sendWishBuffer(req,res,hit.mime,hit.data);return;
       }
     }
     const target = new URL('https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site');
@@ -2824,20 +2847,26 @@ async function startServer() {
     try {
       if(!api){
         const obj=await wishAsset(route,assetKey);
-        res.set('Content-Type',obj.mime).send(obj.data);return;
+        await sendWishBuffer(req,res,obj.mime,obj.data);return;
       }
       if(api&&!post){
         let after=String(req.query.after||'0');
         if(!stream){
           const page=await wishPage(after);
-          res.status(page.status).type('application/json').send(page.data);return;
+          res.status(page.status);await sendWishBuffer(req,res,'application/json; charset=utf-8',page.data);return;
         }
         // All readers at one revision share a single query and encoded event.
-        const until=Date.now()+26000+Math.random()*6000;
+        const until=Date.now()+22000+Math.random()*12000;
         let heartbeat=0;
         while(!controller.signal.aborted&&Date.now()<until){
           const page=await wishPage(after);
-          if(controller.signal.aborted)return;
+          if(controller.signal.aborted||res.destroyed)return;
+          // A tree can fill completely between pulses. Send one compact event,
+          // not a full archive to every subscriber immediately before switching.
+          if(page.rollover){
+            if(!res.headersSent)res.type('text/event-stream');
+            res.end(page.rollover);return;
+          }
           if(!page.active||!page.frame||!page.next){
             if(res.headersSent)res.end();
             else if(page.status===200)res.status(409).json({error:'refresh'});
