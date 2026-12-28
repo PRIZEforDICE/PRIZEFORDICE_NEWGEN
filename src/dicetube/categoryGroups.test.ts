@@ -7,6 +7,7 @@ import {
   DICETUBE_HOME_SHELF_ORDER,
   getCategoryGroupForKey,
   getCategoryKeysForGroup,
+  partitionMediaByType,
 } from './categoryGroups';
 import type { DiceTubeCategoryKey, DiceTubeVideo } from './types';
 
@@ -61,7 +62,7 @@ test('getCategoryKeysForGroup includes all plus only that group keys', () => {
   assert.equal(getCategoryKeysForGroup('all').length, 14);
 });
 
-test('computeCategoryCounts tallies exact counts per category and formats', () => {
+test('computeCategoryCounts strictly separates video, short, and live counts', () => {
   const sample = [
     makeVideo('1', 'mv_reaction', 'video'),
     makeVideo('2', 'mv_reaction', 'video'),
@@ -69,15 +70,33 @@ test('computeCategoryCounts tallies exact counts per category and formats', () =
     makeVideo('4', 'shorts', 'short'),
     makeVideo('5', 'dance', 'short'),
     makeVideo('6', 'live', 'live'),
+    makeVideo('7', 'stage', 'live'),
+    makeVideo('8', 'shorts', 'video'),
   ];
   const counts = computeCategoryCounts(sample);
-  assert.equal(counts.all, 6);
+  assert.equal(counts.all, 8);
   assert.equal(counts.mv_reaction, 2);
   assert.equal(counts.vlog, 1);
-  assert.equal(counts.dance, 1);
+  assert.equal(counts.dance, 0);
+  assert.equal(counts.stage, 0);
   assert.equal(counts.shorts, 2);
-  assert.equal(counts.live, 1);
+  assert.equal(counts.live, 2);
   assert.equal(counts.documentary, 0);
+});
+
+test('partitionMediaByType splits mixed items into mutually exclusive buckets', () => {
+  const sample = [
+    makeVideo('v1', 'mv_reaction', 'video'),
+    makeVideo('s1', 'shorts', 'short'),
+    makeVideo('l1', 'live', 'live'),
+    makeVideo('v2', 'vlog', 'video'),
+    makeVideo('l2', 'stage', 'live'),
+    makeVideo('s2', 'dance', 'short'),
+  ];
+  const parts = partitionMediaByType(sample);
+  assert.deepEqual(parts.videos.map((v) => v.id), ['v1', 'v2']);
+  assert.deepEqual(parts.live.map((v) => v.id), ['l1', 'l2']);
+  assert.deepEqual(parts.shorts.map((v) => v.id), ['s1', 's2']);
 });
 
 test('buildCategoryShelves separates categories in defined order and excludes shorts/live', () => {

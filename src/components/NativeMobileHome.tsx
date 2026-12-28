@@ -40,7 +40,6 @@ import {
   isSafeHttpOrRelativeUrl,
 } from './SmartMedia';
 import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
-import { NewYearGreetingStrip } from './NewYearIllustrations';
 import { WinterGreetingStrip } from './WinterIllustrations';
 import { DiceMerchSection } from './DiceMerchSection';
 
@@ -398,14 +397,12 @@ export function NativeMobileHome({
       {/* 2. Quick-Launch App Icon Dock (Wrapped Gift Tags) */}
       <NativeQuickActionsStrip onNavigate={(href) => onNavigate(href)} />
 
-      {/* 2.5 Seasonal Showcase Card & Live Countdown */}
-      <div className="-mt-1">
-        {isNewYear ? (
-          <NewYearGreetingStrip isEn={isEn} />
-        ) : (
+      {/* 2.5 Seasonal Showcase Card & Live Countdown (Winter only) */}
+      {!isNewYear && (
+        <div className="-mt-1">
           <WinterGreetingStrip isEn={isEn} />
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 3. Today Updates — Swipeable App Feed Cards */}
       {todayUpdates.length > 0 && (

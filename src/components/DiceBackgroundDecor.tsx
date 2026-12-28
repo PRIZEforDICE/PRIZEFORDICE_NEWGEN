@@ -151,37 +151,34 @@ export function DiceBackgroundDecor() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none transform-gpu [contain:strict]"
       >
-        {/* Single-layer multi-radial Benjarong aura backdrop (Gold Leaf, Royal Crimson, Emerald Jade, Midnight Indigo) */}
+        {/* Warm royal Thai champagne-gold & rose dawn aura tuned for both light & dark modes */}
         <div
-          className="absolute inset-0 opacity-90 dark:opacity-72"
+          className="absolute inset-0 opacity-90 dark:opacity-75"
           style={{
             backgroundImage: [
-              'radial-gradient(circle 420px at 8% 4%, rgba(226,188,100,0.28) 0%, rgba(246,232,200,0.14) 50%, transparent 78%)',
-              'radial-gradient(circle 460px at 92% 6%, rgba(201,123,141,0.22) 0%, rgba(224,186,102,0.14) 52%, transparent 78%)',
-              'radial-gradient(circle 340px at 74% 24%, rgba(30,91,82,0.18) 0%, rgba(201,160,68,0.1) 52%, transparent 78%)',
-              'radial-gradient(circle 390px at 6% 42%, rgba(44,58,104,0.18) 0%, rgba(220,185,104,0.12) 50%, transparent 78%)',
-              'radial-gradient(circle 360px at 86% 60%, rgba(214,174,88,0.22) 0%, rgba(196,112,134,0.12) 52%, transparent 78%)',
-              'radial-gradient(circle 480px at 42% 98%, rgba(38,52,96,0.22) 0%, rgba(224,188,102,0.14) 50%, rgba(158,36,54,0.1) 72%, transparent 82%)',
+              'radial-gradient(ellipse 75% 55% at 15% 6%, rgba(226,188,100,0.22) 0%, rgba(245,232,202,0.12) 54%, transparent 78%)',
+              'radial-gradient(ellipse 68% 48% at 88% 8%, rgba(201,123,141,0.18) 0%, rgba(226,182,94,0.10) 52%, transparent 78%)',
+              'radial-gradient(circle 380px at 72% 28%, rgba(30,91,82,0.12) 0%, rgba(214,174,88,0.08) 54%, transparent 78%)',
+              'radial-gradient(circle 420px at 10% 48%, rgba(196,158,86,0.12) 0%, rgba(220,185,104,0.06) 52%, transparent 78%)',
+              'radial-gradient(ellipse 80% 45% at 50% 98%, rgba(226,182,92,0.16) 0%, rgba(158,36,54,0.08) 48%, transparent 82%)',
             ].join(', '),
           }}
         />
 
         {/* Traditional Thai silk Lai Prachamyam / Phum Khao Bin diamond lattice */}
-        <div className="pfd-ny-thai-lattice absolute inset-0 opacity-[0.65] dark:opacity-[0.55]" />
+        <div className="pfd-ny-thai-lattice absolute inset-0 opacity-[0.42] dark:opacity-[0.3]" />
 
-        {/* Gilded gala frame vignette */}
+        {/* Subtle warm antique-gold edge glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_72px_rgba(202,162,74,0.16)] dark:shadow-[inset_0_0_88px_rgba(232,198,116,0.12)]"
+          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_100px_rgba(196,158,86,0.16)] dark:shadow-[inset_0_0_120px_rgba(230,194,104,0.08)]"
         />
 
-        {/* Four-corner gilded starburst laurel accents */}
-        <NewYearCornerAccent className="hidden sm:block absolute -top-2 -left-2 w-48 lg:w-64 opacity-85 dark:opacity-80" />
-        <NewYearCornerAccent className="hidden sm:block absolute -top-2 -right-2 w-48 lg:w-64 opacity-85 dark:opacity-80" flipX />
-        <NewYearCornerAccent className="hidden xl:block absolute -bottom-2 -left-2 w-48 opacity-45 dark:opacity-45 -scale-y-100" />
-        <NewYearCornerAccent className="hidden xl:block absolute -bottom-2 -right-2 w-48 opacity-45 dark:opacity-45 -scale-x-100 -scale-y-100" />
+        {/* Shimmering metallic foil tinsel corner swags (clear of navbar logo) */}
+        <NewYearCornerAccent className="hidden sm:block absolute -top-1 -left-1 w-44 lg:w-56 opacity-90 dark:opacity-85" />
+        <NewYearCornerAccent className="hidden sm:block absolute -top-1 -right-1 w-44 lg:w-56 opacity-90 dark:opacity-85" flipX />
 
-        {/* Ambient geometric starbursts + real-time ballistic Canvas 2D fireworks */}
+        {/* Ambient geometric starbursts + real-time photorealistic Canvas 2D fireworks */}
         <NewYearFireworksLayer />
         <NewYearFireworksCanvas />
 

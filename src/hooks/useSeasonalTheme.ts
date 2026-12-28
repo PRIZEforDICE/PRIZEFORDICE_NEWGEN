@@ -75,7 +75,7 @@ function teardownSharedListenersIfIdle() {
 
 /**
  * Tracks the active seasonal theme in real time (Thailand UTC+7).
- * Flips automatically at Dec 30 00:00:00 ICT and Jan 3 00:00:00 ICT without page reload.
+ * Flips automatically at Dec 28 18:00:00 ICT and Jan 3 00:00:00 ICT without page reload.
  * Supports `?season=newyear` / `?theme=newyear` / `?season=winter` preview overrides.
  *
  * NOTE: Does NOT re-render per second — only when season/mode/year actually changes.

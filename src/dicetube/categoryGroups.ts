@@ -221,18 +221,47 @@ export function computeCategoryCounts(
   };
 
   for (const video of videos) {
-    if (video.category && video.category !== 'all' && video.category in counts) {
-      counts[video.category] += 1;
-    }
-    // Ensure live & shorts counts stay accurate even if a video carries a secondary topic category
-    if (video.type === 'short' && video.category !== 'shorts') {
+    if (video.type === 'short') {
       counts.shorts += 1;
-    }
-    if (video.type === 'live' && video.category !== 'live') {
+    } else if (video.type === 'live') {
       counts.live += 1;
+    } else if (
+      video.category &&
+      video.category !== 'all' &&
+      video.category !== 'shorts' &&
+      video.category !== 'live' &&
+      video.category in counts
+    ) {
+      counts[video.category] += 1;
     }
   }
   return counts;
+}
+
+export interface PartitionedMedia {
+  videos: DiceTubeVideo[];
+  live: DiceTubeVideo[];
+  shorts: DiceTubeVideo[];
+}
+
+export function partitionMediaByType(
+  items: readonly DiceTubeVideo[]
+): PartitionedMedia {
+  const videos: DiceTubeVideo[] = [];
+  const live: DiceTubeVideo[] = [];
+  const shorts: DiceTubeVideo[] = [];
+
+  for (const item of items) {
+    if (item.type === 'short') {
+      shorts.push(item);
+    } else if (item.type === 'live') {
+      live.push(item);
+    } else {
+      videos.push(item);
+    }
+  }
+
+  return { videos, live, shorts };
 }
 
 export function buildCategoryShelves(

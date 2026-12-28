@@ -131,7 +131,7 @@ export function Footer({
         id="footer"
         className={`relative backdrop-blur-lg backdrop-saturate-[1.55] border-t pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))] ${
           isNewYear
-            ? 'bg-[#FCF8EE]/66 dark:bg-[#0B1020]/76 border-[#D4B574]/40 dark:border-[#E6C77A]/22 shadow-[inset_0_1.5px_0_rgba(255,248,228,0.85),0_-18px_46px_-26px_rgba(26,35,58,0.22)] dark:shadow-[inset_0_1px_0_rgba(246,228,178,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.78)]'
+            ? 'bg-[#FCF8EE]/72 dark:bg-[#0E111C]/72 border-[#D4B574]/38 dark:border-[#E6C77A]/24 shadow-[inset_0_1.5px_0_rgba(255,248,228,0.85),0_-18px_46px_-26px_rgba(26,35,58,0.22)] dark:shadow-[inset_0_1px_0_rgba(246,228,178,0.16),0_-22px_54px_-22px_rgba(0,0,0,0.8)]'
             : 'bg-white/54 dark:bg-[#0B1612]/66 border-white/80 dark:border-white/15 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.92),0_-18px_46px_-26px_rgba(24,52,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.72)]'
         }`}
       >

@@ -134,7 +134,11 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
       style={bannerSizing.maxHeight > 0 ? { maxHeight: `${bannerSizing.maxHeight}px` } : undefined}
-      className="relative w-full pt-[max(72px,calc(62px+env(safe-area-inset-top)))] pb-2.5 px-3.5 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden bg-gradient-to-br from-[#F7EFE3]/80 via-[#FBF7F0]/55 to-[#EAEFE9]/75 dark:from-[#0E1914]/90 dark:via-[#121E18]/75 dark:to-[#1C1414]/85 select-none touch-pan-y"
+      className={`relative w-full pt-[max(72px,calc(62px+env(safe-area-inset-top)))] pb-2.5 px-3.5 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden select-none touch-pan-y ${
+        isNewYear
+          ? 'bg-gradient-to-br from-[#F7EFE3]/80 via-[#FBF7F0]/55 to-[#EAEFE9]/75 dark:from-[#0B0E18]/92 dark:via-[#121524]/80 dark:to-[#1C141C]/88'
+          : 'bg-gradient-to-br from-[#F7EFE3]/80 via-[#FBF7F0]/55 to-[#EAEFE9]/75 dark:from-[#0E1914]/90 dark:via-[#121E18]/75 dark:to-[#1C1414]/85'
+      }`}
     >
       <h1 className="sr-only">
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ

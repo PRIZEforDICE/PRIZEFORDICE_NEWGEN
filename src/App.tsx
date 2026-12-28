@@ -22,7 +22,6 @@ import type { DiceSubPage } from './components/DicePages';
 import { FloatingHeader } from './components/FloatingHeader';
 import { HeroBanner } from './components/HeroBanner';
 import { useSeasonalTheme } from './hooks/useSeasonalTheme';
-import { NewYearGreetingStrip } from './components/NewYearIllustrations';
 import { WinterGreetingStrip } from './components/WinterIllustrations';
 import { LanguageLoadingOverlay } from './components/LanguageLoadingOverlay';
 import { NativeMobileAppShell } from './components/NativeMobileAppShell';
@@ -1275,11 +1274,7 @@ function AppContent() {
                     banners={homepage.heroBanners}
                     onNavigateInternal={(path) => navigateTo(path)}
                   />
-                  {isNewYear ? (
-                    <NewYearGreetingStrip isEn={lang !== 'th'} />
-                  ) : (
-                    <WinterGreetingStrip isEn={lang !== 'th'} />
-                  )}
+                  {!isNewYear && <WinterGreetingStrip isEn={lang !== 'th'} />}
                 </div>
               );
             case 'today-update':
@@ -1434,7 +1429,7 @@ function AppContent() {
         <div
           className={`relative min-h-screen flex flex-col ${
             isNewYear
-              ? 'bg-[linear-gradient(135deg,#FCF9F1_0%,#F6EFE0_40%,#F4ECE8_72%,#F5E7EB_100%)] dark:bg-[linear-gradient(135deg,#070B16_0%,#0E1529_44%,#11162B_76%,#1D1320_100%)] text-[#1D1B22] dark:text-[#F8F3E8]'
+              ? 'bg-[linear-gradient(135deg,#FCF9F1_0%,#F6EFE0_40%,#F4ECE8_72%,#F5E7EB_100%)] dark:bg-[linear-gradient(135deg,#0B0E18_0%,#111524_42%,#161322_74%,#1E141C_100%)] text-[#1D1B22] dark:text-[#F8F3E6]'
               : 'bg-[linear-gradient(135deg,#FBF7F0_0%,#F6EEE1_42%,#F2ECE4_74%,#F7EBE8_100%)] dark:bg-[linear-gradient(135deg,#0C1411_0%,#111E19_45%,#0F1B17_78%,#1A1314_100%)] text-[#241C18] dark:text-[#F7F1E7]'
           }`}
         >

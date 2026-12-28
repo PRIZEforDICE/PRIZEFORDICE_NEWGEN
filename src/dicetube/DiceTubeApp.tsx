@@ -26,6 +26,7 @@ import {
   getCategoryGroupForKey,
   getGroupDescription,
   getGroupLabel,
+  partitionMediaByType,
   type DiceTubeCategoryGroupId,
 } from './categoryGroups';
 import { DiceTubeCategoryBar } from './components/DiceTubeCategoryBar';
@@ -589,8 +590,12 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
     }
 
     if (route === 'home' || route === 'videos') {
-      if (activeCategory !== 'all') {
-        base = base.filter((v) => v.category === activeCategory);
+      if (activeCategory === 'shorts') {
+        base = videos.filter((v) => v.type === 'short');
+      } else if (activeCategory === 'live') {
+        base = videos.filter((v) => v.type === 'live');
+      } else if (activeCategory !== 'all') {
+        base = base.filter((v) => v.type === 'video' && v.category === activeCategory);
       }
     }
 
@@ -696,7 +701,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
 
   const archiveShelfPool = useMemo(() => {
     if (!showHomeShelves) return filteredVideos;
-    return filteredVideos.filter((v) => v.type === 'video' || v.type === 'live');
+    return filteredVideos.filter((v) => v.type === 'video');
   }, [filteredVideos, showHomeShelves]);
 
   const visibleList = useMemo(
@@ -704,23 +709,29 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
     [showHomeShelves, archiveShelfPool, filteredVideos, visibleCount]
   );
 
-  const regularVisible = useMemo(
-    () =>
-      route === 'shorts' || activeCategory === 'shorts'
-        ? []
-        : visibleList.filter((v) => v.type !== 'short'),
-    [visibleList, route, activeCategory]
-  );
+  const {
+    videos: videosVisible,
+    live: liveVisible,
+    shorts: shortsVisible,
+  } = useMemo(() => {
+    if (showHomeShelves) {
+      return {
+        videos: visibleList.filter((v) => v.type === 'video'),
+        live: [],
+        shorts: [],
+      };
+    }
+    return partitionMediaByType(visibleList);
+  }, [visibleList, showHomeShelves]);
 
-  const shortsVisible = useMemo(
-    () =>
-      route === 'shorts' || activeCategory === 'shorts'
-        ? visibleList
-        : !showHomeShelves
-          ? visibleList.filter((v) => v.type === 'short')
-          : [],
-    [visibleList, route, activeCategory, showHomeShelves]
-  );
+  const filteredTypeCounts = useMemo(() => {
+    const parts = partitionMediaByType(filteredVideos);
+    return {
+      videos: parts.videos.length,
+      live: parts.live.length,
+      shorts: parts.shorts.length,
+    };
+  }, [filteredVideos]);
 
   const totalLoadTarget = showHomeShelves ? archiveShelfPool.length : filteredVideos.length;
 
@@ -882,6 +893,14 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                       sortOrder={sortOrder}
                       onSelectGroup={handleSelectGroup}
                       onSelectCategory={(cat) => {
+                        if (cat === 'shorts') {
+                          navigateRoute('shorts');
+                          return;
+                        }
+                        if (cat === 'live') {
+                          navigateRoute('live');
+                          return;
+                        }
                         setActiveCategory(cat);
                         if (cat !== 'all') {
                           setActiveGroup(getCategoryGroupForKey(cat));
@@ -1194,7 +1213,7 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                               </div>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                              {regularVisible.map((video) => (
+                              {videosVisible.map((video) => (
                                 <DiceTubeVideoCard
                                   key={`arch-${video.id}`}
                                   video={video}
@@ -1237,32 +1256,104 @@ export default function DiceTubeApp({ onNavigateMainSite }: DiceTubeAppProps) {
                           </div>
                         )}
 
-                        {regularVisible.length > 0 && (
-                          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {regularVisible.map((video) => (
-                              <DiceTubeVideoCard
-                                key={video.id}
-                                video={video}
-                                copy={copy}
-                                lang={lang}
-                                channelAvatar={channel.avatar}
-                                isSaved={watchLaterSet.has(video.id)}
-                                showCategoryTag={activeCategory === 'all'}
-                                onSelect={openVideo}
-                                onToggleWatchLater={handleToggleWatchLater}
-                              />
-                            ))}
+                        {videosVisible.length > 0 && (
+                          <section className="space-y-4">
+                            {(route !== 'videos' ||
+                              liveVisible.length > 0 ||
+                              shortsVisible.length > 0) && (
+                              <div className="flex items-center gap-2.5 px-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="w-1 h-5 rounded-full bg-[#A52B35] dark:bg-[#DEC084] shrink-0"
+                                />
+                                <Film className="w-4.5 h-4.5 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7]">
+                                  {copy.videos}
+                                </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/65">
+                                  · {filteredTypeCounts.videos.toLocaleString()}
+                                </span>
+                              </div>
+                            )}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                              {videosVisible.map((video) => (
+                                <DiceTubeVideoCard
+                                  key={video.id}
+                                  video={video}
+                                  copy={copy}
+                                  lang={lang}
+                                  channelAvatar={channel.avatar}
+                                  isSaved={watchLaterSet.has(video.id)}
+                                  showCategoryTag={activeCategory === 'all'}
+                                  onSelect={openVideo}
+                                  onToggleWatchLater={handleToggleWatchLater}
+                                />
+                              ))}
+                            </div>
+                          </section>
+                        )}
+
+                        {liveVisible.length > 0 && (
+                          <section
+                            className={`space-y-4 ${
+                              videosVisible.length > 0
+                                ? 'pt-8 border-t border-[#E3D5C4]/75 dark:border-white/10'
+                                : ''
+                            }`}
+                          >
+                            {route !== 'live' && (
+                              <div className="flex items-center gap-2.5 px-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="w-1 h-5 rounded-full bg-[#B81D2E] dark:bg-[#F16575] shrink-0"
+                                />
+                                <Radio className="w-4.5 h-4.5 text-[#B81D2E] dark:text-[#F58C98] shrink-0" />
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7]">
+                                  {copy.live}
+                                </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/65">
+                                  · {filteredTypeCounts.live.toLocaleString()}
+                                </span>
+                              </div>
+                            )}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                              {liveVisible.map((video) => (
+                                <DiceTubeVideoCard
+                                  key={video.id}
+                                  video={video}
+                                  copy={copy}
+                                  lang={lang}
+                                  channelAvatar={channel.avatar}
+                                  isSaved={watchLaterSet.has(video.id)}
+                                  onSelect={openVideo}
+                                  onToggleWatchLater={handleToggleWatchLater}
+                                />
+                              ))}
+                            </div>
                           </section>
                         )}
 
                         {shortsVisible.length > 0 && (
-                          <section className="space-y-3">
+                          <section
+                            className={`space-y-4 ${
+                              videosVisible.length > 0 || liveVisible.length > 0
+                                ? 'pt-8 border-t border-[#E3D5C4]/75 dark:border-white/10'
+                                : ''
+                            }`}
+                          >
                             {route !== 'shorts' && (
-                              <div className="flex items-center gap-2 px-1">
-                                <Flame className="w-4.5 h-4.5 text-[#A52B35] dark:text-[#F0959E]" />
-                                <h2 className="text-base font-bold text-[#241C18] dark:text-white">
+                              <div className="flex items-center gap-2.5 px-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="w-1 h-5 rounded-full bg-[#A52B35] dark:bg-[#E05A66] shrink-0"
+                                />
+                                <Flame className="w-4.5 h-4.5 text-[#A52B35] dark:text-[#F0959E] shrink-0" />
+                                <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7]">
                                   Shorts
                                 </h2>
+                                <span className="font-mono tabular-nums text-xs text-[#6F6156] dark:text-[#DFD2BE]/65">
+                                  · {filteredTypeCounts.shorts.toLocaleString()}
+                                </span>
                               </div>
                             )}
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">

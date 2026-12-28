@@ -97,24 +97,24 @@ function getPreviewOverride(search?: string): SeasonalTheme | null {
 
 /**
  * Annual recurring New Year window in Thailand time (ICT, UTC+7):
- * Starts Dec 30 at 00:00:00 +07:00
+ * Starts Dec 28 at 18:00:00 +07:00
  * Ends   Jan 3  at 00:00:00 +07:00 (exclusive)
  *
- * Covers Dec 30, Dec 31, Jan 1, and Jan 2 every year (including New Year 2027:
- * 2026-12-30T00:00:00+07:00 -> 2027-01-03T00:00:00+07:00, and New Year 2028:
- * 2027-12-30T00:00:00+07:00 -> 2028-01-03T00:00:00+07:00).
+ * Covers Dec 28 (evening), Dec 29, Dec 30, Dec 31, Jan 1, and Jan 2 every year
+ * (including New Year 2027: 2026-12-28T18:00:00+07:00 -> 2027-01-03T00:00:00+07:00,
+ * and New Year 2028: 2027-12-28T18:00:00+07:00 -> 2028-01-03T00:00:00+07:00).
  */
 export function isWithinNewYearWindow(now: Date = new Date()): boolean {
-  const { month, day } = getBangkokDateParts(now);
-  if (month === 12 && (day === 30 || day === 31)) return true;
+  const { month, day, hour } = getBangkokDateParts(now);
+  if (month === 12 && ((day === 28 && hour >= 18) || day >= 29)) return true;
   if (month === 1 && (day === 1 || day === 2)) return true;
   return false;
 }
 
 /**
  * Determines the celebrated New Year target year for any given instant in ICT.
- * On Dec 30–31, 2026 -> 2027. On Jan 1-2, 2027 -> 2027.
- * On Dec 30–31, 2027 -> 2028. On Jan 1-2, 2028 -> 2028.
+ * On Dec 28 (18:00)–31, 2026 -> 2027. On Jan 1-2, 2027 -> 2027.
+ * On Dec 28 (18:00)–31, 2027 -> 2028. On Jan 1-2, 2028 -> 2028.
  */
 export function getNewYearTargetYear(now: Date = new Date()): number {
   const { year, month } = getBangkokDateParts(now);
@@ -142,7 +142,7 @@ export function getNewYearThemeState(
   const parts = getBangkokDateParts(now);
   const targetYear = getNewYearTargetYear(now);
   const startYear = targetYear - 1;
-  const windowStartIso = `${startYear}-12-30T00:00:00+07:00`;
+  const windowStartIso = `${startYear}-12-28T18:00:00+07:00`;
   const windowEndIso = `${targetYear}-01-03T00:00:00+07:00`;
 
   const midnightTargetMs = Date.parse(`${targetYear}-01-01T00:00:00+07:00`);

@@ -21,23 +21,23 @@ test('getBangkokDateParts converts UTC instants to ICT (+07:00)', () => {
   });
 });
 
-test('window stays winter right before Dec 30 00:00 ICT', () => {
-  const dt = new Date('2026-12-29T23:59:59+07:00');
+test('window stays winter right before Dec 28 18:00 ICT', () => {
+  const dt = new Date('2026-12-28T17:59:59+07:00');
   assert.equal(isWithinNewYearWindow(dt), false);
   assert.equal(getSeasonalTheme(dt), 'winter');
   assert.equal(getNewYearThemeState(dt).mode, 'inactive');
 });
 
-test('window activates at Dec 30 00:00:00 ICT for New Year 2027 countdown', () => {
-  const dt = new Date('2026-12-30T00:00:00+07:00');
+test('window activates at Dec 28 18:00:00 ICT for New Year 2027 countdown', () => {
+  const dt = new Date('2026-12-28T18:00:00+07:00');
   const state = getNewYearThemeState(dt);
   assert.equal(state.season, 'newyear');
   assert.equal(state.isNewYear, true);
   assert.equal(state.targetYear, 2027);
   assert.equal(state.mode, 'countdown');
-  assert.equal(state.days, 2);
-  assert.equal(state.hours, 0);
-  assert.equal(state.windowStartIso, '2026-12-30T00:00:00+07:00');
+  assert.equal(state.days, 3);
+  assert.equal(state.hours, 6);
+  assert.equal(state.windowStartIso, '2026-12-28T18:00:00+07:00');
   assert.equal(state.windowEndIso, '2027-01-03T00:00:00+07:00');
 });
 
@@ -73,11 +73,11 @@ test('window returns to winter at exactly Jan 3 00:00:00 ICT', () => {
   assert.equal(getNewYearThemeState(jan3).mode, 'inactive');
 });
 
-test('recurs automatically for New Year 2028 (Dec 30 2027 -> Jan 3 2028 ICT)', () => {
-  const before2028 = new Date('2027-12-29T23:59:59+07:00');
+test('recurs automatically for New Year 2028 (Dec 28 18:00 2027 -> Jan 3 2028 ICT)', () => {
+  const before2028 = new Date('2027-12-28T17:59:59+07:00');
   assert.equal(isWithinNewYearWindow(before2028), false);
 
-  const start2028 = new Date('2027-12-30T00:00:00+07:00');
+  const start2028 = new Date('2027-12-28T18:00:00+07:00');
   assert.equal(isWithinNewYearWindow(start2028), true);
   assert.equal(getNewYearTargetYear(start2028), 2028);
 
