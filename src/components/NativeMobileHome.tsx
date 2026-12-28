@@ -42,6 +42,7 @@ import {
 import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
 import { WinterGreetingStrip } from './WinterIllustrations';
 import { DiceMerchSection } from './DiceMerchSection';
+import { WithDiceWithLoveSection } from './WithDiceWithLoveSection';
 
 interface NativeMobileHomeProps {
   banners: HeroBannerItem[];
@@ -403,6 +404,9 @@ export function NativeMobileHome({
           <WinterGreetingStrip isEn={isEn} />
         </div>
       )}
+
+      {/* 2.6 #WithDICEWithLove Campaign Teaser (not linked to /HNY2027 yet) */}
+      <WithDiceWithLoveSection variant="mobile" />
 
       {/* 3. Today Updates — Swipeable App Feed Cards */}
       {todayUpdates.length > 0 && (

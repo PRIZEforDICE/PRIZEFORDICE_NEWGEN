@@ -78,6 +78,7 @@ const MaintenanceScreen = lazyWithRetry(() =>
 );
 import { OfflineIndicator, PWAInstallGuideModal } from './components/PWAInstallControls';
 import { TodayUpdateSection } from './components/TodayUpdateSection';
+import { WithDiceWithLoveSection } from './components/WithDiceWithLoveSection';
 import { ProtectedAdminRoute } from './components/admin/ProtectedAdminRoute';
 import { isGalleryRoutePath, isLittleGalaxyRoutePath } from './config/features';
 import { useAdminAuth } from './context/AdminAuthContext';
@@ -1275,6 +1276,7 @@ function AppContent() {
                     onNavigateInternal={(path) => navigateTo(path)}
                   />
                   {!isNewYear && <WinterGreetingStrip isEn={lang !== 'th'} />}
+                  <WithDiceWithLoveSection />
                 </div>
               );
             case 'today-update':

@@ -3436,6 +3436,74 @@ async function startServer() {
     }
   };
 
+  const WITH_DICE_CAMPAIGN_REVEAL_ISO = '2026-12-28T22:00:00+07:00';
+  const WITH_DICE_CAMPAIGN_REVEAL_MS = Date.parse(WITH_DICE_CAMPAIGN_REVEAL_ISO);
+  const WITH_DICE_POSTER_FILE = '___________________________00dae76e.jpg';
+  const WITH_DICE_POSTER_PATH = path.join(aistudioAssetsDir, WITH_DICE_POSTER_FILE);
+
+  app.get('/backend/campaigns/with-dice-with-love', (_req: Request, res: Response) => {
+    const serverNow = Date.now();
+    if (serverNow < WITH_DICE_CAMPAIGN_REVEAL_MS) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        unlocked: false,
+        revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
+        serverNow,
+      });
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json({
+      unlocked: true,
+      revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
+      serverNow,
+      eyebrow: 'COUNTDOWN 2027 · WITH DICE, WITH LOVE',
+      title: '10 Little Wishes',
+      hashtag: '#WithDICEWithLove',
+      descriptionTh: 'เขียนคำอวยพรปีใหม่ให้ DICE แล้วเลือกกิ่งที่อยากแขวน',
+      descriptionEn: 'Write your New Year wish for DICE and choose a branch to hang it on.',
+      period: '29 DEC 2026 – 3 JAN 2027',
+      statusTh: 'เร็วๆ นี้',
+      statusEn: 'Opening Soon',
+      posterUrl: '/backend/campaigns/with-dice-with-love/poster',
+    });
+  });
+
+  app.get('/backend/campaigns/with-dice-with-love/poster', (_req: Request, res: Response) => {
+    if (Date.now() < WITH_DICE_CAMPAIGN_REVEAL_MS) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(403).json({
+        error: 'locked',
+        revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
+      });
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(WITH_DICE_POSTER_PATH);
+  });
+
+  app.use('/assets/aistudio', (req: Request, res: Response, next: NextFunction) => {
+    const decodedPath = (() => {
+      try {
+        return decodeURIComponent(req.path || '');
+      } catch {
+        return req.path || '';
+      }
+    })();
+    if (
+      decodedPath === `/${WITH_DICE_POSTER_FILE}` &&
+      Date.now() < WITH_DICE_CAMPAIGN_REVEAL_MS
+    ) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(403).json({
+        error: 'locked',
+        revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
+      });
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '15mb' }));
   app.use(
     '/assets/aistudio',
