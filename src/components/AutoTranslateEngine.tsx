@@ -8,6 +8,10 @@ import {
 } from '../context/LanguageContext';
 import { lookupUiTranslation } from '../data/uiTranslations';
 import { cmsStore } from '../services/cmsStore';
+import {
+  maskBrandTermsForTranslation,
+  sanitizeTranslatedBrandTerms,
+} from '../utils/translationGlossary';
 
 const SKIP_TAGS = new Set([
   'SCRIPT',
@@ -69,7 +73,7 @@ const PROTECTED_EXACT = new Set([
   'MS',
 ]);
 
-const CACHE_PREFIX = 'pfd_tr_v3_';
+const CACHE_PREFIX = 'pfd_tr_v4_';
 const MAX_LOCAL_CACHE_ENTRIES = 2200;
 const GTX_LANG_CODE: Record<Exclude<Language, 'th'>, string> = {
   en: 'en',
@@ -276,19 +280,21 @@ async function fetchSingleBrowserGtx(
 ): Promise<{ translated?: string; rateLimited?: boolean }> {
   if (parentSignal?.aborted) return {};
   try {
+    const { masked, restore } = maskBrandTermsForTranslation(text);
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(
       tl
-    )}&dt=t&q=${encodeURIComponent(text)}`;
+    )}&dt=t&q=${encodeURIComponent(masked)}`;
     const resp = await fetchWithTimeout(url, 3800, undefined, parentSignal);
     if (resp.status === 429) return { rateLimited: true };
     if (!resp.ok) return {};
     const json = (await resp.json()) as unknown;
     if (Array.isArray(json) && Array.isArray(json[0])) {
-      const translated = decodeHtmlEntities(
+      const rawTranslated = decodeHtmlEntities(
         (json[0] as unknown[])
           .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
           .join('')
       ).trim();
+      const translated = sanitizeTranslatedBrandTerms(text, restore(rawTranslated), targetLang).trim();
       if (translated && !isPoisonedIdentity(text, translated, targetLang)) {
         return { translated };
       }
@@ -354,7 +360,8 @@ async function fetchBrowserGtxFallback(
         continue;
       }
 
-      const joined = pack.join(`\n${BATCH_MARKER}\n`);
+      const packMaskers = pack.map((item) => maskBrandTermsForTranslation(item));
+      const joined = packMaskers.map((m) => m.masked).join(`\n${BATCH_MARKER}\n`);
       try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(
           tl
@@ -373,7 +380,12 @@ async function fetchBrowserGtxFallback(
             const parts = fullTranslated.split(/\s*\[\s*\[+\s*777\s*\]+\s*\]\s*/g);
             if (parts.length === pack.length) {
               for (let i = 0; i < pack.length; i += 1) {
-                const cand = decodeHtmlEntities(parts[i]).trim();
+                const rawCand = decodeHtmlEntities(parts[i]).trim();
+                const cand = sanitizeTranslatedBrandTerms(
+                  pack[i],
+                  packMaskers[i].restore(rawCand),
+                  targetLang
+                ).trim();
                 if (cand && !isPoisonedIdentity(pack[i], cand, targetLang)) {
                   results[pack[i]] = cand;
                 }
@@ -486,7 +498,7 @@ export function AutoTranslateEngine() {
       if (prewarmed) {
         for (const [k, v] of Object.entries(prewarmed)) {
           if (typeof v === 'string') {
-            const cleanV = decodeHtmlEntities(v).trim();
+            const cleanV = sanitizeTranslatedBrandTerms(k, decodeHtmlEntities(v).trim(), lang);
             if (cleanV && !isPoisonedIdentity(k, cleanV, lang)) {
               localMap[k] = cleanV;
             }
@@ -532,7 +544,10 @@ export function AutoTranslateEngine() {
           const instant = lookupUiTranslation(entry.trimmed, lang);
           const tr = custom || instant || lookupMap[entry.trimmed];
           if (tr && (Boolean(custom) || !isPoisonedIdentity(entry.trimmed, tr, lang))) {
-            const nextValue = preserveEdgeWhitespace(entry.source, decodeHtmlEntities(tr));
+            const cleanTr = Boolean(custom)
+              ? decodeHtmlEntities(tr)
+              : sanitizeTranslatedBrandTerms(entry.trimmed, decodeHtmlEntities(tr), lang);
+            const nextValue = preserveEdgeWhitespace(entry.source, cleanTr);
             if (entry.node.nodeValue !== nextValue) {
               entry.node.nodeValue = nextValue;
             }
@@ -546,7 +561,9 @@ export function AutoTranslateEngine() {
           const instant = lookupUiTranslation(entry.trimmed, lang);
           const tr = custom || instant || lookupMap[entry.trimmed];
           if (tr && (Boolean(custom) || !isPoisonedIdentity(entry.trimmed, tr, lang))) {
-            const cleanPh = decodeHtmlEntities(tr);
+            const cleanPh = Boolean(custom)
+              ? decodeHtmlEntities(tr)
+              : sanitizeTranslatedBrandTerms(entry.trimmed, decodeHtmlEntities(tr), lang);
             if (entry.field.placeholder !== cleanPh) {
               entry.field.placeholder = cleanPh;
             }
@@ -560,7 +577,9 @@ export function AutoTranslateEngine() {
           const instant = lookupUiTranslation(entry.trimmed, lang);
           const tr = custom || instant || lookupMap[entry.trimmed];
           if (tr && (Boolean(custom) || !isPoisonedIdentity(entry.trimmed, tr, lang))) {
-            const cleanTitle = decodeHtmlEntities(tr);
+            const cleanTitle = Boolean(custom)
+              ? decodeHtmlEntities(tr)
+              : sanitizeTranslatedBrandTerms(entry.trimmed, decodeHtmlEntities(tr), lang);
             if (entry.el.getAttribute('title') !== cleanTitle) {
               entry.el.setAttribute('title', cleanTitle);
             }
@@ -812,7 +831,7 @@ export function AutoTranslateEngine() {
             let added = 0;
             for (const [k, v] of Object.entries(prewarmed)) {
               if (typeof v === 'string') {
-                const cleanV = decodeHtmlEntities(v).trim();
+                const cleanV = sanitizeTranslatedBrandTerms(k, decodeHtmlEntities(v).trim(), lang);
                 if (cleanV && !isPoisonedIdentity(k, cleanV, lang) && !latestCache[k]) {
                   latestCache[k] = cleanV;
                   added += 1;
@@ -903,7 +922,11 @@ export function AutoTranslateEngine() {
                 if (map && typeof map === 'object') {
                   for (const [k, v] of Object.entries(map)) {
                     if (typeof v === 'string') {
-                      const trimmedV = decodeHtmlEntities(v).trim();
+                      const trimmedV = sanitizeTranslatedBrandTerms(
+                        k,
+                        decodeHtmlEntities(v).trim(),
+                        lang
+                      );
                       if (trimmedV === k.trim() && !hasThaiScript(k)) {
                         settledNoChangeRef.current.add(`${lang}:${k}`);
                       } else if (!isPoisonedIdentity(k, trimmedV, lang)) {

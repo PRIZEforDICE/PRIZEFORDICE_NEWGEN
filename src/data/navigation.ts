@@ -45,6 +45,7 @@ export const megaMenuColumns: MegaMenuColumn[] = [
     links: [
       { id: 'mm-p-guide', label: 'คู่มือพี่ไพรซ์', href: '/prize-guide', isVisible: true },
       { id: 'mm-p-fanbase', label: 'ข้อมูลแฟนเบส', href: '/fanbase', isVisible: true },
+      { id: 'mm-p-giveaway', label: 'GiveAway', href: '/GiveAway', isVisible: true },
       { id: 'mm-p-fansub', label: 'FANSUB', href: 'https://fansub.prizefordice.com', isVisible: true },
     ],
   },

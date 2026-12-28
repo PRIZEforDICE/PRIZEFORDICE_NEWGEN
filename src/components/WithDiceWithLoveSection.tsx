@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   formatTwoDigits,
   getWithDiceCampaignCountdown,
+  getWithDiceCampaignStatus,
 } from '../utils/withDiceCampaign';
 
 interface WithDiceWithLoveSectionProps {
@@ -119,8 +120,10 @@ function useServerSyncedCampaign() {
   const countdown = payload
     ? { unlocked: true, totalMs: 0, hours: 0, minutes: 0, seconds: 0 }
     : getWithDiceCampaignCountdown(nowMs);
+  const liveNowMs = payload ? Date.now() + clockOffsetMs : nowMs;
+  const campaignStatus = getWithDiceCampaignStatus(liveNowMs);
 
-  return { payload, countdown };
+  return { payload, countdown, campaignStatus };
 }
 
 /**
@@ -132,7 +135,7 @@ export function WithDiceWithLoveSection({
   variant = 'desktop',
 }: WithDiceWithLoveSectionProps) {
   const { isEn } = useLanguage();
-  const { payload, countdown } = useServerSyncedCampaign();
+  const { payload, countdown, campaignStatus } = useServerSyncedCampaign();
 
   const hh = formatTwoDigits(countdown.hours);
   const mm = formatTwoDigits(countdown.minutes);
@@ -240,7 +243,15 @@ export function WithDiceWithLoveSection({
               {payload.period}
             </span>
             <span className="inline-flex items-center gap-1 font-bold text-[#E9C983] whitespace-nowrap">
-              <span>{isEn ? 'Open /HNY2027' : 'ไปที่หน้ากิจกรรม'}</span>
+              <span>
+                {campaignStatus.phase === 'open'
+                  ? isEn
+                    ? 'Open Now · Join'
+                    : 'กำลังเปิดให้ร่วมกิจกรรม'
+                  : isEn
+                    ? campaignStatus.statusEn
+                    : campaignStatus.statusTh}
+              </span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </span>
           </div>
@@ -259,10 +270,10 @@ export function WithDiceWithLoveSection({
       >
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="relative overflow-hidden rounded-[28px] border border-[#E9C983]/30 bg-gradient-to-br from-[#071022] via-[#0C1B38] to-[#0A162D] p-6 sm:p-8 lg:p-10 shadow-[0_28px_70px_-30px_rgba(6,12,26,0.72)]"
           >
             <span
@@ -378,9 +389,9 @@ export function WithDiceWithLoveSection({
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6">
         <motion.a
           href="/HNY2027/"
-          initial={{ opacity: 0, y: 14 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="group block relative overflow-hidden rounded-[28px] border border-[#E9C983]/30 hover:border-[#E9C983]/60 transition-colors bg-gradient-to-br from-[#071022] via-[#0C1B38] to-[#0A162D] p-5 sm:p-8 lg:p-10 shadow-[0_28px_70px_-30px_rgba(6,12,26,0.72)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C983]"
         >
           <span
@@ -451,12 +462,12 @@ export function WithDiceWithLoveSection({
                       {isEn ? 'STATUS' : 'สถานะ'}
                     </p>
                     <p className="text-sm sm:text-[15px] font-bold text-[#E9C983] whitespace-nowrap">
-                      {isEn ? payload.statusEn : payload.statusTh}
+                      {isEn ? campaignStatus.statusEn : campaignStatus.statusTh}
                     </p>
                   </div>
 
                   <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#E9C983] group-hover:bg-[#F3D89A] text-[#081226] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shadow-[0_10px_24px_-10px_rgba(233,201,131,0.75)] transition-colors">
-                    <span>{isEn ? 'Visit /HNY2027' : 'ไปที่หน้ากิจกรรม'}</span>
+                    <span>{isEn ? 'Join Campaign' : 'ร่วมแคมเปญ'}</span>
                     <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>

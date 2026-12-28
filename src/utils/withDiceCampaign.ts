@@ -5,6 +5,41 @@
 export const WITH_DICE_REVEAL_ISO = '2026-12-28T22:00:00+07:00';
 export const WITH_DICE_REVEAL_MS = Date.parse(WITH_DICE_REVEAL_ISO);
 
+export const WITH_DICE_START_ISO = '2026-12-29T00:00:00+07:00';
+export const WITH_DICE_START_MS = Date.parse(WITH_DICE_START_ISO);
+export const WITH_DICE_END_ISO = '2027-01-03T23:59:59+07:00';
+export const WITH_DICE_END_MS = Date.parse(WITH_DICE_END_ISO);
+
+export type WithDiceCampaignPhase = 'upcoming' | 'open' | 'ended';
+
+export interface WithDiceCampaignStatus {
+  phase: WithDiceCampaignPhase;
+  statusTh: string;
+  statusEn: string;
+}
+
+export function getWithDiceCampaignStatus(nowMs: number = Date.now()): WithDiceCampaignStatus {
+  if (nowMs < WITH_DICE_START_MS) {
+    return {
+      phase: 'upcoming',
+      statusTh: 'เร็วๆ นี้',
+      statusEn: 'Opening Soon',
+    };
+  }
+  if (nowMs <= WITH_DICE_END_MS) {
+    return {
+      phase: 'open',
+      statusTh: 'กำลังเปิดให้ร่วมกิจกรรม',
+      statusEn: 'Open Now',
+    };
+  }
+  return {
+    phase: 'ended',
+    statusTh: 'จบกิจกรรมแล้ว',
+    statusEn: 'Ended',
+  };
+}
+
 export interface CampaignCountdown {
   unlocked: boolean;
   totalMs: number;

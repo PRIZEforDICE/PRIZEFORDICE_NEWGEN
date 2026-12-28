@@ -1,14 +1,78 @@
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Activity, ArrowUpRight, BarChart3, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { localizeExtensionCards } from '../../data/enTranslations';
 import { extensionMenuCards } from '../../data/extensions';
 import { useTouchBlockPreview } from '../../hooks/useTouchBlockPreview';
+import type { ExtensionSlug } from '../../types/cms';
 import { PageCustomBlocks, usePageContent } from '../PageCustomBlocks';
 
 interface ExtensionHubPageProps {
   onNavigate: (path: string) => void;
 }
+
+interface CardStyleConfig {
+  Icon: typeof BarChart3;
+  kickerTh: string;
+  kickerEn: string;
+  highlightsTh: string[];
+  highlightsEn: string[];
+  metaTh: string;
+  metaEn: string;
+  surfaceClass: string;
+  iconBoxClass: string;
+  accentTextClass: string;
+  ctaClass: string;
+  topRuleClass: string;
+}
+
+const CARD_STYLES: Partial<Record<ExtensionSlug, CardStyleConfig>> = {
+  'dice-chart': {
+    Icon: BarChart3,
+    kickerTh: '01 · อันดับเพลงและสตรีมมิง',
+    kickerEn: '01 · Music Ranking & Streams',
+    highlightsTh: [
+      'สรุปอันดับเพลงและการเคลื่อนไหวรายสัปดาห์',
+      'เชื่อมข้อมูลจาก YouTube Music และ Spotify',
+    ],
+    highlightsEn: [
+      'Track song rankings and weekly movements',
+      'Unified view across YouTube Music and Spotify',
+    ],
+    metaTh: 'YouTube Music · Spotify · T-POP Stage',
+    metaEn: 'YouTube Music · Spotify · T-POP Stage',
+    surfaceClass:
+      'bg-[#FAFDFB] dark:bg-[#101C17] border-[#CFDCD4] dark:border-[#243C32] group-hover:border-[#1F4234]/60 dark:group-hover:border-[#DEC084]/55',
+    iconBoxClass:
+      'bg-[#1F4234] text-[#F5EFE2] dark:bg-[#DEC084] dark:text-[#15241E]',
+    accentTextClass: 'text-[#1F4234] dark:text-[#DEC084]',
+    ctaClass:
+      'bg-[#1F4234] hover:bg-[#173328] text-[#FAF5EB] dark:bg-[#DEC084] dark:hover:bg-[#E8D09E] dark:text-[#15241E]',
+    topRuleClass: 'bg-gradient-to-r from-[#1F4234] via-[#2F614D] to-[#C6A45C]',
+  },
+  'dice-live-count': {
+    Icon: Activity,
+    kickerTh: '02 · ติดตามยอดวิวแบบเรียลไทม์',
+    kickerEn: '02 · Real-Time MV Counter',
+    highlightsTh: [
+      'ดึงยอดรับชมจริงจาก YouTube Data API v3',
+      'อัปเดตอัตโนมัติทุก 60 วินาที พร้อมกราฟเติบโต',
+    ],
+    highlightsEn: [
+      'Live view counts via YouTube Data API v3',
+      'Auto-refreshes every 60 seconds with growth charts',
+    ],
+    metaTh: 'YouTube Data API v3 · อัปเดตทุก 60 วินาที',
+    metaEn: 'YouTube Data API v3 · Auto-refresh 60s',
+    surfaceClass:
+      'bg-[#FFFCFB] dark:bg-[#1C1213] border-[#E8D5D2] dark:border-[#3F2629] group-hover:border-[#A52B35]/60 dark:group-hover:border-[#E5989B]/55',
+    iconBoxClass:
+      'bg-[#A52B35] text-white dark:bg-[#C94853] dark:text-white',
+    accentTextClass: 'text-[#A52B35] dark:text-[#E8A0A6]',
+    ctaClass:
+      'bg-[#A52B35] hover:bg-[#8A222B] text-white dark:bg-[#C94853] dark:hover:bg-[#B43C46] dark:text-white',
+    topRuleClass: 'bg-gradient-to-r from-[#A52B35] via-[#C44550] to-[#D4B77A]',
+  },
+};
 
 export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
   const { lang, isEn } = useLanguage();
@@ -28,106 +92,165 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
   return (
     <section className="pt-28 sm:pt-36 pb-20 sm:pb-28">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-        {/* Clean Minimal Editorial Header */}
-        <motion.header
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-2.5 max-w-2xl"
-        >
-          <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#7A6B5C] dark:text-[#DEC084]/85">
+        {/* Clean Editorial Header */}
+        <header className="space-y-2.5 max-w-2xl">
+          <p className="text-xs font-semibold tracking-wider text-[#7A6B5C] dark:text-[#DEC084]/85">
             {pageContent.eyebrow}
           </p>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7]">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] [text-wrap:balance]">
             {pageContent.heading}
           </h1>
-          <p className="text-sm sm:text-base text-[#5C4E44] dark:text-[#CFC4B4] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5C4E44] dark:text-[#CFC4B4] leading-[1.7] max-w-[65ch]">
             {pageContent.subtitle}
           </p>
-        </motion.header>
+        </header>
 
-        {/* Minimal Editorial Row List */}
-        <div className="border-t border-[#241C18]/12 dark:border-white/12 divide-y divide-[#241C18]/12 dark:divide-white/12">
+        {/* Clean Image-Free Typographic Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
           {cards.map((card, idx) => {
             const isExternal =
               card.href.startsWith('http://') || card.href.startsWith('https://');
             const blockKey = `ext-${card.slug}`;
             const orderNum = String(idx + 1).padStart(2, '0');
+            const style = CARD_STYLES[card.slug];
+            const Icon = style?.Icon ?? BarChart3;
+            const highlights = style
+              ? isEn
+                ? style.highlightsEn
+                : style.highlightsTh
+              : [];
 
-            const rowInner = (
-              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)_auto] gap-4 md:gap-8 items-start md:items-center py-7 sm:py-9">
-                {/* Index + Title + Subtitle */}
-                <div className="flex items-start gap-4 sm:gap-5 min-w-0">
-                  <span className="text-xs font-medium tabular-nums text-[#8A7A6B] dark:text-[#A99E8E] pt-1.5 shrink-0">
-                    {orderNum}
-                  </span>
-                  <div className="min-w-0 space-y-1">
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors">
+            const cardInner = (
+              <article
+                className={`relative h-full flex flex-col overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-200 group-hover:-translate-y-0.5 shadow-[0_12px_30px_-20px_rgba(36,28,24,0.22)] dark:shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] ${
+                  style?.surfaceClass ??
+                  'bg-[#FFFDF9] dark:bg-[#131F1A] border-[#E3D7C7] dark:border-[#263B32]'
+                }`}
+              >
+                {/* Thin Top Accent Bar */}
+                <div
+                  aria-hidden="true"
+                  className={`h-1 w-full shrink-0 ${
+                    style?.topRuleClass ??
+                    'bg-gradient-to-r from-[#1F4234] to-[#C6A45C]'
+                  }`}
+                />
+
+                <div className="flex-1 flex flex-col p-6 sm:p-8 gap-6">
+                  {/* Top Row: Icon Emblem + Index + Arrow */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                        style?.iconBoxClass ??
+                        'bg-[#1F4234] text-white dark:bg-[#DEC084] dark:text-[#15241E]'
+                      }`}
+                    >
+                      <Icon className="w-6 h-6" aria-hidden="true" />
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`text-xs font-semibold tabular-nums tracking-wide ${
+                          style?.accentTextClass ??
+                          'text-[#7A6B5C] dark:text-[#DEC084]'
+                        }`}
+                      >
+                        {style
+                          ? isEn
+                            ? style.kickerEn
+                            : style.kickerTh
+                          : `${orderNum} · Extension`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Title, Subtitle & Description */}
+                  <div className="space-y-2.5 flex-1">
+                    <h2 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] leading-tight [text-wrap:balance]">
                       {card.title}
                     </h2>
-                    <p className="text-xs sm:text-[13px] text-[#7A6B5C] dark:text-[#AFA393]">
+                    <p
+                      className={`text-xs sm:text-[13px] font-semibold tracking-wide ${
+                        style?.accentTextClass ??
+                        'text-[#7A6B5C] dark:text-[#DEC084]'
+                      }`}
+                    >
                       {card.subtitle}
                     </p>
+                    <p className="text-sm text-[#4F433B] dark:text-[#D5CABB] leading-[1.7] max-w-[54ch] pt-1">
+                      {card.description}
+                    </p>
+
+                    {highlights.length > 0 && (
+                      <ul className="pt-3 space-y-2 border-t border-[#241C18]/8 dark:border-white/8 text-[13px] text-[#5C4E44] dark:text-[#C8BCAE]">
+                        {highlights.map((line) => (
+                          <li key={line} className="flex items-start gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="text-[#8A7A6B] dark:text-[#DEC084] leading-[1.55] select-none"
+                            >
+                              —
+                            </span>
+                            <span className="leading-[1.55]">{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Hairline Footer Row with Metadata & Single CTA */}
+                  <div className="pt-5 mt-auto border-t border-[#241C18]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-[#6E6053] dark:text-[#B4A897] tabular-nums">
+                      {style ? (isEn ? style.metaEn : style.metaTh) : card.href}
+                    </span>
+
+                    <span
+                      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        style?.ctaClass ??
+                        'bg-[#241C18] text-white dark:bg-[#DEC084] dark:text-[#16231D]'
+                      }`}
+                    >
+                      <span>{isEn ? 'Open tool' : 'เปิดใช้งาน'}</span>
+                      {isExternal ? (
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                    </span>
                   </div>
                 </div>
-
-                {/* Concise Description */}
-                <p className="text-sm text-[#4F433B] dark:text-[#D5CABB] leading-relaxed pl-8 md:pl-0">
-                  {card.description}
-                </p>
-
-                {/* Subtle Underlined Action Link */}
-                <span className="inline-flex items-center gap-1.5 ml-8 md:ml-0 pb-1 border-b border-[#241C18]/45 dark:border-[#DEC084]/55 text-xs sm:text-sm font-semibold text-[#241C18] dark:text-[#F7F1E7] group-hover:text-[#A52B35] group-hover:border-[#A52B35] dark:group-hover:text-[#DEC084] dark:group-hover:border-[#DEC084] transition-colors whitespace-nowrap shrink-0">
-                  <span>{isEn ? 'Open' : 'เปิดใช้งาน'}</span>
-                  {isExternal ? (
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  ) : (
-                    <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  )}
-                </span>
-              </div>
+              </article>
             );
 
-            const rowClass =
-              'group block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A52B35] transition-opacity duration-200 hover:opacity-100';
+            const controlClass =
+              'group block w-full h-full text-left cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A52B35] dark:focus-visible:outline-[#DEC084]';
 
-            return (
-              <motion.div
+            return isExternal ? (
+              <a
                 key={card.slug}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.3,
-                  delay: 0.05 + idx * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+                href={card.href}
+                target="_blank"
+                rel="noreferrer"
+                data-pfd-block={blockKey}
+                data-touch-armed={isArmed(blockKey) ? 'true' : undefined}
+                onClick={(e) => handleExternalLinkAction(blockKey, e)}
+                className={controlClass}
               >
-                {isExternal ? (
-                  <a
-                    href={card.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-pfd-block={blockKey}
-                    data-touch-armed={isArmed(blockKey) ? 'true' : undefined}
-                    onClick={(e) => handleExternalLinkAction(blockKey, e)}
-                    className={rowClass}
-                  >
-                    {rowInner}
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    data-pfd-block={blockKey}
-                    data-touch-armed={isArmed(blockKey) ? 'true' : undefined}
-                    onClick={(e) =>
-                      handleBlockAction(blockKey, () => onNavigate(card.href), e)
-                    }
-                    className={rowClass}
-                  >
-                    {rowInner}
-                  </button>
-                )}
-              </motion.div>
+                {cardInner}
+              </a>
+            ) : (
+              <button
+                key={card.slug}
+                type="button"
+                data-pfd-block={blockKey}
+                data-touch-armed={isArmed(blockKey) ? 'true' : undefined}
+                onClick={(e) =>
+                  handleBlockAction(blockKey, () => onNavigate(card.href), e)
+                }
+                className={controlClass}
+              >
+                {cardInner}
+              </button>
             );
           })}
         </div>

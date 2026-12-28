@@ -31,6 +31,7 @@ import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl'
 import {
   buildGoogleCalendarUrl,
   downloadScheduleIcs,
+  getEventWorldTimes,
   readSavedScheduleReminderIds,
   REMINDER_LEAD_OPTIONS,
   ReminderLeadOption,
@@ -495,6 +496,25 @@ export function ScheduleSection({
     });
   }, [events, today, baseYm]);
 
+  // Next upcoming events shown automatically when today has no scheduled event
+  const upcomingEvents = useMemo(() => {
+    return events
+      .filter((ev) => {
+        if (ev.status === 'Completed') return false;
+        if (typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)) {
+          return ev.date > today.isoDate;
+        }
+        const ym = resolveEventYearMonth(ev, baseYm);
+        return ym > today.ymKey || (ym === today.ymKey && ev.dayOfMonth > today.dayOfMonth);
+      })
+      .sort((a, b) => {
+        const da = a.date || `${resolveEventYearMonth(a, baseYm)}-${String(a.dayOfMonth).padStart(2, '0')}`;
+        const db = b.date || `${resolveEventYearMonth(b, baseYm)}-${String(b.dayOfMonth).padStart(2, '0')}`;
+        return da.localeCompare(db);
+      })
+      .slice(0, 4);
+  }, [events, today, baseYm]);
+
   const currentMonthEventsCount = useMemo(
     () => events.filter((ev) => resolveEventYearMonth(ev, baseYm) === today.ymKey).length,
     [events, today.ymKey, baseYm]
@@ -682,20 +702,46 @@ export function ScheduleSection({
     );
   };
 
-  const renderEventMetaList = (ev: ScheduleEvent) => (
+  const renderEventMetaList = (ev: ScheduleEvent) => {
+    const worldTimes = getEventWorldTimes(ev, isEn);
+    return (
     <dl className="border-y border-[#E3D7C7]/85 dark:border-[#263B32] divide-y divide-[#E3D7C7]/65 dark:divide-[#263B32]/75 text-xs">
       <div className="py-3 flex items-start gap-3">
         <div className="w-7 h-7 rounded-lg pfd-glass-subtle flex items-center justify-center shrink-0 mt-0.5">
           <Clock className="w-3.5 h-3.5 text-[#A52B35]" />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <dt className="text-[11px] font-medium text-[#62544A] dark:text-[#BEB3A2]">
             {isEn ? 'Date & Time' : 'วันและเวลา'}
           </dt>
-          <dd className="font-semibold text-[#241C18] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
+          <dd className="font-semibold text-[#241C18] dark:text-[#F4F3F8] tabular-nums">
             {ev.dayNumber} {ev.monthShort} ({ev.weekdayShort}) · {ev.timeDisplay}
             {ev.isUpdate ? ' (UPDATE)' : ''}
+            {!worldTimes.venueTz.isThailand && (
+              <span className="ml-1.5 text-[11px] font-medium text-[#A52B35] dark:text-[#DEC084]">
+                · {isEn ? worldTimes.venueTz.labelEn : worldTimes.venueTz.labelTh}
+              </span>
+            )}
           </dd>
+          {worldTimes.isAllDay ? (
+            <dd className="text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
+              {isEn
+                ? `Calendar export saves as an all-day event (${worldTimes.venueTz.labelEn}) until time is confirmed.`
+                : `การส่งออกปฏิทินจะบันทึกเป็นแบบทั้งวันชั่วคราว (${worldTimes.venueTz.labelTh}) จนกว่าจะมีเวลาประกาศอย่างเป็นทางการ`}
+            </dd>
+          ) : worldTimes.items.length > 1 ? (
+            <dd className="flex flex-wrap gap-1.5 pt-0.5">
+              {worldTimes.items.map((item) => (
+                <span
+                  key={item.iana}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F5EAE4]/80 dark:bg-[#1A2B24] border border-[#E3D7C7]/80 dark:border-[#2C4439] text-[10.5px] font-medium text-[#4A3D34] dark:text-[#DFD5C5] tabular-nums"
+                >
+                  <span className="font-bold text-[#A52B35] dark:text-[#DEC084]">{item.label}</span>
+                  <span>{item.formatted}</span>
+                </span>
+              ))}
+            </dd>
+          ) : null}
         </div>
       </div>
 
@@ -731,7 +777,8 @@ export function ScheduleSection({
         </div>
       </div>
     </dl>
-  );
+    );
+  };
 
   const renderCalendarReminderCard = (ev: ScheduleEvent) => {
     const isPinned = Boolean(savedReminders[ev.id]);
@@ -1071,10 +1118,10 @@ export function ScheduleSection({
       } bg-white/15 dark:bg-[#0F1A16]/20`}
     >
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.05 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.28 }}
         className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-5"
       >
         {/* Header Bar */}
@@ -1263,31 +1310,89 @@ export function ScheduleSection({
             )}
 
             {todayEvents.length === 0 ? (
-              <div className="py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
-                    {isEn ? 'No events scheduled for today' : 'วันนี้ยังไม่มีตารางงาน'}
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">
-                    {isEn
-                      ? 'Open the full monthly calendar to check upcoming schedules for this month and next month.'
-                      : 'กดเข้าไปที่หน้าปฏิทินเต็มเพื่อดูตารางงานทั้งหมดของเดือนนี้และเดือนถัดไปได้เลย'}
-                  </p>
+              <div className="py-2 sm:py-3 space-y-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
+                      {isEn
+                        ? upcomingEvents.length > 0
+                          ? 'No events today — Coming up next'
+                          : 'No events scheduled for today'
+                        : upcomingEvents.length > 0
+                          ? 'วันนี้ยังไม่มีตารางงาน · งานถัดไปที่กำลังจะมาถึง'
+                          : 'วันนี้ยังไม่มีตารางงาน'}
+                    </p>
+                    <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] leading-[1.6] max-w-[65ch]">
+                      {isEn
+                        ? upcomingEvents.length > 0
+                          ? 'Tap any upcoming event below for details, venues, and calendar reminders.'
+                          : 'Open the full monthly calendar to check upcoming schedules for this month and next month.'
+                        : upcomingEvents.length > 0
+                          ? 'กดเลือกงานด้านล่างเพื่อดูรายละเอียด สถานที่ และเพิ่มแจ้งเตือนลงปฏิทินได้เลย'
+                          : 'กดเข้าไปที่หน้าปฏิทินเต็มเพื่อดูตารางงานทั้งหมดของเดือนนี้และเดือนถัดไปได้เลย'}
+                    </p>
+                  </div>
+                  {onOpenFullPage && (
+                    <a
+                      href="/schedule"
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                          e.preventDefault();
+                          onOpenFullPage();
+                        }
+                      }}
+                      className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl sm:rounded-full pfd-glass-btn hover:bg-[#A52B35] text-[#1F4234] dark:text-[#EBD5A7] hover:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                    >
+                      <span>{isEn ? 'Browse Full Calendar' : 'เปิดปฏิทินทั้งหมด'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </a>
+                  )}
                 </div>
-                {onOpenFullPage && (
-                  <a
-                    href="/schedule"
-                    onClick={(e) => {
-                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        onOpenFullPage();
-                      }
-                    }}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl sm:rounded-full pfd-glass-btn hover:bg-[#A52B35] text-[#1F4234] dark:text-[#EBD5A7] hover:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                  >
-                    <span>{isEn ? 'Browse Full Calendar' : 'เปิดปฏิทินตารางงานทั้งหมด'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </a>
+
+                {upcomingEvents.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                    {upcomingEvents.map((ev) => {
+                      const mode = normalizeScheduleMode(ev.eventType);
+                      const unitStyle = UNIT_STYLE[resolveScheduleUnit(ev)];
+                      return (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          data-pfd-block={`sched-next-${ev.id}`}
+                          data-touch-armed={isArmed(`sched-next-${ev.id}`) ? 'true' : undefined}
+                          onClick={(e) =>
+                            handleBlockAction(`sched-next-${ev.id}`, () => onSelectEvent(ev), e)
+                          }
+                          className="group min-h-[74px] text-left p-3 sm:p-3.5 rounded-2xl pfd-glass-subtle hover:border-[#A52B35] transition-colors flex items-center gap-3 cursor-pointer min-w-0"
+                        >
+                          <div
+                            className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 ${unitStyle.miniBoxClass}`}
+                          >
+                            <span className="text-[9px] font-bold uppercase leading-none">
+                              {ev.monthShort}
+                            </span>
+                            <span className="text-base font-bold tabular-nums leading-tight mt-0.5">
+                              {ev.dayNumber}
+                            </span>
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <p className={`text-[10.5px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
+                              {ev.timeDisplay}
+                              <span className="hidden sm:inline"> · {mode} · {resolveScheduleUnit(ev)}</span>
+                            </p>
+                            <h4 className="text-xs sm:text-sm font-bold leading-[1.35] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#EBD5A7] line-clamp-1">
+                              <span className="pfd-card-title">{ev.title}</span>
+                            </h4>
+                            <p className="text-[11px] text-[#6C5E53] dark:text-[#AFA392] truncate">
+                              {ev.location !== '-' ? `${ev.location} · ` : ''}
+                              {ev.relatedArtist}
+                            </p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-[#6C5E53] group-hover:text-[#A52B35] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             ) : (

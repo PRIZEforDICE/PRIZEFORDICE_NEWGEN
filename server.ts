@@ -13,6 +13,10 @@ import zlib from 'zlib';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { lookupUiTranslation } from './src/data/uiTranslations.ts';
 import {
+  maskBrandTermsForTranslation,
+  sanitizeTranslatedBrandTerms,
+} from './src/utils/translationGlossary.ts';
+import {
   acceptsMarkdown,
   buildLinkHeader,
   buildLlmsTxt,
@@ -1663,7 +1667,9 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
           typeof m === 'object' &&
           m.id &&
           m.id !== 'nav-blog' &&
+          m.id !== 'nav-news' &&
           m.href !== '/blog' &&
+          m.href !== '/news' &&
           !(typeof m.href === 'string' && /blog\.prizefordice\.com/i.test(m.href))
       )
       .map((m, idx) => ({
@@ -1745,6 +1751,29 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
           : col;
 
       if (col.id === 'col-prize') {
+        const hasGiveAwayLink = filteredLinks.some(
+          (lnk) =>
+            lnk.id === 'mm-p-giveaway' ||
+            String(lnk.href || '').toLowerCase() === '/giveaway'
+        );
+        if (!hasGiveAwayLink) {
+          const giveawayLink = {
+            id: 'mm-p-giveaway',
+            label: 'GiveAway',
+            href: '/GiveAway',
+            isVisible: true,
+          };
+          const fansubIdx = filteredLinks.findIndex(
+            (lnk) =>
+              lnk.id === 'mm-p-fansub' ||
+              String(lnk.href || '').includes('fansub.prizefordice.com')
+          );
+          if (fansubIdx >= 0) {
+            filteredLinks.splice(fansubIdx, 0, giveawayLink);
+          } else {
+            filteredLinks.push(giveawayLink);
+          }
+        }
         const hasFansubLink = filteredLinks.some(
           (lnk) =>
             lnk.id === 'mm-p-fansub' ||
@@ -3576,9 +3605,15 @@ async function startServer() {
 
   const WITH_DICE_CAMPAIGN_REVEAL_ISO = '2026-12-28T22:00:00+07:00';
   const WITH_DICE_CAMPAIGN_REVEAL_MS = Date.parse(WITH_DICE_CAMPAIGN_REVEAL_ISO);
+  const WITH_DICE_CAMPAIGN_START_MS = Date.parse('2026-12-29T00:00:00+07:00');
+  const WITH_DICE_CAMPAIGN_END_MS = Date.parse('2027-01-03T23:59:59+07:00');
   const WITH_DICE_POSTER_FILE = '___________________________00dae76e.jpg';
   const WITH_DICE_POSTER_PATH = path.join(aistudioAssetsDir, WITH_DICE_POSTER_FILE);
-  let withDiceUnlockedPayloadCache: { builtAt: number; payload: SerializedPayloadCache } | null = null;
+  let withDiceUnlockedPayloadCache: {
+    builtAt: number;
+    phase: 'upcoming' | 'open' | 'ended';
+    payload: SerializedPayloadCache;
+  } | null = null;
   let withDicePosterRamCache: { buf: Buffer; etag: string } | null = null;
   let withDicePosterInFlight: Promise<{ buf: Buffer; etag: string } | null> | null = null;
 
@@ -3593,7 +3628,25 @@ async function startServer() {
       });
       return;
     }
-    if (!withDiceUnlockedPayloadCache || serverNow - withDiceUnlockedPayloadCache.builtAt > 10_000) {
+    const phase: 'upcoming' | 'open' | 'ended' =
+      serverNow < WITH_DICE_CAMPAIGN_START_MS
+        ? 'upcoming'
+        : serverNow <= WITH_DICE_CAMPAIGN_END_MS
+          ? 'open'
+          : 'ended';
+    const statusTh =
+      phase === 'open'
+        ? 'กำลังเปิดให้ร่วมกิจกรรม'
+        : phase === 'ended'
+          ? 'จบกิจกรรมแล้ว'
+          : 'เร็วๆ นี้';
+    const statusEn =
+      phase === 'open' ? 'Open Now' : phase === 'ended' ? 'Ended' : 'Opening Soon';
+    if (
+      !withDiceUnlockedPayloadCache ||
+      withDiceUnlockedPayloadCache.phase !== phase ||
+      serverNow - withDiceUnlockedPayloadCache.builtAt > 10_000
+    ) {
       const built = await buildSerializedPayload({
         unlocked: true,
         revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
@@ -3604,15 +3657,828 @@ async function startServer() {
         descriptionTh: 'เขียนคำอวยพรปีใหม่ให้ DICE แล้วเลือกกิ่งที่อยากแขวน',
         descriptionEn: 'Write your New Year wish for DICE and choose a branch to hang it on.',
         period: '29 DEC 2026 – 3 JAN 2027',
-        statusTh: 'เร็วๆ นี้',
-        statusEn: 'Opening Soon',
+        statusTh,
+        statusEn,
         posterUrl: '/backend/campaigns/with-dice-with-love/poster',
       });
-      withDiceUnlockedPayloadCache = { builtAt: serverNow, payload: built };
+      withDiceUnlockedPayloadCache = { builtAt: serverNow, phase, payload: built };
     }
-    safeSetHeader(res, 'Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600');
+    safeSetHeader(res, 'Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=120');
     sendCachedBufferResponse(req, res, withDiceUnlockedPayloadCache.payload);
   });
+
+  const GIVEAWAY_ROOT_DIR = path.resolve(process.cwd(), 'public', 'GiveAway');
+  const GIVEAWAY_DATA_ROOT_DIR = path.resolve(dataDir, 'giveaways');
+  const GIVEAWAY_CATALOG_FILE = path.resolve(dataDir, 'giveaways.json');
+
+  interface GiveawayCatalogEntry {
+    id: string;
+    slug: string;
+    titleTh: string;
+    titleEn: string;
+    descriptionTh: string;
+    descriptionEn: string;
+    badgeTh?: string;
+    badgeEn?: string;
+    accent?: 'blue' | 'forest' | 'crimson' | 'slate' | 'gold';
+    order: number;
+    isVisible: boolean;
+    updatedAt?: string;
+  }
+
+  const DEFAULT_GIVEAWAYS: GiveawayCatalogEntry[] = [
+    {
+      id: 'calendar-journal-2027',
+      slug: 'CalendarJournal2027',
+      titleTh: 'Calendar Journal 2027',
+      titleEn: 'Calendar Journal 2027',
+      descriptionTh:
+        'ชุดไฟล์ปฏิทินและสมุดบันทึกประจำปี 2027 พร้อมภาพปกความละเอียดเต็มและไฟล์วันสำคัญ (.ics)',
+      descriptionEn:
+        '2027 calendar journal giveaway folder with printable cover art and key dates (.ics).',
+      badgeTh: 'แจกฟรี 2027',
+      badgeEn: 'Free 2027',
+      accent: 'blue',
+      order: 1,
+      isVisible: true,
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+
+  const SAFE_GIVEAWAY_SLUG_RE = /^[A-Za-z0-9_-]{2,64}$/;
+  const ALLOWED_GIVEAWAY_EXTS = new Set([
+    '.pdf',
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.webp',
+    '.gif',
+    '.avif',
+    '.ics',
+    '.ical',
+    '.txt',
+    '.md',
+    '.csv',
+    '.zip',
+    '.rar',
+    '.7z',
+    '.doc',
+    '.docx',
+    '.xls',
+    '.xlsx',
+    '.ppt',
+    '.pptx',
+    '.psd',
+    '.ai',
+    '.ttf',
+    '.otf',
+    '.woff2',
+  ]);
+  const ALLOWED_GIVEAWAY_ACCENTS = new Set(['blue', 'forest', 'crimson', 'slate', 'gold']);
+
+  const classifyGiveawayCategory = (
+    ext: string
+  ): 'image' | 'calendar' | 'document' | 'archive' | 'other' => {
+    const clean = ext.toLowerCase();
+    if (['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'].includes(clean)) return 'image';
+    if (['.ics', '.ical'].includes(clean)) return 'calendar';
+    if (['.pdf', '.txt', '.md', '.doc', '.docx', '.xls', '.xlsx', '.csv', '.ppt', '.pptx'].includes(clean))
+      return 'document';
+    if (['.zip', '.rar', '.7z', '.tar', '.gz'].includes(clean)) return 'archive';
+    return 'other';
+  };
+
+  const readGiveawayCatalog = async (): Promise<GiveawayCatalogEntry[]> => {
+    try {
+      const raw = await fs.readFile(GIVEAWAY_CATALOG_FILE, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter(
+            (item): item is GiveawayCatalogEntry =>
+              Boolean(item) &&
+              typeof item === 'object' &&
+              typeof (item as GiveawayCatalogEntry).slug === 'string' &&
+              SAFE_GIVEAWAY_SLUG_RE.test((item as GiveawayCatalogEntry).slug)
+          )
+          .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+      }
+    } catch {
+      // Seed defaults on first access
+    }
+    try {
+      await fs.mkdir(dataDir, { recursive: true });
+      await fs.writeFile(
+        GIVEAWAY_CATALOG_FILE,
+        JSON.stringify(DEFAULT_GIVEAWAYS, null, 2),
+        'utf8'
+      );
+    } catch {
+      // Ignore write failure in read-only env
+    }
+    return [...DEFAULT_GIVEAWAYS];
+  };
+
+  const writeGiveawayCatalogAtomic = async (
+    items: GiveawayCatalogEntry[],
+    options?: { skipRelay?: boolean; action?: string; slug?: string }
+  ): Promise<void> => {
+    await fs.mkdir(dataDir, { recursive: true });
+    const tmpPath = `${GIVEAWAY_CATALOG_FILE}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    await fs.writeFile(tmpPath, JSON.stringify(items, null, 2), 'utf8');
+    await fs.rename(tmpPath, GIVEAWAY_CATALOG_FILE);
+    broadcastCmsEvent('giveaway_updated', {
+      action: options?.action || 'updated',
+      slug: options?.slug || null,
+      updatedAt: Date.now(),
+    });
+    if (!options?.skipRelay) {
+      void relayGiveawayCatalogToPeer(items);
+    }
+  };
+
+  const writeGiveawayCatalog = writeGiveawayCatalogAtomic;
+
+  const isValidRelaySyncSecret = (req: Request): boolean => {
+    const configuredSecret = (process.env.CMS_SYNC_SECRET || '').trim();
+    if (!configuredSecret) return false;
+    const provided = String(req.headers['x-pfd-sync-secret'] || '').trim();
+    const expectedBuf = Buffer.from(configuredSecret, 'utf8');
+    const providedBuf = Buffer.from(provided, 'utf8');
+    return (
+      expectedBuf.length > 0 &&
+      providedBuf.length === expectedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, providedBuf)
+    );
+  };
+
+  const relayGiveawayCatalogToPeer = async (items: GiveawayCatalogEntry[]): Promise<void> => {
+    const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+    const secret = (process.env.CMS_SYNC_SECRET || '').trim();
+    if (!remoteBase || !secret) return;
+    try {
+      const parsed = new URL(remoteBase);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+      const res = await fetch(`${parsed.origin}/backend/giveaway/relay`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-PFD-Sync-Secret': secret,
+          'X-PFD-Relay-Hop': '1',
+        },
+        body: JSON.stringify({ folders: items }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) {
+        console.warn(`[giveaway-relay] Peer push returned HTTP ${res.status} from ${parsed.origin}`);
+      }
+    } catch (err) {
+      console.warn(`[giveaway-relay] Peer push failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const relayGiveawayFileOpToPeer = async (params: {
+    op: 'upload' | 'delete' | 'delete_folder';
+    slug: string;
+    filename?: string;
+    buffer?: Buffer;
+  }): Promise<void> => {
+    const remoteBase = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
+    const secret = (process.env.CMS_SYNC_SECRET || '').trim();
+    if (!remoteBase || !secret) return;
+    if (params.op === 'upload' && (!params.buffer || params.buffer.length === 0)) return;
+    try {
+      const parsed = new URL(remoteBase);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+      const res = await fetch(`${parsed.origin}/backend/giveaway/relay-file`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'X-PFD-Sync-Secret': secret,
+          'X-PFD-Relay-Hop': '1',
+          'X-PFD-Giveaway-Op': params.op,
+          'X-PFD-Giveaway-Slug': encodeURIComponent(params.slug),
+          ...(params.filename ? { 'X-PFD-Giveaway-File': encodeURIComponent(params.filename) } : {}),
+        },
+        body: params.buffer ? new Uint8Array(params.buffer) : new Uint8Array(0),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) {
+        console.warn(`[giveaway-relay-file] Peer push returned HTTP ${res.status} for ${params.slug}`);
+      }
+    } catch (err) {
+      console.warn(
+        `[giveaway-relay-file] Peer push failed: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+  };
+
+  // Keep public/GiveAway and data/giveaways mirrored cleanly on boot
+  void Promise.all([
+    fs.mkdir(GIVEAWAY_ROOT_DIR, { recursive: true }),
+    fs.mkdir(GIVEAWAY_DATA_ROOT_DIR, { recursive: true }),
+  ])
+    .then(() => syncUploadSubdirBidirectional(GIVEAWAY_ROOT_DIR, GIVEAWAY_DATA_ROOT_DIR))
+    .catch(() => {});
+
+  const scanGiveawayFolder = async (slug: string) => {
+    const dir = path.resolve(GIVEAWAY_ROOT_DIR, slug);
+    if (!dir.startsWith(GIVEAWAY_ROOT_DIR + path.sep)) {
+      return { files: [], totalFiles: 0, totalSizeBytes: 0, updatedAt: null as string | null };
+    }
+    await fs.mkdir(dir, { recursive: true });
+    const entries = await fs.readdir(dir, { withFileTypes: true });
+    const files: Array<{
+      name: string;
+      ext: string;
+      category: 'image' | 'calendar' | 'document' | 'archive' | 'other';
+      sizeBytes: number;
+      modifiedAt: string;
+      isPreviewableImage: boolean;
+      previewUrl: string;
+      downloadUrl: string;
+    }> = [];
+    let totalSizeBytes = 0;
+    let latestMs = 0;
+
+    for (const entry of entries) {
+      if (!entry.isFile() || entry.name.startsWith('.')) continue;
+      const resolved = path.resolve(dir, entry.name);
+      if (!resolved.startsWith(dir + path.sep)) continue;
+      const stat = await fs.stat(resolved);
+      const ext = path.extname(entry.name).toLowerCase();
+      const category = classifyGiveawayCategory(ext);
+      const isPreviewableImage = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'].includes(ext);
+      totalSizeBytes += stat.size;
+      if (stat.mtimeMs > latestMs) latestMs = stat.mtimeMs;
+      const encSlug = encodeURIComponent(slug);
+      const encFile = encodeURIComponent(entry.name);
+      files.push({
+        name: entry.name,
+        ext: ext.replace(/^\./, ''),
+        category,
+        sizeBytes: stat.size,
+        modifiedAt: stat.mtime.toISOString(),
+        isPreviewableImage,
+        previewUrl: `/GiveAway/${encSlug}/${encFile}`,
+        downloadUrl: `/backend/giveaway/${encSlug}/download/${encFile}`,
+      });
+    }
+
+    files.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+    return {
+      files,
+      totalFiles: files.length,
+      totalSizeBytes,
+      updatedAt: latestMs > 0 ? new Date(latestMs).toISOString() : null,
+    };
+  };
+
+  // Public: list visible GiveAway folders with live file counts
+  app.get('/backend/giveaways', async (_req: Request, res: Response) => {
+    try {
+      const catalog = await readGiveawayCatalog();
+      const visible = catalog.filter((f) => f.isVisible !== false);
+      const folders = await Promise.all(
+        visible.map(async (entry) => {
+          const scanned = await scanGiveawayFolder(entry.slug);
+          return {
+            ...entry,
+            totalFiles: scanned.totalFiles,
+            totalSizeBytes: scanned.totalSizeBytes,
+            updatedAt: scanned.updatedAt || entry.updatedAt || null,
+          };
+        })
+      );
+      safeSetHeader(res, 'Cache-Control', 'no-store, must-revalidate');
+      res.json({ folders });
+    } catch {
+      res.status(500).json({ error: 'GIVEAWAY_LIST_FAILED' });
+    }
+  });
+
+  // Public: read specific GiveAway folder (supports legacy alias calendar-journal-2027)
+  app.get('/backend/giveaway/:slug', async (req: Request, res: Response) => {
+    try {
+      const rawSlug = String(req.params.slug || '').trim();
+      const normalizedKey = rawSlug.toLowerCase().replace(/[\s-]+/g, '');
+      const catalog = await readGiveawayCatalog();
+      const entry = catalog.find(
+        (f) =>
+          f.slug.toLowerCase() === rawSlug.toLowerCase() ||
+          f.id.toLowerCase() === rawSlug.toLowerCase() ||
+          f.slug.toLowerCase().replace(/[\s-]+/g, '') === normalizedKey
+      );
+      if (!entry || entry.isVisible === false) {
+        res.status(404).json({ error: 'FOLDER_NOT_FOUND' });
+        return;
+      }
+      const scanned = await scanGiveawayFolder(entry.slug);
+      safeSetHeader(res, 'Cache-Control', 'no-store, must-revalidate');
+      safeSetHeader(res, 'X-Content-Type-Options', 'nosniff');
+      res.json({
+        folderPath: `/GiveAway/${entry.slug}`,
+        slug: entry.slug,
+        displayName: entry.titleTh || entry.titleEn || entry.slug,
+        displayNameTh: entry.titleTh,
+        displayNameEn: entry.titleEn,
+        totalFiles: scanned.totalFiles,
+        totalSizeBytes: scanned.totalSizeBytes,
+        updatedAt: scanned.updatedAt || entry.updatedAt || null,
+        files: scanned.files,
+      });
+    } catch {
+      res.status(500).json({ error: 'FOLDER_READ_FAILED' });
+    }
+  });
+
+  // Public: download a specific file safely from a GiveAway folder
+  app.get('/backend/giveaway/:slug/download/:filename', async (req: Request, res: Response) => {
+    try {
+      const rawSlug = String(req.params.slug || '').trim();
+      const normalizedKey = rawSlug.toLowerCase().replace(/[\s-]+/g, '');
+      const catalog = await readGiveawayCatalog();
+      const entry = catalog.find(
+        (f) =>
+          f.slug.toLowerCase() === rawSlug.toLowerCase() ||
+          f.id.toLowerCase() === rawSlug.toLowerCase() ||
+          f.slug.toLowerCase().replace(/[\s-]+/g, '') === normalizedKey
+      );
+      if (!entry) {
+        res.status(404).json({ error: 'FOLDER_NOT_FOUND' });
+        return;
+      }
+      const rawName = String(req.params.filename || '');
+      const baseName = path.basename(rawName);
+      if (!baseName || baseName.startsWith('.') || baseName !== rawName) {
+        res.status(400).json({ error: 'INVALID_FILENAME' });
+        return;
+      }
+      const dir = path.resolve(GIVEAWAY_ROOT_DIR, entry.slug);
+      const dataMirrorDir = path.resolve(GIVEAWAY_DATA_ROOT_DIR, entry.slug);
+      const targetPath = path.resolve(dir, baseName);
+      const mirrorPath = path.resolve(dataMirrorDir, baseName);
+      if (
+        !targetPath.startsWith(dir + path.sep) ||
+        !mirrorPath.startsWith(dataMirrorDir + path.sep)
+      ) {
+        res.status(403).json({ error: 'FORBIDDEN_PATH' });
+        return;
+      }
+      let sendPath = targetPath;
+      let stat = await fs.stat(targetPath).catch(() => null);
+      if (!stat?.isFile()) {
+        stat = await fs.stat(mirrorPath).catch(() => null);
+        if (stat?.isFile()) {
+          sendPath = mirrorPath;
+          await fs.mkdir(dir, { recursive: true }).catch(() => {});
+          await fs.copyFile(mirrorPath, targetPath).catch(() => {});
+        }
+      }
+      if (!stat || !stat.isFile()) {
+        res.status(404).json({ error: 'FILE_NOT_FOUND' });
+        return;
+      }
+      safeSetHeader(res, 'X-Content-Type-Options', 'nosniff');
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=300');
+      const fallbackAscii = baseName.replace(/[^\x20-\x7E]/g, '_');
+      safeSetHeader(
+        res,
+        'Content-Disposition',
+        `attachment; filename="${fallbackAscii}"; filename*=UTF-8''${encodeURIComponent(baseName)}`
+      );
+      res.sendFile(sendPath);
+    } catch {
+      res.status(404).json({ error: 'FILE_NOT_FOUND' });
+    }
+  });
+
+  // Admin: list all GiveAway folders including hidden and their files
+  app.get('/backend/admin/giveaways', requireAdminRole, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const catalog = await readGiveawayCatalog();
+      const folders = await Promise.all(
+        catalog.map(async (entry) => {
+          const scanned = await scanGiveawayFolder(entry.slug);
+          return {
+            ...entry,
+            totalFiles: scanned.totalFiles,
+            totalSizeBytes: scanned.totalSizeBytes,
+            updatedAt: scanned.updatedAt || entry.updatedAt || null,
+            files: scanned.files,
+          };
+        })
+      );
+      safeSetHeader(res, 'Cache-Control', 'no-store');
+      res.json({ folders });
+    } catch {
+      res.status(500).json({ error: 'ADMIN_GIVEAWAY_LIST_FAILED' });
+    }
+  });
+
+  // Admin: create new GiveAway folder
+  app.post('/backend/admin/giveaways', requireAdminRole, express.json({ limit: '2mb' }), async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const slug = String(body.slug || '').trim();
+      if (!SAFE_GIVEAWAY_SLUG_RE.test(slug)) {
+        res.status(400).json({
+          error: 'INVALID_SLUG',
+          message: 'Slug ต้องเป็นภาษาอังกฤษ ตัวเลข ขีดกลาง หรือขีดล่าง ความยาว 2–64 ตัวอักษร',
+        });
+        return;
+      }
+      const result = await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+        const catalog = await readGiveawayCatalog();
+        if (catalog.some((f) => f.slug.toLowerCase() === slug.toLowerCase())) {
+          return { conflict: true as const };
+        }
+        const titleTh = String(body.titleTh || body.titleEn || slug).trim().slice(0, 120);
+        const titleEn = String(body.titleEn || titleTh).trim().slice(0, 120);
+        const rawAccent = String(body.accent || 'blue').trim();
+        const accent = (ALLOWED_GIVEAWAY_ACCENTS.has(rawAccent) ? rawAccent : 'blue') as NonNullable<
+          GiveawayCatalogEntry['accent']
+        >;
+        const entry: GiveawayCatalogEntry = {
+          id: slug.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          slug,
+          titleTh,
+          titleEn,
+          descriptionTh: String(body.descriptionTh || '').trim().slice(0, 400),
+          descriptionEn: String(body.descriptionEn || '').trim().slice(0, 400),
+          badgeTh: String(body.badgeTh || '').trim().slice(0, 60),
+          badgeEn: String(body.badgeEn || '').trim().slice(0, 60),
+          accent,
+          order: Number.isFinite(Number(body.order)) ? Number(body.order) : catalog.length + 1,
+          isVisible: body.isVisible !== false,
+          updatedAt: new Date().toISOString(),
+        };
+        await Promise.all([
+          fs.mkdir(path.resolve(GIVEAWAY_ROOT_DIR, slug), { recursive: true }),
+          fs.mkdir(path.resolve(GIVEAWAY_DATA_ROOT_DIR, slug), { recursive: true }),
+        ]);
+        const next = [...catalog, entry].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+        await writeGiveawayCatalog(next, { action: 'create', slug: entry.slug });
+        return { conflict: false as const, entry };
+      });
+      if (result.conflict) {
+        res.status(409).json({
+          error: 'DUPLICATE_SLUG',
+          message: 'มีโฟลเดอร์ชื่อ Slug นี้อยู่แล้ว',
+        });
+        return;
+      }
+      res.status(201).json({ folder: result.entry });
+    } catch {
+      res.status(500).json({ error: 'CREATE_FOLDER_FAILED', message: 'ไม่สามารถสร้างโฟลเดอร์ได้' });
+    }
+  });
+
+  // Admin: update GiveAway folder metadata
+  app.put('/backend/admin/giveaways/:id', requireAdminRole, express.json({ limit: '2mb' }), async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const targetId = String(req.params.id || '').trim();
+      const body = (req.body || {}) as Record<string, unknown>;
+      const updated = await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+        const catalog = await readGiveawayCatalog();
+        const idx = catalog.findIndex((f) => f.id === targetId || f.slug === targetId);
+        if (idx < 0) return null;
+        const current = catalog[idx];
+        const rawAccent = typeof body.accent === 'string' ? body.accent.trim() : current.accent || 'blue';
+        const nextEntry: GiveawayCatalogEntry = {
+          ...current,
+          titleTh:
+            typeof body.titleTh === 'string' ? body.titleTh.trim().slice(0, 120) : current.titleTh,
+          titleEn:
+            typeof body.titleEn === 'string' ? body.titleEn.trim().slice(0, 120) : current.titleEn,
+          descriptionTh:
+            typeof body.descriptionTh === 'string'
+              ? body.descriptionTh.trim().slice(0, 400)
+              : current.descriptionTh,
+          descriptionEn:
+            typeof body.descriptionEn === 'string'
+              ? body.descriptionEn.trim().slice(0, 400)
+              : current.descriptionEn,
+          badgeTh:
+            typeof body.badgeTh === 'string' ? body.badgeTh.trim().slice(0, 60) : current.badgeTh,
+          badgeEn:
+            typeof body.badgeEn === 'string' ? body.badgeEn.trim().slice(0, 60) : current.badgeEn,
+          accent: (ALLOWED_GIVEAWAY_ACCENTS.has(rawAccent) ? rawAccent : 'blue') as NonNullable<
+            GiveawayCatalogEntry['accent']
+          >,
+          order:
+            body.order !== undefined && Number.isFinite(Number(body.order))
+              ? Number(body.order)
+              : current.order,
+          isVisible: typeof body.isVisible === 'boolean' ? body.isVisible : current.isVisible,
+          updatedAt: new Date().toISOString(),
+        };
+        catalog[idx] = nextEntry;
+        catalog.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+        await writeGiveawayCatalog(catalog, { action: 'update', slug: nextEntry.slug });
+        return nextEntry;
+      });
+      if (!updated) {
+        res.status(404).json({ error: 'FOLDER_NOT_FOUND', message: 'ไม่พบโฟลเดอร์ที่ต้องการแก้ไข' });
+        return;
+      }
+      res.json({ folder: updated });
+    } catch {
+      res.status(500).json({ error: 'UPDATE_FOLDER_FAILED', message: 'ไม่สามารถบันทึกการแก้ไขได้' });
+    }
+  });
+
+  // Admin: remove GiveAway folder from catalog and clean up synced folder directories
+  app.delete('/backend/admin/giveaways/:id', requireAdminRole, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const targetId = String(req.params.id || '').trim();
+      const removed = await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+        const catalog = await readGiveawayCatalog();
+        const target = catalog.find((f) => f.id === targetId || f.slug === targetId);
+        if (!target) return null;
+        const next = catalog.filter((f) => f.id !== target.id && f.slug !== target.slug);
+        await writeGiveawayCatalog(next, { action: 'delete', slug: target.slug });
+        return target;
+      });
+      if (!removed) {
+        res.status(404).json({ error: 'FOLDER_NOT_FOUND', message: 'ไม่พบโฟลเดอร์' });
+        return;
+      }
+      const pubDir = path.resolve(GIVEAWAY_ROOT_DIR, removed.slug);
+      const dataDirTarget = path.resolve(GIVEAWAY_DATA_ROOT_DIR, removed.slug);
+      await Promise.all([
+        pubDir.startsWith(GIVEAWAY_ROOT_DIR + path.sep)
+          ? fs.rm(pubDir, { recursive: true, force: true }).catch(() => {})
+          : Promise.resolve(),
+        dataDirTarget.startsWith(GIVEAWAY_DATA_ROOT_DIR + path.sep)
+          ? fs.rm(dataDirTarget, { recursive: true, force: true }).catch(() => {})
+          : Promise.resolve(),
+      ]);
+      void relayGiveawayFileOpToPeer({ op: 'delete_folder', slug: removed.slug });
+      res.json({ ok: true });
+    } catch {
+      res.status(500).json({ error: 'DELETE_FOLDER_FAILED', message: 'ไม่สามารถลบโฟลเดอร์ได้' });
+    }
+  });
+
+  // Admin: upload file directly into public/GiveAway/<slug>/ + data/giveaways/<slug>/
+  app.post(
+    '/backend/admin/giveaways/:slug/upload',
+    requireAdminRole,
+    express.raw({ type: '*/*', limit: '25mb' }),
+    async (req: AuthenticatedRequest, res: Response) => {
+      try {
+        const rawSlug = String(req.params.slug || '').trim();
+        const catalog = await readGiveawayCatalog();
+        const entry = catalog.find((f) => f.slug === rawSlug || f.id === rawSlug);
+        if (!entry) {
+          res.status(404).json({ error: 'FOLDER_NOT_FOUND', message: 'ไม่พบโฟลเดอร์ปลายทาง' });
+          return;
+        }
+        if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+          res.status(400).json({ error: 'EMPTY_FILE', message: 'ไม่พบข้อมูลไฟล์ที่อัปโหลด' });
+          return;
+        }
+        const rawHeaderName =
+          typeof req.headers['x-file-name'] === 'string'
+            ? decodeURIComponent(req.headers['x-file-name'])
+            : 'file';
+        const baseName = path.basename(rawHeaderName).replace(/[^\w.\-\u0E00-\u0E7F ]+/g, '_').trim();
+        const ext = path.extname(baseName).toLowerCase();
+        if (!baseName || baseName.startsWith('.') || !ALLOWED_GIVEAWAY_EXTS.has(ext)) {
+          res.status(400).json({
+            error: 'UNSUPPORTED_FILE_TYPE',
+            message: `ไม่รองรับนามสกุลไฟล์ ${ext || '(ไม่มี)'} กรุณาใช้นามสกุลไฟล์ที่ปลอดภัย เช่น PDF, JPG, PNG, ZIP, ICS, TXT`,
+          });
+          return;
+        }
+        const dir = path.resolve(GIVEAWAY_ROOT_DIR, entry.slug);
+        const mirrorDir = path.resolve(GIVEAWAY_DATA_ROOT_DIR, entry.slug);
+        const targetPath = path.resolve(dir, baseName);
+        const mirrorPath = path.resolve(mirrorDir, baseName);
+        if (
+          !targetPath.startsWith(dir + path.sep) ||
+          !mirrorPath.startsWith(mirrorDir + path.sep)
+        ) {
+          res.status(403).json({ error: 'FORBIDDEN_PATH', message: 'ชื่อไฟล์ไม่ปลอดภัย' });
+          return;
+        }
+        await Promise.all([
+          fs.mkdir(dir, { recursive: true }),
+          fs.mkdir(mirrorDir, { recursive: true }),
+        ]);
+        await Promise.all([
+          fs.writeFile(targetPath, req.body),
+          fs.writeFile(mirrorPath, req.body),
+        ]);
+        await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+          const freshCatalog = await readGiveawayCatalog();
+          const idx = freshCatalog.findIndex((f) => f.slug === entry.slug);
+          if (idx >= 0) {
+            freshCatalog[idx] = { ...freshCatalog[idx], updatedAt: new Date().toISOString() };
+            await writeGiveawayCatalog(freshCatalog, { action: 'upload', slug: entry.slug });
+          } else {
+            broadcastCmsEvent('giveaway_updated', { action: 'upload', slug: entry.slug, updatedAt: Date.now() });
+          }
+        });
+        void relayGiveawayFileOpToPeer({
+          op: 'upload',
+          slug: entry.slug,
+          filename: baseName,
+          buffer: req.body,
+        });
+        res.status(201).json({ ok: true, filename: baseName, sizeBytes: req.body.length });
+      } catch {
+        res.status(500).json({ error: 'UPLOAD_FAILED', message: 'อัปโหลดไฟล์ไม่สำเร็จ' });
+      }
+    }
+  );
+
+  // Admin: delete a specific file from public/GiveAway/<slug>/ + data/giveaways/<slug>/
+  app.delete(
+    '/backend/admin/giveaways/:slug/files/:filename',
+    requireAdminRole,
+    async (req: AuthenticatedRequest, res: Response) => {
+      try {
+        const rawSlug = String(req.params.slug || '').trim();
+        const catalog = await readGiveawayCatalog();
+        const entry = catalog.find((f) => f.slug === rawSlug || f.id === rawSlug);
+        if (!entry) {
+          res.status(404).json({ error: 'FOLDER_NOT_FOUND' });
+          return;
+        }
+        const rawName = String(req.params.filename || '');
+        const baseName = path.basename(rawName);
+        if (!baseName || baseName.startsWith('.') || baseName !== rawName) {
+          res.status(400).json({ error: 'INVALID_FILENAME' });
+          return;
+        }
+        const dir = path.resolve(GIVEAWAY_ROOT_DIR, entry.slug);
+        const mirrorDir = path.resolve(GIVEAWAY_DATA_ROOT_DIR, entry.slug);
+        const targetPath = path.resolve(dir, baseName);
+        const mirrorPath = path.resolve(mirrorDir, baseName);
+        if (
+          !targetPath.startsWith(dir + path.sep) ||
+          !mirrorPath.startsWith(mirrorDir + path.sep)
+        ) {
+          res.status(403).json({ error: 'FORBIDDEN_PATH' });
+          return;
+        }
+        const [pubRes, dataRes] = await Promise.allSettled([
+          fs.unlink(targetPath),
+          fs.unlink(mirrorPath),
+        ]);
+        if (pubRes.status === 'rejected' && dataRes.status === 'rejected') {
+          res.status(404).json({ error: 'FILE_NOT_FOUND' });
+          return;
+        }
+        await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+          const freshCatalog = await readGiveawayCatalog();
+          const idx = freshCatalog.findIndex((f) => f.slug === entry.slug);
+          if (idx >= 0) {
+            freshCatalog[idx] = { ...freshCatalog[idx], updatedAt: new Date().toISOString() };
+            await writeGiveawayCatalog(freshCatalog, { action: 'delete_file', slug: entry.slug });
+          } else {
+            broadcastCmsEvent('giveaway_updated', { action: 'delete_file', slug: entry.slug, updatedAt: Date.now() });
+          }
+        });
+        void relayGiveawayFileOpToPeer({
+          op: 'delete',
+          slug: entry.slug,
+          filename: baseName,
+        });
+        res.json({ ok: true });
+      } catch {
+        res.status(404).json({ error: 'FILE_NOT_FOUND' });
+      }
+    }
+  );
+
+  // Protected peer relay: sync GiveAway catalog from peer server
+  app.post('/backend/giveaway/relay', express.json({ limit: '2mb' }), async (req: Request, res: Response) => {
+    try {
+      if (!(process.env.CMS_SYNC_SECRET || '').trim()) {
+        res.status(503).json({ error: 'RELAY_NOT_CONFIGURED' });
+        return;
+      }
+      if (!isValidRelaySyncSecret(req)) {
+        res.status(403).json({ error: 'FORBIDDEN_RELAY' });
+        return;
+      }
+      const incoming = (req.body || {}) as { folders?: unknown };
+      if (!Array.isArray(incoming.folders)) {
+        res.status(400).json({ error: 'INVALID_RELAY_PAYLOAD' });
+        return;
+      }
+      const sanitized = incoming.folders
+        .filter(
+          (item): item is GiveawayCatalogEntry =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof (item as GiveawayCatalogEntry).slug === 'string' &&
+            SAFE_GIVEAWAY_SLUG_RE.test((item as GiveawayCatalogEntry).slug)
+        )
+        .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+      await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+        await writeGiveawayCatalog(sanitized, { skipRelay: true, action: 'relay' });
+      });
+      res.json({ ok: true, count: sanitized.length });
+    } catch {
+      res.status(500).json({ error: 'GIVEAWAY_RELAY_FAILED' });
+    }
+  });
+
+  // Protected peer relay: sync GiveAway file upload/delete/folder delete from peer server
+  app.post(
+    '/backend/giveaway/relay-file',
+    express.raw({ type: '*/*', limit: '25mb' }),
+    async (req: Request, res: Response) => {
+      try {
+        if (!(process.env.CMS_SYNC_SECRET || '').trim()) {
+          res.status(503).json({ error: 'RELAY_NOT_CONFIGURED' });
+          return;
+        }
+        if (!isValidRelaySyncSecret(req)) {
+          res.status(403).json({ error: 'FORBIDDEN_RELAY' });
+          return;
+        }
+        const op = String(req.headers['x-pfd-giveaway-op'] || '').trim();
+        const slug = decodeURIComponent(String(req.headers['x-pfd-giveaway-slug'] || '').trim());
+        if (!SAFE_GIVEAWAY_SLUG_RE.test(slug)) {
+          res.status(400).json({ error: 'INVALID_SLUG' });
+          return;
+        }
+        const pubDir = path.resolve(GIVEAWAY_ROOT_DIR, slug);
+        const mirrorDir = path.resolve(GIVEAWAY_DATA_ROOT_DIR, slug);
+        if (
+          !pubDir.startsWith(GIVEAWAY_ROOT_DIR + path.sep) ||
+          !mirrorDir.startsWith(GIVEAWAY_DATA_ROOT_DIR + path.sep)
+        ) {
+          res.status(403).json({ error: 'FORBIDDEN_PATH' });
+          return;
+        }
+
+        if (op === 'delete_folder') {
+          await Promise.all([
+            fs.rm(pubDir, { recursive: true, force: true }).catch(() => {}),
+            fs.rm(mirrorDir, { recursive: true, force: true }).catch(() => {}),
+          ]);
+          broadcastCmsEvent('giveaway_updated', { action: 'delete', slug, updatedAt: Date.now() });
+          res.json({ ok: true });
+          return;
+        }
+
+        const rawName = decodeURIComponent(String(req.headers['x-pfd-giveaway-file'] || '').trim());
+        const baseName = path.basename(rawName);
+        if (!baseName || baseName.startsWith('.') || baseName !== rawName) {
+          res.status(400).json({ error: 'INVALID_FILENAME' });
+          return;
+        }
+        const pubFile = path.resolve(pubDir, baseName);
+        const mirrorFile = path.resolve(mirrorDir, baseName);
+        if (
+          !pubFile.startsWith(pubDir + path.sep) ||
+          !mirrorFile.startsWith(mirrorDir + path.sep)
+        ) {
+          res.status(403).json({ error: 'FORBIDDEN_PATH' });
+          return;
+        }
+
+        if (op === 'delete') {
+          await Promise.all([
+            fs.unlink(pubFile).catch(() => {}),
+            fs.unlink(mirrorFile).catch(() => {}),
+          ]);
+          broadcastCmsEvent('giveaway_updated', { action: 'delete_file', slug, updatedAt: Date.now() });
+          res.json({ ok: true });
+          return;
+        }
+
+        if (op === 'upload') {
+          const ext = path.extname(baseName).toLowerCase();
+          if (!ALLOWED_GIVEAWAY_EXTS.has(ext) || !Buffer.isBuffer(req.body) || req.body.length === 0) {
+            res.status(400).json({ error: 'INVALID_FILE' });
+            return;
+          }
+          await Promise.all([
+            fs.mkdir(pubDir, { recursive: true }),
+            fs.mkdir(mirrorDir, { recursive: true }),
+          ]);
+          await Promise.all([
+            fs.writeFile(pubFile, req.body),
+            fs.writeFile(mirrorFile, req.body),
+          ]);
+          broadcastCmsEvent('giveaway_updated', { action: 'upload', slug, updatedAt: Date.now() });
+          res.json({ ok: true });
+          return;
+        }
+
+        res.status(400).json({ error: 'INVALID_OP' });
+      } catch {
+        res.status(500).json({ error: 'GIVEAWAY_FILE_RELAY_FAILED' });
+      }
+    }
+  );
 
   app.get('/backend/campaigns/with-dice-with-love/poster', async (req: Request, res: Response) => {
     if (Date.now() < WITH_DICE_CAMPAIGN_REVEAL_MS) {
@@ -5021,6 +5887,7 @@ async function startServer() {
       const langCache = diskCache[targetLang] ?? {};
 
       const translations: Record<string, string> = {};
+      const newEntries: Record<string, string> = {};
       const missing: string[] = [];
       for (const text of uniqueTexts) {
         const instant = lookupUiTranslation(text, targetLang);
@@ -5030,7 +5897,11 @@ async function startServer() {
         }
         const cached = langCache[text];
         if (typeof cached === 'string' && !isUntranslatedIdentity(text, cached, targetLang)) {
-          translations[text] = cached;
+          const sanitizedCached = sanitizeTranslatedBrandTerms(text, cached, targetLang);
+          translations[text] = sanitizedCached;
+          if (sanitizedCached !== cached) {
+            newEntries[text] = sanitizedCached;
+          }
           continue;
         }
         const detectedSrc = detectTextSourceLangServer(text);
@@ -5041,7 +5912,6 @@ async function startServer() {
         missing.push(text);
       }
 
-      const newEntries: Record<string, string> = {};
       const apiKey = (process.env.GEMINI_API_KEY || '').trim();
       const availableGeminiModels = getAvailableGeminiModels();
       if (missing.length > 0 && apiKey && availableGeminiModels.length > 0) {
@@ -5118,7 +5988,11 @@ async function startServer() {
                     typeof entry.translated === 'string'
                   ) {
                     const orig = chunk[entry.index];
-                    const tr = decodeBasicHtmlEntitiesServer(entry.translated).trim();
+                    const tr = sanitizeTranslatedBrandTerms(
+                      orig,
+                      decodeBasicHtmlEntitiesServer(entry.translated).trim(),
+                      targetLang
+                    ).trim();
                     if (tr && !isUntranslatedIdentity(orig, tr, targetLang)) {
                       translations[orig] = tr;
                       newEntries[orig] = tr;
@@ -5169,8 +6043,9 @@ async function startServer() {
             const mmSource = srcLang === 'zh' ? 'zh-CN' : srcLang;
             if (mmSource === mmTarget) continue;
             try {
+              const { masked, restore } = maskBrandTermsForTranslation(text);
               const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
-                text
+                masked
               )}&langpair=${encodeURIComponent(`${mmSource}|${mmTarget}`)}`;
               const resp = await fetch(mmUrl, {
                 signal: AbortSignal.timeout(4000),
@@ -5186,10 +6061,15 @@ async function startServer() {
                 responseStatus?: number;
                 responseData?: { translatedText?: string };
               };
-              const candidate =
+              const rawCandidate =
                 typeof json?.responseData?.translatedText === 'string'
                   ? decodeBasicHtmlEntitiesServer(json.responseData.translatedText).trim()
                   : '';
+              const candidate = sanitizeTranslatedBrandTerms(
+                text,
+                restore(rawCandidate),
+                targetLang
+              ).trim();
               if (/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT/i.test(candidate)) {
                 if (/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(candidate)) {
                   mmRateLimited = true;
@@ -5229,9 +6109,10 @@ async function startServer() {
             gtxCursor += 1;
             const text = gtxSlice[idx];
             try {
+              const { masked, restore } = maskBrandTermsForTranslation(text);
               const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(
                 gtxTarget
-              )}&dt=t&q=${encodeURIComponent(text)}`;
+              )}&dt=t&q=${encodeURIComponent(masked)}`;
               const resp = await fetch(gtxUrl, { signal: AbortSignal.timeout(3000) });
               if (resp.status === 429) {
                 gtxLimited = true;
@@ -5241,11 +6122,12 @@ async function startServer() {
               if (!resp.ok) continue;
               const json = (await resp.json()) as unknown;
               if (Array.isArray(json) && Array.isArray(json[0])) {
-                const tr = decodeBasicHtmlEntitiesServer(
+                const rawTr = decodeBasicHtmlEntitiesServer(
                   (json[0] as unknown[])
                     .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
                     .join('')
                 ).trim();
+                const tr = sanitizeTranslatedBrandTerms(text, restore(rawTr), targetLang).trim();
                 if (tr && !isUntranslatedIdentity(text, tr, targetLang)) {
                   translations[text] = tr;
                   newEntries[text] = tr;

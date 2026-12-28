@@ -274,11 +274,12 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
 
   return (
     <section
+      id="today-update"
       ref={sectionRef}
       aria-label="TODAY UPDATE"
       onMouseEnter={() => setIsPausedByHover(true)}
       onMouseLeave={() => setIsPausedByHover(false)}
-      className="relative py-5 sm:py-10 overflow-hidden"
+      className="relative scroll-mt-24 py-5 sm:py-10 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-4 sm:space-y-6">
         {(pageContent.heading || pageContent.subtitle) && (
@@ -297,7 +298,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
           </div>
         )}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}

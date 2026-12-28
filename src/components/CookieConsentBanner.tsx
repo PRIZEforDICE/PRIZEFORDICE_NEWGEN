@@ -104,8 +104,8 @@ export function CookieConsentBanner({ onNavigate }: CookieConsentBannerProps) {
                   </div>
                   <p className="text-xs leading-[1.7] text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch]">
                     {isEn
-                      ? 'We use essential session cookies for PRIZE member sign-in, language/theme preferences, and site performance.'
-                      : 'เราใช้คุกกี้ที่จำเป็นสำหรับการเข้าสู่ระบบ พี่ไพรซ์ จดจำการตั้งค่าภาษา/โหมดสี และปรับปรุงการใช้งานเว็บไซต์ โดยคุณสามารถอ่านรายละเอียดได้ที่ '}
+                      ? 'We use essential cookies and local storage to remember your language, theme, saved schedule pins, and site performance preferences.'
+                      : 'เราใช้คุกกี้ที่จำเป็นและข้อมูลบนเบราว์เซอร์เพื่อจดจำการตั้งค่าภาษา โหมดสี รายการนัดหมายที่คุณปักหมุด และปรับปรุงการใช้งานเว็บไซต์ โดยคุณสามารถอ่านรายละเอียดได้ที่ '}
                     {isEn && ' '}
                     <button
                       type="button"

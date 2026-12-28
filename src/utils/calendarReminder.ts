@@ -9,12 +9,273 @@ export const REMINDER_LEAD_OPTIONS: { minutes: ReminderLeadOption; labelTh: stri
   { minutes: 1440, labelTh: 'เตือนล่วงหน้า 1 วัน', labelEn: '1 day before' },
 ];
 
+export interface EventTimeZoneInfo {
+  iana: string;
+  labelTh: string;
+  labelEn: string;
+  isThailand: boolean;
+}
+
+export interface WorldTimeItem {
+  label: string;
+  iana: string;
+  formatted: string;
+}
+
 interface ParsedEventRange {
   allDay: boolean;
   startUtc: Date;
   endUtc: Date;
   ymdStart: string;
   ymdEndExclusive: string;
+  tz: EventTimeZoneInfo;
+}
+
+const KNOWN_ABBR_TO_IANA: Record<string, { iana: string; labelTh: string; labelEn: string }> = {
+  ICT: { iana: 'Asia/Bangkok', labelTh: 'เวลาประเทศไทย (ICT)', labelEn: 'Thailand Time (ICT)' },
+  BKK: { iana: 'Asia/Bangkok', labelTh: 'เวลาประเทศไทย (ICT)', labelEn: 'Thailand Time (ICT)' },
+  JST: { iana: 'Asia/Tokyo', labelTh: 'เวลาญี่ปุ่น (JST)', labelEn: 'Japan Time (JST)' },
+  KST: { iana: 'Asia/Seoul', labelTh: 'เวลาเกาหลี (KST)', labelEn: 'Korea Time (KST)' },
+  SGT: { iana: 'Asia/Singapore', labelTh: 'เวลาสิงคโปร์ (SGT)', labelEn: 'Singapore Time (SGT)' },
+  PHT: { iana: 'Asia/Manila', labelTh: 'เวลาฟิลิปปินส์ (PHT)', labelEn: 'Philippines Time (PHT)' },
+  WIB: { iana: 'Asia/Jakarta', labelTh: 'เวลาอินโดนีเซีย (WIB)', labelEn: 'Indonesia Time (WIB)' },
+  HKT: { iana: 'Asia/Hong_Kong', labelTh: 'เวลาฮ่องกง (HKT)', labelEn: 'Hong Kong Time (HKT)' },
+  TWT: { iana: 'Asia/Taipei', labelTh: 'เวลาไต้หวัน (CST)', labelEn: 'Taiwan Time (CST)' },
+  MYT: { iana: 'Asia/Kuala_Lumpur', labelTh: 'เวลามาเลเซีย (MYT)', labelEn: 'Malaysia Time (MYT)' },
+  UTC: { iana: 'UTC', labelTh: 'เวลาสากล (UTC)', labelEn: 'UTC' },
+  GMT: { iana: 'UTC', labelTh: 'เวลาสากล (GMT)', labelEn: 'GMT' },
+  EST: { iana: 'America/New_York', labelTh: 'นิวยอร์ก (EST/EDT)', labelEn: 'New York (ET)' },
+  EDT: { iana: 'America/New_York', labelTh: 'นิวยอร์ก (EST/EDT)', labelEn: 'New York (ET)' },
+  PST: { iana: 'America/Los_Angeles', labelTh: 'ลอสแอนเจลิส (PST/PDT)', labelEn: 'Los Angeles (PT)' },
+  PDT: { iana: 'America/Los_Angeles', labelTh: 'ลอสแอนเจลิส (PST/PDT)', labelEn: 'Los Angeles (PT)' },
+  BRT: { iana: 'America/Sao_Paulo', labelTh: 'บราซิล (BRT)', labelEn: 'São Paulo (BRT)' },
+  CLT: { iana: 'America/Santiago', labelTh: 'ชิลี (CLT)', labelEn: 'Santiago (CLT)' },
+  PET: { iana: 'America/Lima', labelTh: 'เปรู (PET)', labelEn: 'Lima (PET)' },
+  COT: { iana: 'America/Bogota', labelTh: 'โคลอมเบีย (COT)', labelEn: 'Bogotá (COT)' },
+  ART: { iana: 'America/Argentina/Buenos_Aires', labelTh: 'อาร์เจนตินา (ART)', labelEn: 'Buenos Aires (ART)' },
+  CDMX: { iana: 'America/Mexico_City', labelTh: 'เม็กซิโกซิตี (CST)', labelEn: 'Mexico City (CST)' },
+};
+
+const LOCATION_TZ_RULES: Array<{
+  pattern: RegExp;
+  iana: string;
+  labelTh: string;
+  labelEn: string;
+}> = [
+  {
+    pattern: /m[eé]xico|ciudad\s+de\s+m[eé]xico|cdmx|foro\s+la\s+paz|guadalajara|monterrey/i,
+    iana: 'America/Mexico_City',
+    labelTh: 'เม็กซิโกซิตี (CST)',
+    labelEn: 'Mexico City (CST)',
+  },
+  {
+    pattern: /s[aã]o\s+paulo|rio\s+de\s+janeiro|brazil|brasil/i,
+    iana: 'America/Sao_Paulo',
+    labelTh: 'บราซิล (BRT)',
+    labelEn: 'São Paulo (BRT)',
+  },
+  {
+    pattern: /santiago|chile/i,
+    iana: 'America/Santiago',
+    labelTh: 'ชิลี (CLT)',
+    labelEn: 'Santiago (CLT)',
+  },
+  {
+    pattern: /bogot[aá]|colombia/i,
+    iana: 'America/Bogota',
+    labelTh: 'โคลอมเบีย (COT)',
+    labelEn: 'Bogotá (COT)',
+  },
+  {
+    pattern: /buenos\s+aires|argentina/i,
+    iana: 'America/Argentina/Buenos_Aires',
+    labelTh: 'อาร์เจนตินา (ART)',
+    labelEn: 'Buenos Aires (ART)',
+  },
+  {
+    pattern: /\blima\b|\bperu\b/i,
+    iana: 'America/Lima',
+    labelTh: 'เปรู (PET)',
+    labelEn: 'Lima (PET)',
+  },
+  {
+    pattern: /los\s+angeles|\bla\b|california/i,
+    iana: 'America/Los_Angeles',
+    labelTh: 'ลอสแอนเจลิส (PT)',
+    labelEn: 'Los Angeles (PT)',
+  },
+  {
+    pattern: /new\s+york|\bnyc\b/i,
+    iana: 'America/New_York',
+    labelTh: 'นิวยอร์ก (ET)',
+    labelEn: 'New York (ET)',
+  },
+  {
+    pattern: /\blondon\b|\buk\b|united\s+kingdom/i,
+    iana: 'Europe/London',
+    labelTh: 'ลอนดอน (GMT/BST)',
+    labelEn: 'London (GMT/BST)',
+  },
+  {
+    pattern: /\btaipei\b|\btaiwan\b|hana\s+space/i,
+    iana: 'Asia/Taipei',
+    labelTh: 'ไทเป / ไต้หวัน (CST)',
+    labelEn: 'Taipei (CST)',
+  },
+  {
+    pattern: /\btokyo\b|\bosaka\b|\bjapan\b/i,
+    iana: 'Asia/Tokyo',
+    labelTh: 'ญี่ปุ่น (JST)',
+    labelEn: 'Tokyo (JST)',
+  },
+  {
+    pattern: /\bseoul\b|\bbusan\b|\bkorea\b/i,
+    iana: 'Asia/Seoul',
+    labelTh: 'เกาหลีใต้ (KST)',
+    labelEn: 'Seoul (KST)',
+  },
+  {
+    pattern: /\bhong\s*kong\b/i,
+    iana: 'Asia/Hong_Kong',
+    labelTh: 'ฮ่องกง (HKT)',
+    labelEn: 'Hong Kong (HKT)',
+  },
+  {
+    pattern: /\bsingapore\b/i,
+    iana: 'Asia/Singapore',
+    labelTh: 'สิงคโปร์ (SGT)',
+    labelEn: 'Singapore (SGT)',
+  },
+  {
+    pattern: /\bmanila\b|philippines/i,
+    iana: 'Asia/Manila',
+    labelTh: 'ฟิลิปปินส์ (PHT)',
+    labelEn: 'Manila (PHT)',
+  },
+  {
+    pattern: /\bjakarta\b|indonesia/i,
+    iana: 'Asia/Jakarta',
+    labelTh: 'อินโดนีเซีย (WIB)',
+    labelEn: 'Jakarta (WIB)',
+  },
+  {
+    pattern: /kuala\s+lumpur|malaysia/i,
+    iana: 'Asia/Kuala_Lumpur',
+    labelTh: 'มาเลเซีย (MYT)',
+    labelEn: 'Kuala Lumpur (MYT)',
+  },
+];
+
+function isValidIanaTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveEventTimeZone(ev: ScheduleEvent): EventTimeZoneInfo {
+  const rawTz = (ev.timezone || '').trim();
+  const upperTz = rawTz.toUpperCase();
+  const haystack = `${ev.location || ''} ${ev.title || ''}`;
+
+  // If explicit timezone is an IANA string (e.g. America/Mexico_City)
+  if (rawTz.includes('/') && isValidIanaTimeZone(rawTz)) {
+    const knownMatch = LOCATION_TZ_RULES.find((r) => r.iana === rawTz);
+    return {
+      iana: rawTz,
+      labelTh: knownMatch?.labelTh ?? rawTz,
+      labelEn: knownMatch?.labelEn ?? rawTz,
+      isThailand: rawTz === 'Asia/Bangkok',
+    };
+  }
+
+  // If explicit timezone is a known non-Thailand abbreviation (e.g. JST, KST, CDMX)
+  if (upperTz && upperTz !== 'ICT' && upperTz !== 'BKK' && KNOWN_ABBR_TO_IANA[upperTz]) {
+    const hit = KNOWN_ABBR_TO_IANA[upperTz];
+    return {
+      ...hit,
+      isThailand: hit.iana === 'Asia/Bangkok',
+    };
+  }
+
+  // Detect venue country timezone from location/title (handles events left at default "ICT")
+  for (const rule of LOCATION_TZ_RULES) {
+    if (rule.pattern.test(haystack)) {
+      return {
+        iana: rule.iana,
+        labelTh: rule.labelTh,
+        labelEn: rule.labelEn,
+        isThailand: false,
+      };
+    }
+  }
+
+  return {
+    iana: 'Asia/Bangkok',
+    labelTh: 'เวลาประเทศไทย (ICT)',
+    labelEn: 'Thailand Time (ICT)',
+    isThailand: true,
+  };
+}
+
+function getTimeZoneOffsetMs(utcMs: number, timeZone: string): number {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  const parts = formatter.formatToParts(new Date(utcMs));
+  const map: Record<string, number> = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') {
+      map[p.type] = Number(p.value);
+    }
+  }
+  const hour = map.hour === 24 ? 0 : map.hour;
+  const asUtc = Date.UTC(map.year, map.month - 1, map.day, hour, map.minute, map.second);
+  return asUtc - utcMs;
+}
+
+function zonedWallTimeToUtcMs(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  timeZone: string
+): number {
+  const guessUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
+  const firstOffset = getTimeZoneOffsetMs(guessUtc, timeZone);
+  const firstPass = guessUtc - firstOffset;
+  const secondOffset = getTimeZoneOffsetMs(firstPass, timeZone);
+  return guessUtc - secondOffset;
+}
+
+function formatInTimeZoneForGCal(utcDate: Date, timeZone: string): string {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  const parts = formatter.formatToParts(utcDate);
+  const map: Record<string, string> = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = p.value;
+  }
+  const hh = map.hour === '24' ? '00' : map.hour;
+  return `${map.year}${map.month}${map.day}T${hh}${map.minute}${map.second}`;
 }
 
 function parseTimeToken(token: string): { hour: number; minute: number } | null {
@@ -43,11 +304,32 @@ function parseTimeToken(token: string): { hour: number; minute: number } | null 
   return null;
 }
 
+export function isScheduleEventTimeTba(ev: ScheduleEvent): boolean {
+  const display = (ev.timeDisplay || '').trim();
+  const start = (ev.startTime || '').trim();
+  if (ev.status === 'TBA') return true;
+  if (/^(tba|tbd|to\s*be\s*announced|all\s*day|รอประกาศ|ทั้งวัน|ไม่ระบุเวลา)$/i.test(display)) {
+    return true;
+  }
+  if (/\btba\b|\btbd\b|รอประกาศ|ทั้งวัน|all\s*day/i.test(display)) {
+    return true;
+  }
+  if (!display && (!start || /\btba\b|\btbd\b|รอประกาศ|ทั้งวัน/i.test(start))) {
+    return true;
+  }
+  if (start && /\btba\b|\btbd\b|รอประกาศ|ทั้งวัน/i.test(start)) {
+    return true;
+  }
+  return false;
+}
+
 function parseScheduleEventRange(ev: ScheduleEvent): ParsedEventRange {
+  const tz = resolveEventTimeZone(ev);
   const fallbackDate = `2026-12-${String(ev.dayOfMonth || 1).padStart(2, '0')}`;
-  const dateStr = typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)
-    ? ev.date
-    : fallbackDate;
+  const dateStr =
+    typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)
+      ? ev.date
+      : fallbackDate;
 
   const [yStr, mStr, dStr] = dateStr.split('-');
   const year = Number(yStr);
@@ -62,10 +344,16 @@ function parseScheduleEventRange(ev: ScheduleEvent): ParsedEventRange {
     String(nextDayDate.getUTCDate()).padStart(2, '0'),
   ].join('');
 
-  const timeRaw = (ev.startTime || ev.timeDisplay || '').trim();
-  const isTba =
-    !timeRaw ||
-    /tba|all\s*day|รอประกาศ|ทั้งวัน/i.test(ev.timeDisplay || '') && !ev.startTime;
+  if (isScheduleEventTimeTba(ev)) {
+    return {
+      allDay: true,
+      startUtc: new Date(Date.UTC(year, month - 1, day, 0, 0, 0)),
+      endUtc: nextDayDate,
+      ymdStart,
+      ymdEndExclusive,
+      tz,
+    };
+  }
 
   let startHm = ev.startTime ? parseTimeToken(ev.startTime) : null;
   let endHm = ev.endTime ? parseTimeToken(ev.endTime) : null;
@@ -76,21 +364,21 @@ function parseScheduleEventRange(ev: ScheduleEvent): ParsedEventRange {
     if (parts[1] && !endHm) endHm = parseTimeToken(parts[1]);
   }
 
-  if (isTba || !startHm) {
+  if (!startHm) {
     return {
       allDay: true,
       startUtc: new Date(Date.UTC(year, month - 1, day, 0, 0, 0)),
       endUtc: nextDayDate,
       ymdStart,
       ymdEndExclusive,
+      tz,
     };
   }
 
-  // Convert Thailand ICT (UTC+7) directly into UTC timestamp
-  const startUtcMs = Date.UTC(year, month - 1, day, startHm.hour - 7, startHm.minute, 0);
+  const startUtcMs = zonedWallTimeToUtcMs(year, month, day, startHm.hour, startHm.minute, tz.iana);
   let endUtcMs: number;
   if (endHm) {
-    endUtcMs = Date.UTC(year, month - 1, day, endHm.hour - 7, endHm.minute, 0);
+    endUtcMs = zonedWallTimeToUtcMs(year, month, day, endHm.hour, endHm.minute, tz.iana);
     if (endUtcMs <= startUtcMs) {
       endUtcMs = startUtcMs + 2 * 60 * 60 * 1000;
     }
@@ -104,7 +392,47 @@ function parseScheduleEventRange(ev: ScheduleEvent): ParsedEventRange {
     endUtc: new Date(endUtcMs),
     ymdStart,
     ymdEndExclusive,
+    tz,
   };
+}
+
+export function getEventWorldTimes(ev: ScheduleEvent, isEn: boolean): {
+  isAllDay: boolean;
+  venueTz: EventTimeZoneInfo;
+  items: WorldTimeItem[];
+} {
+  const range = parseScheduleEventRange(ev);
+  if (range.allDay) {
+    return { isAllDay: true, venueTz: range.tz, items: [] };
+  }
+
+  const zones: Array<{ label: string; iana: string }> = [
+    { label: isEn ? 'Venue' : 'ท้องถิ่น', iana: range.tz.iana },
+    { label: 'ICT (TH)', iana: 'Asia/Bangkok' },
+    { label: 'JST/KST', iana: 'Asia/Tokyo' },
+    { label: 'CST (TW/SG)', iana: 'Asia/Taipei' },
+    { label: 'MX (CDMX)', iana: 'America/Mexico_City' },
+    { label: 'ET (US)', iana: 'America/New_York' },
+    { label: 'UTC', iana: 'UTC' },
+  ];
+
+  const seen = new Set<string>();
+  const items: WorldTimeItem[] = [];
+  for (const z of zones) {
+    if (seen.has(z.iana)) continue;
+    seen.add(z.iana);
+    const fmt = new Intl.DateTimeFormat(isEn ? 'en-US' : 'th-TH', {
+      timeZone: z.iana,
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(range.startUtc);
+    items.push({ label: z.label, iana: z.iana, formatted: fmt });
+  }
+
+  return { isAllDay: false, venueTz: range.tz, items };
 }
 
 function formatUtcIcs(date: Date): string {
@@ -120,20 +448,6 @@ function formatUtcIcs(date: Date): string {
   ].join('');
 }
 
-function formatBangkokLocalForGCal(utcDate: Date): string {
-  const bkkMs = utcDate.getTime() + 7 * 60 * 60 * 1000;
-  const d = new Date(bkkMs);
-  return [
-    d.getUTCFullYear(),
-    String(d.getUTCMonth() + 1).padStart(2, '0'),
-    String(d.getUTCDate()).padStart(2, '0'),
-    'T',
-    String(d.getUTCHours()).padStart(2, '0'),
-    String(d.getUTCMinutes()).padStart(2, '0'),
-    String(d.getUTCSeconds()).padStart(2, '0'),
-  ].join('');
-}
-
 function escapeIcsText(value: string): string {
   return value
     .replace(/\\/g, '\\\\')
@@ -142,11 +456,32 @@ function escapeIcsText(value: string): string {
     .replace(/;/g, '\\;');
 }
 
-function buildReminderDescription(ev: ScheduleEvent, isEn: boolean): string {
+function buildReminderDescription(
+  ev: ScheduleEvent,
+  range: ParsedEventRange,
+  isEn: boolean
+): string {
   const lines = [
     isEn ? `DICE Schedule · ${ev.relatedArtist}` : `นัดสำคัญกับ DICE · ${ev.relatedArtist}`,
-    isEn ? `Time: ${ev.timeDisplay}` : `เวลา: ${ev.timeDisplay}`,
+    range.allDay
+      ? isEn
+        ? `Time: TBA (${range.tz.labelEn} — all-day placeholder until time is confirmed)`
+        : `เวลา: รอประกาศ (TBA · ${range.tz.labelTh} — บันทึกแบบทั้งวันชั่วคราว)`
+      : isEn
+        ? `Time: ${ev.timeDisplay} (${range.tz.labelEn})`
+        : `เวลา: ${ev.timeDisplay} (${range.tz.labelTh})`,
   ];
+  if (!range.allDay) {
+    const world = getEventWorldTimes(ev, isEn).items;
+    if (world.length > 0) {
+      lines.push(
+        `${isEn ? 'World times' : 'เทียบเวลาโลก'}: ${world
+          .slice(0, 5)
+          .map((w) => `${w.label} ${w.formatted}`)
+          .join(' | ')}`
+      );
+    }
+  }
   if (ev.description) lines.push(ev.description);
   if (ev.officialLink) {
     lines.push(isEn ? `Official link: ${ev.officialLink}` : `ลิงก์ประกาศ: ${ev.officialLink}`);
@@ -162,7 +497,7 @@ export function buildGoogleCalendarUrl(ev: ScheduleEvent, isEn: boolean): string
   const range = parseScheduleEventRange(ev);
   const datesParam = range.allDay
     ? `${range.ymdStart}/${range.ymdEndExclusive}`
-    : `${formatBangkokLocalForGCal(range.startUtc)}/${formatBangkokLocalForGCal(range.endUtc)}`;
+    : `${formatInTimeZoneForGCal(range.startUtc, range.tz.iana)}/${formatInTimeZoneForGCal(range.endUtc, range.tz.iana)}`;
 
   const location =
     ev.location && ev.location !== '-'
@@ -175,10 +510,13 @@ export function buildGoogleCalendarUrl(ev: ScheduleEvent, isEn: boolean): string
     action: 'TEMPLATE',
     text: `[DICE] ${ev.title}`,
     dates: datesParam,
-    details: buildReminderDescription(ev, isEn),
+    details: buildReminderDescription(ev, range, isEn),
     location,
-    ctz: 'Asia/Bangkok',
   });
+
+  if (!range.allDay) {
+    params.set('ctz', range.tz.iana);
+  }
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -195,7 +533,7 @@ export function downloadScheduleIcs(
       : isEn
         ? 'Online / Broadcast Channel'
         : 'ติดตามผ่านช่องทางออนไลน์ / ออกอากาศ';
-  const description = buildReminderDescription(ev, isEn);
+  const description = buildReminderDescription(ev, range, isEn);
   const uid = `${ev.id || 'dice-event'}-${range.ymdStart}@prizefordice.com`;
   const trigger =
     reminderMinutes >= 1440

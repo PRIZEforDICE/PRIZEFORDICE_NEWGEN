@@ -96,6 +96,8 @@ function isSensitiveOrDynamicPath(pathname: string): boolean {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/HNY2027/') ||
     pathname === '/HNY2027' ||
+    pathname.startsWith('/GiveAway/') ||
+    pathname.toLowerCase().startsWith('/giveaway/') ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/sw.js' ||
     pathname === '/robots.txt' ||

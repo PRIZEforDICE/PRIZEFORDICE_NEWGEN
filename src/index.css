@@ -561,8 +561,7 @@ body {
 }
 
 .pfd-cv-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
+  contain: layout style;
 }
 
 .pfd-cv-card {

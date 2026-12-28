@@ -498,7 +498,33 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         breadcrumbLabel: 'Service Notice',
         noIndex: true,
       };
-    default:
+    default: {
+      const lowerClean = pathname.toLowerCase().replace(/\/+$/, '');
+      if (lowerClean === '/giveaway') {
+        return {
+          title: 'GiveAway — คลังแจกไฟล์ | PRIZE FOR DICE',
+          description:
+            'รวมโฟลเดอร์แจกไฟล์ GiveAway สำหรับพี่ไพรซ์ เลือกดูและดาวน์โหลดชุดไฟล์ปฏิทิน ภาพ และเอกสารได้ฟรี',
+          h1: 'GiveAway — คลังแจกไฟล์สำหรับพี่ไพรซ์',
+          lead: 'เลือกโฟลเดอร์ที่ต้องการดาวน์โหลดด้านล่าง',
+          pageType: 'WebPage',
+          canonicalPath: '/GiveAway',
+          breadcrumbLabel: 'GiveAway',
+        };
+      }
+      if (/^\/giveaway\/[a-z0-9_-]{2,64}$/.test(lowerClean)) {
+        const slugPart = pathname.replace(/\/+$/, '').split('/').pop() || 'GiveAway';
+        return {
+          title: `${slugPart} — GiveAway | PRIZE FOR DICE`,
+          description: `โฟลเดอร์ดาวน์โหลด ${slugPart} ในคลังแจกไฟล์ GiveAway ของ PRIZE FOR DICE`,
+          h1: `${slugPart} — GiveAway Download Folder`,
+          lead: `เปิดดูตัวอย่างและดาวน์โหลดไฟล์ในโฟลเดอร์ /GiveAway/${slugPart}`,
+          pageType: 'WebPage',
+          canonicalPath: `/GiveAway/${slugPart}`,
+          breadcrumbLabel: slugPart,
+          parentPath: '/GiveAway',
+        };
+      }
       if (pathname.startsWith('/extension/dice-chart/')) {
         return {
           title: 'DICE CHART | PRIZE FOR DICE',
@@ -538,5 +564,6 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         canonicalPath: '/',
         breadcrumbLabel: 'Home',
       };
+    }
   }
 }

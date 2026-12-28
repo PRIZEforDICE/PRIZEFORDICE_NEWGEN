@@ -58,6 +58,8 @@ const STATIC_KNOWN_PATHS = new Set<string>([
   '/mv-counter',
   '/letter-to-sonray',
   '/dicetube',
+  '/GiveAway',
+  '/GiveAway/CalendarJournal2027',
   '/little-galaxy',
   '/memory-chain',
   '/login',
@@ -376,6 +378,12 @@ export function findScheduleByRoutePath(pathname: string, snap: CmsContentSnapsh
 export function isKnownSpaRoute(rawPath: string, cmsState?: Record<string, unknown>): boolean {
   const pathname = normalizeRoutePath(rawPath);
   if (STATIC_KNOWN_PATHS.has(pathname)) return true;
+  if (
+    pathname.toLowerCase() === '/giveaway' ||
+    /^\/giveaway\/[a-z0-9_-]{2,64}$/i.test(pathname)
+  ) {
+    return true;
+  }
   if (pathname.startsWith('/gallery/') && pathname.length > '/gallery/'.length) {
     return true;
   }

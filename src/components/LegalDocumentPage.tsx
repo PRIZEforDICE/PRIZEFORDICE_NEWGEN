@@ -243,8 +243,8 @@ const PRIVACY_SECTIONS_TH: LegalSectionItem[] = [
         text: 'ข้อมูลเกี่ยวกับอุปกรณ์ เบราว์เซอร์ หมายเลข IP และข้อมูลการใช้งานเว็บไซต์ ซึ่งอาจถูกเก็บรวบรวมโดยเว็บไซต์หรือผู้ให้บริการระบบที่เกี่ยวข้อง',
       },
       {
-        lead: 'คุกกี้และข้อมูลเซสชัน:',
-        text: 'อาจมีการใช้คุกกี้หรือเทคโนโลยีที่คล้ายกัน เพื่อรักษาสถานะการเข้าสู่ระบบ จดจำการตั้งค่า และรองรับการทำงานของเว็บไซต์',
+        lead: 'คุกกี้และการตั้งค่าบนอุปกรณ์:',
+        text: 'อาจมีการใช้คุกกี้หรือเทคโนโลยีที่คล้ายกัน เพื่อจดจำการตั้งค่าภาษา ธีมสี รายการนัดหมายส่วนตัวบนอุปกรณ์ และรองรับการทำงานของเว็บไซต์ (เมื่อปิดระบบสมาชิกจะไม่มีการใช้คุกกี้เข้าสู่ระบบ)',
       },
     ],
   },
@@ -267,7 +267,7 @@ const PRIVACY_SECTIONS_TH: LegalSectionItem[] = [
     number: '04',
     title: 'คุกกี้ (Cookies)',
     paragraphs: [
-      'เว็บไซต์ PRIZEFORDICE.COM อาจใช้คุกกี้หรือเทคโนโลยีที่คล้ายกัน เพื่อรองรับการทำงานของเว็บไซต์ รักษาสถานะการเข้าสู่ระบบ จดจำการตั้งค่าของผู้ใช้งาน และอำนวยความสะดวกในการใช้งาน',
+      'เว็บไซต์ PRIZEFORDICE.COM อาจใช้คุกกี้หรือเทคโนโลยีที่คล้ายกัน เพื่อรองรับการทำงานของเว็บไซต์ จดจำการตั้งค่าภาษา ธีมสี และอำนวยความสะดวกในการใช้งานบนอุปกรณ์ของคุณ (ขณะปิดระบบเข้าสู่ระบบสมาชิก จะไม่มีการเก็บคุกกี้เซสชันบัญชีผู้ใช้ทั่วไป)',
       'ผู้ใช้งานสามารถจัดการหรือปิดการใช้งานคุกกี้ผ่านการตั้งค่าของเบราว์เซอร์ได้ อย่างไรก็ตาม การปิดใช้งานคุกกี้บางประเภทอาจส่งผลให้ฟังก์ชันบางส่วนของเว็บไซต์ไม่สามารถทำงานได้ตามปกติ',
     ],
   },
@@ -393,7 +393,7 @@ const PRIVACY_SECTIONS_EN: LegalSectionItem[] = [
     number: '04',
     title: 'Cookies',
     paragraphs: [
-      'PRIZEFORDICE.COM may use cookies or similar technologies to maintain user sessions, support essential website functionality, and remember user preferences.',
+      'PRIZEFORDICE.COM may use cookies or similar technologies to support essential website functionality and remember user preferences such as language, theme, and local reminders. While public member sign-in is disabled, no member login cookies are set.',
       'You may manage or disable cookies through your browser settings. However, certain website features may not function properly if cookies are disabled.',
     ],
   },

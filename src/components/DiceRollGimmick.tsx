@@ -104,6 +104,7 @@ function InteractiveCube({
   isDraggingCube,
   pulseKey,
   variant,
+  isInView,
   delay = 0,
 }: {
   faceNumber: DiceFace;
@@ -114,6 +115,7 @@ function InteractiveCube({
   isDraggingCube: boolean;
   pulseKey: number;
   variant: 'violet' | 'cyan';
+  isInView: boolean;
   delay?: number;
 }) {
   const cubeSize = 104;
@@ -165,8 +167,12 @@ function InteractiveCube({
           style={{ transform: 'rotateX(74deg)' }}
         >
           <motion.div
-            animate={{ rotate: variant === 'violet' ? 360 : -360 }}
-            transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+            animate={isInView ? { rotate: variant === 'violet' ? 360 : -360 } : { rotate: 0 }}
+            transition={
+              isInView
+                ? { duration: 22, repeat: Infinity, ease: 'linear' }
+                : { duration: 0 }
+            }
             className={`w-32 h-32 rounded-full border border-dashed ${ringBorderCls} flex items-center justify-center`}
           >
             <div className={`w-24 h-24 rounded-full border ${ringBorderCls}`} />
@@ -188,7 +194,9 @@ function InteractiveCube({
           animate={
             isRolling
               ? { y: [0, -38, 4, -8, 0], scale: [1, 1.07, 0.97, 1.02, 1] }
-              : { y: variant === 'violet' ? [0, -5, 0] : [-3, 3, -3] }
+              : isInView
+                ? { y: variant === 'violet' ? [0, -5, 0] : [-3, 3, -3] }
+                : { y: 0, scale: 1 }
           }
           transition={
             isRolling
@@ -198,7 +206,9 @@ function InteractiveCube({
                   times: [0, 0.35, 0.65, 0.82, 1],
                   ease: [0.22, 1, 0.36, 1],
                 }
-              : { duration: variant === 'violet' ? 4.2 : 4.8, repeat: Infinity, ease: 'easeInOut' }
+              : isInView
+                ? { duration: variant === 'violet' ? 4.2 : 4.8, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.2 }
           }
           style={{ transformStyle: 'preserve-3d' }}
           className="relative -mt-2"
@@ -279,12 +289,16 @@ function InteractiveCube({
           animate={
             isRolling
               ? { scale: [1, 0.58, 1.08, 0.85, 1], opacity: [0.72, 0.28, 0.82, 0.55, 0.72] }
-              : { scale: [1, 0.92, 1], opacity: [0.68, 0.52, 0.68] }
+              : isInView
+                ? { scale: [1, 0.92, 1], opacity: [0.68, 0.52, 0.68] }
+                : { scale: 1, opacity: 0.6 }
           }
           transition={
             isRolling
               ? { duration: 0.85, delay, times: [0, 0.35, 0.65, 0.82, 1] }
-              : { duration: 4.4, repeat: Infinity, ease: 'easeInOut' }
+              : isInView
+                ? { duration: 4.4, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.2 }
           }
           className="pointer-events-none absolute bottom-4 w-24 h-4 rounded-full"
           style={{ background: shadowColor }}
@@ -321,6 +335,25 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
     clientX: number;
     clientY: number;
   } | null>(null);
+
+  const stageRef = useRef<HTMLElement | null>(null);
+  const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: '120px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -456,6 +489,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
 
   return (
     <section
+      ref={stageRef}
       aria-label="INTERACTIVE DICE STAGE"
       className="pfd-cv-section relative w-full overflow-hidden bg-gradient-to-br from-[#FBF7F0]/45 via-transparent to-[#EBF2EE]/35 dark:from-[#0E1914]/55 dark:via-transparent dark:to-[#181214]/45 text-[#241C18] dark:text-[#F4F3F8] py-7 sm:py-12 lg:py-14 border-y border-[#E3D7C7]/75 dark:border-[#263B32]"
     >
@@ -572,6 +606,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                     isDraggingCube={isDraggingCube}
                     pulseKey={pulseKey}
                     variant="violet"
+                    isInView={isInView}
                     delay={0}
                   />
                   <InteractiveCube
@@ -583,6 +618,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                     isDraggingCube={isDraggingCube}
                     pulseKey={pulseKey}
                     variant="cyan"
+                    isInView={isInView}
                     delay={0.07}
                   />
                 </div>

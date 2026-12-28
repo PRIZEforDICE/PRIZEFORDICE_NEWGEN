@@ -4,6 +4,7 @@ import {
   WITH_DICE_REVEAL_MS,
   formatTwoDigits,
   getWithDiceCampaignCountdown,
+  getWithDiceCampaignStatus,
   isWithDiceCampaignRevealed,
 } from './withDiceCampaign';
 
@@ -37,6 +38,24 @@ test('unlocks exactly at 2026-12-28 22:00:00 ICT and stays unlocked after', () =
   });
   const later = Date.parse('2026-12-29T09:00:00+07:00');
   assert.equal(isWithDiceCampaignRevealed(later), true);
+});
+
+test('computes live campaign status automatically from Thailand dates', () => {
+  const beforeStart = Date.parse('2026-12-28T23:59:59+07:00');
+  assert.equal(getWithDiceCampaignStatus(beforeStart).phase, 'upcoming');
+  assert.equal(getWithDiceCampaignStatus(beforeStart).statusTh, 'เร็วๆ นี้');
+
+  const openingDay = Date.parse('2026-12-29T00:00:00+07:00');
+  assert.equal(getWithDiceCampaignStatus(openingDay).phase, 'open');
+  assert.equal(getWithDiceCampaignStatus(openingDay).statusTh, 'กำลังเปิดให้ร่วมกิจกรรม');
+  assert.equal(getWithDiceCampaignStatus(openingDay).statusEn, 'Open Now');
+
+  const closingDay = Date.parse('2027-01-03T23:59:59+07:00');
+  assert.equal(getWithDiceCampaignStatus(closingDay).phase, 'open');
+
+  const afterEnd = Date.parse('2027-01-04T00:00:00+07:00');
+  assert.equal(getWithDiceCampaignStatus(afterEnd).phase, 'ended');
+  assert.equal(getWithDiceCampaignStatus(afterEnd).statusTh, 'จบกิจกรรมแล้ว');
 });
 
 test('formats digits cleanly with leading zeros', () => {

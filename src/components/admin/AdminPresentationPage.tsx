@@ -24,7 +24,6 @@ import {
   Minimize2,
   Monitor,
   Moon,
-  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   Pause,
@@ -84,7 +83,6 @@ export interface PresentationSlideItem {
     | 'home-blocks'
     | 'members'
     | 'schedules'
-    | 'news'
     | 'works'
     | 'gallery'
     | 'galaxy'
@@ -248,24 +246,6 @@ export const PRESENTATION_SLIDES: PresentationSlideItem[] = [
     audienceNote: 'หัวใจสำคัญของเว็บแฟนคลับในการติดตามอีเวนต์ประจำวัน',
     icon: Calendar,
     statKey: 'schedules',
-  },
-  {
-    id: 'news',
-    order: 10,
-    category: 'ตารางงาน ข่าว และผลงาน',
-    title: 'ข่าวสารและประกาศล่าสุด (News)',
-    subtitle: 'คลังข่าว DICE ประกาศสำคัญ รีแคปงาน และความเคลื่อนไหว',
-    routePath: '/news',
-    summary:
-      'หน้าข่าวสารอย่างเป็นระบบ รองรับการจัดหมวดหมู่ ข่าวปักหมุด ยอดการอ่าน และลิงก์ข่าวเฉพาะบทความพร้อม SEO Meta อัตโนมัติ',
-    highlights: [
-      'แบ่งหมวดหมู่ข่าว ประกาศสำคัญ รีแคป และอัปเดตผลงานอย่างเป็นระเบียบ',
-      'เปิดอ่านบทความฉบับเต็มพร้อมภาพปกและระบบแชร์ลิงก์ตรง',
-      'จัดเก็บยอดเข้าชมและการกดถูกใจจริงบนฐานข้อมูล',
-    ],
-    audienceNote: 'แสดงความสามารถในการทำหน้าที่เป็นศูนย์กลางข่าวของแฟนคลับ',
-    icon: Newspaper,
-    statKey: 'news',
   },
   {
     id: 'works',
@@ -663,7 +643,6 @@ export function AdminPresentationPage({
     const visibleSections = sections.filter((s) => s.visible).length;
     const banners = cmsStore.getHeroBanners().length;
     const schedules = contentRepository.getSchedules().length;
-    const news = contentRepository.getPublishedNews().length;
     const works = contentRepository.getWorks().length;
     const gallery = contentRepository.getGallery().items.length;
     const members = contentRepository.getArtistInformation().members.length;
@@ -673,7 +652,6 @@ export function AdminPresentationPage({
       banners: `${banners} แบนเนอร์`,
       members: `${members} เมมเบอร์`,
       schedules: `${schedules} อีเวนต์ในตารางงาน`,
-      news: `${news} ข่าวเผยแพร่แล้ว`,
       works: `${works} ผลงาน`,
       gallery: `${gallery} รายการในคลังภาพ`,
       galaxy: galaxyCount !== null ? `${galaxyCount.toLocaleString()} ดวงดาว` : '3D Galaxy Live',

@@ -558,34 +558,34 @@
     }
   ],
   "_meta": {
-    "works": 1797700999963,
-    "banners": 1798050096433,
-    "todayUpdates": 1798268218672,
-    "dicePicks": 1797702246406,
+    "works": 1798389298713,
+    "banners": 1798389288371,
+    "todayUpdates": 1798389293009,
+    "dicePicks": 1798389295640,
     "galleryItems": 1796223407046,
     "charts": 1795954439171,
     "liveCounters": 1795954439171,
     "trends": 1795954439171,
-    "spotlights": 1797705622683,
-    "homepageSections": 1796271216600,
-    "siteSettings": 1797859946479,
-    "workCategoryBlocks": 1797701000134,
-    "artists": 1797701589244,
-    "diceCategoryBlocks": 1797701589674,
+    "spotlights": 1798389294408,
+    "homepageSections": 1798389288229,
+    "siteSettings": 1798389286297,
+    "workCategoryBlocks": 1798389298920,
+    "artists": 1798389300125,
+    "diceCategoryBlocks": 1798389300483,
     "fanGalleryItems": 1796223407046,
     "news": 1796271274388,
-    "schedules": 1798050075550,
-    "prizeGuide": 1796223594795,
-    "menus": 1797705495211,
-    "systemNotices": 1798198342418,
-    "changelogEntries": 1797702500586,
-    "notificationCenter": 1797859946257,
-    "cmsTranslations": 1797859946480,
-    "megaColumns": 1797770000000,
-    "fanbases": 1797758340092
+    "schedules": 1798389292569,
+    "prizeGuide": 1798389300611,
+    "menus": 1798389294277,
+    "systemNotices": 1798389293184,
+    "changelogEntries": 1798389293438,
+    "notificationCenter": 1798389286297,
+    "cmsTranslations": 1798389286297,
+    "megaColumns": 1798389278092,
+    "fanbases": 1798389278092
   },
   "_updatedBy": "superadmin@prizefordice.com",
-  "_updatedAt": 1798275572280,
+  "_updatedAt": 1798484748600,
   "banners": [
     {
       "id": "banner-1795944072847",
@@ -604,7 +604,7 @@
       "id": "tu-1798204582560",
       "image": "https://prizefordice.com/api/files/pbc_4100000008/kt391d9o5e8yqe9/ha_ym5_x_ac_aako5j_6rqel4yo82.webp",
       "imageAlt": "[ENG SUB] DICE - ผ่านทุกด่านให้ได้ ใครจะเป็น CHRISTMAS CHAMPION! 🏆🎄",
-      "likesCount": 1,
+      "likesCount": 2,
       "linkUrl": "youtu.be/49PFBDObC0U",
       "mediaType": "image",
       "publishedDate": "Dec 25, 2026",
@@ -620,28 +620,10 @@
     {
       "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "authorName": "PRIZE FOR DICE",
-      "id": "tu-1797702385345",
-      "image": "https://prizefordice.com/api/files/pbc_4100000008/gwlsqbvga44yhrd/x2_twitter_outkk18ebv.kApy0r5PIyd4dmx.webp",
-      "imageAlt": "DICEBLUE ‘รอ SIS (TER)’ 34,000,000 Plays on YouTube Music 🤟🏻🐶",
-      "likesCount": 0,
-      "linkUrl": "https://music.youtube.com/watch?v=hqCMb8Vr1Ss",
-      "mediaType": "image",
-      "publishedDate": "Dec 20, 2026",
-      "readTime": "2 min read",
-      "summary": "พี่สาวค้าบบบ 34 ล้านแล้วน้า! Thank you for loving ‘รอ SIS (TER)’ as much as we do. อยู่ฟังเพลงนี้ไปด้วยกันอีกนาน ๆ เลยน้า Every play brings us closer together. ขอบคุณที่ทำให้เพลงนี้เป็นเพลงที่เต็มไปด้วยความทรงจำดี ๆ นะคับ 💙",
-      "tags": [
-        "TODAY UPDATE!"
-      ],
-      "title": "DICEBLUE ‘รอ SIS (TER)’ 34,000,000 Plays on YouTube Music 🤟🏻🐶",
-      "viewsCount": 1
-    },
-    {
-      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "authorName": "PRIZE FOR DICE",
       "id": "tu-1798193728654",
       "image": "https://prizefordice.com/api/files/pbc_4100000008/qqchtra9xv4n4z5/ha_teroca_yaimkl5_e6xymaox52.webp",
       "imageAlt": "It's Beginning to Sound Like Christmas! คริสต์มาสอีฟปีนี้ พวกเรามีอะไรจะให้ทุกคน 🎅🏻🎶💋✨",
-      "likesCount": 3,
+      "likesCount": 4,
       "linkUrl": "youtu.be/3b-51Af4GtU",
       "mediaType": "image",
       "publishedDate": "Dec 25, 2026",
@@ -652,7 +634,7 @@
         "TODAY UPDATE!"
       ],
       "title": "It's Beginning to Sound Like Christmas! คริสต์มาสอีฟปีนี้ พวกเรามีอะไรจะให้ทุกคน 🎅🏻🎶💋✨",
-      "viewsCount": 3
+      "viewsCount": 4
     },
     {
       "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
@@ -660,7 +642,7 @@
       "id": "tu-1798193827982",
       "image": "https://prizefordice.com/api/files/pbc_4100000008/ogs0q61bbcl0ies/x2_twitter_12hq6pl0k7.R19fnBiOlphOgqP.webp",
       "imageAlt": "Thank you for all the love and support for ‘รอ SIS (TER)’ 🦮✨",
-      "likesCount": 0,
+      "likesCount": 1,
       "linkUrl": "https://x.com/DICE_SONRAY/status/2135388148439871654",
       "mediaType": "image",
       "publishedDate": "Dec 25, 2026",
@@ -670,24 +652,6 @@
         "TODAY UPDATE"
       ],
       "title": "Thank you for all the love and support for ‘รอ SIS (TER)’ 🦮✨",
-      "viewsCount": 1
-    },
-    {
-      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "authorName": "PRIZE FOR DICE",
-      "id": "tu-1797702346866",
-      "image": "https://prizefordice.com/api/files/pbc_4100000008/ev0p2n72ly8rj8t/teach_me_performance_2mnbxuw8zs.webp",
-      "imageAlt": "DICERED feat. GALCHANIE ‘สอนที (Teach Me)’ Performance Video (THAI EDITION)",
-      "likesCount": 1,
-      "linkUrl": "https://youtu.be/ugSSdv0zSFQ",
-      "mediaType": "image",
-      "publishedDate": "Dec 20, 2026",
-      "readTime": "2 min read",
-      "summary": "#DICERED ขอชวนทุกท่านมาดู DICERED feat. GALCHANIE ‘สอนที (Teach Me)’ Performance Video (THAI EDITION) หนูแดงวัฒนธรรมมาแล้ว!",
-      "tags": [
-        "TODAY UPDATE!"
-      ],
-      "title": "DICERED feat. GALCHANIE ‘สอนที (Teach Me)’ Performance Video (THAI EDITION)",
       "viewsCount": 2
     }
   ],
@@ -912,10 +876,10 @@
       "description": "รวมดิจิทัลซิงเกิลทั้งหมดของ DICE และยูนิตย่อย DICEBLUE / DICERED พร้อมลิงก์ฟังเพลงอย่างเป็นทางการ",
       "englishLabel": "Singles & Music",
       "href": "/works/music",
+      "id": "work_block-1",
       "images": [],
       "label": "All Song",
-      "slug": "music",
-      "id": "work_block-1"
+      "slug": "music"
     },
     {
       "accentCount": "02",
@@ -923,10 +887,10 @@
       "description": "สตูดิโออัลบั้มชุดแรก POSSIBILITIES (9 เพลง), DICE 1st Single Album 2 และซิงเกิลเปิดตัว DICEBLUE / DICERED",
       "englishLabel": "Albums & Unit Releases",
       "href": "/works/albums",
+      "id": "work_block-2",
       "images": [],
       "label": "Album",
-      "slug": "albums",
-      "id": "work_block-2"
+      "slug": "albums"
     }
   ],
   "artists": [
@@ -1257,30 +1221,30 @@
       "description": "ข้อมูลสมาชิกทั้ง 10 คน (MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO, FRAME) พร้อมประวัติและช่องทางติดตาม",
       "englishLabel": "All 10 Members",
       "href": "/dice/members",
+      "id": "dice_block-1",
       "images": [],
       "label": "Members",
-      "slug": "members",
-      "id": "dice_block-1"
+      "slug": "members"
     },
     {
       "coverImage": "/uploads/1796223437502-dice-d65a0e83.mp4",
       "description": "แนวคิดชื่อวง ความหมายของลูกเต๋าทั้ง 6 ด้าน ยูนิต DICEBLUE / DICERED และชื่อแฟนคลับ PRIZE",
       "englishLabel": "Meaning & Identity",
       "href": "/dice/about",
+      "id": "dice_block-2",
       "images": [],
       "label": "About DICE",
-      "slug": "about",
-      "id": "dice_block-2"
+      "slug": "about"
     },
     {
       "coverImage": "https://prizefordice.com/api/files/pbc_4100000008/2ny2fk2g584o87d/dicepurple_ltvdy7i9ss.webp",
       "description": "เส้นทางจากรายการ 789 SURVIVAL สู่การเดบิวต์ 19 มีนาคม 2567 และประวัติสำคัญของวง DICE ภายใต้ SONRAY MUSIC",
       "englishLabel": "Group History & Milestones",
       "href": "/dice/information",
+      "id": "dice_block-3",
       "images": [],
       "label": "Information",
-      "slug": "information",
-      "id": "dice_block-3"
+      "slug": "information"
     }
   ],
   "fanGalleryItems": [],
@@ -1439,11 +1403,11 @@
       "posterTheme": "purple",
       "relatedArtist": "DICERED MIN APO MADDOC OTTO FRAME",
       "seoDescription": "DICERED NA LATAM 2027 IN MÉXICO. (DICERED MIN APO MADDOC OTTO FRAME)",
-      "startTime": "18:00",
+      "startTime": "",
       "status": "TBA",
       "timeBucket": "upcoming",
       "timeDisplay": "TBA",
-      "timezone": "ICT",
+      "timezone": "America/Mexico_City",
       "title": "DICERED NA LATAM 2027 IN MÉXICO.",
       "weekdayShort": "WED"
     },
@@ -2095,47 +2059,47 @@
     }
   ],
   "prizeGuide": {
-    "heroBannerImage": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-    "heroBannerAlt": "แบนเนอร์คู่มือพี่ไพรซ์",
     "banners": [
       {
-        "id": "pg-dice",
-        "title": "1. ทำความรู้จักวงไดซ์กันดีกว่า!",
-        "titleEn": "1. Get to know DICE!",
+        "accentTheme": "purple",
         "cta": "ไปหน้า DICE",
         "ctaEn": "Explore DICE",
         "href": "/dice",
+        "id": "pg-dice",
         "image": "",
-        "accentTheme": "purple",
-        "isVisible": true
+        "isVisible": true,
+        "title": "1. ทำความรู้จักวงไดซ์กันดีกว่า!",
+        "titleEn": "1. Get to know DICE!"
       },
       {
-        "id": "pg-works",
-        "title": "2. สนับสนุนน้องไดซ์โดยการฟังผลงานของน้องๆ!",
-        "titleEn": "2. Support DICE by listening to their music!",
+        "accentTheme": "blue",
         "cta": "ไปหน้าผลงาน",
         "ctaEn": "Explore Works",
         "href": "/works",
+        "id": "pg-works",
         "image": "",
-        "accentTheme": "blue",
-        "isVisible": true
+        "isVisible": true,
+        "title": "2. สนับสนุนน้องไดซ์โดยการฟังผลงานของน้องๆ!",
+        "titleEn": "2. Support DICE by listening to their music!"
       },
       {
-        "id": "pg-schedule",
-        "title": "3. เช็กตารางงานของน้อง!",
-        "titleEn": "3. Check DICE's schedule!",
+        "accentTheme": "rose",
         "cta": "ไปหน้าตารางงาน",
         "ctaEn": "View Schedule",
         "href": "/schedule",
+        "id": "pg-schedule",
         "image": "",
-        "accentTheme": "rose",
-        "isVisible": true
+        "isVisible": true,
+        "title": "3. เช็กตารางงานของน้อง!",
+        "titleEn": "3. Check DICE's schedule!"
       }
     ],
-    "showDocumentary": false,
     "documentaryButtonLabel": "",
+    "documentaryMembersImage": "",
     "documentaryUrl": "",
-    "documentaryMembersImage": ""
+    "heroBannerAlt": "แบนเนอร์คู่มือพี่ไพรซ์",
+    "heroBannerImage": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+    "showDocumentary": false
   },
   "engagementMetrics": {
     "todayUpdates": {
@@ -2162,11 +2126,19 @@
     },
     {
       "hasMegaMenu": false,
+      "href": "https://blog.prizefordice.com",
+      "id": "nav-blog",
+      "isVisible": true,
+      "label": "BLOG",
+      "order": 2
+    },
+    {
+      "hasMegaMenu": false,
       "href": "/schedule",
       "id": "nav-schedule",
       "isVisible": true,
       "label": "ตารางงาน",
-      "order": 2
+      "order": 3
     },
     {
       "hasMegaMenu": false,
@@ -2174,7 +2146,7 @@
       "id": "nav-prize-guide",
       "isVisible": true,
       "label": "คู่มือพี่ไพรซ์",
-      "order": 3
+      "order": 4
     },
     {
       "hasMegaMenu": false,
@@ -2182,7 +2154,7 @@
       "id": "nav-works",
       "isVisible": true,
       "label": "ผลงาน",
-      "order": 4
+      "order": 5
     },
     {
       "hasMegaMenu": false,
@@ -2190,7 +2162,7 @@
       "id": "nav-dice",
       "isVisible": true,
       "label": "DICE",
-      "order": 5
+      "order": 6
     },
     {
       "hasMegaMenu": false,
@@ -2198,7 +2170,7 @@
       "id": "nav-extension",
       "isVisible": true,
       "label": "Extension",
-      "order": 6
+      "order": 7
     }
   ],
   "systemNotices": [
@@ -2279,649 +2251,661 @@
   "cmsTranslations": {},
   "megaColumns": [
     {
-      "id": "col-explore",
-      "heading": "หลักและอัปเดต",
       "englishHeading": "Main & Updates",
+      "hasSubLinks": true,
+      "heading": "หลักและอัปเดต",
       "href": "/",
-      "hasSubLinks": true,
+      "id": "col-explore",
       "links": [
         {
-          "id": "mm-exp-home",
-          "label": "หน้าหลัก",
           "href": "/",
-          "isVisible": true
+          "id": "mm-exp-home",
+          "isVisible": true,
+          "label": "หน้าหลัก"
         },
         {
-          "id": "mm-exp-schedule",
-          "label": "ตารางงาน",
+          "href": "https://blog.prizefordice.com",
+          "id": "mm-exp-blog",
+          "isVisible": true,
+          "label": "BLOG"
+        },
+        {
           "href": "/schedule",
-          "isVisible": true
+          "id": "mm-exp-schedule",
+          "isVisible": true,
+          "label": "ตารางงาน"
         },
         {
-          "id": "mm-exp-roadmap",
-          "label": "ROADMAP",
           "href": "/roadmap",
-          "isVisible": true
+          "id": "mm-exp-roadmap",
+          "isVisible": true,
+          "label": "ROADMAP"
         },
         {
-          "id": "mm-exp-search",
-          "label": "ค้นหา",
           "href": "/search",
-          "isVisible": true
+          "id": "mm-exp-search",
+          "isVisible": true,
+          "label": "ค้นหา"
         }
       ]
     },
     {
-      "id": "col-dice",
-      "heading": "ศิลปิน DICE",
       "englishHeading": "DICE Artist",
+      "hasSubLinks": true,
+      "heading": "ศิลปิน DICE",
       "href": "/dice",
-      "hasSubLinks": true,
+      "id": "col-dice",
       "links": [
         {
-          "id": "mm-d-home",
-          "label": "หน้าหลัก DICE",
           "href": "/dice",
-          "isVisible": false
+          "id": "mm-d-home",
+          "isVisible": false,
+          "label": "หน้าหลัก DICE"
         },
         {
-          "id": "mm-d-members",
-          "label": "Members",
           "href": "/dice/members",
-          "isVisible": true
+          "id": "mm-d-members",
+          "isVisible": true,
+          "label": "Members"
         },
         {
-          "id": "mm-d-about",
-          "label": "About DICE",
           "href": "/dice/about",
-          "isVisible": true
+          "id": "mm-d-about",
+          "isVisible": true,
+          "label": "About DICE"
         },
         {
-          "id": "mm-d-info",
-          "label": "Information",
           "href": "/dice/information",
-          "isVisible": true
+          "id": "mm-d-info",
+          "isVisible": true,
+          "label": "Information"
         }
       ]
     },
     {
-      "id": "col-prize",
-      "heading": "พื้นที่พี่ไพรซ์",
       "englishHeading": "PRIZE Space",
+      "hasSubLinks": true,
+      "heading": "พื้นที่พี่ไพรซ์",
       "href": "/prize-guide",
-      "hasSubLinks": true,
+      "id": "col-prize",
       "links": [
         {
-          "id": "mm-p-guide",
-          "label": "คู่มือพี่ไพรซ์",
           "href": "/prize-guide",
-          "isVisible": true
+          "id": "mm-p-guide",
+          "isVisible": true,
+          "label": "คู่มือพี่ไพรซ์"
         },
         {
-          "id": "mm-p-fanbase",
-          "label": "ข้อมูลแฟนเบส",
           "href": "/fanbase",
-          "isVisible": true
+          "id": "mm-p-fanbase",
+          "isVisible": true,
+          "label": "ข้อมูลแฟนเบส"
         },
         {
-          "id": "mm-p-fanchant",
-          "label": "แฟนชานท์",
-          "href": "/fanchant",
-          "isVisible": true
+          "href": "/GiveAway",
+          "id": "mm-p-giveaway",
+          "isVisible": true,
+          "label": "GiveAway"
         },
         {
-          "id": "mm-p-fansub",
-          "label": "FANSUB",
           "href": "https://fansub.prizefordice.com",
-          "isVisible": true
+          "id": "mm-p-fansub",
+          "isVisible": true,
+          "label": "FANSUB"
         }
       ]
     },
     {
-      "id": "col-works",
-      "heading": "ผลงานและสื่อ",
       "englishHeading": "Works & Media",
-      "href": "/works",
       "hasSubLinks": true,
+      "heading": "ผลงานและสื่อ",
+      "href": "/works",
+      "id": "col-works",
       "links": [
         {
-          "id": "mm-w-all",
-          "label": "ผลงานทั้งหมด",
           "href": "/works",
-          "isVisible": true
+          "id": "mm-w-all",
+          "isVisible": true,
+          "label": "ผลงานทั้งหมด"
         },
         {
-          "id": "mm-w-music",
-          "label": "All Song",
           "href": "/works/music",
-          "isVisible": true
+          "id": "mm-w-music",
+          "isVisible": true,
+          "label": "All Song"
         },
         {
-          "id": "mm-w-albums",
-          "label": "Album",
           "href": "/works/albums",
-          "isVisible": true
+          "id": "mm-w-albums",
+          "isVisible": true,
+          "label": "Album"
         },
         {
+          "href": "https://dicetube.prizefordice.com",
           "id": "mm-w-dicetube",
-          "label": "DICETUBE",
-          "href": "/dicetube",
-          "isVisible": true
+          "isVisible": true,
+          "label": "DICETUBE"
+        },
+        {
+          "href": "https://documentary.prizefordice.com",
+          "id": "mm-w-documentary",
+          "isVisible": true,
+          "label": "สารคดีน้องไดซ์"
         }
       ]
     },
     {
-      "id": "col-extension",
-      "heading": "Extension",
       "englishHeading": "DICE Tools",
-      "href": "/extension",
       "hasSubLinks": true,
+      "heading": "Extension",
+      "href": "/extension",
+      "id": "col-extension",
       "links": [
         {
-          "id": "mm-ext-chart",
-          "label": "DICE CHART",
           "href": "/extension/dice-chart",
-          "isVisible": true
+          "id": "mm-ext-chart",
+          "isVisible": true,
+          "label": "DICE CHART"
         },
         {
-          "id": "mm-ext-live",
-          "label": "DICE LIVE COUNT",
           "href": "/extension/dice-live-count",
-          "isVisible": true
+          "id": "mm-ext-live",
+          "isVisible": true,
+          "label": "DICE LIVE COUNT"
         }
       ]
     }
   ],
   "fanbases": [
     {
-      "id": "fb-min",
-      "group": "member",
-      "subtitleTh": "MIN (มิน)",
-      "subtitleEn": "MIN",
-      "unit": "DICERED",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/8qs31htg2sw7ym1/minarea_soc4qk7j8i.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "fanbaseName": "MINAREA FANCLUB 🙀💙",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@MIN2AREA_FC",
-        "url": "https://x.com/MIN2AREA_FC"
-      },
+      "group": "member",
+      "id": "fb-min",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
-        "handle": "OpenChat",
         "url": "https://line.me/ti/g2/mTI9iDWY3sSQCCMWsxKsIhn9vPoPEjJEoJm64A?utm_source=invitation&utm_medium=link_c"
       },
-      "extraLinks": [],
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "order": 1,
-      "isVisible": true
+      "subtitleEn": "MIN",
+      "subtitleTh": "MIN (มิน)",
+      "unit": "DICERED",
+      "xLink": {
+        "handle": "@MIN2AREA_FC",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/MIN2AREA_FC"
+      }
     },
     {
-      "id": "sup-dice-chart",
-      "group": "support_th",
-      "subtitleTh": "ชาร์ตเพลง & สถิติ",
-      "subtitleEn": "Charts & Statistics",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/2l2n4n8xh3burf1/dice_chart_zvdmffjw7r.jpg",
       "fanbaseName": "DICE Chart",
+      "group": "support_th",
+      "id": "sup-dice-chart",
+      "isVisible": true,
+      "order": 1,
+      "subtitleEn": "Charts & Statistics",
+      "subtitleTh": "ชาร์ตเพลง & สถิติ",
       "xLink": {
+        "handle": "@DICEcharts",
         "kind": "x",
         "label": "X",
-        "handle": "@DICEcharts",
         "url": "https://x.com/DICEcharts"
-      },
-      "extraLinks": [],
-      "order": 1,
-      "isVisible": true
+      }
     },
     {
-      "id": "intl-mexico",
-      "group": "international",
-      "subtitleTh": "เม็กซิโก (Mexico)",
-      "subtitleEn": "Mexico",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/q959036jczelrmi/prize_mexico_pjau94vwyn.jpg",
       "fanbaseName": "Prize Mexico",
+      "group": "international",
+      "id": "intl-mexico",
+      "isVisible": true,
+      "order": 1,
+      "subtitleEn": "Mexico",
+      "subtitleTh": "เม็กซิโก (Mexico)",
       "xLink": {
+        "handle": "@PrizeMexico",
         "kind": "x",
         "label": "X",
-        "handle": "@PrizeMexico",
         "url": "https://x.com/PrizeMexico"
-      },
-      "extraLinks": [],
-      "order": 1,
-      "isVisible": true
+      }
     },
     {
-      "id": "fb-alex",
-      "group": "member",
-      "subtitleTh": "ALEX (อเล็กซ์)",
-      "subtitleEn": "ALEX",
-      "unit": "DICEBLUE",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/3zta3c2n86cidd0/always_alex_0b7ywumvl3.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "fanbaseName": "ALWAYS ALEX 🦊",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@Alexbuckland_th",
-        "url": "https://x.com/Alexbuckland_th"
-      },
+      "group": "member",
+      "id": "fb-alex",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
-        "handle": "OpenChat",
         "url": "https://line.me/ti/g2/6JFczo_8E_NTim6OxgUXoEiIYM5r-Pmv7c6qcQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
       },
-      "extraLinks": [],
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "order": 2,
-      "isVisible": true
+      "subtitleEn": "ALEX",
+      "subtitleTh": "ALEX (อเล็กซ์)",
+      "unit": "DICEBLUE",
+      "xLink": {
+        "handle": "@Alexbuckland_th",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/Alexbuckland_th"
+      }
     },
     {
-      "id": "sup-prize-project",
-      "group": "support_th",
-      "subtitleTh": "โปรเจกต์ซัพพอร์ตวง",
-      "subtitleEn": "Fan Projects",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/kq1vyw4y7c8nb4l/prize_project_bgfwjvs0ys.jpg",
       "fanbaseName": "PRIZE PROJECT",
+      "group": "support_th",
+      "id": "sup-prize-project",
+      "isVisible": true,
+      "order": 2,
+      "subtitleEn": "Fan Projects",
+      "subtitleTh": "โปรเจกต์ซัพพอร์ตวง",
       "xLink": {
+        "handle": "@PRIZE_Project",
         "kind": "x",
         "label": "X",
-        "handle": "@PRIZE_Project",
         "url": "https://x.com/PRIZE_Project"
-      },
-      "extraLinks": [],
-      "order": 2,
-      "isVisible": true
+      }
     },
     {
-      "id": "intl-argentina",
-      "group": "international",
-      "subtitleTh": "อาร์เจนตินา (Argentina)",
-      "subtitleEn": "Argentina",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/ymof2n6bpv72wqc/dice_argentina_9homyo03qt.jpg",
       "fanbaseName": "🎲Dice Argentina🎲",
+      "group": "international",
+      "id": "intl-argentina",
+      "isVisible": true,
+      "order": 2,
+      "subtitleEn": "Argentina",
+      "subtitleTh": "อาร์เจนตินา (Argentina)",
       "xLink": {
+        "handle": "@Dice_Argentina_",
         "kind": "x",
         "label": "X",
-        "handle": "@Dice_Argentina_",
         "url": "https://x.com/Dice_Argentina_"
-      },
-      "extraLinks": [],
-      "order": 2,
-      "isVisible": true
+      }
     },
     {
-      "id": "fb-jay",
-      "group": "member",
-      "subtitleTh": "JAY (เจย์)",
-      "subtitleEn": "JAY",
-      "unit": "DICEBLUE",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/4yxr7mpi7z8sneu/jaytopia_fh0v8rrhn3.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "JAYtopia 🦁",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@JAYtopia_th",
-        "url": "https://x.com/JAYtopia_th"
-      },
-      "lineLink": {
-        "kind": "line",
-        "label": "LINE OpenChat",
-        "handle": "OpenChat",
-        "url": "https://line.me/ti/g2/x9FJo5iIgXpVDVdlQTrwg0FoUtUPVhmJI13qHA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
-      },
       "extraLinks": [
         {
+          "handle": "linktr.ee/jay.topia2307",
           "kind": "hub",
           "label": "Linktree",
-          "handle": "linktr.ee/jay.topia2307",
           "url": "https://linktr.ee/jay.topia2307"
         },
         {
+          "handle": "@jaytopia_th",
           "kind": "instagram",
           "label": "Instagram",
-          "handle": "@jaytopia_th",
           "url": "https://www.instagram.com/jaytopia_th"
         }
       ],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/4yxr7mpi7z8sneu/jaytopia_fh0v8rrhn3.jpg",
+      "fanbaseName": "JAYtopia 🦁",
+      "group": "member",
+      "id": "fb-jay",
+      "isVisible": true,
+      "lineLink": {
+        "handle": "OpenChat",
+        "kind": "line",
+        "label": "LINE OpenChat",
+        "url": "https://line.me/ti/g2/x9FJo5iIgXpVDVdlQTrwg0FoUtUPVhmJI13qHA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+      },
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "order": 3,
-      "isVisible": true
+      "subtitleEn": "JAY",
+      "subtitleTh": "JAY (เจย์)",
+      "unit": "DICEBLUE",
+      "xLink": {
+        "handle": "@JAYtopia_th",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/JAYtopia_th"
+      }
     },
     {
-      "id": "sup-vote-stream",
-      "group": "support_th",
-      "subtitleTh": "โหวต & สตรีมมิง",
-      "subtitleEn": "Vote & Stream",
+      "extraLinks": [],
       "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/d9pc9kivfxr6y52/vote_stream_for_dice_rua82qfp0v.jpg",
       "fanbaseName": "VOTE & STREAM for DICE",
+      "group": "support_th",
+      "id": "sup-vote-stream",
+      "isVisible": true,
+      "order": 3,
+      "subtitleEn": "Vote & Stream",
+      "subtitleTh": "โหวต & สตรีมมิง",
       "xLink": {
+        "handle": "@VOTEFORDICETH",
         "kind": "x",
         "label": "X",
-        "handle": "@VOTEFORDICETH",
         "url": "https://x.com/VOTEFORDICETH"
-      },
-      "extraLinks": [],
-      "order": 3,
-      "isVisible": true
+      }
     },
     {
-      "id": "intl-indonesia",
-      "group": "international",
-      "subtitleTh": "อินโดนีเซีย (Indonesia)",
-      "subtitleEn": "Indonesia",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/m9he87ex1c3bwjc/roll_in_a_dice_prize_indonesia_ys74qnpgp0.jpg",
-      "fanbaseName": "PRIZE Indonesia",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@ROLLINADICE",
-        "url": "https://x.com/ROLLINADICE"
-      },
       "extraLinks": [
         {
+          "handle": "linktr.ee/rollinadice",
           "kind": "hub",
           "label": "Linktree",
-          "handle": "linktr.ee/rollinadice",
           "url": "https://linktr.ee/rollinadice"
         },
         {
+          "handle": "@rollinadice",
           "kind": "instagram",
           "label": "Instagram",
-          "handle": "@rollinadice",
           "url": "https://www.instagram.com/rollinadice"
         },
         {
+          "handle": "@rollinadice19",
           "kind": "tiktok",
           "label": "TikTok",
-          "handle": "@rollinadice19",
           "url": "https://www.tiktok.com/@rollinadice19"
         }
       ],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/m9he87ex1c3bwjc/roll_in_a_dice_prize_indonesia_ys74qnpgp0.jpg",
+      "fanbaseName": "PRIZE Indonesia",
+      "group": "international",
+      "id": "intl-indonesia",
+      "isVisible": true,
       "order": 3,
-      "isVisible": true
-    },
-    {
-      "id": "fb-apo",
-      "group": "member",
-      "subtitleTh": "APO (อาโป)",
-      "subtitleEn": "APO",
-      "unit": "DICERED",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/cdd132kyf8hjnqb/hkj3lxiqp2_yo2w1lmi0j.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "𝐀𝐏𝐎𝐰𝐜𝐫𝐤_𝐅𝐂",
+      "subtitleEn": "Indonesia",
+      "subtitleTh": "อินโดนีเซีย (Indonesia)",
       "xLink": {
+        "handle": "@ROLLINADICE",
         "kind": "x",
         "label": "X",
-        "handle": "@APOwcrk_fc",
-        "url": "https://x.com/APOwcrk_fc"
-      },
+        "url": "https://x.com/ROLLINADICE"
+      }
+    },
+    {
+      "extraLinks": [],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/cdd132kyf8hjnqb/hkj3lxiqp2_yo2w1lmi0j.jpg",
+      "fanbaseName": "𝐀𝐏𝐎𝐰𝐜𝐫𝐤_𝐅𝐂",
+      "group": "member",
+      "id": "fb-apo",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
-        "handle": "OpenChat",
         "url": "https://line.me/ti/g2/hcw0pFt5Hn3LTOmyI4TF1WaMx_z35DE2wxe4Pw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
       },
-      "extraLinks": [],
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "order": 4,
-      "isVisible": true
-    },
-    {
-      "id": "intl-philippines",
-      "group": "international",
-      "subtitleTh": "ฟิลิปปินส์ (Philippines)",
-      "subtitleEn": "Philippines",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/rw41tmrzvd0di5l/dice_philippines_5vg228yj8p.jpg",
-      "fanbaseName": "DICE Philippines",
+      "subtitleEn": "APO",
+      "subtitleTh": "APO (อาโป)",
+      "unit": "DICERED",
       "xLink": {
+        "handle": "@APOwcrk_fc",
         "kind": "x",
         "label": "X",
-        "handle": "@PRIZEforDICEPH",
-        "url": "https://x.com/PRIZEforDICEPH"
-      },
+        "url": "https://x.com/APOwcrk_fc"
+      }
+    },
+    {
       "extraLinks": [
         {
+          "handle": "@PRIZEforDICEPH",
           "kind": "instagram",
           "label": "Instagram",
-          "handle": "@PRIZEforDICEPH",
           "url": "https://www.instagram.com/PRIZEforDICEPH"
         }
       ],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/rw41tmrzvd0di5l/dice_philippines_5vg228yj8p.jpg",
+      "fanbaseName": "DICE Philippines",
+      "group": "international",
+      "id": "intl-philippines",
+      "isVisible": true,
       "order": 4,
-      "isVisible": true
-    },
-    {
-      "id": "fb-jisang",
-      "group": "member",
-      "subtitleTh": "JISANG (จีซัง)",
-      "subtitleEn": "JISANG",
-      "unit": "DICEBLUE",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/o61s4v531biof1e/jisang_family_l6huzwrvew.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "Jisang family 🦭",
+      "subtitleEn": "Philippines",
+      "subtitleTh": "ฟิลิปปินส์ (Philippines)",
       "xLink": {
+        "handle": "@PRIZEforDICEPH",
         "kind": "x",
         "label": "X",
-        "handle": "@JISANG_FAMILY",
-        "url": "https://x.com/JISANG_FAMILY"
-      },
-      "lineLink": {
-        "kind": "line",
-        "label": "LINE OpenChat",
-        "handle": "OpenChat",
-        "url": "https://line.me/ti/g2/s6OnTi-5zW2sHfKMiDm_6K99KH0dec8ib2MCgA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
-      },
+        "url": "https://x.com/PRIZEforDICEPH"
+      }
+    },
+    {
       "extraLinks": [
         {
+          "handle": "opl.to/jisang.akira",
           "kind": "hub",
           "label": "OPL Link",
-          "handle": "opl.to/jisang.akira",
           "url": "https://www.opl.to/jisang.akira"
         }
       ],
-      "order": 5,
-      "isVisible": true
-    },
-    {
-      "id": "fb-obo",
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/o61s4v531biof1e/jisang_family_l6huzwrvew.jpg",
+      "fanbaseName": "Jisang family 🦭",
       "group": "member",
-      "subtitleTh": "OBO (โอโบ)",
-      "subtitleEn": "OBO",
-      "unit": "DICEBLUE",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/8v4uhqy95rfxbzo/obo_aphinat_family_ajb0n9pu8q.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "OBO Aphinat Family",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@Oboaphinatfam",
-        "url": "https://x.com/Oboaphinatfam"
-      },
+      "id": "fb-jisang",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
-        "handle": "OpenChat",
-        "url": "https://line.me/ti/g2/FVxMw-z1XEImtgUNAO2zHbleBoceJDB36g3amg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+        "url": "https://line.me/ti/g2/s6OnTi-5zW2sHfKMiDm_6K99KH0dec8ib2MCgA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
       },
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+      "order": 5,
+      "subtitleEn": "JISANG",
+      "subtitleTh": "JISANG (จีซัง)",
+      "unit": "DICEBLUE",
+      "xLink": {
+        "handle": "@JISANG_FAMILY",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/JISANG_FAMILY"
+      }
+    },
+    {
       "extraLinks": [
         {
+          "handle": "linktr.ee/oboaphinatfam",
           "kind": "hub",
           "label": "Linktree",
-          "handle": "linktr.ee/oboaphinatfam",
           "url": "https://linktr.ee/oboaphinatfam"
         },
         {
+          "handle": "@oboaphinatfam",
           "kind": "instagram",
           "label": "Instagram",
-          "handle": "@oboaphinatfam",
           "url": "https://www.instagram.com/oboaphinatfam/"
         },
         {
+          "handle": "OBO Aphinat Family",
           "kind": "facebook",
           "label": "Facebook",
-          "handle": "OBO Aphinat Family",
           "url": "https://www.facebook.com/profile.php?id=61550565267776&mibextid=ZbWKwL"
         },
         {
+          "handle": "@oboaphinatfam",
           "kind": "tiktok",
           "label": "TikTok",
-          "handle": "@oboaphinatfam",
           "url": "https://www.tiktok.com/@oboaphinatfam"
         }
       ],
-      "order": 6,
-      "isVisible": true
-    },
-    {
-      "id": "fb-cheese",
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/8v4uhqy95rfxbzo/obo_aphinat_family_ajb0n9pu8q.jpg",
+      "fanbaseName": "OBO Aphinat Family",
       "group": "member",
-      "subtitleTh": "CHEESE (ชีส)",
-      "subtitleEn": "CHEESE",
-      "unit": "DICEBLUE",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/qdk013zncb0r5hd/say_cheese_for_cheese_eardicppfa.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "Say Cheese For CHEESE 🧀🎲💙🐶",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@say4CHEESE",
-        "url": "https://x.com/say4CHEESE"
-      },
+      "id": "fb-obo",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
+        "url": "https://line.me/ti/g2/FVxMw-z1XEImtgUNAO2zHbleBoceJDB36g3amg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+      },
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+      "order": 6,
+      "subtitleEn": "OBO",
+      "subtitleTh": "OBO (โอโบ)",
+      "unit": "DICEBLUE",
+      "xLink": {
+        "handle": "@Oboaphinatfam",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/Oboaphinatfam"
+      }
+    },
+    {
+      "extraLinks": [],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/qdk013zncb0r5hd/say_cheese_for_cheese_eardicppfa.jpg",
+      "fanbaseName": "Say Cheese For CHEESE 🧀🎲💙🐶",
+      "group": "member",
+      "id": "fb-cheese",
+      "isVisible": true,
+      "lineLink": {
         "handle": "OpenChat",
+        "kind": "line",
+        "label": "LINE OpenChat",
         "url": "https://line.me/ti/g2/EPQmBF1RgW3gPD-NORqMu0d74Iau_pTn4wRBjg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
       },
-      "extraLinks": [],
-      "order": 7,
-      "isVisible": true
-    },
-    {
-      "id": "fb-maddoc",
-      "group": "member",
-      "subtitleTh": "MADDOC (แมดดอค)",
-      "subtitleEn": "MADDOC",
-      "unit": "DICERED",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/iu9m7zamqp8oamy/i_maddoc_you_8en56ub4pi.jpg",
       "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "i(maddoc)you",
+      "order": 7,
+      "subtitleEn": "CHEESE",
+      "subtitleTh": "CHEESE (ชีส)",
+      "unit": "DICEBLUE",
       "xLink": {
+        "handle": "@say4CHEESE",
         "kind": "x",
         "label": "X",
-        "handle": "@imaddocyou",
-        "url": "https://x.com/imaddocyou"
-      },
+        "url": "https://x.com/say4CHEESE"
+      }
+    },
+    {
+      "extraLinks": [],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/iu9m7zamqp8oamy/i_maddoc_you_8en56ub4pi.jpg",
+      "fanbaseName": "i(maddoc)you",
+      "group": "member",
+      "id": "fb-maddoc",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
-        "handle": "OpenChat",
         "url": "https://line.me/ti/g2/w2riRK_K-jschS_XltxAIo9ruwCNiTtRp5no5w?utm_source=invitation&utm_medium=link_c"
       },
-      "extraLinks": [],
-      "order": 8,
-      "isVisible": true
-    },
-    {
-      "id": "fb-otto",
-      "group": "member",
-      "subtitleTh": "OTTO (อ๊อตโต้)",
-      "subtitleEn": "OTTO",
-      "unit": "DICERED",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/gowuzmqdn0ey8bf/for_ottosunshine_8rfsteo7rz.jpg",
       "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "forOTTOsunshine ☀️",
+      "order": 8,
+      "subtitleEn": "MADDOC",
+      "subtitleTh": "MADDOC (แมดดอค)",
+      "unit": "DICERED",
       "xLink": {
+        "handle": "@imaddocyou",
         "kind": "x",
         "label": "X",
-        "handle": "@forottosunshine",
-        "url": "https://x.com/forottosunshine"
-      },
-      "lineLink": {
-        "kind": "line",
-        "label": "LINE OpenChat",
-        "handle": "OpenChat",
-        "url": "https://line.me/ti/g2/DgU-UmxfqCHujcFpH-V73lTrKNhvaJn499gxAw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
-      },
+        "url": "https://x.com/imaddocyou"
+      }
+    },
+    {
       "extraLinks": [
         {
+          "handle": "ottodice.carrd.co",
           "kind": "hub",
           "label": "Carrd",
-          "handle": "ottodice.carrd.co",
           "url": "https://ottodice.carrd.co/"
         },
         {
+          "handle": "@forottosunshine",
           "kind": "instagram",
           "label": "Instagram",
-          "handle": "@forottosunshine",
           "url": "https://www.instagram.com/forottosunshine"
         },
         {
+          "handle": "@forottosunshine",
           "kind": "tiktok",
           "label": "TikTok",
-          "handle": "@forottosunshine",
           "url": "https://www.tiktok.com/@forottosunshine"
         },
         {
+          "handle": "forOTTOsunshine",
           "kind": "facebook",
           "label": "Facebook",
-          "handle": "forOTTOsunshine",
           "url": "https://www.facebook.com/profile.php?id=61579706956419"
         }
       ],
-      "order": 9,
-      "isVisible": true
-    },
-    {
-      "id": "fb-frame",
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/gowuzmqdn0ey8bf/for_ottosunshine_8rfsteo7rz.jpg",
+      "fanbaseName": "forOTTOsunshine ☀️",
       "group": "member",
-      "subtitleTh": "FRAME (เฟรม)",
-      "subtitleEn": "FRAME",
-      "unit": "DICERED",
-      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/thoewizu3zgczds/crush_on_frame_kh6fm4bwle.jpg",
-      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "fanbaseName": "Crush on FRAME",
-      "xLink": {
-        "kind": "x",
-        "label": "X",
-        "handle": "@Crush_onFrameTH",
-        "url": "https://x.com/Crush_onFrameTH"
-      },
+      "id": "fb-otto",
+      "isVisible": true,
       "lineLink": {
+        "handle": "OpenChat",
         "kind": "line",
         "label": "LINE OpenChat",
-        "handle": "OpenChat",
-        "url": "https://line.me/ti/g2/ovpDfD7dlVgelFXDIfpRXE0gRHY6YaP22M0vgQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+        "url": "https://line.me/ti/g2/DgU-UmxfqCHujcFpH-V73lTrKNhvaJn499gxAw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
       },
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
+      "order": 9,
+      "subtitleEn": "OTTO",
+      "subtitleTh": "OTTO (อ๊อตโต้)",
+      "unit": "DICERED",
+      "xLink": {
+        "handle": "@forottosunshine",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/forottosunshine"
+      }
+    },
+    {
       "extraLinks": [
         {
+          "handle": "openlink.co/crushonframe",
           "kind": "hub",
           "label": "Openlink",
-          "handle": "openlink.co/crushonframe",
           "url": "https://www.openlink.co/crushonframe"
         },
         {
+          "handle": "@crush_onframeth",
           "kind": "instagram",
           "label": "Instagram",
-          "handle": "@crush_onframeth",
           "url": "https://www.instagram.com/crush_onframeth/"
         },
         {
+          "handle": "@crush_onframeth",
           "kind": "tiktok",
           "label": "TikTok",
-          "handle": "@crush_onframeth",
           "url": "https://www.tiktok.com/@crush_onframeth"
         },
         {
+          "handle": "@CrushOnFRAME",
           "kind": "youtube",
           "label": "YouTube",
-          "handle": "@CrushOnFRAME",
           "url": "https://www.youtube.com/@CrushOnFRAME"
         }
       ],
+      "fanbaseImage": "https://prizefordice.com/api/files/pbc_4100000008/thoewizu3zgczds/crush_on_frame_kh6fm4bwle.jpg",
+      "fanbaseName": "Crush on FRAME",
+      "group": "member",
+      "id": "fb-frame",
+      "isVisible": true,
+      "lineLink": {
+        "handle": "OpenChat",
+        "kind": "line",
+        "label": "LINE OpenChat",
+        "url": "https://line.me/ti/g2/ovpDfD7dlVgelFXDIfpRXE0gRHY6YaP22M0vgQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+      },
+      "memberFallbackPhoto": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
       "order": 10,
-      "isVisible": true
+      "subtitleEn": "FRAME",
+      "subtitleTh": "FRAME (เฟรม)",
+      "unit": "DICERED",
+      "xLink": {
+        "handle": "@Crush_onFrameTH",
+        "kind": "x",
+        "label": "X",
+        "url": "https://x.com/Crush_onFrameTH"
+      }
     }
   ]
 }

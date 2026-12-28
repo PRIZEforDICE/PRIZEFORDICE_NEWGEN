@@ -330,7 +330,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
       className="pfd-cv-section py-10 sm:py-16 border-t border-white/55 dark:border-white/10"
     >
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.05 }}
         transition={{ duration: 0.35 }}

@@ -95,6 +95,17 @@ function isDiceTubeRoutePath(pathname: string): boolean {
   const clean = (pathname || '/').split('?')[0];
   return clean === '/dicetube' || clean.startsWith('/dicetube/');
 }
+
+function isGiveAwayHubRoutePath(pathname: string): boolean {
+  const clean = (pathname || '/').split('?')[0].replace(/\/+$/, '').toLowerCase();
+  return clean === '/giveaway';
+}
+
+function getGiveAwayFolderSlug(pathname: string): string | null {
+  const clean = (pathname || '/').split('?')[0].replace(/\/+$/, '');
+  const match = clean.match(/^\/giveaway\/([A-Za-z0-9_-]{2,64})$/i);
+  return match ? match[1] : null;
+}
 import {
   buildScheduleItemSeoMeta,
   getRouteSeoMeta,
@@ -189,6 +200,16 @@ const DiceMvViewCounterPage = lazyWithRetry(() =>
 const ExtensionHubPage = lazyWithRetry(() =>
   import('./components/extensions/ExtensionHubPage').then((m) => ({
     default: m.ExtensionHubPage,
+  }))
+);
+const GiveAwayHubPage = lazyWithRetry(() =>
+  import('./components/GiveAwayHubPage').then((m) => ({
+    default: m.GiveAwayHubPage,
+  }))
+);
+const GiveAwayCalendarJournal2027Page = lazyWithRetry(() =>
+  import('./components/GiveAwayCalendarJournal2027Page').then((m) => ({
+    default: m.GiveAwayCalendarJournal2027Page,
   }))
 );
 const LiveSiteEditor = lazyWithRetry(() =>
@@ -733,6 +754,8 @@ function AppContent() {
       pathname.startsWith('/dice/') ||
       pathname === '/information' ||
       isDiceTubeRoutePath(pathname) ||
+      isGiveAwayHubRoutePath(pathname) ||
+      Boolean(getGiveAwayFolderSlug(pathname)) ||
       isLittleGalaxyRoutePath(pathname) ||
       isGalleryRoutePath(pathname) ||
       isFansubExternalPath(pathname) ||
@@ -1061,6 +1084,10 @@ function AppContent() {
 
     if (pathname === '/fanbase' || pathname === '/fanbases') {
       return <FanbasePage onNavigate={(path) => navigateTo(path)} />;
+    }
+
+    if (isGiveAwayHubRoutePath(pathname)) {
+      return <GiveAwayHubPage onNavigate={(path) => navigateTo(path)} />;
     }
 
     if (pathname === '/roadmap') {
@@ -1411,6 +1438,20 @@ function AppContent() {
           }
         >
           <DiceTubeApp onNavigateMainSite={(p) => navigateTo(p)} />
+        </Suspense>
+      ) : getGiveAwayFolderSlug(pathname) ? (
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#F8FAFD] flex items-center justify-center text-sm text-[#444746]">
+              Loading Drive folder...
+            </div>
+          }
+        >
+          <GiveAwayCalendarJournal2027Page
+            slug={getGiveAwayFolderSlug(pathname) || 'CalendarJournal2027'}
+            onNavigateHub={() => navigateTo('/GiveAway')}
+            onNavigateHome={handleNavigateHome}
+          />
         </Suspense>
       ) : shouldShowMaintenanceScreen ? (
         <Suspense fallback={<div className="min-h-screen bg-[#0C1411]" />}>

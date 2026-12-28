@@ -4,12 +4,12 @@ export const defaultFaqs: FaqItem[] = [
   {
     id: 'faq-account',
     category: 'account',
-    question: 'วิธีเข้าสู่ระบบและการเชื่อมต่อบัญชี X เข้ากับ Google ทำอย่างไร?',
-    questionEn: 'How do I sign in and link X with Google?',
+    question: 'ต้องเข้าสู่ระบบเพื่อใช้งานเว็บไซต์หรือไม่? ระบบล็อกอินเปิดใช้งานอยู่ไหม?',
+    questionEn: 'Do I need to sign in to use the website? Is member login enabled?',
     answer:
-      'กดที่ไอคอนรูปโปรไฟล์มุมขวาบนแล้วเลือก "เข้าสู่ระบบ" จากนั้นเข้าสู่ระบบด้วยอีเมล, Google หรือ X ได้เลย หากคุณเข้าสู่ระบบด้วย X อยู่แล้ว สามารถเปิดหน้า "แดชบอร์ดของฉัน" แล้วกดปุ่มเชื่อมต่อบัญชี Google เพื่อใช้ทั้ง X และ Google เข้าสู่ระบบบัญชีเดียวกันได้ทันที (หากเปิดลิงก์จากแอป LINE หรือ IG แนะนำให้กดเปิดใน Safari หรือ Chrome ก่อนเพื่อป้องกันป๊อปอัปล็อกอินถูกบล็อก)',
+      'ขณะนี้เว็บไซต์ปิดระบบเข้าสู่ระบบสมาชิกชั่วคราว (Email / Google / X) พี่ไพรซ์สามารถใช้งานทุกฟีเจอร์หลักได้ทันทีโดยไม่ต้องล็อกอิน ทั้งดูข่าวสาร ตารางงาน ค้นหาข้อมูล ส่งออกปฏิทิน และปักหมุดนัดหมายส่วนตัว (บันทึกเฉพาะในอุปกรณ์ของคุณ)',
     answerEn:
-      'Click the profile icon in the top-right corner, choose Sign In, and log in via Email, Google, or X. If you originally signed in with X, open My Dashboard and click "Link Google Account" so you can log in with either Google or X on the same profile.',
+      'Member sign-in (Email / Google / X) is currently disabled. You can browse all main features directly without logging in — including news, schedules, search, calendar export, and personal event pins saved locally on your device.',
     order: 1,
     isVisible: true,
   },
@@ -31,9 +31,9 @@ export const defaultFaqs: FaqItem[] = [
     question: 'วิธีอัปโหลด ค้นหา บันทึกสื่อ และกติกาการลงรูป/คลิปในหน้า Gallery',
     questionEn: 'How do I upload, search, and save photos/videos in Gallery — and what are the rules?',
     answer:
-      'ในหน้า Gallery คุณสามารถเลือกดูหน้าแรก (รีเฟรชการจัดเรียงใหม่ทุกครั้งที่เข้ามา), ค้นหาตามชื่อเมมเบอร์หรือแฮชแท็ก, กด "บันทึกลงอุปกรณ์" มุมขวาบนของรูป/คลิป หรือกด "เพิ่มรูปภาพ / วิดีโอ" (รองรับ PNG, JPG, WEBP, MP4, WEBM) โดยกรุณาใส่ชื่อเรื่อง แท็ก และเครดิตเจ้าของภาพให้ครบถ้วน ห้ามอัปโหลดภาพละเมิดความเป็นส่วนตัว เนื้อหาไม่เหมาะสม หรือสแปม ทุกโพสต์จะผ่านการตรวจสอบอัตโนมัติ และสามารถลบ/จัดการโพสต์ของตนเองได้ในหน้า "แดชบอร์ดของฉัน"',
+      'ในหน้า Gallery คุณสามารถเลือกดูหน้าแรก (รีเฟรชการจัดเรียงใหม่ทุกครั้งที่เข้ามา), ค้นหาตามชื่อเมมเบอร์หรือแฮชแท็ก, กด "บันทึกลงอุปกรณ์" มุมขวาบนของรูป/คลิป หรือกด "เพิ่มรูปภาพ / วิดีโอ" (รองรับ PNG, JPG, WEBP, MP4, WEBM) โดยกรุณาใส่ชื่อเรื่อง แท็ก และเครดิตเจ้าของภาพให้ครบถ้วน ห้ามอัปโหลดภาพละเมิดความเป็นส่วนตัว เนื้อหาไม่เหมาะสม หรือสแปม ทุกโพสต์จะผ่านการตรวจสอบอัตโนมัติ และหากต้องการแจ้งลบหรือแก้ไขภาพสามารถติดต่อทีมงานได้ที่หน้า "ติดต่อ"',
     answerEn:
-      'Inside Gallery, browse Home, switch to Search, or click "Upload Media" (supported formats: PNG, JPG, WEBP, MP4, WEBM). Always include an accurate title, member tags, and source credit. Do not upload private/unreleased/inappropriate content or spam — all uploads pass automated moderation, and you can manage or delete your own posts anytime under My Dashboard.',
+      'Inside Gallery, browse Home, switch to Search, or click "Upload Media" (supported formats: PNG, JPG, WEBP, MP4, WEBM). Always include an accurate title, member tags, and source credit. Do not upload private/unreleased/inappropriate content or spam — all uploads pass automated moderation. To request edits or removal of a post, contact us via the Contact page.',
     order: 3,
     isVisible: true,
   },
@@ -76,12 +76,12 @@ export const defaultFaqs: FaqItem[] = [
   {
     id: 'faq-password',
     category: 'account',
-    question: 'หากลืมรหัสผ่านของบัญชี พี่ไพรซ์ ต้องทำอย่างไร?',
-    questionEn: 'What should I do if I forget my password?',
+    question: 'หากเคยมีบัญชี พี่ไพรซ์ หรือต้องการจัดการข้อมูลบัญชีต้องทำอย่างไร?',
+    questionEn: 'What if I previously had a member account or need account help?',
     answer:
-      'ในหน้าเข้าสู่ระบบ ให้กดลิงก์ "ลืมรหัสผ่าน?" ข้างช่องกรอกรหัสผ่าน จากนั้นส่วนที่ 1 กรอกอีเมลที่เคยสมัครไว้เพื่อรับรหัส OTP 6 หลัก (หรือใช้ Recovery Key 8 หลักที่คุณบันทึกไว้ตอนสมัคร) แล้วนำมากรอกตั้งรหัสผ่านใหม่ในส่วนที่ 2',
+      'เนื่องจากระบบเข้าสู่ระบบสมาชิกถูกปิดใช้งานในปัจจุบัน จึงยังไม่ต้องใช้รหัสผ่านหรือรีเซ็ตรหัสผ่านในการเข้าใช้งานเว็บไซต์ หากต้องการสอบถามข้อมูลหรือแจ้งปัญหาเกี่ยวกับบัญชีเดิม สามารถติดต่อทีมงานผ่านหน้า "ติดต่อ" หรืออีเมล contact@prizefordice.com ได้ตลอดเวลา',
     answerEn:
-      'On the Sign In page, click "Forgot password?" right next to the password input. Enter your registered email to receive a 6-digit OTP (or use your 8-character Recovery Key) to verify ownership and set a new password.',
+      'Since member sign-in is currently disabled, no password or password reset is required to use the site. If you have questions regarding a previous account, please reach out via the Contact page or email contact@prizefordice.com.',
     order: 7,
     isVisible: true,
   },

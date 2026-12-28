@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Newspaper, Pause, Play, Sparkles } from 'lucide-react';
 import { PointerEvent, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
@@ -295,48 +295,154 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
         />
       </div>
 
-      {/* Slide Controls: neatly stacked below image on mobile (never covers artwork), floating overlay on tablet/desktop */}
-      {banners.length > 1 && (
-        <div className="mt-2 sm:mt-0 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-5 lg:bottom-7 z-20 sm:px-6">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-            <div className="pointer-events-auto inline-flex items-center gap-2">
-              <span className="inline-flex items-center sm:px-3 sm:py-1.5 sm:rounded-xl sm:bg-[#162720]/70 sm:backdrop-blur-xl sm:backdrop-saturate-150 sm:border sm:border-[#D4B77A]/35 sm:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)] text-[11px] sm:text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2] sm:text-[#F7F1E7] tabular-nums pl-0.5">
-                {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
-              </span>
-              {isNewYear ? (
-                <>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1328]/92 backdrop-blur-xl border border-[#E6C77A]/60 font-thai-royal text-[10.5px] font-semibold tracking-[0.08em] text-[#F9E8BC] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)]">
-                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#F5D687]" fill="currentColor" aria-hidden="true">
-                      <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
-                    </svg>
-                    {isEn ? `Happy New Year ${targetYear}` : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai}`}
-                  </span>
-                  <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#9E2436]/12 dark:bg-[#E6C77A]/16 border border-[#C9A24E]/45 font-thai-royal text-[9.5px] font-semibold tracking-[0.06em] text-[#8E2436] dark:text-[#F5DC9A]">
-                    <svg viewBox="0 0 16 16" className="w-2.5 h-2.5" fill="currentColor" aria-hidden="true">
-                      <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
-                    </svg>
-                    {isEn ? `New Year ${targetYear}` : `${thaiZodiac} ${buddhistYearThai}`}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A52B35]/88 backdrop-blur-xl border border-[#DEC084]/45 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#FFF8EE] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)]">
-                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[#F6E4B7]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-                      <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17M12 6L9.5 8.5M12 6L14.5 8.5M12 18L9.5 15.5M12 18L14.5 15.5" />
-                    </svg>
-                    Winter &amp; Christmas 2026
-                  </span>
-                  <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A52B35]/12 dark:bg-[#DEC084]/15 border border-[#A52B35]/25 dark:border-[#DEC084]/30 text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#A52B35] dark:text-[#DEC084]">
-                    <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
-                      <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17" />
-                    </svg>
-                    Winter 2026
-                  </span>
-                </>
-              )}
-            </div>
+      {/* Bottom Quick-Action CTAs + Slide Controls: below image on mobile (never covers artwork), anchored cleanly at bottom edge on tablet/desktop */}
+      <div className="mt-2.5 sm:mt-0 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-5 lg:bottom-7 z-20 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+            {banners.length > 1 && (
+              <div className="pointer-events-auto inline-flex items-center gap-2 shrink-0">
+                <span className="inline-flex items-center sm:px-3 sm:py-1.5 sm:rounded-xl sm:bg-[#162720]/70 sm:backdrop-blur-md sm:border sm:border-[#D4B77A]/35 sm:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)] text-[11px] sm:text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2] sm:text-[#F7F1E7] tabular-nums pl-0.5">
+                  {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
+                </span>
+                {isNewYear ? (
+                  <>
+                    <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1328]/88 backdrop-blur-md border border-[#E6C77A]/55 font-thai-royal text-[10.5px] font-semibold tracking-[0.08em] text-[#F9E8BC] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)]">
+                      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#F5D687]" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
+                      </svg>
+                      {isEn ? `Happy New Year ${targetYear}` : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai}`}
+                    </span>
+                    <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#9E2436]/12 dark:bg-[#E6C77A]/16 border border-[#C9A24E]/45 font-thai-royal text-[9.5px] font-semibold tracking-[0.06em] text-[#8E2436] dark:text-[#F5DC9A]">
+                      <svg viewBox="0 0 16 16" className="w-2.5 h-2.5" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0L9.4 6.6L16 8L9.4 9.4L8 16L6.6 9.4L0 8L6.6 6.6Z" />
+                      </svg>
+                      {isEn ? `New Year ${targetYear}` : `${thaiZodiac} ${buddhistYearThai}`}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A52B35]/88 backdrop-blur-md border border-[#DEC084]/45 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#FFF8EE] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)]">
+                      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[#F6E4B7]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                        <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17M12 6L9.5 8.5M12 6L14.5 8.5M12 18L9.5 15.5M12 18L14.5 15.5" />
+                      </svg>
+                      Winter &amp; Christmas 2026
+                    </span>
+                    <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A52B35]/12 dark:bg-[#DEC084]/15 border border-[#A52B35]/25 dark:border-[#DEC084]/30 text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#A52B35] dark:text-[#DEC084]">
+                      <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+                        <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17" />
+                      </svg>
+                      Winter 2026
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
 
-            <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-full sm:rounded-xl bg-[#162720]/85 sm:bg-[#162720]/70 backdrop-blur-xl backdrop-saturate-150 border border-[#D4B77A]/28 sm:border-[#D4B77A]/35 shadow-[0_10px_24px_-10px_rgba(12,20,17,0.42),inset_0_1px_0_rgba(255,255,255,0.14)]">
+            {banners.length > 1 && (
+              <div className="sm:hidden pointer-events-auto flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#162720]/85 border border-[#D4B77A]/28 shadow-[0_10px_24px_-10px_rgba(12,20,17,0.42)]">
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((p) => !p)}
+                  aria-label={
+                    isEn
+                      ? isPaused
+                        ? 'Resume auto-slide'
+                        : 'Pause auto-slide'
+                      : isPaused
+                        ? 'เล่นสไลด์อัตโนมัติ'
+                        : 'หยุดสไลด์ชั่วคราว'
+                  }
+                  className="w-7 h-7 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label={isEn ? 'Previous banner' : 'แบนเนอร์ก่อนหน้า'}
+                  className="w-7 h-7 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <div className="flex items-center gap-1 px-1">
+                  {banners.map((b, idx) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={isEn ? `Select banner ${idx + 1}` : `เลือกแบนเนอร์ ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-300 cursor-pointer ${
+                        idx === safeIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/45'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label={isEn ? 'Next banner' : 'แบนเนอร์ถัดไป'}
+                  className="w-7 h-7 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Primary Quick Action CTAs */}
+          <nav
+            aria-label={isEn ? 'Quick actions' : 'ทางลัดหลัก'}
+            className="pointer-events-auto grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2"
+          >
+            <a
+              href="/schedule"
+              onClick={(e) => {
+                if (onNavigateInternal && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  onNavigateInternal('/schedule');
+                }
+              }}
+              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#A52B35] hover:bg-[#8E202A] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(165,43,53,0.6)] border border-[#E6C77A]/35 transition-colors whitespace-nowrap"
+            >
+              <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{isEn ? 'Schedule' : 'ดูตารางงาน'}</span>
+            </a>
+
+            <a
+              href="/HNY2027/"
+              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#0C1B38]/92 hover:bg-[#142A52] text-[#F9E8BC] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(7,16,34,0.65)] border border-[#E9C983]/50 transition-colors whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#E9C983] shrink-0" aria-hidden="true" />
+              <span>{isEn ? 'Campaign' : 'ร่วมแคมเปญ'}</span>
+            </a>
+
+            <a
+              href="#today-update"
+              onClick={(e) => {
+                const target = document.getElementById('today-update');
+                if (target) {
+                  e.preventDefault();
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else if (
+                  onNavigateInternal &&
+                  !e.metaKey &&
+                  !e.ctrlKey &&
+                  !e.shiftKey &&
+                  !e.altKey
+                ) {
+                  e.preventDefault();
+                  onNavigateInternal('/schedule');
+                }
+              }}
+              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#FFFBF4]/92 sm:bg-[#162720]/75 hover:bg-white sm:hover:bg-[#162720]/90 sm:backdrop-blur-md text-[#1F4234] sm:text-[#F7F1E7] dark:bg-[#162720]/85 dark:text-[#F7F1E7] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(12,20,17,0.35)] border border-[#DFD0BC] sm:border-[#D4B77A]/35 transition-colors whitespace-nowrap"
+            >
+              <Newspaper className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{isEn ? 'Updates' : 'อัปเดตล่าสุด'}</span>
+            </a>
+          </nav>
+
+          {banners.length > 1 && (
+            <div className="hidden sm:flex pointer-events-auto items-center gap-1.5 sm:gap-2 px-2 py-1.5 rounded-xl bg-[#162720]/70 backdrop-blur-md border border-[#D4B77A]/35 shadow-[0_10px_24px_-10px_rgba(12,20,17,0.42),inset_0_1px_0_rgba(255,255,255,0.14)] shrink-0">
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
@@ -349,19 +455,19 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                       ? 'เล่นสไลด์อัตโนมัติ'
                       : 'หยุดสไลด์ชั่วคราว'
                 }
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                {isPaused ? <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+                {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
               </button>
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label={isEn ? 'Previous banner' : 'แบนเนอร์ก่อนหน้า'}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
-              <div className="flex items-center gap-1 sm:gap-1.5 px-1">
+              <div className="flex items-center gap-1.5 px-1">
                 {banners.map((b, idx) => (
                   <button
                     key={b.id}
@@ -370,7 +476,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     aria-label={isEn ? `Select banner ${idx + 1}` : `เลือกแบนเนอร์ ${idx + 1}`}
                     className={`h-1.5 rounded-full transition-[width,background-color,box-shadow] duration-300 cursor-pointer ${
                       idx === safeIndex
-                        ? 'w-5 sm:w-7 bg-white shadow-[0_0_10px_rgba(255,255,255,0.65)]'
+                        ? 'w-6 bg-white shadow-[0_0_10px_rgba(255,255,255,0.65)]'
                         : 'w-1.5 bg-white/45 hover:bg-white/75'
                     }`}
                   />
@@ -380,14 +486,14 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                 type="button"
                 onClick={handleNext}
                 aria-label={isEn ? 'Next banner' : 'แบนเนอร์ถัดไป'}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

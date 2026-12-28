@@ -1623,8 +1623,8 @@ export function AdminScheduleManager() {
       dayNumber: meta.dayNumber,
       monthShort: meta.monthShort,
       weekdayShort: meta.weekdayShort,
-      startTime: startTime.trim() || '18:00',
-      endTime: endTime.trim() || undefined,
+      startTime: status === 'TBA' ? '' : startTime.trim() || '18:00',
+      endTime: status === 'TBA' ? undefined : endTime.trim() || undefined,
       timeDisplay:
         status === 'TBA'
           ? 'TBA'

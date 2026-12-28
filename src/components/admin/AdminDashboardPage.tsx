@@ -14,6 +14,7 @@ import {
   Edit3,
   ExternalLink,
   FolderKanban,
+  Gift,
   Globe,
   HelpCircle,
   Home,
@@ -118,6 +119,11 @@ const AdminFanbaseManager = lazy(() =>
     default: m.AdminFanbaseManager,
   }))
 );
+const AdminGiveAwayManager = lazy(() =>
+  import('./AdminGiveAwayManager').then((m) => ({
+    default: m.AdminGiveAwayManager,
+  }))
+);
 
 interface AdminDashboardPageProps {
   isDark: boolean;
@@ -136,6 +142,7 @@ type AdminSectionId =
   | 'works'
   | 'artists'
   | 'fanbase'
+  | 'giveaway'
   | 'faqs'
   | 'contact-inbox'
   | 'page-blocks'
@@ -243,6 +250,12 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
         label: 'ทำเนียบบ้านแฟนเบส DICE',
         hint: 'จัดการบ้านแฟนเบสสมาชิก ทีมซัพพอร์ตไทย และแฟนเบสต่างประเทศ (/fanbase)',
         icon: Globe,
+      },
+      {
+        id: 'giveaway',
+        label: 'GiveAway (คลังแจกไฟล์)',
+        hint: 'สร้างโฟลเดอร์แจกไฟล์และอัปโหลด/ลบไฟล์ใน /GiveAway',
+        icon: Gift,
       },
       {
         id: 'faqs',
@@ -1760,6 +1773,11 @@ function AdminDashboardShell({
             {activeSection === 'ext-chart' && (
               <Suspense fallback={<SectionLoadingFallback text="กำลังโหลดคอนโซลจัดการ DICE CHART..." />}>
                 <AdminDiceChartConsole />
+              </Suspense>
+            )}
+            {activeSection === 'giveaway' && (
+              <Suspense fallback={<SectionLoadingFallback text="กำลังโหลดระบบจัดการ GiveAway..." />}>
+                <AdminGiveAwayManager />
               </Suspense>
             )}
             {activeSection === 'ext-live' && (

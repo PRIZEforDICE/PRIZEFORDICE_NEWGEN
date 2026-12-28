@@ -1800,10 +1800,8 @@ export const cmsStore = {
     return Array.isArray(saved)
       ? saved
           .filter((col): col is MegaMenuColumn => Boolean(col && typeof col === 'object' && col.id))
-          .map((col) => ({
-            ...col,
-            href: normalizeDicetubeUrl(col.href) || col.href,
-            links: Array.isArray(col.links)
+          .map((col) => {
+            const links = Array.isArray(col.links)
               ? col.links
                   .filter(
                     (lnk) =>
@@ -1819,8 +1817,40 @@ export const cmsStore = {
                         : lnk.href;
                     return normalizedHref !== lnk.href ? { ...lnk, href: normalizedHref } : lnk;
                   })
-              : [],
-          }))
+              : [];
+
+            if (col.id === 'col-prize') {
+              const hasGiveAway = links.some(
+                (lnk) =>
+                  lnk.id === 'mm-p-giveaway' ||
+                  String(lnk.href || '').trim().toLowerCase() === '/giveaway'
+              );
+              if (!hasGiveAway) {
+                const giveawayLink = {
+                  id: 'mm-p-giveaway',
+                  label: 'GiveAway',
+                  href: '/GiveAway',
+                  isVisible: true,
+                };
+                const fansubIdx = links.findIndex(
+                  (lnk) =>
+                    lnk.id === 'mm-p-fansub' ||
+                    String(lnk.href || '').includes('fansub.prizefordice.com')
+                );
+                if (fansubIdx >= 0) {
+                  links.splice(fansubIdx, 0, giveawayLink);
+                } else {
+                  links.push(giveawayLink);
+                }
+              }
+            }
+
+            return {
+              ...col,
+              href: normalizeDicetubeUrl(col.href) || col.href,
+              links,
+            };
+          })
       : megaMenuColumns;
   },
   saveMegaMenuColumns: (cols: MegaMenuColumn[]) => writeValue('megaColumns', cols),
