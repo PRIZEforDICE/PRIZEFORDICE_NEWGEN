@@ -2742,8 +2742,45 @@ async function startServer() {
       return;
     }
     const route = req.path;
-    if(route==='/admin'&&req.method==='GET'){
-      res.redirect(302,'https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site/admin');return;
+    if(route==='/admin/'&&req.method==='GET'){res.redirect(302,'/HNY2027/admin');return;}
+    if(route==='/admin'&&(req.method==='GET'||req.method==='HEAD')){
+      res.set('X-Robots-Tag','noindex, nofollow');
+      try {
+        // Only the public sign-in shell is proxied here. No identity headers or cookies are forwarded.
+        const page=await wishAsset('/admin-panel','/admin-panel-v22');
+        res.type('html').send(page.data);
+      }catch{res.status(503).send('หน้าจัดการยังไม่พร้อม กรุณาลองอีกครั้ง');}
+      return;
+    }
+    if(route==='/api/admin-session'||route==='/api/moderate'){
+      if(req.method!=='POST'||req.get('origin')!=='https://prizefordice.com'||
+        req.get('x-wish-admin')!=='1'||!Buffer.isBuffer(req.body)){
+        res.status(403).json({error:'forbidden'});return;
+      }
+      const token=(req.headers.cookie||'').match(/(?:^|;\s*)__Secure-hnyOwner=([a-f0-9]{64})(?:;|$)/)?.[1];
+      const session=route==='/api/admin-session';
+      if(!token&&!session){res.status(403).json({error:'signin'});return;}
+      const authority='https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site';
+      const headers:Record<string,string>={'Content-Type':'application/json','Origin':authority,'X-Wish-Admin':'1'};
+      if(token)headers['X-Wish-Session']=token;
+      try {
+        const result=await writeSlot(()=>fetch(authority+route,{
+          method:'POST',redirect:'error',headers,body:req.body,signal:AbortSignal.timeout(8900)
+        }));
+        const opts={path:'/HNY2027/api',secure:true,httpOnly:true,sameSite:'strict' as const};
+        if(result.ok&&session){
+          const reply=await result.json() as {session?:string,closed?:boolean};
+          if(reply.session&&/^[a-f0-9]{64}$/.test(reply.session)){
+            res.cookie('__Secure-hnyOwner',reply.session,{...opts,maxAge:1800000});
+          }else if(reply.closed)res.clearCookie('__Secure-hnyOwner',opts);
+        }else{
+          await result.body?.cancel();
+          if(result.status===403)res.clearCookie('__Secure-hnyOwner',opts);
+          if(result.ok)wishPages.clear();
+        }
+        res.status(result.status).json({ok:result.ok});
+      }catch{res.status(502).json({error:'offline'});}
+      return;
     }
     const api = route.startsWith('/api/');
     const post = req.method === 'POST';
@@ -2768,7 +2805,7 @@ async function startServer() {
       }
       res.set({'Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'});
     } else {
-      if (!read || !/^\/(?:index\.html|(?:garden|canopy|camera|scene|tree|horizon|shared|grove)\.js|style\.css|(?:media|type)\/[a-z0-9-]+\.(?:webp|woff2|svg|txt))?$/.test(route)) {
+      if (!read || !/^\/(?:index\.html|(?:garden|canopy|camera|scene|tree|horizon|shared|grove|moderate)\.js|style\.css|(?:media|type)\/[a-z0-9-]+\.(?:webp|woff2|svg|txt))?$/.test(route)) {
         res.sendStatus(404); return;
       }
       if(maxAge)res.set('Cache-Control','public, max-age=' + maxAge);
