@@ -1033,6 +1033,90 @@ function sanitizeFanText(raw: unknown, maxLen: number): string {
   return raw.replace(/[<>]/g, '').trim().slice(0, maxLen);
 }
 
+function isBlockedOutboundHost(rawHostname: string): boolean {
+  const host = rawHostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host === '::' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.localhost')
+  ) {
+    return true;
+  }
+  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (ipv4Match) {
+    const a = Number(ipv4Match[1]);
+    const b = Number(ipv4Match[2]);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+  }
+  if (host.includes(':')) {
+    if (
+      host.startsWith('fc') ||
+      host.startsWith('fd') ||
+      host.startsWith('fe8') ||
+      host.startsWith('fe9') ||
+      host.startsWith('fea') ||
+      host.startsWith('feb') ||
+      host.startsWith('::ffff:127.') ||
+      host.startsWith('::ffff:10.') ||
+      host.startsWith('::ffff:169.254.') ||
+      host.startsWith('::ffff:192.168.')
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function readResponseBytesWithLimit(
+  response: globalThis.Response,
+  maxBytes: number
+): Promise<Buffer | null> {
+  const rawLen = response.headers.get('content-length');
+  if (rawLen) {
+    const parsedLen = Number.parseInt(rawLen, 10);
+    if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+      await response.body?.cancel().catch(() => {});
+      return null;
+    }
+  }
+  const body = response.body;
+  if (!body) {
+    const ab = await response.arrayBuffer();
+    if (ab.byteLength === 0 || ab.byteLength > maxBytes) return null;
+    return Buffer.from(ab);
+  }
+  const reader = body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } catch {
+    return null;
+  }
+  if (total === 0) return null;
+  return Buffer.concat(chunks, total);
+}
+
 // ---------------------------------------------------------------------------
 // Member & RBAC Account Storage (Local JSON Store + PocketBase Admin Session)
 // ---------------------------------------------------------------------------
@@ -2595,11 +2679,16 @@ async function syncUploadSubdirBidirectional(dirA: string, dirB: string): Promis
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', true);
-  app.use((_req: Request, res: Response, next: NextFunction) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
     safeSetHeader(res, 'X-Content-Type-Options', 'nosniff');
     safeSetHeader(res, 'Referrer-Policy', 'strict-origin-when-cross-origin');
     safeSetHeader(res, 'Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    if (req.secure || fwdProto === 'https') {
+      safeSetHeader(res, 'Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     next();
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
@@ -2740,6 +2829,8 @@ async function startServer() {
   }
   const wishJson = express.raw({type:'application/json',limit:5000,inflate:false});
   const wishBudget = {minute:0,posts:0,streams:0};
+  const wishStreamsByIp = new Map<string, number>();
+  const MAX_WISH_STREAMS_PER_IP = 16;
   app.use('/HNY2027', (req: Request,res: Response,next: NextFunction) => {
     res.set({'Cache-Control':'private, no-store','X-Frame-Options':'DENY',
       'Content-Security-Policy':"default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; media-src https://ten-little-wishes-pfd.prize-for-di-1906.chatgpt.site/media/love-song.mp3; frame-ancestors 'none'",
@@ -2826,6 +2917,13 @@ async function startServer() {
       if(stream&&wishBudget.streams>=2200){
         res.status(429).set('Retry-After','5').json({error:'busy'});return;
       }
+      if(stream){
+        const streamIp = req.ip || req.socket?.remoteAddress || 'unknown';
+        const ipCount = wishStreamsByIp.get(streamIp) || 0;
+        if(ipCount>=MAX_WISH_STREAMS_PER_IP){
+          res.status(429).set('Retry-After','5').json({error:'too_many_streams'});return;
+        }
+      }
       res.set({'Cache-Control':'private, no-store, no-transform','X-Accel-Buffering':'no'});
     } else {
       if (!read || !/^\/(?:index\.html|(?:garden|canopy|camera|scene|tree|horizon|shared|grove|moderate)\.js|style\.css|(?:media|type)\/[a-z0-9-]+\.(?:webp|woff2|svg|txt))?$/.test(route)) {
@@ -2841,7 +2939,11 @@ async function startServer() {
     target.pathname = route;
     if (api) target.searchParams.set('after',String(req.query.after || '0'));
     const controller = new AbortController();
-    if(stream)wishBudget.streams++;
+    const streamIpKey = stream ? (req.ip || req.socket?.remoteAddress || 'unknown') : '';
+    if(stream){
+      wishBudget.streams++;
+      wishStreamsByIp.set(streamIpKey, (wishStreamsByIp.get(streamIpKey) || 0) + 1);
+    }
     const timer = stream?undefined:setTimeout(()=>controller.abort(),8900);
     res.once('close',()=>controller.abort());
     try {
@@ -2906,7 +3008,15 @@ async function startServer() {
     } catch {
       if (!res.headersSent&&!res.destroyed) res.status(502).set('Cache-Control','no-store').json({error:'offline'});
       else res.end();
-    } finally { clearTimeout(timer);if(stream)wishBudget.streams--; }
+    } finally {
+      clearTimeout(timer);
+      if(stream){
+        wishBudget.streams = Math.max(0, wishBudget.streams - 1);
+        const remaining = (wishStreamsByIp.get(streamIpKey) || 1) - 1;
+        if(remaining<=0)wishStreamsByIp.delete(streamIpKey);
+        else wishStreamsByIp.set(streamIpKey, remaining);
+      }
+    }
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
     const cleanReqPath = (req.path || '/').replace(/\/+$/, '') || '/';
@@ -3504,7 +3614,9 @@ async function startServer() {
     next();
   });
 
-  app.use(express.json({ limit: '15mb' }));
+  // Scope the 15mb JSON parser strictly to authenticated CMS/relay routes to prevent public OOM floods
+  app.use(['/backend/admin/cms', '/backend/cms/relay'], express.json({ limit: '15mb' }));
+  app.use(express.json({ limit: '2mb' }));
   app.use(
     '/assets/aistudio',
     express.static(aistudioAssetsDir, {
@@ -3532,6 +3644,9 @@ async function startServer() {
       },
     })
   );
+  const uploadProxyInFlight = new Map<string, Promise<{ buf: Buffer; contentType: string } | null>>();
+  const uploadProxyMissCache = new Map<string, number>();
+  const UPLOAD_PROXY_MISS_TTL_MS = 60_000;
   // Fallback lookup if file matches a bundled aistudio asset
   app.use('/uploads', async (req: Request, res: Response) => {
     const rel = req.path.replace(/^\/+/, '').replace(/\\/g, '/');
@@ -3563,43 +3678,80 @@ async function startServer() {
     const selfAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
     const safeRemoteKey = normalizeSafeMediaObjectKey(rel);
     if (remoteBase && safeRemoteKey) {
+      const missUntil = uploadProxyMissCache.get(safeRemoteKey);
+      if (missUntil && missUntil > Date.now()) {
+        if (!res.headersSent && !res.writableEnded) {
+          res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+        }
+        return;
+      }
+      if (missUntil) uploadProxyMissCache.delete(safeRemoteKey);
+
       try {
         const parsed = new URL(remoteBase);
         const parsedSelf = selfAppUrl ? new URL(selfAppUrl) : null;
         const isSelf =
-          parsed.hostname === 'localhost' ||
-          parsed.hostname === '127.0.0.1' ||
+          isBlockedOutboundHost(parsed.hostname) ||
           (parsedSelf && parsed.origin === parsedSelf.origin);
         if (!isSelf && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
-          const remoteUrl = `${parsed.origin}/uploads/${safeRemoteKey
-            .split('/')
-            .map((seg) => encodeURIComponent(seg))
-            .join('/')}`;
-          const upstream = await fetch(remoteUrl, { signal: AbortSignal.timeout(8000) });
-          const ct = (upstream.headers.get('content-type') || '').toLowerCase();
-          if (upstream.ok && (ct.startsWith('image/') || ct.startsWith('video/') || ct.startsWith('audio/'))) {
-            const arr = await upstream.arrayBuffer();
-            const buf = Buffer.from(arr);
-            if (buf.length > 0 && buf.length <= MEDIA_MAX_BYTES) {
-              const publicTarget = path.resolve(uploadsDir, safeRemoteKey);
-              const dataTarget = path.resolve(dataUploadsDir, safeRemoteKey);
-              if (
-                publicTarget.startsWith(uploadsDir + path.sep) &&
-                dataTarget.startsWith(dataUploadsDir + path.sep)
-              ) {
-                await fs.mkdir(path.dirname(publicTarget), { recursive: true });
-                await fs.mkdir(path.dirname(dataTarget), { recursive: true });
-                await Promise.all([
-                  fs.writeFile(publicTarget, buf).catch(() => {}),
-                  fs.writeFile(dataTarget, buf).catch(() => {}),
-                ]);
+          let job = uploadProxyInFlight.get(safeRemoteKey);
+          if (!job) {
+            const remoteUrl = `${parsed.origin}/uploads/${safeRemoteKey
+              .split('/')
+              .map((seg) => encodeURIComponent(seg))
+              .join('/')}`;
+            job = (async () => {
+              try {
+                const upstream = await fetch(remoteUrl, {
+                  redirect: 'error',
+                  signal: AbortSignal.timeout(8000),
+                });
+                const ct = (upstream.headers.get('content-type') || '').toLowerCase();
+                if (
+                  !upstream.ok ||
+                  (!ct.startsWith('image/') && !ct.startsWith('video/') && !ct.startsWith('audio/'))
+                ) {
+                  await upstream.body?.cancel().catch(() => {});
+                  return null;
+                }
+                const buf = await readResponseBytesWithLimit(upstream, MEDIA_MAX_BYTES);
+                if (!buf) return null;
+                const publicTarget = path.resolve(uploadsDir, safeRemoteKey);
+                const dataTarget = path.resolve(dataUploadsDir, safeRemoteKey);
+                if (
+                  publicTarget.startsWith(uploadsDir + path.sep) &&
+                  dataTarget.startsWith(dataUploadsDir + path.sep)
+                ) {
+                  await fs.mkdir(path.dirname(publicTarget), { recursive: true });
+                  await fs.mkdir(path.dirname(dataTarget), { recursive: true });
+                  await Promise.all([
+                    fs.writeFile(publicTarget, buf).catch(() => {}),
+                    fs.writeFile(dataTarget, buf).catch(() => {}),
+                  ]);
+                }
+                return { buf, contentType: ct };
+              } catch {
+                return null;
               }
-              safeSetHeader(res, 'Content-Type', ct);
-              safeSetHeader(res, 'Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
-              res.status(200).send(buf);
-              return;
+            })().finally(() => {
+              uploadProxyInFlight.delete(safeRemoteKey);
+            });
+            if (uploadProxyInFlight.size < 200) {
+              uploadProxyInFlight.set(safeRemoteKey, job);
             }
           }
+          const fetched = await job;
+          if (fetched) {
+            safeSetHeader(res, 'Content-Type', fetched.contentType);
+            safeSetHeader(res, 'Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+            res.status(200).send(fetched.buf);
+            return;
+          }
+          if (uploadProxyMissCache.size >= 2000) {
+            const oldestKey = uploadProxyMissCache.keys().next().value;
+            if (oldestKey) uploadProxyMissCache.delete(oldestKey);
+          }
+          uploadProxyMissCache.set(safeRemoteKey, Date.now() + UPLOAD_PROXY_MISS_TTL_MS);
         }
       } catch {
         // Fall through to 404 when peer does not have this media file
@@ -4075,14 +4227,20 @@ async function startServer() {
               try {
                 const upstream = await fetch(remoteUrl, {
                   signal: controller.signal,
-                  redirect: 'manual',
+                  redirect: 'error',
                 });
-                if (!upstream.ok) return null;
+                if (!upstream.ok) {
+                  await upstream.body?.cancel().catch(() => {});
+                  return null;
+                }
                 const ct = String(upstream.headers.get('content-type') || '').toLowerCase();
-                if (!ct.startsWith('image/')) return null;
-                const ab = await upstream.arrayBuffer();
-                if (ab.byteLength === 0 || ab.byteLength > 8 * 1024 * 1024) return null;
-                rawBuf = Buffer.from(ab);
+                if (!ct.startsWith('image/')) {
+                  await upstream.body?.cancel().catch(() => {});
+                  return null;
+                }
+                const bounded = await readResponseBytesWithLimit(upstream, 8 * 1024 * 1024);
+                if (!bounded) return null;
+                rawBuf = bounded;
               } finally {
                 clearTimeout(timer);
               }
@@ -7376,10 +7534,10 @@ async function startServer() {
       }
 
       const rawKey = typeof req.body?.adminKey === 'string' ? req.body.adminKey.trim() : '';
-      if (rawKey.length < 4 || rawKey.length > 128) {
+      if (rawKey.length < 8 || rawKey.length > 128) {
         res.status(400).json({
           error: 'INVALID_ADMIN_KEY_FORMAT',
-          message: 'กรุณากำหนด KEY ADMIN ความยาว 4–128 ตัวอักษร',
+          message: 'กรุณากำหนด KEY ADMIN ความยาว 8–128 ตัวอักษร',
         });
         return;
       }
@@ -8332,85 +8490,109 @@ async function startServer() {
   });
 
   // Public non-sensitive system diagnostics & content summary endpoint (/status)
+  // Short-TTL coalesced cache prevents CPU/disk thrashing under traffic spikes.
+  let cachedStatusPayload: { builtAt: number; payload: Record<string, unknown> } | null = null;
+  let statusInFlight: Promise<Record<string, unknown>> | null = null;
+  const STATUS_CACHE_TTL_MS = 5000;
+
   app.get('/backend/status', async (_req: Request, res: Response) => {
     try {
-      const pbCfg = getPocketBaseConfigSummary();
-      const mem = process.memoryUsage();
-      const [metrics, cmsState] = await Promise.all([
-        computeServerMetricsSummary(),
-        readCmsStateFile(cmsStateFile).catch(() => ({} as Record<string, unknown>)),
-      ]);
-      const authReady = pbCfg.configured || Boolean(getConfiguredEnvAdminKey()) || existsSync(adminKeyAuthFile);
-      const databaseReady = pbCfg.configured || existsSync(cmsStateFile);
-      const status = authReady && databaseReady ? 'ok' : 'degraded';
+      const now = Date.now();
+      if (cachedStatusPayload && now - cachedStatusPayload.builtAt < STATUS_CACHE_TTL_MS) {
+        safeSetHeader(res, 'Cache-Control', 'public, max-age=5, stale-while-revalidate=10');
+        res.json(cachedStatusPayload.payload);
+        return;
+      }
 
-      const noticesRaw = Array.isArray(cmsState.systemNotices)
-        ? cmsState.systemNotices
-        : defaultSystemNotices;
-      const notices = noticesRaw.filter(
-        (n) => n && typeof n === 'object' && (n as { isVisible?: boolean }).isVisible !== false
-      );
+      if (!statusInFlight) {
+        statusInFlight = (async () => {
+          const pbCfg = getPocketBaseConfigSummary();
+          const mem = process.memoryUsage();
+          const [metrics, cmsState] = await Promise.all([
+            computeServerMetricsSummary(),
+            readCmsStateFile(cmsStateFile).catch(() => ({} as Record<string, unknown>)),
+          ]);
+          const authReady =
+            pbCfg.configured || Boolean(getConfiguredEnvAdminKey()) || existsSync(adminKeyAuthFile);
+          const databaseReady = pbCfg.configured || existsSync(cmsStateFile);
+          const status = authReady && databaseReady ? 'ok' : 'degraded';
 
-      const changelogRaw = Array.isArray(cmsState.changelogEntries)
-        ? cmsState.changelogEntries
-        : defaultChangelogEntries;
-      const changelog = changelogRaw.filter(
-        (c) => c && typeof c === 'object' && (c as { isVisible?: boolean }).isVisible !== false
-      );
+          const noticesRaw = Array.isArray(cmsState.systemNotices)
+            ? cmsState.systemNotices
+            : defaultSystemNotices;
+          const notices = noticesRaw.filter(
+            (n) => n && typeof n === 'object' && (n as { isVisible?: boolean }).isVisible !== false
+          );
 
-      safeSetHeader(res, 'Cache-Control', 'no-store, no-cache, must-revalidate');
-      res.json({
-        status,
-        checkedAt: new Date().toISOString(),
-        uptimeSeconds: Math.round(process.uptime()),
-        memoryMb: Math.round((mem.rss / 1024 / 1024) * 10) / 10,
-        pillars: {
-          website: { status: 'operational', label: 'Website' },
-          authentication: {
-            status: authReady ? 'operational' : 'degraded',
-            label: 'PocketBase Auth & Admin Session',
-            configured: authReady,
-          },
-          database: {
-            status: databaseReady ? 'operational' : 'degraded',
-            label: 'PocketBase SQLite & File Storage',
-            cloudSynced: pbCfg.configured,
-          },
-        },
-        services: {
-          webApi: { status: 'operational', label: 'Web API (/backend/*) & SSR' },
-          cmsStore: {
-            status: 'operational',
-            label: 'Content Engine & Local Backup',
-            fileExists: existsSync(cmsStateFile),
-          },
-          pocketbaseAuth: {
-            status: pbCfg.configured ? 'operational' : 'degraded',
-            label: 'PocketBase Auth',
-            configured: pbCfg.configured,
-          },
-          pocketbaseDb: {
-            status: pbCfg.configured ? 'operational' : 'degraded',
-            label: 'PocketBase SQLite & File Storage',
-            configured: pbCfg.configured,
-          },
-          searchAndSeo: {
-            status: 'operational',
-            label: 'Search, Sitemap & SEO',
-          },
-        },
-        metrics: {
-          totalNews: metrics.totalNews,
-          totalSchedules: metrics.totalSchedules,
-          totalWorks: metrics.totalWorks,
-          totalGalleryItems: metrics.totalGalleryImages,
-          totalMembers: metrics.totalMembers,
-          totalFaqs: metrics.totalFaqs,
-          totalGalaxyStars: metrics.totalGalaxyStars,
-        },
-        notices,
-        changelog,
-      });
+          const changelogRaw = Array.isArray(cmsState.changelogEntries)
+            ? cmsState.changelogEntries
+            : defaultChangelogEntries;
+          const changelog = changelogRaw.filter(
+            (c) => c && typeof c === 'object' && (c as { isVisible?: boolean }).isVisible !== false
+          );
+
+          const payload: Record<string, unknown> = {
+            status,
+            checkedAt: new Date().toISOString(),
+            uptimeSeconds: Math.round(process.uptime()),
+            memoryMb: Math.round((mem.rss / 1024 / 1024) * 10) / 10,
+            pillars: {
+              website: { status: 'operational', label: 'Website' },
+              authentication: {
+                status: authReady ? 'operational' : 'degraded',
+                label: 'PocketBase Auth & Admin Session',
+                configured: authReady,
+              },
+              database: {
+                status: databaseReady ? 'operational' : 'degraded',
+                label: 'PocketBase SQLite & File Storage',
+                cloudSynced: pbCfg.configured,
+              },
+            },
+            services: {
+              webApi: { status: 'operational', label: 'Web API (/backend/*) & SSR' },
+              cmsStore: {
+                status: 'operational',
+                label: 'Content Engine & Local Backup',
+                fileExists: existsSync(cmsStateFile),
+              },
+              pocketbaseAuth: {
+                status: pbCfg.configured ? 'operational' : 'degraded',
+                label: 'PocketBase Auth',
+                configured: pbCfg.configured,
+              },
+              pocketbaseDb: {
+                status: pbCfg.configured ? 'operational' : 'degraded',
+                label: 'PocketBase SQLite & File Storage',
+                configured: pbCfg.configured,
+              },
+              searchAndSeo: {
+                status: 'operational',
+                label: 'Search, Sitemap & SEO',
+              },
+            },
+            metrics: {
+              totalNews: metrics.totalNews,
+              totalSchedules: metrics.totalSchedules,
+              totalWorks: metrics.totalWorks,
+              totalGalleryItems: metrics.totalGalleryImages,
+              totalMembers: metrics.totalMembers,
+              totalFaqs: metrics.totalFaqs,
+              totalGalaxyStars: metrics.totalGalaxyStars,
+            },
+            notices,
+            changelog,
+          };
+          cachedStatusPayload = { builtAt: Date.now(), payload };
+          return payload;
+        })().finally(() => {
+          statusInFlight = null;
+        });
+      }
+
+      const payload = await statusInFlight;
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=5, stale-while-revalidate=10');
+      res.json(payload);
     } catch {
       res.status(500).json({
         status: 'degraded',
@@ -8889,6 +9071,15 @@ async function startServer() {
   });
 
   app.post('/backend/mcp', async (req: Request, res: Response) => {
+    const clientIp = req.ip || 'unknown';
+    if (!checkFanUploadRateLimit(`mcp:${clientIp}`, 60, 60_000)) {
+      res.status(429).json({
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32000, message: 'Rate limit exceeded' },
+      });
+      return;
+    }
     try {
       const origin = resolveSiteOrigin(req);
       const cmsState = await readCmsStateFile(cmsStateFile).catch(() => ({}));
@@ -9462,11 +9653,27 @@ async function startServer() {
 
   // Express terminal error handler preventing ERR_HTTP_HEADERS_SENT crashes
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
-    console.error('Express error:', err instanceof Error ? err.message : err);
+    const status =
+      err && typeof err === 'object' && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
+        ? (err as { status: number }).status
+        : 500;
+    const type =
+      err && typeof err === 'object' && 'type' in err && typeof (err as { type?: unknown }).type === 'string'
+        ? (err as { type: string }).type
+        : '';
     if (res.headersSent || res.writableEnded) {
       next(err);
       return;
     }
+    if (status === 413 || type === 'entity.too.large') {
+      res.status(413).json({ error: 'PAYLOAD_TOO_LARGE' });
+      return;
+    }
+    if (status === 400 || type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'INVALID_JSON_BODY' });
+      return;
+    }
+    console.error('Express error:', err instanceof Error ? err.message : err);
     res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
   });
 

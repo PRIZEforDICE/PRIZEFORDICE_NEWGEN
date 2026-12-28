@@ -69,14 +69,51 @@ function useServerSyncedCampaign() {
 
   useEffect(() => {
     if (payload) return;
-    const timer = window.setInterval(() => {
+    let timer: number | null = null;
+    let revealJitterTimer: number | null = null;
+    let triggeredRevealFetch = false;
+
+    const tick = () => {
       const adjustedNow = Date.now() + clockOffsetMs;
       setNowMs(adjustedNow);
-      if (getWithDiceCampaignCountdown(adjustedNow).unlocked) {
-        void fetchCampaign();
+      if (getWithDiceCampaignCountdown(adjustedNow).unlocked && !triggeredRevealFetch) {
+        triggeredRevealFetch = true;
+        const jitterMs = Math.floor(Math.random() * 2500);
+        revealJitterTimer = window.setTimeout(() => {
+          triggeredRevealFetch = false;
+          void fetchCampaign();
+        }, jitterMs);
       }
-    }, 1000);
-    return () => window.clearInterval(timer);
+    };
+
+    const start = () => {
+      if (timer !== null || document.visibilityState === 'hidden') return;
+      timer = window.setInterval(tick, 1000);
+    };
+
+    const stop = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        start();
+      } else {
+        stop();
+      }
+    };
+
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stop();
+      if (revealJitterTimer !== null) window.clearTimeout(revealJitterTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [payload, clockOffsetMs, fetchCampaign]);
 
   const countdown = payload

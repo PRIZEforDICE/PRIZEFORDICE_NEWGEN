@@ -796,13 +796,23 @@ export function FansubPage({
   }, [activeTrackCues, playerCurrentTime]);
 
   const sendYouTubeListening = useCallback(() => {
-    const win = iframeRef.current?.contentWindow;
-    if (!win) return;
+    const iframe = iframeRef.current;
+    const win = iframe?.contentWindow;
+    if (!win || !iframe) return;
+    let targetOrigin = 'https://www.youtube-nocookie.com';
     try {
-      win.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+      const parsed = new URL(iframe.src);
+      if (parsed.protocol === 'https:') {
+        targetOrigin = parsed.origin;
+      }
+    } catch {
+      return;
+    }
+    try {
+      win.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), targetOrigin);
       win.postMessage(
         JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }),
-        '*'
+        targetOrigin
       );
     } catch {
       // Ignore cross-origin timing errors
@@ -811,12 +821,21 @@ export function FansubPage({
 
   useEffect(() => {
     if (!activeVideo || (parsedTracks.TH.length === 0 && parsedTracks.EN.length === 0)) return;
+    const ALLOWED_YT_HOSTS = new Set([
+      'youtube.com',
+      'www.youtube.com',
+      'm.youtube.com',
+      'youtube-nocookie.com',
+      'www.youtube-nocookie.com',
+    ]);
     const handleMessage = (event: MessageEvent) => {
-      if (
-        typeof event.origin === 'string' &&
-        !event.origin.includes('youtube.com') &&
-        !event.origin.includes('youtube-nocookie.com')
-      ) {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      try {
+        const parsedOrigin = new URL(event.origin);
+        if (parsedOrigin.protocol !== 'https:' || !ALLOWED_YT_HOSTS.has(parsedOrigin.hostname)) {
+          return;
+        }
+      } catch {
         return;
       }
       let payload: unknown = event.data;

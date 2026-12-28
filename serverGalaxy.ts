@@ -291,14 +291,8 @@ function makeId(prefix: string): string {
 }
 
 function getClientIp(req: Request): string {
-  const cf = String(req.headers['cf-connecting-ip'] || '').trim();
-  if (cf) return cf;
-  const trueClient = String(req.headers['true-client-ip'] || '').trim();
-  if (trueClient) return trueClient;
-  const realIp = String(req.headers['x-real-ip'] || '').trim();
-  if (realIp) return realIp;
-  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return fwd || req.ip || 'unknown';
+  // Use Express-resolved req.ip (respecting app 'trust proxy') instead of raw spoofable forwarding headers.
+  return (req.ip || req.socket?.remoteAddress || 'unknown').trim() || 'unknown';
 }
 
 function hashIp(ip: string): string {
