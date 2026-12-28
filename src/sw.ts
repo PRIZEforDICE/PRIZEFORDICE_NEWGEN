@@ -94,6 +94,8 @@ function isSensitiveOrDynamicPath(pathname: string): boolean {
     pathname === '/backend' ||
     pathname.startsWith('/uploads/') ||
     pathname.startsWith('/admin') ||
+    pathname.startsWith('/HNY2027/') ||
+    pathname === '/HNY2027' ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/sw.js' ||
     pathname === '/robots.txt' ||
@@ -185,7 +187,9 @@ registerRoute(
       url.pathname === '/_' ||
       url.pathname.startsWith('/backend/') ||
       url.pathname === '/backend' ||
-      url.pathname.startsWith('/uploads/')
+      url.pathname.startsWith('/uploads/') ||
+      url.pathname.startsWith('/HNY2027/') ||
+      url.pathname === '/HNY2027'
     ) {
       return false;
     }

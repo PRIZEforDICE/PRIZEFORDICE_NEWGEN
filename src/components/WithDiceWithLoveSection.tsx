@@ -1,4 +1,4 @@
-import { Calendar, Lock, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Calendar, Lock, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
@@ -126,7 +126,7 @@ function useServerSyncedCampaign() {
 /**
  * Homepage showcase for the #WithDICEWithLove campaign.
  * Poster and campaign details are withheld by the server until 2026-12-28 22:00:00 ICT (+07:00).
- * Intentionally rendered without any link to /HNY2027 until the campaign opens.
+ * Links to /HNY2027/ once unlocked by the server.
  */
 export function WithDiceWithLoveSection({
   variant = 'desktop',
@@ -197,7 +197,10 @@ export function WithDiceWithLoveSection({
         aria-label={`WithDICEWithLove — ${payload.title}`}
         className="px-4"
       >
-        <div className="relative overflow-hidden rounded-[22px] border border-[#E9C983]/28 bg-gradient-to-br from-[#081226] via-[#0E1E3D] to-[#0B152C] p-3.5 shadow-[0_18px_38px_-18px_rgba(6,12,26,0.72)]">
+        <a
+          href="/HNY2027/"
+          className="group block relative overflow-hidden rounded-[22px] border border-[#E9C983]/28 hover:border-[#E9C983]/55 active:scale-[0.99] transition-all bg-gradient-to-br from-[#081226] via-[#0E1E3D] to-[#0B152C] p-3.5 shadow-[0_18px_38px_-18px_rgba(6,12,26,0.72)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C983]"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-[#F19BB9]/18 blur-2xl"
@@ -210,7 +213,7 @@ export function WithDiceWithLoveSection({
                 alt={`With DICE, With LOVE — ${payload.title}`}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </div>
 
@@ -236,11 +239,12 @@ export function WithDiceWithLoveSection({
             <span className="font-semibold tracking-[0.06em] text-[#FBF4E6]/90 tabular-nums">
               {payload.period}
             </span>
-            <span className="font-semibold text-[#E9C983] whitespace-nowrap">
-              {isEn ? payload.statusEn : payload.statusTh}
+            <span className="inline-flex items-center gap-1 font-bold text-[#E9C983] whitespace-nowrap">
+              <span>{isEn ? 'Open /HNY2027' : 'ไปที่หน้ากิจกรรม'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </span>
           </div>
-        </div>
+        </a>
       </section>
     );
   }
@@ -372,11 +376,12 @@ export function WithDiceWithLoveSection({
       className="py-7 sm:py-12"
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6">
-        <motion.div
+        <motion.a
+          href="/HNY2027/"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-[28px] border border-[#E9C983]/30 bg-gradient-to-br from-[#071022] via-[#0C1B38] to-[#0A162D] p-5 sm:p-8 lg:p-10 shadow-[0_28px_70px_-30px_rgba(6,12,26,0.72)]"
+          className="group block relative overflow-hidden rounded-[28px] border border-[#E9C983]/30 hover:border-[#E9C983]/60 transition-colors bg-gradient-to-br from-[#071022] via-[#0C1B38] to-[#0A162D] p-5 sm:p-8 lg:p-10 shadow-[0_28px_70px_-30px_rgba(6,12,26,0.72)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C983]"
         >
           <span
             aria-hidden="true"
@@ -399,7 +404,7 @@ export function WithDiceWithLoveSection({
                   alt={`With DICE, With LOVE — ${payload.title} (${payload.period})`}
                   loading="eager"
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.025]"
                 />
               </div>
             </div>
@@ -427,7 +432,7 @@ export function WithDiceWithLoveSection({
                 {isEn ? payload.descriptionEn : payload.descriptionTh}
               </p>
 
-              <div className="pt-5 border-t border-white/14 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-8 max-w-xl mx-auto md:mx-0 w-full">
+              <div className="pt-5 border-t border-white/14 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 max-w-xl mx-auto md:mx-0 w-full">
                 <div className="flex items-center justify-center md:justify-start gap-2.5 text-left">
                   <Calendar className="w-4 h-4 text-[#E9C983] shrink-0" aria-hidden="true" />
                   <div>
@@ -440,18 +445,25 @@ export function WithDiceWithLoveSection({
                   </div>
                 </div>
 
-                <div className="sm:text-right sm:border-l sm:border-white/14 sm:pl-6">
-                  <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#9FB0CE]">
-                    {isEn ? 'STATUS' : 'สถานะ'}
-                  </p>
-                  <p className="text-sm sm:text-[15px] font-bold text-[#E9C983] whitespace-nowrap">
-                    {isEn ? payload.statusEn : payload.statusTh}
-                  </p>
+                <div className="flex items-center justify-center sm:justify-end gap-4 sm:border-l sm:border-white/14 sm:pl-6">
+                  <div className="text-center sm:text-right">
+                    <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#9FB0CE]">
+                      {isEn ? 'STATUS' : 'สถานะ'}
+                    </p>
+                    <p className="text-sm sm:text-[15px] font-bold text-[#E9C983] whitespace-nowrap">
+                      {isEn ? payload.statusEn : payload.statusTh}
+                    </p>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#E9C983] group-hover:bg-[#F3D89A] text-[#081226] px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shadow-[0_10px_24px_-10px_rgba(233,201,131,0.75)] transition-colors">
+                    <span>{isEn ? 'Visit /HNY2027' : 'ไปที่หน้ากิจกรรม'}</span>
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </span>
                 </div>
               </div>
             </div>
           </div>
-        </motion.div>
+        </motion.a>
       </div>
     </section>
   );

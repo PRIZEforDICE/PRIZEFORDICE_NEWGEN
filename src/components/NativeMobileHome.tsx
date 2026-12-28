@@ -405,7 +405,7 @@ export function NativeMobileHome({
         </div>
       )}
 
-      {/* 2.6 #WithDICEWithLove Campaign Teaser (not linked to /HNY2027 yet) */}
+      {/* 2.6 #WithDICEWithLove Campaign Card (links to /HNY2027/ when unlocked) */}
       <WithDiceWithLoveSection variant="mobile" />
 
       {/* 3. Today Updates — Swipeable App Feed Cards */}
