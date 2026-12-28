@@ -183,14 +183,18 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
     let dpr = 1;
     let rafId = 0;
     let resizeTimer: number | null = null;
+    let scrollResumeTimer: number | null = null;
+    let isScrolling = false;
     let lastTime = performance.now();
-    let launchCooldown = 0.45;
+    let lastDrawTime = 0;
+    let launchCooldown = 0.7;
     let salvoCounter = 0;
     let running = document.visibilityState === 'visible';
     let inView = true;
     let dark = document.documentElement.classList.contains('dark');
     let disposed = false;
     const isContainedCanvas = Boolean(className);
+    const minFrameMs = isContainedCanvas ? 16 : 33;
 
     const pendingTimeouts = new Set<number>();
     const schedule = (fn: () => void, ms: number) => {
@@ -215,8 +219,8 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
       width = isContained ? Math.round(rect!.width) : window.innerWidth;
       height = isContained ? Math.round(rect!.height) : window.innerHeight;
       const hwThreads = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-      const maxDpr = width < 640 ? 1.15 : hwThreads <= 4 ? 1.15 : 1.5;
-      const resolutionScale = width > 1800 ? 1800 / width : 1;
+      const maxDpr = !isContained ? 1 : width < 640 ? 1 : hwThreads <= 4 ? 1 : 1.25;
+      const resolutionScale = width > 1600 ? 1600 / width : 1;
       dpr = Math.min(window.devicePixelRatio || 1, maxDpr) * resolutionScale;
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
@@ -231,7 +235,7 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
       resizeTimer = window.setTimeout(() => {
         resizeTimer = null;
         if (!disposed) applySize();
-      }, 120);
+      }, 140);
     };
 
     const darkObserver = new MutationObserver(() => {
@@ -245,11 +249,11 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
     const getMaxSparks = () =>
       isContainedCanvas
         ? width < 640
-          ? 360
-          : 540
+          ? 220
+          : 340
         : width < 640
-          ? 380
-          : 640;
+          ? 150
+          : 240;
 
     const pushReflection = (x: number, spriteKey: GlowKey, strength: number) => {
       if (reflections.length >= 10) reflections.shift();
@@ -660,15 +664,20 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
     };
 
     const tick = (now: number) => {
-      if (!running || !inView || disposed) {
+      if (!running || !inView || disposed || isScrolling) {
         rafId = 0;
         return;
       }
-      const dt = Math.min(0.045, Math.max(0.004, (now - lastTime) / 1000));
+      if (lastDrawTime > 0 && now - lastDrawTime < minFrameMs) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = now;
+      const dt = Math.min(0.055, Math.max(0.008, (now - lastTime) / 1000));
       lastTime = now;
       const step = dt * 60;
       const maxSparks = getMaxSparks();
-      const maxTrail = width < 640 ? 8 : 11;
+      const maxTrail = width < 640 ? 5 : 7;
 
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
@@ -707,11 +716,11 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
         }
         launchCooldown = isContainedCanvas
           ? width < 640
-            ? 1.55 + Math.random() * 1.0
-            : 1.05 + Math.random() * 0.9
+            ? 2.2 + Math.random() * 1.2
+            : 1.6 + Math.random() * 1.0
           : width < 640
-            ? 1.9 + Math.random() * 1.2
-            : 1.35 + Math.random() * 1.05;
+            ? 3.0 + Math.random() * 1.6
+            : 2.4 + Math.random() * 1.4;
       }
 
       ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
@@ -932,19 +941,21 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
 
         const tlen = s.tx.length;
         if (tlen > 1) {
-          // Soft outer luminous halo streak
           ctx.strokeStyle = color;
-          ctx.lineWidth = Math.max(1.2, s.size * (1 - life * 0.28) * 1.45);
-          ctx.globalAlpha = drawAlpha * s.tailGlow * 0.32;
-          ctx.beginPath();
-          ctx.moveTo(s.tx[0], s.ty[0]);
-          for (let j = 1; j < tlen; j++) ctx.lineTo(s.tx[j], s.ty[j]);
-          ctx.stroke();
+          if (sparks.length <= 140) {
+            // Soft outer luminous halo streak (only when particle load is light)
+            ctx.lineWidth = Math.max(1.2, s.size * (1 - life * 0.28) * 1.45);
+            ctx.globalAlpha = drawAlpha * s.tailGlow * 0.32;
+            ctx.beginPath();
+            ctx.moveTo(s.tx[0], s.ty[0]);
+            for (let j = 1; j < tlen; j++) ctx.lineTo(s.tx[j], s.ty[j]);
+            ctx.stroke();
+          }
 
           // Crisp core trailing filament
-          const startIdx = Math.floor(tlen * 0.35);
-          ctx.lineWidth = Math.max(0.75, s.size * (1 - life * 0.32) * 0.72);
-          ctx.globalAlpha = drawAlpha * s.tailGlow * 0.78;
+          const startIdx = sparks.length <= 140 ? Math.floor(tlen * 0.35) : 0;
+          ctx.lineWidth = Math.max(0.85, s.size * (1 - life * 0.3) * 0.85);
+          ctx.globalAlpha = drawAlpha * s.tailGlow * 0.8;
           ctx.beginPath();
           ctx.moveTo(s.tx[startIdx], s.ty[startIdx]);
           for (let j = startIdx + 1; j < tlen; j++) ctx.lineTo(s.tx[j], s.ty[j]);
@@ -964,10 +975,26 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
     };
 
     const ensureLoop = () => {
-      if (running && inView && !disposed && rafId === 0) {
+      if (running && inView && !disposed && !isScrolling && rafId === 0) {
         lastTime = performance.now();
+        lastDrawTime = 0;
         rafId = window.requestAnimationFrame(tick);
       }
+    };
+
+    const onScroll = () => {
+      if (isContainedCanvas) return;
+      isScrolling = true;
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = window.setTimeout(() => {
+        scrollResumeTimer = null;
+        isScrolling = false;
+        ensureLoop();
+      }, 160);
     };
 
     const onVisibility = () => {
@@ -998,6 +1025,9 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
     }
 
     window.addEventListener('resize', onResize, { passive: true });
+    if (!isContainedCanvas) {
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
     window.addEventListener('pfd-ny-launch-burst', onManualBurst);
     document.addEventListener('visibilitychange', onVisibility);
     ensureLoop();
@@ -1007,11 +1037,15 @@ export function NewYearFireworksCanvas({ className }: NewYearFireworksCanvasProp
       running = false;
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
       if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
       pendingTimeouts.forEach((id) => window.clearTimeout(id));
       pendingTimeouts.clear();
       io?.disconnect();
       darkObserver.disconnect();
       window.removeEventListener('resize', onResize);
+      if (!isContainedCanvas) {
+        window.removeEventListener('scroll', onScroll);
+      }
       window.removeEventListener('pfd-ny-launch-burst', onManualBurst);
       document.removeEventListener('visibilitychange', onVisibility);
     };

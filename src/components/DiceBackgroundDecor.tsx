@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
 import { NewYearFireworksCanvas } from './NewYearFireworksCanvas';
 import { NewYearCornerAccent, NewYearFireworksLayer } from './NewYearIllustrations';
@@ -142,14 +142,16 @@ const SNOW_FLAKES: Array<{
   { left: '81%', size: 4, dur: '16s', delay: '-19s', sway: '-15px', op: 0.74, kind: 'dot' },
 ];
 
-export function DiceBackgroundDecor() {
+const LIGHT_SNOW_FLAKES = SNOW_FLAKES.filter((_, idx) => idx % 2 === 0);
+
+export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
   const { isNewYear } = useSeasonalTheme();
 
   if (isNewYear) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none transform-gpu [contain:strict]"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none [contain:strict]"
       >
         {/* Warm royal Thai champagne-gold & rose dawn aura tuned for both light & dark modes */}
         <div
@@ -158,21 +160,13 @@ export function DiceBackgroundDecor() {
             backgroundImage: [
               'radial-gradient(ellipse 75% 55% at 15% 6%, rgba(226,188,100,0.22) 0%, rgba(245,232,202,0.12) 54%, transparent 78%)',
               'radial-gradient(ellipse 68% 48% at 88% 8%, rgba(201,123,141,0.18) 0%, rgba(226,182,94,0.10) 52%, transparent 78%)',
-              'radial-gradient(circle 380px at 72% 28%, rgba(30,91,82,0.12) 0%, rgba(214,174,88,0.08) 54%, transparent 78%)',
-              'radial-gradient(circle 420px at 10% 48%, rgba(196,158,86,0.12) 0%, rgba(220,185,104,0.06) 52%, transparent 78%)',
               'radial-gradient(ellipse 80% 45% at 50% 98%, rgba(226,182,92,0.16) 0%, rgba(158,36,54,0.08) 48%, transparent 82%)',
             ].join(', '),
           }}
         />
 
         {/* Traditional Thai silk Lai Prachamyam / Phum Khao Bin diamond lattice */}
-        <div className="pfd-ny-thai-lattice absolute inset-0 opacity-[0.42] dark:opacity-[0.3]" />
-
-        {/* Subtle warm antique-gold edge glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_100px_rgba(196,158,86,0.16)] dark:shadow-[inset_0_0_120px_rgba(230,194,104,0.08)]"
-        />
+        <div className="pfd-ny-thai-lattice absolute inset-0 opacity-[0.4] dark:opacity-[0.28]" />
 
         {/* Shimmering metallic foil tinsel corner swags (clear of navbar logo) */}
         <NewYearCornerAccent className="hidden sm:block absolute -top-1 -left-1 w-44 lg:w-56 opacity-90 dark:opacity-85" />
@@ -182,9 +176,9 @@ export function DiceBackgroundDecor() {
         <NewYearFireworksLayer />
         <NewYearFireworksCanvas />
 
-        {/* Layered GPU-only Falling Champagne Sparkles & Metallic Confetti */}
+        {/* Lightweight GPU-only Falling Champagne Sparkles & Metallic Confetti */}
         <div className="absolute inset-0 overflow-hidden">
-          {SNOW_FLAKES.map((flake, idx) => {
+          {LIGHT_SNOW_FLAKES.map((flake, idx) => {
             const style = {
               left: flake.left,
               top: '-28px',
@@ -245,7 +239,7 @@ export function DiceBackgroundDecor() {
         </div>
 
         {/* Benjarong Isometric Dice in Imperial Gold, Royal Crimson, Emerald Jade & Indigo */}
-        <div className="hidden sm:block absolute top-28 right-[4%] opacity-72 dark:opacity-60 pfd-bg-float-a will-change-transform">
+        <div className="hidden sm:block absolute top-28 right-[4%] opacity-72 dark:opacity-60 pfd-bg-float-a">
           <WireframeDiceSvg
             className="w-28 h-28 lg:w-32 lg:h-32"
             pips={5}
@@ -255,7 +249,7 @@ export function DiceBackgroundDecor() {
           />
         </div>
 
-        <div className="hidden md:block absolute top-[50%] left-[2.5%] opacity-66 dark:opacity-56 pfd-bg-float-c will-change-transform">
+        <div className="hidden md:block absolute top-[50%] left-[2.5%] opacity-66 dark:opacity-56 pfd-bg-float-c">
           <WireframeDiceSvg
             className="w-24 h-24 lg:w-30 lg:h-30"
             pips={6}
@@ -265,7 +259,7 @@ export function DiceBackgroundDecor() {
           />
         </div>
 
-        <div className="hidden lg:block absolute bottom-[14%] right-[5.5%] opacity-66 dark:opacity-56 pfd-bg-float-d will-change-transform">
+        <div className="hidden lg:block absolute bottom-[14%] right-[5.5%] opacity-66 dark:opacity-56 pfd-bg-float-d">
           <WireframeDiceSvg
             className="w-24 h-24 lg:w-28 lg:h-28"
             pips={3}
@@ -349,9 +343,9 @@ export function DiceBackgroundDecor() {
       <BotanicalPineCorner className="hidden xl:block absolute -bottom-3 -left-5 w-48 opacity-45 dark:opacity-40 -scale-y-100" />
       <BotanicalPineCorner className="hidden xl:block absolute -bottom-3 -right-5 w-48 opacity-45 dark:opacity-40 -scale-x-100 -scale-y-100" />
 
-      {/* Layered GPU-only Falling Snowflakes */}
+      {/* Lightweight GPU-only Falling Snowflakes */}
       <div className="absolute inset-0 overflow-hidden">
-        {SNOW_FLAKES.map((flake, idx) => {
+        {LIGHT_SNOW_FLAKES.map((flake, idx) => {
           const style = {
             left: flake.left,
             top: '-28px',
@@ -422,7 +416,7 @@ export function DiceBackgroundDecor() {
       </div>
 
       {/* Festive Isometric Dice & Delicate Crystalline Snowflakes */}
-      <div className="hidden sm:block absolute top-28 right-[4%] opacity-65 dark:opacity-50 pfd-bg-float-a will-change-transform">
+      <div className="hidden sm:block absolute top-28 right-[4%] opacity-65 dark:opacity-50 pfd-bg-float-a">
         <WireframeDiceSvg
           className="w-28 h-28 lg:w-32 lg:h-32"
           pips={5}
@@ -432,11 +426,11 @@ export function DiceBackgroundDecor() {
         />
       </div>
 
-      <div className="hidden xl:block absolute top-[20%] left-[2.2%] opacity-60 dark:opacity-48 pfd-bg-float-b will-change-transform">
+      <div className="hidden xl:block absolute top-[20%] left-[2.2%] opacity-60 dark:opacity-48 pfd-bg-float-b">
         <SnowflakeSvg className="w-20 h-20" strokeHex="#8CA8B5" />
       </div>
 
-      <div className="hidden md:block absolute top-[50%] left-[2.5%] opacity-60 dark:opacity-50 pfd-bg-float-c will-change-transform">
+      <div className="hidden md:block absolute top-[50%] left-[2.5%] opacity-60 dark:opacity-50 pfd-bg-float-c">
         <WireframeDiceSvg
           className="w-24 h-24 lg:w-30 lg:h-30"
           pips={6}
@@ -446,11 +440,11 @@ export function DiceBackgroundDecor() {
         />
       </div>
 
-      <div className="hidden xl:block absolute top-[68%] left-[5.5%] opacity-55 dark:opacity-42 pfd-bg-float-e will-change-transform">
+      <div className="hidden xl:block absolute top-[68%] left-[5.5%] opacity-55 dark:opacity-42 pfd-bg-float-e">
         <SnowflakeSvg className="w-16 h-16" strokeHex="#B49A65" />
       </div>
 
-      <div className="hidden lg:block absolute bottom-[14%] right-[5.5%] opacity-60 dark:opacity-50 pfd-bg-float-d will-change-transform">
+      <div className="hidden lg:block absolute bottom-[14%] right-[5.5%] opacity-60 dark:opacity-50 pfd-bg-float-d">
         <WireframeDiceSvg
           className="w-24 h-24 lg:w-28 lg:h-28"
           pips={3}
@@ -460,9 +454,9 @@ export function DiceBackgroundDecor() {
         />
       </div>
 
-      <div className="hidden xl:block absolute bottom-[30%] right-[2.2%] opacity-58 dark:opacity-48 pfd-bg-float-e will-change-transform">
+      <div className="hidden xl:block absolute bottom-[30%] right-[2.2%] opacity-58 dark:opacity-48 pfd-bg-float-e">
         <SnowflakeSvg className="w-20 h-20" strokeHex="#8CA8B5" />
       </div>
     </div>
   );
-}
+});

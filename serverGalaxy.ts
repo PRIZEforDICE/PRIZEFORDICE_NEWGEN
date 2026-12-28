@@ -332,15 +332,37 @@ export function registerGalaxyRoutes(deps: RegisterGalaxyDeps): void {
   } = deps;
 
   const MAX_GALAXY_SSE_CLIENTS = 1000;
+  const MAX_GALAXY_SSE_PER_IP = 8;
+  const GALAXY_SSE_MAX_BUFFERED_BYTES = 64 * 1024;
   const sseClients = new Set<Response>();
+  const sseClientsByIp = new Map<string, Set<Response>>();
+  const removeSseClient = (res: Response, ip?: string) => {
+    sseClients.delete(res);
+    if (ip) {
+      const bucket = sseClientsByIp.get(ip);
+      if (bucket) {
+        bucket.delete(res);
+        if (bucket.size === 0) sseClientsByIp.delete(ip);
+      }
+    }
+  };
 
   const broadcastEvent = (evt: Omit<GalaxyStreamEvent, 'at'>) => {
     if (sseClients.size === 0) return;
     const payload: GalaxyStreamEvent = { ...evt, at: Date.now() };
     const chunk = `event: galaxy-update\ndata: ${JSON.stringify(payload)}\n\n`;
     for (const client of sseClients) {
-      if (client.writableEnded || client.destroyed) {
+      if (
+        client.writableEnded ||
+        client.destroyed ||
+        client.writableLength > GALAXY_SSE_MAX_BUFFERED_BYTES
+      ) {
         sseClients.delete(client);
+        try {
+          if (!client.destroyed) client.destroy();
+        } catch {
+          // ignore
+        }
         continue;
       }
       try {
@@ -551,6 +573,17 @@ export function registerGalaxyRoutes(deps: RegisterGalaxyDeps): void {
       res.status(503).json({ error: 'STREAM_CAPACITY_REACHED' });
       return;
     }
+    const clientIp = getClientIp(req);
+    let ipBucket = sseClientsByIp.get(clientIp);
+    if (ipBucket && ipBucket.size >= MAX_GALAXY_SSE_PER_IP) {
+      res.status(429).json({ error: 'TOO_MANY_STREAMS_FROM_IP' });
+      return;
+    }
+    if (!ipBucket) {
+      ipBucket = new Set<Response>();
+      sseClientsByIp.set(clientIp, ipBucket);
+    }
+
     req.socket?.setTimeout(0);
     req.socket?.setNoDelay(true);
     if (!res.headersSent) {
@@ -561,12 +594,13 @@ export function registerGalaxyRoutes(deps: RegisterGalaxyDeps): void {
     }
     res.flushHeaders?.();
     sseClients.add(res);
+    ipBucket.add(res);
     try {
       res.write(
         `event: galaxy-update\ndata: ${JSON.stringify({ type: 'connected', at: Date.now() })}\n\n`
       );
     } catch {
-      sseClients.delete(res);
+      removeSseClient(res, clientIp);
       return;
     }
 
@@ -575,12 +609,17 @@ export function registerGalaxyRoutes(deps: RegisterGalaxyDeps): void {
       if (cleaned) return;
       cleaned = true;
       clearInterval(heartbeat);
-      sseClients.delete(res);
+      removeSseClient(res, clientIp);
     };
     const heartbeat = setInterval(() => {
       try {
-        if (res.writableEnded || res.destroyed) {
+        if (
+          res.writableEnded ||
+          res.destroyed ||
+          res.writableLength > GALAXY_SSE_MAX_BUFFERED_BYTES
+        ) {
           cleanup();
+          if (!res.destroyed) res.destroy();
           return;
         }
         res.write(': ping\n\n');

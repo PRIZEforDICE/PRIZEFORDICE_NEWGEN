@@ -584,7 +584,9 @@ function getPocketBaseConfigSummary(): PocketBaseRuntimeConfigSummary {
 const CLOUD_CACHE_TTL_MS = 120_000;
 const SSR_CACHE_TTL_MS = 1_800_000;
 const MAX_SSR_CACHE_ENTRIES = 250;
-const MAX_SSE_CLIENTS = 40;
+const MAX_SSE_CLIENTS = 500;
+const MAX_CMS_SSE_CLIENTS_PER_IP = 8;
+const SSE_MAX_BUFFERED_BYTES = 64 * 1024;
 
 const pocketbaseAdminTokenCache = new Map<
   string,
@@ -1357,6 +1359,17 @@ const inFlightCloudBgRefresh = new Set<string>();
 const fileWriteQueues = new Map<string, Promise<unknown>>();
 const fileMutationLocks = new Map<string, Promise<unknown>>();
 const cmsSseClients = new Set<Response>();
+const cmsSseClientsByIp = new Map<string, Set<Response>>();
+const removeCmsSseClient = (res: Response, ip?: string) => {
+  cmsSseClients.delete(res);
+  if (ip) {
+    const bucket = cmsSseClientsByIp.get(ip);
+    if (bucket) {
+      bucket.delete(res);
+      if (bucket.size === 0) cmsSseClientsByIp.delete(ip);
+    }
+  }
+};
 
 async function withFileLock<T>(filePath: string, fn: () => Promise<T>): Promise<T> {
   const prev = fileMutationLocks.get(filePath) ?? Promise.resolve();
@@ -1411,8 +1424,13 @@ function broadcastCmsEvent(eventName: string, payload: unknown) {
   if (cmsSseClients.size === 0) return;
   const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const client of cmsSseClients) {
-    if (client.writableEnded || client.destroyed) {
+    if (client.writableEnded || client.destroyed || client.writableLength > SSE_MAX_BUFFERED_BYTES) {
       cmsSseClients.delete(client);
+      try {
+        if (!client.destroyed) client.destroy();
+      } catch {
+        // ignore
+      }
       continue;
     }
     try {
@@ -3370,10 +3388,20 @@ async function startServer() {
         const [pbSnap, peerSnap] = await Promise.all([
           fetchPocketBaseCmsSnapshotServer(pbBase).catch(() => null),
           peerOrigin
-            ? fetch(`${peerOrigin}/backend/cms?fresh=1`, {
-                headers: { Accept: 'application/json' },
-                signal: AbortSignal.timeout(8000),
-              })
+            ? (() => {
+                const syncSecret = (process.env.CMS_SYNC_SECRET || '').trim();
+                const peerHeaders: Record<string, string> = { Accept: 'application/json' };
+                if (syncSecret) {
+                  peerHeaders['x-pfd-sync-secret'] = syncSecret;
+                }
+                const peerUrl = syncSecret
+                  ? `${peerOrigin}/backend/cms?fresh=1`
+                  : `${peerOrigin}/backend/cms`;
+                return fetch(peerUrl, {
+                  headers: peerHeaders,
+                  signal: AbortSignal.timeout(8000),
+                });
+              })()
                 .then(async (r) => {
                   if (!r.ok) return null;
                   const ct = (r.headers.get('content-type') || '').toLowerCase();
@@ -3550,11 +3578,14 @@ async function startServer() {
   const WITH_DICE_CAMPAIGN_REVEAL_MS = Date.parse(WITH_DICE_CAMPAIGN_REVEAL_ISO);
   const WITH_DICE_POSTER_FILE = '___________________________00dae76e.jpg';
   const WITH_DICE_POSTER_PATH = path.join(aistudioAssetsDir, WITH_DICE_POSTER_FILE);
+  let withDiceUnlockedPayloadCache: { builtAt: number; payload: SerializedPayloadCache } | null = null;
+  let withDicePosterRamCache: { buf: Buffer; etag: string } | null = null;
+  let withDicePosterInFlight: Promise<{ buf: Buffer; etag: string } | null> | null = null;
 
-  app.get('/backend/campaigns/with-dice-with-love', (_req: Request, res: Response) => {
+  app.get('/backend/campaigns/with-dice-with-love', async (req: Request, res: Response) => {
     const serverNow = Date.now();
     if (serverNow < WITH_DICE_CAMPAIGN_REVEAL_MS) {
-      res.setHeader('Cache-Control', 'no-store');
+      safeSetHeader(res, 'Cache-Control', 'no-store');
       res.json({
         unlocked: false,
         revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
@@ -3562,33 +3593,69 @@ async function startServer() {
       });
       return;
     }
-    res.setHeader('Cache-Control', 'public, max-age=300');
-    res.json({
-      unlocked: true,
-      revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
-      serverNow,
-      eyebrow: 'COUNTDOWN 2027 · WITH DICE, WITH LOVE',
-      title: '10 Little Wishes',
-      hashtag: '#WithDICEWithLove',
-      descriptionTh: 'เขียนคำอวยพรปีใหม่ให้ DICE แล้วเลือกกิ่งที่อยากแขวน',
-      descriptionEn: 'Write your New Year wish for DICE and choose a branch to hang it on.',
-      period: '29 DEC 2026 – 3 JAN 2027',
-      statusTh: 'เร็วๆ นี้',
-      statusEn: 'Opening Soon',
-      posterUrl: '/backend/campaigns/with-dice-with-love/poster',
-    });
+    if (!withDiceUnlockedPayloadCache || serverNow - withDiceUnlockedPayloadCache.builtAt > 10_000) {
+      const built = await buildSerializedPayload({
+        unlocked: true,
+        revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
+        serverNow,
+        eyebrow: 'COUNTDOWN 2027 · WITH DICE, WITH LOVE',
+        title: '10 Little Wishes',
+        hashtag: '#WithDICEWithLove',
+        descriptionTh: 'เขียนคำอวยพรปีใหม่ให้ DICE แล้วเลือกกิ่งที่อยากแขวน',
+        descriptionEn: 'Write your New Year wish for DICE and choose a branch to hang it on.',
+        period: '29 DEC 2026 – 3 JAN 2027',
+        statusTh: 'เร็วๆ นี้',
+        statusEn: 'Opening Soon',
+        posterUrl: '/backend/campaigns/with-dice-with-love/poster',
+      });
+      withDiceUnlockedPayloadCache = { builtAt: serverNow, payload: built };
+    }
+    safeSetHeader(res, 'Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600');
+    sendCachedBufferResponse(req, res, withDiceUnlockedPayloadCache.payload);
   });
 
-  app.get('/backend/campaigns/with-dice-with-love/poster', (_req: Request, res: Response) => {
+  app.get('/backend/campaigns/with-dice-with-love/poster', async (req: Request, res: Response) => {
     if (Date.now() < WITH_DICE_CAMPAIGN_REVEAL_MS) {
-      res.setHeader('Cache-Control', 'no-store');
+      safeSetHeader(res, 'Cache-Control', 'no-store');
       res.status(403).json({
         error: 'locked',
         revealAt: WITH_DICE_CAMPAIGN_REVEAL_ISO,
       });
       return;
     }
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    if (!withDicePosterRamCache) {
+      if (!withDicePosterInFlight) {
+        withDicePosterInFlight = fs
+          .readFile(WITH_DICE_POSTER_PATH)
+          .then((buf) => {
+            const etag = `"wdwl-${crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16)}"`;
+            const entry = { buf, etag };
+            withDicePosterRamCache = entry;
+            return entry;
+          })
+          .catch(() => null)
+          .finally(() => {
+            withDicePosterInFlight = null;
+          });
+      }
+      await withDicePosterInFlight;
+    }
+    if (withDicePosterRamCache) {
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400');
+      safeSetHeader(res, 'ETag', withDicePosterRamCache.etag);
+      if (
+        matchesIfNoneMatch(
+          typeof req.headers['if-none-match'] === 'string' ? req.headers['if-none-match'] : undefined,
+          withDicePosterRamCache.etag
+        )
+      ) {
+        res.status(304).end();
+        return;
+      }
+      res.type('image/jpeg').send(withDicePosterRamCache.buf);
+      return;
+    }
+    safeSetHeader(res, 'Cache-Control', 'public, max-age=86400');
     res.sendFile(WITH_DICE_POSTER_PATH);
   });
 
@@ -4105,6 +4172,16 @@ async function startServer() {
   // Auto-trimmed brand logo endpoint: removes excessive transparent margins around
   // local assets and allow-listed PocketBase logo URLs so all logos share balanced optical proportions.
   const trimmedLogoInFlight = new Map<string, Promise<string | null>>();
+  const logoOptMissCache = new Map<string, number>();
+  const LOGO_OPT_MISS_TTL_MS = 5 * 60_000;
+  const LOGO_OPT_MISS_MAX_ENTRIES = 500;
+  const markLogoOptMiss = (key: string) => {
+    logoOptMissCache.set(key, Date.now() + LOGO_OPT_MISS_TTL_MS);
+    if (logoOptMissCache.size > LOGO_OPT_MISS_MAX_ENTRIES) {
+      const oldest = logoOptMissCache.keys().next().value;
+      if (oldest) logoOptMissCache.delete(oldest);
+    }
+  };
   const getAllowedLogoOrigins = (): Set<string> => {
     const origins = new Set<string>([
       'https://prizefordice.com',
@@ -4208,7 +4285,17 @@ async function startServer() {
       return;
     }
 
-    if (!existsSync(cacheFile)) {
+    const cachedMissUntil = logoOptMissCache.get(cacheKey);
+    if (cachedMissUntil && cachedMissUntil > Date.now()) {
+      res.status(404).send('Logo Optimization Failed');
+      return;
+    }
+    if (cachedMissUntil) {
+      logoOptMissCache.delete(cacheKey);
+    }
+
+    const cacheFileExistsInitially = await fs.access(cacheFile).then(() => true, () => false);
+    if (!cacheFileExistsInitially) {
       let job = trimmedLogoInFlight.get(cacheKey);
       if (!job) {
         job = (async () => {
@@ -4294,7 +4381,10 @@ async function startServer() {
       await job;
     }
 
-    if (!existsSync(cacheFile)) {
+    const cacheFileReady =
+      cacheFileExistsInitially || (await fs.access(cacheFile).then(() => true, () => false));
+    if (!cacheFileReady) {
+      markLogoOptMiss(cacheKey);
       res.status(404).send('Logo Optimization Failed');
       return;
     }
@@ -4351,19 +4441,30 @@ async function startServer() {
         }
         cmsVersionResponseCache = await inFlightCmsVersionBuild;
       }
-      safeSetHeader(res, 'Cache-Control', 'no-cache');
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=5, s-maxage=10, stale-while-revalidate=30');
       sendCachedBufferResponse(req, res, cmsVersionResponseCache);
     } catch {
       if (!res.headersSent) res.status(500).json({ error: 'VERSION_CHECK_FAILED' });
     }
   });
 
-  // Real-time Server-Sent Events stream with connection cap for peak-traffic resilience
+  // Real-time Server-Sent Events stream with global + per-IP caps and backpressure drop
   app.get('/backend/cms/stream', (req: Request, res: Response) => {
     if (cmsSseClients.size >= MAX_SSE_CLIENTS) {
       res.status(503).json({ error: 'STREAM_CAPACITY_REACHED' });
       return;
     }
+    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+    let ipBucket = cmsSseClientsByIp.get(clientIp);
+    if (ipBucket && ipBucket.size >= MAX_CMS_SSE_CLIENTS_PER_IP) {
+      res.status(429).json({ error: 'TOO_MANY_STREAMS_FROM_IP' });
+      return;
+    }
+    if (!ipBucket) {
+      ipBucket = new Set<Response>();
+      cmsSseClientsByIp.set(clientIp, ipBucket);
+    }
+
     req.socket?.setTimeout(0);
     req.socket?.setNoDelay(true);
     safeSetHeader(res, 'Content-Type', 'text/event-stream');
@@ -4373,22 +4474,27 @@ async function startServer() {
     res.flushHeaders?.();
 
     cmsSseClients.add(res);
+    ipBucket.add(res);
     try {
       res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, at: Date.now() })}\n\n`);
     } catch {
-      cmsSseClients.delete(res);
+      removeCmsSseClient(res, clientIp);
       return;
     }
 
+    let cleaned = false;
     const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
       clearInterval(heartbeat);
-      cmsSseClients.delete(res);
+      removeCmsSseClient(res, clientIp);
     };
 
     const heartbeat = setInterval(() => {
       try {
-        if (res.writableEnded || res.destroyed) {
+        if (res.writableEnded || res.destroyed || res.writableLength > SSE_MAX_BUFFERED_BYTES) {
           cleanup();
+          if (!res.destroyed) res.destroy();
           return;
         }
         res.write(': ping\n\n');
@@ -4566,15 +4672,40 @@ async function startServer() {
     return buildSerializedPayload(state);
   };
 
+  const isPrivilegedFreshRequest = async (req: Request): Promise<boolean> => {
+    const configuredSecret = (process.env.CMS_SYNC_SECRET || '').trim();
+    const providedSecret = String(req.headers['x-pfd-sync-secret'] || '').trim();
+    if (configuredSecret && providedSecret) {
+      const expectedBuf = Buffer.from(configuredSecret, 'utf8');
+      const providedBuf = Buffer.from(providedSecret, 'utf8');
+      if (
+        expectedBuf.length === providedBuf.length &&
+        crypto.timingSafeEqual(expectedBuf, providedBuf)
+      ) {
+        return true;
+      }
+    }
+    const authHeader = String(req.headers.authorization || '');
+    if (authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice('Bearer '.length).trim();
+      if (token) {
+        const verified = await verifyAdminBearerToken(token, fanMembersFile);
+        if (verified.ok) return true;
+      }
+    }
+    return false;
+  };
+
   app.get('/backend/cms/translations', async (req: Request, res: Response) => {
     try {
-      const bypassCache = req.query.fresh === '1';
+      const requestedFresh = req.query.fresh === '1';
+      const bypassCache = requestedFresh && (await isPrivilegedFreshRequest(req));
       if (
         !bypassCache &&
         cmsTranslationsResponseCache &&
         Date.now() - cmsTranslationsResponseCache.builtAt < CLOUD_CACHE_TTL_MS
       ) {
-        safeSetHeader(res, 'Cache-Control', 'no-cache');
+        safeSetHeader(res, 'Cache-Control', 'public, max-age=10, s-maxage=30, stale-while-revalidate=60');
         sendCachedBufferResponse(req, res, cmsTranslationsResponseCache);
         return;
       }
@@ -4608,7 +4739,11 @@ async function startServer() {
       } else {
         payload = await buildTranslations();
       }
-      safeSetHeader(res, 'Cache-Control', bypassCache ? 'no-store' : 'no-cache');
+      safeSetHeader(
+        res,
+        'Cache-Control',
+        bypassCache ? 'no-store' : 'public, max-age=10, s-maxage=30, stale-while-revalidate=60'
+      );
       sendCachedBufferResponse(req, res, payload);
     } catch {
       if (!res.headersSent) res.status(500).json({ error: 'CMS_TRANSLATIONS_FAILED' });
@@ -4617,10 +4752,14 @@ async function startServer() {
 
   app.get('/backend/cms', async (req: Request, res: Response) => {
     try {
-      const bypassCache = req.query.fresh === '1';
+      const requestedFresh = req.query.fresh === '1';
+      const bypassCache = requestedFresh && (await isPrivilegedFreshRequest(req));
       const isLite = req.query.lite === '1';
       if (bypassCache) {
-        await pullLatestCmsFromUpstreams().catch(() => {});
+        await pullLatestCmsFromUpstreams({ force: true }).catch(() => {});
+      } else if (requestedFresh) {
+        // Cooldown-gated background refresh prevents public ?fresh=1 cache-busting floods
+        void pullLatestCmsFromUpstreams().catch(() => {});
       }
 
       if (isLite) {
@@ -4629,7 +4768,7 @@ async function startServer() {
           cmsLiteResponseCache &&
           Date.now() - cmsLiteResponseCache.builtAt < CLOUD_CACHE_TTL_MS
         ) {
-          safeSetHeader(res, 'Cache-Control', 'no-cache');
+          safeSetHeader(res, 'Cache-Control', 'public, max-age=10, s-maxage=30, stale-while-revalidate=60');
           sendCachedBufferResponse(req, res, cmsLiteResponseCache);
           return;
         }
@@ -4649,13 +4788,17 @@ async function startServer() {
         } else {
           payload = await buildCmsPayload({ bypassCache: true, lite: true });
         }
-        safeSetHeader(res, 'Cache-Control', bypassCache ? 'no-store' : 'no-cache');
+        safeSetHeader(
+          res,
+          'Cache-Control',
+          bypassCache ? 'no-store' : 'public, max-age=10, s-maxage=30, stale-while-revalidate=60'
+        );
         sendCachedBufferResponse(req, res, payload);
         return;
       }
 
       if (!bypassCache && cmsResponseCache && Date.now() - cmsResponseCache.builtAt < CLOUD_CACHE_TTL_MS) {
-        safeSetHeader(res, 'Cache-Control', 'no-cache');
+        safeSetHeader(res, 'Cache-Control', 'public, max-age=10, s-maxage=30, stale-while-revalidate=60');
         sendCachedBufferResponse(req, res, cmsResponseCache);
         return;
       }
@@ -4676,7 +4819,11 @@ async function startServer() {
       } else {
         payload = await buildCmsPayload({ bypassCache: true, lite: false });
       }
-      safeSetHeader(res, 'Cache-Control', bypassCache ? 'no-store' : 'no-cache');
+      safeSetHeader(
+        res,
+        'Cache-Control',
+        bypassCache ? 'no-store' : 'public, max-age=10, s-maxage=30, stale-while-revalidate=60'
+      );
       sendCachedBufferResponse(req, res, payload);
     } catch {
       if (!res.headersSent) res.status(500).json({ error: 'CMS_READ_FAILED' });
@@ -4691,9 +4838,10 @@ async function startServer() {
       return;
     }
     try {
-      const bypassCache = req.query.fresh === '1';
+      const requestedFresh = req.query.fresh === '1';
+      const bypassCache = requestedFresh && (await isPrivilegedFreshRequest(req));
       if (!bypassCache && galleryResponseCache && Date.now() - galleryResponseCache.builtAt < CLOUD_CACHE_TTL_MS) {
-        safeSetHeader(res, 'Cache-Control', 'no-cache');
+        safeSetHeader(res, 'Cache-Control', 'public, max-age=10, s-maxage=30, stale-while-revalidate=60');
         sendCachedBufferResponse(req, res, galleryResponseCache);
         return;
       }
@@ -4725,7 +4873,11 @@ async function startServer() {
       } else {
         payload = await buildPayload();
       }
-      safeSetHeader(res, 'Cache-Control', bypassCache ? 'no-store' : 'no-cache');
+      safeSetHeader(
+        res,
+        'Cache-Control',
+        bypassCache ? 'no-store' : 'public, max-age=10, s-maxage=30, stale-while-revalidate=60'
+      );
       sendCachedBufferResponse(req, res, payload);
     } catch {
       if (!res.headersSent) res.status(500).json({ error: 'GALLERY_READ_FAILED', items: [] });
@@ -8499,7 +8651,7 @@ async function startServer() {
     try {
       const now = Date.now();
       if (cachedStatusPayload && now - cachedStatusPayload.builtAt < STATUS_CACHE_TTL_MS) {
-        safeSetHeader(res, 'Cache-Control', 'public, max-age=5, stale-while-revalidate=10');
+        safeSetHeader(res, 'Cache-Control', 'public, max-age=5, s-maxage=10, stale-while-revalidate=30');
         res.json(cachedStatusPayload.payload);
         return;
       }
@@ -8591,7 +8743,7 @@ async function startServer() {
       }
 
       const payload = await statusInFlight;
-      safeSetHeader(res, 'Cache-Control', 'public, max-age=5, stale-while-revalidate=10');
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=5, s-maxage=10, stale-while-revalidate=30');
       res.json(payload);
     } catch {
       res.status(500).json({
@@ -9694,6 +9846,7 @@ async function startServer() {
       }
     }
     cmsSseClients.clear();
+    cmsSseClientsByIp.clear();
     httpServer.close(() => {
       process.exit(0);
     });

@@ -63,7 +63,9 @@ const PUBLIC_REFRESH_COOLDOWN_MS = 15_000;
 const ADMIN_REFRESH_COOLDOWN_MS = 3_000;
 const HISTORY_RETENTION_MS = 35 * 24 * 60 * 60 * 1000;
 const HISTORY_HEARTBEAT_MS = 10 * 60 * 1000;
-const MAX_SSE_CLIENTS = 120;
+const MAX_SSE_CLIENTS = 400;
+const MAX_MV_SSE_PER_IP = 8;
+const MV_SSE_MAX_BUFFERED_BYTES = 64 * 1024;
 
 const CURRENT_DISCOVERY_VERSION = 3;
 const TADA_LABELS_CHANNEL_ID = 'UChvk1ez0-qeKEn12-CYxrzQ';
@@ -487,6 +489,17 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
   let lastPublicRefreshMs = 0;
   let lastAdminRefreshMs = 0;
   const sseClients = new Set<ExpressResponse>();
+  const sseClientsByIp = new Map<string, Set<ExpressResponse>>();
+  const removeSseClient = (res: ExpressResponse, ip?: string) => {
+    sseClients.delete(res);
+    if (ip) {
+      const bucket = sseClientsByIp.get(ip);
+      if (bucket) {
+        bucket.delete(res);
+        if (bucket.size === 0) sseClientsByIp.delete(ip);
+      }
+    }
+  };
 
   function getYoutubeApiKey(): string {
     return (process.env.YOUTUBE_API_KEY || '').trim();
@@ -527,8 +540,22 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
   }
 
   function broadcastSseUpdate(): void {
+    if (sseClients.size === 0) return;
     const payload = `event: mv-updated\ndata: ${JSON.stringify({ ts: new Date().toISOString() })}\n\n`;
     for (const client of sseClients) {
+      if (
+        client.writableEnded ||
+        client.destroyed ||
+        client.writableLength > MV_SSE_MAX_BUFFERED_BYTES
+      ) {
+        sseClients.delete(client);
+        try {
+          if (!client.destroyed) client.destroy();
+        } catch {
+          // ignore
+        }
+        continue;
+      }
       try {
         client.write(payload);
       } catch {
@@ -1210,27 +1237,62 @@ export function registerMvCounterRoutes(deps: RegisterMvCounterDeps): void {
       res.status(503).json({ error: 'TOO_MANY_CONNECTIONS' });
       return;
     }
+    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+    let ipBucket = sseClientsByIp.get(clientIp);
+    if (ipBucket && ipBucket.size >= MAX_MV_SSE_PER_IP) {
+      res.status(429).json({ error: 'TOO_MANY_STREAMS_FROM_IP' });
+      return;
+    }
+    if (!ipBucket) {
+      ipBucket = new Set<ExpressResponse>();
+      sseClientsByIp.set(clientIp, ipBucket);
+    }
+
+    req.socket?.setTimeout(0);
+    req.socket?.setNoDelay(true);
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
     });
-    res.write(`event: connected\ndata: ${JSON.stringify({ ts: new Date().toISOString() })}\n\n`);
+    try {
+      res.write(`event: connected\ndata: ${JSON.stringify({ ts: new Date().toISOString() })}\n\n`);
+    } catch {
+      return;
+    }
     sseClients.add(res);
+    ipBucket.add(res);
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      clearInterval(keepAlive);
+      removeSseClient(res, clientIp);
+    };
 
     const keepAlive = setInterval(() => {
       try {
+        if (
+          res.writableEnded ||
+          res.destroyed ||
+          res.writableLength > MV_SSE_MAX_BUFFERED_BYTES
+        ) {
+          cleanup();
+          if (!res.destroyed) res.destroy();
+          return;
+        }
         res.write(': keepalive\n\n');
       } catch {
-        clearInterval(keepAlive);
-        sseClients.delete(res);
+        cleanup();
       }
     }, 25_000);
 
-    req.on('close', () => {
-      clearInterval(keepAlive);
-      sseClients.delete(res);
-    });
+    req.on('close', cleanup);
+    req.on('aborted', cleanup);
+    res.on('close', cleanup);
+    res.on('error', cleanup);
   });
 
   // =========================================================================

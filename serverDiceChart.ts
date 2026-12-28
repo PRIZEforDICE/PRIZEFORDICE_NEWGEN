@@ -662,7 +662,22 @@ export function registerDiceChartRoutes(deps: RegisterDiceChartDeps): void {
     resultsByPlatform: Record<string, DiceChartSyncItemResult>;
   }> | null = null;
   let lastAutoDiscoverAttemptMs = 0;
+  let inFlightOverviewBuild: Promise<DiceChartOverviewResponse> | null = null;
+  const MAX_DICE_CHART_SSE_CLIENTS = 500;
+  const MAX_DICE_CHART_SSE_PER_IP = 8;
+  const DICE_CHART_SSE_MAX_BUFFERED_BYTES = 64 * 1024;
   const sseClients = new Set<ExpressResponse>();
+  const sseClientsByIp = new Map<string, Set<ExpressResponse>>();
+  const removeSseClient = (res: ExpressResponse, ip?: string) => {
+    sseClients.delete(res);
+    if (ip) {
+      const bucket = sseClientsByIp.get(ip);
+      if (bucket) {
+        bucket.delete(res);
+        if (bucket.size === 0) sseClientsByIp.delete(ip);
+      }
+    }
+  };
 
   const computeLatestTimestamp = (
     platforms: StoredDiceChartPlatform[],
@@ -695,10 +710,24 @@ export function registerDiceChartRoutes(deps: RegisterDiceChartDeps): void {
 
   const invalidateCachesAndBroadcast = () => {
     overviewCache = null;
+    if (sseClients.size === 0) return;
     const payload = `event: dice_chart_updated\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`;
     for (const client of sseClients) {
+      if (
+        client.writableEnded ||
+        client.destroyed ||
+        client.writableLength > DICE_CHART_SSE_MAX_BUFFERED_BYTES
+      ) {
+        sseClients.delete(client);
+        try {
+          if (!client.destroyed) client.destroy();
+        } catch {
+          // ignore
+        }
+        continue;
+      }
       try {
-        if (!client.writableEnded) client.write(payload);
+        client.write(payload);
       } catch {
         sseClients.delete(client);
       }
@@ -2566,14 +2595,17 @@ export function registerDiceChartRoutes(deps: RegisterDiceChartDeps): void {
   // ============================================================================
   app.get('/backend/dice-chart/overview', async (req: Request, res: ExpressResponse) => {
     try {
-      const bypass = req.query.fresh === '1';
-      if (!bypass && overviewCache && overviewCache.expiresAt > Date.now()) {
-        res.setHeader('Cache-Control', 'public, max-age=15');
+      const now = Date.now();
+      const bypass = req.query.fresh === '1' && (!overviewCache || overviewCache.expiresAt - now < 10_000);
+      if (!bypass && overviewCache && overviewCache.expiresAt > now) {
+        res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
         res.json(overviewCache.payload);
         return;
       }
 
-      const { data: store, storageMode } = await readStore();
+      if (!inFlightOverviewBuild) {
+        inFlightOverviewBuild = (async (): Promise<DiceChartOverviewResponse> => {
+          const { data: store, storageMode } = await readStore();
       const platforms = enrichPlatformConfigs(store.platforms);
       const songMap = new Map(store.songs.map((s) => [s.id, s]));
 
@@ -2659,8 +2691,15 @@ export function registerDiceChartRoutes(deps: RegisterDiceChartDeps): void {
       };
 
       overviewCache = { expiresAt: Date.now() + 15_000, payload };
-      res.setHeader('Cache-Control', 'public, max-age=15');
-      res.json(payload);
+      return payload;
+        })().finally(() => {
+          inFlightOverviewBuild = null;
+        });
+      }
+
+      const overviewPayload = await inFlightOverviewBuild;
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
+      res.json(overviewPayload);
     } catch {
       res.status(500).json({ error: 'DICE_CHART_OVERVIEW_FAILED' });
     }
@@ -2871,26 +2910,65 @@ export function registerDiceChartRoutes(deps: RegisterDiceChartDeps): void {
   });
 
   app.get('/backend/dice-chart/stream', (req: Request, res: ExpressResponse) => {
+    if (sseClients.size >= MAX_DICE_CHART_SSE_CLIENTS) {
+      res.status(503).json({ error: 'STREAM_CAPACITY_REACHED' });
+      return;
+    }
+    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+    let ipBucket = sseClientsByIp.get(clientIp);
+    if (ipBucket && ipBucket.size >= MAX_DICE_CHART_SSE_PER_IP) {
+      res.status(429).json({ error: 'TOO_MANY_STREAMS_FROM_IP' });
+      return;
+    }
+    if (!ipBucket) {
+      ipBucket = new Set<ExpressResponse>();
+      sseClientsByIp.set(clientIp, ipBucket);
+    }
+
+    req.socket?.setTimeout(0);
+    req.socket?.setNoDelay(true);
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
-    res.write(`event: ready\ndata: ${JSON.stringify({ ok: true })}\n\n`);
+    try {
+      res.write(`event: ready\ndata: ${JSON.stringify({ ok: true })}\n\n`);
+    } catch {
+      return;
+    }
     sseClients.add(res);
+    ipBucket.add(res);
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      clearInterval(keepAlive);
+      removeSseClient(res, clientIp);
+    };
 
     const keepAlive = setInterval(() => {
       try {
-        if (!res.writableEnded) res.write(': keepalive\n\n');
+        if (
+          res.writableEnded ||
+          res.destroyed ||
+          res.writableLength > DICE_CHART_SSE_MAX_BUFFERED_BYTES
+        ) {
+          cleanup();
+          if (!res.destroyed) res.destroy();
+          return;
+        }
+        res.write(': keepalive\n\n');
       } catch {
-        clearInterval(keepAlive);
-        sseClients.delete(res);
+        cleanup();
       }
     }, 25_000);
 
-    req.on('close', () => {
-      clearInterval(keepAlive);
-      sseClients.delete(res);
-    });
+    req.on('close', cleanup);
+    req.on('aborted', cleanup);
+    res.on('close', cleanup);
+    res.on('error', cleanup);
   });
 
   // ============================================================================

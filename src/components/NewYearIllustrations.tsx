@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { memo, useMemo, type MouseEvent } from 'react';
 import { getThaiZodiac, toThaiNumerals } from '../utils/seasonalTheme';
 
 function SparkStar({
@@ -158,37 +158,40 @@ function buildCurveTinsel(
  * Draped multi-color metallic foil tinsel corner swag ("พู่สายรุ้งปีใหม่")
  * tucked cleanly along the outer top edges of the viewport.
  */
-export function NewYearCornerAccent({
+export const NewYearCornerAccent = memo(function NewYearCornerAccent({
   className = '',
   flipX = false,
 }: {
   className?: string;
   flipX?: boolean;
 }) {
-  const outer = buildCurveTinsel(
-    (t) => ({
-      x: 4 + t * 224,
-      y: 8 + Math.sin(t * Math.PI * 0.85) * 16 - t * 4,
-    }),
-    42,
-    11,
-    13,
-    [TINSEL_SWATCHES[0], TINSEL_SWATCHES[1], TINSEL_SWATCHES[2], TINSEL_SWATCHES[3]],
-    flipX ? 702 : 701,
-    4
-  );
-  const inner = buildCurveTinsel(
-    (t) => ({
-      x: 11 + Math.sin(t * 2.2) * 5 + Math.pow(t, 1.4) * 10,
-      y: 10 + t * 148,
-    }),
-    30,
-    10,
-    12,
-    [TINSEL_SWATCHES[0], TINSEL_SWATCHES[4], TINSEL_SWATCHES[5]],
-    flipX ? 902 : 901,
-    3
-  );
+  const { outer, inner } = useMemo(() => {
+    const outerData = buildCurveTinsel(
+      (t) => ({
+        x: 4 + t * 224,
+        y: 8 + Math.sin(t * Math.PI * 0.85) * 16 - t * 4,
+      }),
+      20,
+      5,
+      14,
+      [TINSEL_SWATCHES[0], TINSEL_SWATCHES[1], TINSEL_SWATCHES[2], TINSEL_SWATCHES[3]],
+      flipX ? 702 : 701,
+      4
+    );
+    const innerData = buildCurveTinsel(
+      (t) => ({
+        x: 11 + Math.sin(t * 2.2) * 5 + Math.pow(t, 1.4) * 10,
+        y: 10 + t * 148,
+      }),
+      14,
+      4,
+      13,
+      [TINSEL_SWATCHES[0], TINSEL_SWATCHES[4], TINSEL_SWATCHES[5]],
+      flipX ? 902 : 901,
+      3
+    );
+    return { outer: outerData, inner: innerData };
+  }, [flipX]);
 
   return (
     <svg
@@ -251,13 +254,13 @@ export function NewYearCornerAccent({
       ))}
     </svg>
   );
-}
+});
 
 /**
  * Festive shimmering metallic foil tinsel garland ("สายรุ้ง / พู่ปีใหม่")
  * draped gracefully beneath the floating header and mobile app bar.
  */
-export function NewYearLightsGarland({
+export const NewYearLightsGarland = memo(function NewYearLightsGarland({
   compact = false,
   className = '',
 }: {
@@ -267,18 +270,22 @@ export function NewYearLightsGarland({
   const width = compact ? 380 : 1240;
   const height = compact ? 34 : 44;
   const loops = compact ? 2 : 6;
-  const steps = compact ? 64 : 156;
-  const data = buildCurveTinsel(
-    (t) => ({
-      x: 4 + t * (width - 8),
-      y: 7 + Math.pow(Math.abs(Math.sin(t * Math.PI * loops)), 0.78) * (compact ? 11 : 16),
-    }),
-    steps,
-    compact ? 9 : 11,
-    compact ? 8.8 : 11.2,
-    TINSEL_SWATCHES,
-    compact ? 313 : 515,
-    6
+  const steps = compact ? 26 : 54;
+  const data = useMemo(
+    () =>
+      buildCurveTinsel(
+        (t) => ({
+          x: 4 + t * (width - 8),
+          y: 7 + Math.pow(Math.abs(Math.sin(t * Math.PI * loops)), 0.78) * (compact ? 11 : 16),
+        }),
+        steps,
+        compact ? 4 : 5,
+        compact ? 9.6 : 12.2,
+        TINSEL_SWATCHES,
+        compact ? 313 : 515,
+        6
+      ),
+    [compact, loops, steps, width]
   );
 
   return (
@@ -325,13 +332,13 @@ export function NewYearLightsGarland({
       ))}
     </svg>
   );
-}
+});
 
 /**
  * Swaying metallic foil tinsel tassel drop ("พู่สายรุ้งห้อย")
  * suspended beneath the outer edges of the floating navbar.
  */
-export function NewYearHangingStar({
+export const NewYearHangingStar = memo(function NewYearHangingStar({
   variant = 'gold',
   stringLength = 20,
   delay = '0s',
@@ -340,44 +347,47 @@ export function NewYearHangingStar({
   stringLength?: number;
   delay?: string;
 }) {
-  const sw: TinselSwatch =
-    variant === 'gold'
-      ? TINSEL_SWATCHES[0]
-      : variant === 'pearl'
-        ? TINSEL_SWATCHES[1]
-        : TINSEL_SWATCHES[5];
-  const secondarySw: TinselSwatch =
-    variant === 'gold'
-      ? TINSEL_SWATCHES[2]
-      : variant === 'pearl'
-        ? TINSEL_SWATCHES[4]
-        : TINSEL_SWATCHES[0];
+  const { sw, totalH, top, layers } = useMemo(() => {
+    const primary: TinselSwatch =
+      variant === 'gold'
+        ? TINSEL_SWATCHES[0]
+        : variant === 'pearl'
+          ? TINSEL_SWATCHES[1]
+          : TINSEL_SWATCHES[5];
+    const secondary: TinselSwatch =
+      variant === 'gold'
+        ? TINSEL_SWATCHES[2]
+        : variant === 'pearl'
+          ? TINSEL_SWATCHES[4]
+          : TINSEL_SWATCHES[0];
 
-  const totalH = stringLength + 50;
-  const top = stringLength;
-  const rand = seededRand(variant === 'gold' ? 11 : variant === 'pearl' ? 22 : 33);
+    const h = stringLength + 50;
+    const t = stringLength;
+    const rand = seededRand(variant === 'gold' ? 11 : variant === 'pearl' ? 22 : 33);
 
-  const buckets = new Map<string, FoilPathLayer>();
-  for (let i = 0; i < 34; i++) {
-    const spread = (i / 33 - 0.5) * 20;
-    const len = 26 + rand() * 16;
-    const active = i % 3 === 0 ? secondarySw : sw;
-    const tier = rand();
-    const color = tier < 0.32 ? active.base : tier < 0.74 ? active.mid : active.shine;
-    const width = tier > 0.74 ? 0.95 : 1.4;
-    const opacity = tier > 0.74 ? 0.98 : 0.92;
-    const key = `${color}|${width}|${opacity}`;
-    let layer = buckets.get(key);
-    if (!layer) {
-      layer = { color, width, opacity, d: '' };
-      buckets.set(key, layer);
+    const buckets = new Map<string, FoilPathLayer>();
+    for (let i = 0; i < 16; i++) {
+      const spread = (i / 15 - 0.5) * 20;
+      const len = 26 + rand() * 16;
+      const active = i % 3 === 0 ? secondary : primary;
+      const tier = rand();
+      const color = tier < 0.32 ? active.base : tier < 0.74 ? active.mid : active.shine;
+      const width = tier > 0.74 ? 1.2 : 1.75;
+      const opacity = tier > 0.74 ? 0.98 : 0.92;
+      const key = `${color}|${width}|${opacity}`;
+      let layer = buckets.get(key);
+      if (!layer) {
+        layer = { color, width, opacity, d: '' };
+        buckets.set(key, layer);
+      }
+      const x1 = 15 + spread * 0.24;
+      const y1 = t + 5;
+      const x2 = 15 + spread * 1.08;
+      const y2 = t + 5 + len;
+      layer.d += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
     }
-    const x1 = 15 + spread * 0.24;
-    const y1 = top + 5;
-    const x2 = 15 + spread * 1.08;
-    const y2 = top + 5 + len;
-    layer.d += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
-  }
+    return { sw: primary, totalH: h, top: t, layers: Array.from(buckets.values()) };
+  }, [stringLength, variant]);
 
   return (
     <svg
@@ -394,7 +404,7 @@ export function NewYearHangingStar({
       <circle cx="15" cy={top + 4} r="3.6" fill={sw.mid} stroke={sw.shine} strokeWidth="0.95" />
       {/* Fluffy metallic tinsel tassel fringes */}
       <g fill="none" strokeLinecap="round">
-        {Array.from(buckets.values()).map((layer, idx) => (
+        {layers.map((layer, idx) => (
           <path
             key={idx}
             d={layer.d}
@@ -408,12 +418,12 @@ export function NewYearHangingStar({
       <SparkStar cx={15} cy={top + 17} r={3.8} fill="#FFFFFF" opacity={0.96} delay={delay} />
     </svg>
   );
-}
+});
 
 /**
  * Subtle Thai Lai Kanok starlight geometric accents flanking the live Canvas 2D fireworks.
  */
-export function NewYearFireworksLayer() {
+export const NewYearFireworksLayer = memo(function NewYearFireworksLayer() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <svg viewBox="0 0 48 48" width="48" height="48" fill="none" className="hidden lg:block absolute top-18 left-[7%] opacity-40 dark:opacity-55">
@@ -424,7 +434,7 @@ export function NewYearFireworksLayer() {
       </svg>
     </div>
   );
-}
+});
 
 /**
  * Real Wat Arun Ratchawararam (Temple of Dawn) Chao Phraya Horizon:

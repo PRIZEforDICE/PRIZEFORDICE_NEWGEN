@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 type PosterSlideId = 'overview' | 'ios' | 'android' | 'desktop';
 type PosterAspect = '4:5' | '16:9';
 type PosterTheme = 'light' | 'dark';
+type PosterLang = 'th' | 'en';
 
 interface PaletteTokens {
   bgTop: string;
@@ -120,9 +121,14 @@ function fillRounded(
   }
 }
 
-function wrapThaiLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+function wrapLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  lang: PosterLang = 'th'
+): string[] {
   const tokens: string[] = [];
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+  if (lang === 'th' && typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
     try {
       const seg = new Intl.Segmenter('th', { granularity: 'word' });
       for (const p of seg.segment(text)) {
@@ -261,7 +267,8 @@ function drawPosterHeader(
   slideSubtitle: string,
   badgeText: string,
   pal: PaletteTokens,
-  logoImg: HTMLImageElement | null
+  logoImg: HTMLImageElement | null,
+  lang: PosterLang
 ): number {
   const iconSize = 84;
   drawLogoTile(ctx, logoImg, padX, topY, iconSize, 22);
@@ -290,7 +297,7 @@ function drawPosterHeader(
   ctx.textBaseline = 'top';
   ctx.fillStyle = pal.titleColor;
   ctx.font = '700 40px "IBM Plex Sans Thai", sans-serif';
-  const tLines = wrapThaiLines(ctx, slideTitle, maxTextW);
+  const tLines = wrapLines(ctx, slideTitle, maxTextW, lang);
   let cy = topY + 42;
   tLines.forEach((line) => {
     ctx.fillText(line, tx, cy);
@@ -300,7 +307,7 @@ function drawPosterHeader(
   // Subtitle
   ctx.fillStyle = pal.mutedColor;
   ctx.font = '500 22px "IBM Plex Sans Thai", sans-serif';
-  const sLines = wrapThaiLines(ctx, slideSubtitle, maxTextW);
+  const sLines = wrapLines(ctx, slideSubtitle, maxTextW, lang);
   sLines.forEach((line) => {
     ctx.fillText(line, tx, cy + 2);
     cy += 31;
@@ -326,7 +333,8 @@ function drawPosterFooter(
   H: number,
   padX: number,
   pal: PaletteTokens,
-  slideNumberLabel: string
+  slideNumberLabel: string,
+  lang: PosterLang
 ) {
   const fy = H - 72;
   ctx.save();
@@ -341,7 +349,13 @@ function drawPosterFooter(
   ctx.font = '700 20px "IBM Plex Sans Thai", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('เข้าใช้งานได้ที่  https://prizefordice.com', padX, fy + 34);
+  ctx.fillText(
+    lang === 'en'
+      ? 'Visit us at  https://prizefordice.com'
+      : 'เข้าใช้งานได้ที่  https://prizefordice.com',
+    padX,
+    fy + 34
+  );
 
   ctx.fillStyle = pal.mutedColor;
   ctx.font = '600 18px "IBM Plex Sans Thai", sans-serif';
@@ -366,8 +380,10 @@ function drawMiniPhoneDiagram(
   w: number,
   h: number,
   pal: PaletteTokens,
-  logoImg: HTMLImageElement | null
+  logoImg: HTMLImageElement | null,
+  lang: PosterLang
 ) {
+  const isEn = lang === 'en';
   fillRounded(ctx, x, y, w, h, 20, pal.subCardBg, pal.subCardBorder, 1.5);
   const cx = x + w / 2;
 
@@ -388,7 +404,7 @@ function drawMiniPhoneDiagram(
     ctx.font = '700 12px "IBM Plex Sans Thai", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('เปิดใน Safari ก่อนทุกครั้ง', cx, py + 52);
+    ctx.fillText(isEn ? 'Open in Safari first' : 'เปิดใน Safari ก่อนทุกครั้ง', cx, py + 52);
 
     fillRounded(ctx, px + 14, py + phoneH - 48, phoneW - 28, 34, 12, '#F4F2FA');
     ctx.fillStyle = '#38344B';
@@ -411,12 +427,12 @@ function drawMiniPhoneDiagram(
     const rowY = py + 58;
     fillRounded(ctx, px + 12, rowY - 18, phoneW - 24, phoneH - 50, 16, '#F4F2FA');
     fillRounded(ctx, px + 20, rowY + 12, phoneW - 40, 46, 12, '#FFFFFF', '#7C2AE8', 2);
-    drawPlusSquareSymbol(ctx, px + 42, rowY + 35, 20, '#7C2AE8');
+    drawPlusSquareSymbol(ctx, px + 40, rowY + 35, 20, '#7C2AE8');
     ctx.fillStyle = '#1B1628';
-    ctx.font = '700 12px "IBM Plex Sans Thai", sans-serif';
+    ctx.font = `700 ${isEn ? 10.5 : 12}px "IBM Plex Sans Thai", sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('เพิ่มลงในหน้าจอโฮม', px + 58, rowY + 35);
+    ctx.fillText(isEn ? 'Add to Home Screen' : 'เพิ่มลงในหน้าจอโฮม', px + 56, rowY + 35);
   } else if (kind === 'ios-4') {
     // Confirm Add button + Home screen icon
     fillRounded(ctx, px + 12, py + 28, phoneW - 24, 52, 14, '#F5F2FC');
@@ -425,7 +441,7 @@ function drawMiniPhoneDiagram(
     ctx.font = '700 12px "IBM Plex Sans Thai", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('เพิ่ม', px + phoneW - 43, py + 50);
+    ctx.fillText(isEn ? 'Add' : 'เพิ่ม', px + phoneW - 43, py + 50);
 
     drawLogoTile(ctx, logoImg, cx - 24, py + 94, 48, 12);
     ctx.fillStyle = '#22212A';
@@ -444,7 +460,7 @@ function drawMiniPhoneDiagram(
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 11px "IBM Plex Sans Thai", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ติดตั้งแอป PRIZE FOR DICE', cx, py + phoneH - 32);
+    ctx.fillText(isEn ? 'Install PRIZE FOR DICE App' : 'ติดตั้งแอป PRIZE FOR DICE', cx, py + phoneH - 32);
   } else if (kind === 'android-2') {
     // Chrome top bar 3-dot highlight
     fillRounded(ctx, px + 12, py + 28, phoneW - 24, 36, 18, '#F3F1FA');
@@ -473,7 +489,7 @@ function drawMiniPhoneDiagram(
     ctx.font = '700 12px "IBM Plex Sans Thai", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('ติดตั้งแอป / Install app', mx + 16, my + 66);
+    ctx.fillText(isEn ? 'Install app' : 'ติดตั้งแอป / Install app', mx + 16, my + 66);
   } else {
     // android-4 Confirm Install + App icon
     fillRounded(ctx, px + 14, py + 28, phoneW - 28, 66, 14, '#F5F2FC');
@@ -483,7 +499,7 @@ function drawMiniPhoneDiagram(
     ctx.font = '700 12px "IBM Plex Sans Thai", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('ติดตั้ง', px + phoneW - 52, py + 71);
+    ctx.fillText(isEn ? 'Install' : 'ติดตั้ง', px + phoneW - 52, py + 71);
 
     drawLogoTile(ctx, logoImg, cx - 22, py + 104, 44, 12);
     ctx.fillStyle = '#22212A';
@@ -499,8 +515,10 @@ function renderPosterCanvas(
   slide: PosterSlideId,
   aspect: PosterAspect,
   theme: PosterTheme,
-  logoImg: HTMLImageElement | null
+  logoImg: HTMLImageElement | null,
+  lang: PosterLang
 ) {
+  const isEn = lang === 'en';
   const pal = getPalette(theme);
   const padX = aspect === '16:9' ? 68 : 56;
   const topY = aspect === '16:9' ? 42 : 48;
@@ -518,11 +536,16 @@ function renderPosterCanvas(
       W,
       padX,
       topY,
-      'วิธีติดตั้งแอป PRIZE FOR DICE ครบทุกอุปกรณ์',
-      'ไม่ต้องดาวน์โหลดผ่าน App Store / Play Store — เพิ่มลงหน้าจอหลักแล้วเปิดเต็มจอได้ทันที',
-      'คู่มือฉบับเต็ม · ครบทุกอุปกรณ์',
+      isEn
+        ? 'How to Install the PRIZE FOR DICE App'
+        : 'วิธีติดตั้งแอป PRIZE FOR DICE ครบทุกอุปกรณ์',
+      isEn
+        ? 'No App Store or Play Store required — add to your Home Screen and launch full-screen anytime'
+        : 'ไม่ต้องดาวน์โหลดผ่าน App Store / Play Store — เพิ่มลงหน้าจอหลักแล้วเปิดเต็มจอได้ทันที',
+      isEn ? 'Full Guide · All Devices' : 'คู่มือฉบับเต็ม · ครบทุกอุปกรณ์',
       pal,
-      logoImg
+      logoImg,
+      lang
     );
 
     const footerTop = H - 88;
@@ -530,41 +553,77 @@ function renderPosterCanvas(
     const cols = aspect === '16:9' ? 3 : 1;
     const gap = aspect === '16:9' ? 24 : 20;
 
-    const sections = [
-      {
-        tag: 'iOS / iPadOS',
-        title: 'iPhone & iPad (Safari)',
-        note: 'สำคัญ: หากเปิดลิงก์จาก LINE / IG / X ให้กด ⋯ > "เปิดใน Safari" ก่อน',
-        steps: [
-          'เปิดเว็บไซต์ prizefordice.com ในแอป Safari',
-          'แตะปุ่ม "แชร์" (สี่เหลี่ยมลูกศรชี้ขึ้น) ตรงกลางแถบล่าง',
-          'เลื่อนเมนูขึ้น แล้วแตะ "เพิ่มลงในหน้าจอโฮม"',
-          'แตะคำว่า "เพิ่ม" (Add) มุมขวาบน เสร็จเรียบร้อย',
-        ],
-      },
-      {
-        tag: 'ANDROID',
-        title: 'Android (Google Chrome)',
-        note: 'วิธีลัด: กดปุ่ม "ติดตั้งแอป PRIZE FOR DICE" ในเมนูเว็บได้เลย',
-        steps: [
-          'เปิดเว็บ prizefordice.com ผ่าน Google Chrome หรือ Edge',
-          'แตะจุด 3 จุด (⋮) ที่มุมขวาบนข้างช่องกรอกเว็บไซต์',
-          'เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"',
-          'กดยืนยัน "ติดตั้ง" (Install) รอ 2–3 วินาทีใช้งานได้ทันที',
-        ],
-      },
-      {
-        tag: 'DESKTOP',
-        title: 'คอมพิวเตอร์ (Windows / Mac)',
-        note: 'ปักหมุดแอปไว้ที่ Taskbar (Windows) หรือ Dock (Mac) ได้',
-        steps: [
-          'Chrome / Edge: เปิด prizefordice.com แล้วคลิกไอคอนติดตั้งท้ายช่อง URL ด้านขวาสุด',
-          'กด "ติดตั้ง / Install" เพื่อเปิดใช้งานแยกเป็นหน้าต่างแอป',
-          'Mac Safari: คลิกเมนู File ด้านบนซ้าย > เลือก "Add to Dock..."',
-          'กดยืนยัน "Add" ไอคอน PRIZE FOR DICE จะขึ้นบน Dock ทันที',
-        ],
-      },
-    ];
+    const sections = isEn
+      ? [
+          {
+            tag: 'iOS / iPadOS',
+            title: 'iPhone & iPad (Safari)',
+            note: 'Important: If opened from LINE / IG / X, tap ⋯ > "Open in Safari" first.',
+            steps: [
+              'Open prizefordice.com in the Safari app.',
+              'Tap the Share button (square with upward arrow) on the bottom toolbar.',
+              'Scroll up and select "Add to Home Screen".',
+              'Tap "Add" in the top-right corner. You are all set!',
+            ],
+          },
+          {
+            tag: 'ANDROID',
+            title: 'Android (Google Chrome)',
+            note: 'Shortcut: Tap "Install PRIZE FOR DICE App" directly from the site menu.',
+            steps: [
+              'Open prizefordice.com in Google Chrome or Microsoft Edge.',
+              'Tap the three-dot menu (⋮) in the top-right corner.',
+              'Select "Install app" or "Add to Home screen".',
+              'Tap "Install" to confirm. Ready to launch in 2–3 seconds!',
+            ],
+          },
+          {
+            tag: 'DESKTOP',
+            title: 'Computer (Windows / Mac)',
+            note: 'Pin the app right to your Taskbar (Windows) or Dock (Mac).',
+            steps: [
+              'Chrome / Edge: Visit prizefordice.com and click the Install icon on the right side of the URL bar.',
+              'Click "Install" to launch PRIZE FOR DICE in its own app window.',
+              'Mac Safari: Click File in the top-left menu bar > choose "Add to Dock...".',
+              'Confirm "Add" and the app icon will appear on your Dock.',
+            ],
+          },
+        ]
+      : [
+          {
+            tag: 'iOS / iPadOS',
+            title: 'iPhone & iPad (Safari)',
+            note: 'สำคัญ: หากเปิดลิงก์จาก LINE / IG / X ให้กด ⋯ > "เปิดใน Safari" ก่อน',
+            steps: [
+              'เปิดเว็บไซต์ prizefordice.com ในแอป Safari',
+              'แตะปุ่ม "แชร์" (สี่เหลี่ยมลูกศรชี้ขึ้น) ตรงกลางแถบล่าง',
+              'เลื่อนเมนูขึ้น แล้วแตะ "เพิ่มลงในหน้าจอโฮม"',
+              'แตะคำว่า "เพิ่ม" (Add) มุมขวาบน เสร็จเรียบร้อย',
+            ],
+          },
+          {
+            tag: 'ANDROID',
+            title: 'Android (Google Chrome)',
+            note: 'วิธีลัด: กดปุ่ม "ติดตั้งแอป PRIZE FOR DICE" ในเมนูเว็บได้เลย',
+            steps: [
+              'เปิดเว็บ prizefordice.com ผ่าน Google Chrome หรือ Edge',
+              'แตะจุด 3 จุด (⋮) ที่มุมขวาบนข้างช่องกรอกเว็บไซต์',
+              'เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"',
+              'กดยืนยัน "ติดตั้ง" (Install) รอ 2–3 วินาทีใช้งานได้ทันที',
+            ],
+          },
+          {
+            tag: 'DESKTOP',
+            title: 'คอมพิวเตอร์ (Windows / Mac)',
+            note: 'ปักหมุดแอปไว้ที่ Taskbar (Windows) หรือ Dock (Mac) ได้',
+            steps: [
+              'Chrome / Edge: เปิด prizefordice.com แล้วคลิกไอคอนติดตั้งท้ายช่อง URL ด้านขวาสุด',
+              'กด "ติดตั้ง / Install" เพื่อเปิดใช้งานแยกเป็นหน้าต่างแอป',
+              'Mac Safari: คลิกเมนู File ด้านบนซ้าย > เลือก "Add to Dock..."',
+              'กดยืนยัน "Add" ไอคอน PRIZE FOR DICE จะขึ้นบน Dock ทันที',
+            ],
+          },
+        ];
 
     if (cols === 3) {
       const colW = (W - padX * 2 - gap * 2) / 3;
@@ -590,7 +649,7 @@ function renderPosterCanvas(
         ctx.fillText(sec.title, cx + 26, y);
 
         y += 42;
-        const noteLines = wrapThaiLines(ctx, sec.note, colW - 76);
+        const noteLines = wrapLines(ctx, sec.note, colW - 76, lang);
         const noteH = 22 + noteLines.length * 24;
         fillRounded(
           ctx,
@@ -614,7 +673,7 @@ function renderPosterCanvas(
           drawStepBadge(ctx, cx + 26, y, String(sIdx + 1), pal.accent);
           ctx.fillStyle = pal.bodyColor;
           ctx.font = '500 18px "IBM Plex Sans Thai", sans-serif';
-          const lines = wrapThaiLines(ctx, st, colW - 92);
+          const lines = wrapLines(ctx, st, colW - 92, lang);
           lines.forEach((line, li) => {
             ctx.fillText(line, cx + 68, y + 3 + li * 26);
           });
@@ -645,14 +704,14 @@ function renderPosterCanvas(
         ctx.textBaseline = 'top';
         ctx.fillStyle = pal.titleColor;
         ctx.font = '700 24px "IBM Plex Sans Thai", sans-serif';
-        const titleLines = wrapThaiLines(ctx, sec.title, leftW - 36);
+        const titleLines = wrapLines(ctx, sec.title, leftW - 36, lang);
         let ty = cy + 60;
         titleLines.forEach((tl) => {
           ctx.fillText(tl, padX + 24, ty);
           ty += 31;
         });
 
-        const noteLines = wrapThaiLines(ctx, sec.note, leftW - 60);
+        const noteLines = wrapLines(ctx, sec.note, leftW - 60, lang);
         const noteH = 18 + noteLines.length * 22;
         fillRounded(
           ctx,
@@ -688,7 +747,7 @@ function renderPosterCanvas(
           drawStepBadge(ctx, rx, ry, String(sIdx + 1), pal.accent);
           ctx.fillStyle = pal.bodyColor;
           ctx.font = '500 17px "IBM Plex Sans Thai", sans-serif';
-          const lines = wrapThaiLines(ctx, st, rw - 44);
+          const lines = wrapLines(ctx, st, rw - 44, lang);
           lines.forEach((line, li) => {
             ctx.fillText(line, rx + 42, ry + 4 + li * 23);
           });
@@ -698,7 +757,7 @@ function renderPosterCanvas(
       });
     }
 
-    drawPosterFooter(ctx, W, H, padX, pal, 'PRIZE FOR DICE · All Devices Guide');
+    drawPosterFooter(ctx, W, H, padX, pal, 'PRIZE FOR DICE · All Devices Guide', lang);
     return;
   }
 
@@ -709,22 +768,43 @@ function renderPosterCanvas(
       W,
       padX,
       topY,
-      isIOS ? 'วิธีติดตั้งบน iPhone & iPad' : 'วิธีติดตั้งบน Android (Google Chrome)',
       isIOS
-        ? 'ทำตาม 4 ขั้นตอนง่ายๆ ในแอป Safari เพื่อเพิ่มไอคอนแอปลงหน้าจอโฮม'
-        : 'เพิ่มแอป PRIZE FOR DICE ลงหน้าจอหลักได้ทันที ไม่ต้องโหลดผ่าน Play Store',
-      isIOS ? 'คู่มือ iPhone / iPad (iOS & iPadOS)' : 'คู่มือ Android (Chrome / Edge)',
+        ? isEn
+          ? 'Install on iPhone & iPad'
+          : 'วิธีติดตั้งบน iPhone & iPad'
+        : isEn
+          ? 'Install on Android (Google Chrome)'
+          : 'วิธีติดตั้งบน Android (Google Chrome)',
+      isIOS
+        ? isEn
+          ? 'Follow 4 quick steps in Safari to add the app icon to your Home Screen'
+          : 'ทำตาม 4 ขั้นตอนง่ายๆ ในแอป Safari เพื่อเพิ่มไอคอนแอปลงหน้าจอโฮม'
+        : isEn
+          ? 'Add PRIZE FOR DICE directly to your Home Screen — no Play Store needed'
+          : 'เพิ่มแอป PRIZE FOR DICE ลงหน้าจอหลักได้ทันที ไม่ต้องโหลดผ่าน Play Store',
+      isIOS
+        ? isEn
+          ? 'iPhone / iPad Guide (iOS & iPadOS)'
+          : 'คู่มือ iPhone / iPad (iOS & iPadOS)'
+        : isEn
+          ? 'Android Guide (Chrome / Edge)'
+          : 'คู่มือ Android (Chrome / Edge)',
       pal,
-      logoImg
+      logoImg,
+      lang
     );
 
     // Callout Banner
     const warnText = isIOS
-      ? 'ข้อสำคัญ: หากเปิดลิงก์จาก LINE, Instagram, X หรือ Facebook ปุ่มแชร์จะไม่มีเมนูติดตั้ง ให้แตะ ⋯ หรือเข็มทิศ แล้วเลือก "เปิดใน Safari" ก่อน'
-      : 'วิธีลัด: แตะปุ่ม "ติดตั้งแอป PRIZE FOR DICE" ในเมนูเว็บไซต์ หรือทำตาม 4 ขั้นตอนผ่านปุ่ม ⋮ บน Google Chrome ด้านล่าง';
+      ? isEn
+        ? 'Important: If you opened this link inside LINE, Instagram, X, or Facebook, the install option will not appear. Tap ⋯ or the compass icon and select "Open in Safari" first.'
+        : 'ข้อสำคัญ: หากเปิดลิงก์จาก LINE, Instagram, X หรือ Facebook ปุ่มแชร์จะไม่มีเมนูติดตั้ง ให้แตะ ⋯ หรือเข็มทิศ แล้วเลือก "เปิดใน Safari" ก่อน'
+      : isEn
+        ? 'Shortcut: Tap "Install PRIZE FOR DICE App" in the site menu, or follow the 4 steps using the ⋮ menu in Google Chrome below.'
+        : 'วิธีลัด: แตะปุ่ม "ติดตั้งแอป PRIZE FOR DICE" ในเมนูเว็บไซต์ หรือทำตาม 4 ขั้นตอนผ่านปุ่ม ⋮ บน Google Chrome ด้านล่าง';
     ctx.save();
     ctx.font = '600 18px "IBM Plex Sans Thai", sans-serif';
-    const wLines = wrapThaiLines(ctx, warnText, W - padX * 2 - 48);
+    const wLines = wrapLines(ctx, warnText, W - padX * 2 - 48, lang);
     const warnH = 24 + wLines.length * 26;
     fillRounded(
       ctx,
@@ -750,58 +830,112 @@ function renderPosterCanvas(
     const gridH = footerTop - gridTop;
 
     const cards = isIOS
-      ? ([
-          {
-            num: '1',
-            kind: 'ios-1' as const,
-            title: 'เปิดผ่านแอป Safari',
-            desc: 'พิมพ์ prizefordice.com ใน Apple Safari โดยตรง (หลีกเลี่ยงเบราว์เซอร์ในแอปแชต)',
-          },
-          {
-            num: '2',
-            kind: 'ios-2' as const,
-            title: 'แตะปุ่ม "แชร์" (Share)',
-            desc: 'แตะไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้นตรงกลางแถบล่าง (iPad อยู่มุมขวาบน)',
-          },
-          {
-            num: '3',
-            kind: 'ios-3' as const,
-            title: 'เลือก "เพิ่มลงในหน้าจอโฮม"',
-            desc: 'เลื่อนหน้าต่างแชร์ขึ้น แล้วกดเมนูรูปเครื่องหมาย + (Add to Home Screen)',
-          },
-          {
-            num: '4',
-            kind: 'ios-4' as const,
-            title: 'กด "เพิ่ม" (Add) มุมขวาบน',
-            desc: 'ไอคอนแอป PRIZE FOR DICE จะขึ้นบนหน้าจอโฮมทันที แตะเปิดเต็มจอได้เลย',
-          },
-        ] as const)
-      : ([
-          {
-            num: '1',
-            kind: 'android-1' as const,
-            title: 'เปิดผ่าน Google Chrome',
-            desc: 'เข้าเว็บ prizefordice.com ด้วย Chrome (หากมาจาก LINE/IG ให้กดเปิดด้วย Chrome ก่อน)',
-          },
-          {
-            num: '2',
-            kind: 'android-2' as const,
-            title: 'แตะปุ่ม ⋮ มุมขวาบน',
-            desc: 'แตะไอคอนจุดสามจุดที่มุมขวาบนข้างช่องกรอก URL ของเบราว์เซอร์ Chrome',
-          },
-          {
-            num: '3',
-            kind: 'android-3' as const,
-            title: 'เลือก "ติดตั้งแอป"',
-            desc: 'แตะเมนู "ติดตั้งแอป" (Install app) หรือ "เพิ่มลงในหน้าจอหลัก"',
-          },
-          {
-            num: '4',
-            kind: 'android-4' as const,
-            title: 'กดยืนยัน "ติดตั้ง"',
-            desc: 'รอ 2–3 วินาที ไอคอน PRIZE FOR DICE จะขึ้นบนหน้าจอหลักและหน้ารวมแอปทันที',
-          },
-        ] as const);
+      ? isEn
+        ? ([
+            {
+              num: '1',
+              kind: 'ios-1' as const,
+              title: 'Open in Safari',
+              desc: 'Go to prizefordice.com directly in Apple Safari (avoid in-app browsers from chat apps).',
+            },
+            {
+              num: '2',
+              kind: 'ios-2' as const,
+              title: 'Tap the Share button',
+              desc: 'Tap the square icon with an upward arrow at the bottom center (top-right on iPad).',
+            },
+            {
+              num: '3',
+              kind: 'ios-3' as const,
+              title: 'Add to Home Screen',
+              desc: 'Scroll up the Share menu and tap "Add to Home Screen" (+).',
+            },
+            {
+              num: '4',
+              kind: 'ios-4' as const,
+              title: 'Tap "Add" to finish',
+              desc: 'Tap "Add" in the top-right corner. The app icon will appear on your Home Screen right away.',
+            },
+          ] as const)
+        : ([
+            {
+              num: '1',
+              kind: 'ios-1' as const,
+              title: 'เปิดผ่านแอป Safari',
+              desc: 'พิมพ์ prizefordice.com ใน Apple Safari โดยตรง (หลีกเลี่ยงเบราว์เซอร์ในแอปแชต)',
+            },
+            {
+              num: '2',
+              kind: 'ios-2' as const,
+              title: 'แตะปุ่ม "แชร์" (Share)',
+              desc: 'แตะไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้นตรงกลางแถบล่าง (iPad อยู่มุมขวาบน)',
+            },
+            {
+              num: '3',
+              kind: 'ios-3' as const,
+              title: 'เลือก "เพิ่มลงในหน้าจอโฮม"',
+              desc: 'เลื่อนหน้าต่างแชร์ขึ้น แล้วกดเมนูรูปเครื่องหมาย + (Add to Home Screen)',
+            },
+            {
+              num: '4',
+              kind: 'ios-4' as const,
+              title: 'กด "เพิ่ม" (Add) มุมขวาบน',
+              desc: 'ไอคอนแอป PRIZE FOR DICE จะขึ้นบนหน้าจอโฮมทันที แตะเปิดเต็มจอได้เลย',
+            },
+          ] as const)
+      : isEn
+        ? ([
+            {
+              num: '1',
+              kind: 'android-1' as const,
+              title: 'Open in Google Chrome',
+              desc: 'Visit prizefordice.com in Chrome (if opened from LINE/IG, choose "Open in Chrome" first).',
+            },
+            {
+              num: '2',
+              kind: 'android-2' as const,
+              title: 'Tap ⋮ in top-right',
+              desc: 'Tap the three-dot menu icon next to the Chrome address bar.',
+            },
+            {
+              num: '3',
+              kind: 'android-3' as const,
+              title: 'Select "Install app"',
+              desc: 'Choose "Install app" or "Add to Home screen" from the menu.',
+            },
+            {
+              num: '4',
+              kind: 'android-4' as const,
+              title: 'Confirm "Install"',
+              desc: 'Wait 2–3 seconds and PRIZE FOR DICE will appear on your Home Screen and app drawer.',
+            },
+          ] as const)
+        : ([
+            {
+              num: '1',
+              kind: 'android-1' as const,
+              title: 'เปิดผ่าน Google Chrome',
+              desc: 'เข้าเว็บ prizefordice.com ด้วย Chrome (หากมาจาก LINE/IG ให้กดเปิดด้วย Chrome ก่อน)',
+            },
+            {
+              num: '2',
+              kind: 'android-2' as const,
+              title: 'แตะปุ่ม ⋮ มุมขวาบน',
+              desc: 'แตะไอคอนจุดสามจุดที่มุมขวาบนข้างช่องกรอก URL ของเบราว์เซอร์ Chrome',
+            },
+            {
+              num: '3',
+              kind: 'android-3' as const,
+              title: 'เลือก "ติดตั้งแอป"',
+              desc: 'แตะเมนู "ติดตั้งแอป" (Install app) หรือ "เพิ่มลงในหน้าจอหลัก"',
+            },
+            {
+              num: '4',
+              kind: 'android-4' as const,
+              title: 'กดยืนยัน "ติดตั้ง"',
+              desc: 'รอ 2–3 วินาที ไอคอน PRIZE FOR DICE จะขึ้นบนหน้าจอหลักและหน้ารวมแอปทันที',
+            },
+          ] as const);
 
     const cols = aspect === '16:9' ? 4 : 2;
     const rows = aspect === '16:9' ? 1 : 2;
@@ -818,7 +952,7 @@ function renderPosterCanvas(
       fillRounded(ctx, cx, cy, cardW, cardH, 24, pal.cardBg, pal.cardBorder, 2);
 
       const diagH = Math.round(cardH * 0.56);
-      drawMiniPhoneDiagram(ctx, c.kind, cx + 16, cy + 16, cardW - 32, diagH, pal, logoImg);
+      drawMiniPhoneDiagram(ctx, c.kind, cx + 16, cy + 16, cardW - 32, diagH, pal, logoImg, lang);
 
       const textY = cy + diagH + 30;
       drawStepBadge(ctx, cx + 20, textY, c.num, pal.accent);
@@ -832,7 +966,7 @@ function renderPosterCanvas(
 
       ctx.fillStyle = pal.mutedColor;
       ctx.font = `500 ${aspect === '16:9' ? 16 : 17}px "IBM Plex Sans Thai", sans-serif`;
-      const dLines = wrapThaiLines(ctx, c.desc, cardW - 44);
+      const dLines = wrapLines(ctx, c.desc, cardW - 44, lang);
       dLines.forEach((dl, di) => {
         ctx.fillText(dl, cx + 22, textY + 42 + di * 24);
       });
@@ -845,7 +979,8 @@ function renderPosterCanvas(
       H,
       padX,
       pal,
-      isIOS ? 'PRIZE FOR DICE · iOS Guide' : 'PRIZE FOR DICE · Android Guide'
+      isIOS ? 'PRIZE FOR DICE · iOS Guide' : 'PRIZE FOR DICE · Android Guide',
+      lang
     );
     return;
   }
@@ -856,11 +991,18 @@ function renderPosterCanvas(
     W,
     padX,
     topY,
-    'วิธีติดตั้งบนคอมพิวเตอร์ (Windows & Mac)',
-    'เปิดใช้งาน PRIZE FOR DICE เป็นหน้าต่างแอปอิสระ ปักหมุดบน Taskbar หรือ Dock ได้ทันที',
-    'คู่มือ Desktop · Chrome / Edge / Safari',
+    isEn
+      ? 'Install on Desktop (Windows & Mac)'
+      : 'วิธีติดตั้งบนคอมพิวเตอร์ (Windows & Mac)',
+    isEn
+      ? 'Run PRIZE FOR DICE as a standalone app window and pin it to your Taskbar or Dock'
+      : 'เปิดใช้งาน PRIZE FOR DICE เป็นหน้าต่างแอปอิสระ ปักหมุดบน Taskbar หรือ Dock ได้ทันที',
+    isEn
+      ? 'Desktop Guide · Chrome / Edge / Safari'
+      : 'คู่มือ Desktop · Chrome / Edge / Safari',
     pal,
-    logoImg
+    logoImg,
+    lang
   );
 
   const footerTop = H - 88;
@@ -870,28 +1012,51 @@ function renderPosterCanvas(
   const cardW = isWide ? (W - padX * 2 - gap) / 2 : W - padX * 2;
   const cardH = isWide ? availH : (availH - gap) / 2;
 
-  const desktopPanels = [
-    {
-      badge: 'Windows & Mac',
-      title: 'Google Chrome / Microsoft Edge',
-      kind: 'chrome' as const,
-      steps: [
-        'เปิดเว็บ https://prizefordice.com ใน Chrome หรือ Edge',
-        'คลิกไอคอนติดตั้ง (รูปหน้าจอมีลูกศรชี้ลง) ที่ด้านขวาสุดของแถบ URL หรือเปิดเมนู ⋮ > Install page as app',
-        'กดปุ่ม "ติดตั้ง / Install" — แอปจะเปิดแยกหน้าต่างและปักหมุดไว้ที่ Taskbar / Dock ได้ทันที',
-      ],
-    },
-    {
-      badge: 'macOS Sonoma ขึ้นไป',
-      title: 'Apple Safari บน Mac',
-      kind: 'safari' as const,
-      steps: [
-        'เปิดเว็บ https://prizefordice.com ด้วยแอป Safari บนเครื่อง Mac',
-        'คลิกเมนู File ที่แถบด้านบนซ้ายสุดของหน้าจอ แล้วเลือกคำสั่ง "Add to Dock..."',
-        'กดยืนยัน "Add" — ไอคอน PRIZE FOR DICE สีม่วงจะปรากฏบน Dock ด้านล่างหน้าจอทันที',
-      ],
-    },
-  ];
+  const desktopPanels = isEn
+    ? [
+        {
+          badge: 'Windows & Mac',
+          title: 'Google Chrome / Microsoft Edge',
+          kind: 'chrome' as const,
+          steps: [
+            'Open https://prizefordice.com in Chrome or Microsoft Edge.',
+            'Click the Install icon (screen with down arrow) on the right side of the URL bar, or open ⋮ > Install page as app.',
+            'Click "Install" — PRIZE FOR DICE opens in its own window and can be pinned to your Taskbar or Dock.',
+          ],
+        },
+        {
+          badge: 'macOS Sonoma or later',
+          title: 'Apple Safari on Mac',
+          kind: 'safari' as const,
+          steps: [
+            'Open https://prizefordice.com in Safari on your Mac.',
+            'Click File in the top-left menu bar and select "Add to Dock...".',
+            'Click "Add" — the purple PRIZE FOR DICE icon will appear in your Dock immediately.',
+          ],
+        },
+      ]
+    : [
+        {
+          badge: 'Windows & Mac',
+          title: 'Google Chrome / Microsoft Edge',
+          kind: 'chrome' as const,
+          steps: [
+            'เปิดเว็บ https://prizefordice.com ใน Chrome หรือ Edge',
+            'คลิกไอคอนติดตั้ง (รูปหน้าจอมีลูกศรชี้ลง) ที่ด้านขวาสุดของแถบ URL หรือเปิดเมนู ⋮ > Install page as app',
+            'กดปุ่ม "ติดตั้ง / Install" — แอปจะเปิดแยกหน้าต่างและปักหมุดไว้ที่ Taskbar / Dock ได้ทันที',
+          ],
+        },
+        {
+          badge: 'macOS Sonoma ขึ้นไป',
+          title: 'Apple Safari บน Mac',
+          kind: 'safari' as const,
+          steps: [
+            'เปิดเว็บ https://prizefordice.com ด้วยแอป Safari บนเครื่อง Mac',
+            'คลิกเมนู File ที่แถบด้านบนซ้ายสุดของหน้าจอ แล้วเลือกคำสั่ง "Add to Dock..."',
+            'กดยืนยัน "Add" — ไอคอน PRIZE FOR DICE สีม่วงจะปรากฏบน Dock ด้านล่างหน้าจอทันที',
+          ],
+        },
+      ];
 
   desktopPanels.forEach((panel, idx) => {
     const px = isWide ? padX + idx * (cardW + gap) : padX;
@@ -950,7 +1115,13 @@ function renderPosterCanvas(
       ctx.fillText('PRIZE FOR DICE', winX + 94, barY + 78);
       ctx.fillStyle = pal.mutedColor;
       ctx.font = '500 14px "IBM Plex Sans Thai", sans-serif';
-      ctx.fillText('กดปุ่ม Install เพื่อติดตั้งเป็นแอปบนเครื่อง', winX + 94, barY + 102);
+      ctx.fillText(
+        isEn
+          ? 'Click Install to add as a desktop app'
+          : 'กดปุ่ม Install เพื่อติดตั้งเป็นแอปบนเครื่อง',
+        winX + 94,
+        barY + 102
+      );
     } else {
       // macOS Safari File > Add to Dock mockup
       fillRounded(ctx, winX + 20, winY + 18, winW - 40, 34, 10, '#FFFFFF', '#DFD7F5', 1.5);
@@ -983,7 +1154,7 @@ function renderPosterCanvas(
       ctx.font = '500 18px "IBM Plex Sans Thai", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      const lines = wrapThaiLines(ctx, st, cardW - 100);
+      const lines = wrapLines(ctx, st, cardW - 100, lang);
       lines.forEach((line, li) => {
         ctx.fillText(line, px + 68, sy + 2 + li * 25);
       });
@@ -992,13 +1163,14 @@ function renderPosterCanvas(
     });
   });
 
-  drawPosterFooter(ctx, W, H, padX, pal, 'PRIZE FOR DICE · Desktop Guide');
+  drawPosterFooter(ctx, W, H, padX, pal, 'PRIZE FOR DICE · Desktop Guide', lang);
 }
 
 export function AdminInstallTutorialStudio() {
   const [slide, setSlide] = useState<PosterSlideId>('overview');
   const [aspect, setAspect] = useState<PosterAspect>('4:5');
   const [theme, setTheme] = useState<PosterTheme>('light');
+  const [lang, setLang] = useState<PosterLang>('th');
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [logoLoaded, setLogoLoaded] = useState(false);
   const [copiedCaption, setCopiedCaption] = useState(false);
@@ -1049,7 +1221,8 @@ export function AdminInstallTutorialStudio() {
       canvas: HTMLCanvasElement,
       targetSlide: PosterSlideId,
       targetAspect: PosterAspect,
-      targetTheme: PosterTheme
+      targetTheme: PosterTheme,
+      targetLang: PosterLang
     ) => {
       const dims =
         targetAspect === '4:5'
@@ -1069,7 +1242,8 @@ export function AdminInstallTutorialStudio() {
         targetSlide,
         targetAspect,
         targetTheme,
-        logoImgRef.current
+        logoImgRef.current,
+        targetLang
       );
       ctx.restore();
     },
@@ -1079,35 +1253,60 @@ export function AdminInstallTutorialStudio() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    drawTarget(canvas, slide, aspect, theme);
-  }, [aspect, drawTarget, fontsLoaded, logoLoaded, slide, theme]);
+    drawTarget(canvas, slide, aspect, theme, lang);
+  }, [aspect, drawTarget, fontsLoaded, lang, logoLoaded, slide, theme]);
 
-  const downloadSlidePng = async (targetSlide: PosterSlideId) => {
+  const downloadSlidePng = async (targetSlide: PosterSlideId, targetLang: PosterLang = lang) => {
     if (typeof document !== 'undefined' && document.fonts) {
       await document.fonts.ready;
     }
     const offscreen = document.createElement('canvas');
-    drawTarget(offscreen, targetSlide, aspect, theme);
+    drawTarget(offscreen, targetSlide, aspect, theme, targetLang);
     const dataUrl = offscreen.toDataURL('image/png', 1.0);
+    const fileName = `prizefordice-install-${targetSlide}-${targetLang}-${aspect.replace(':', 'x')}.png`;
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `prizefordice-install-${targetSlide}-${aspect.replace(':', 'x')}.png`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setDownloadMsg(`ดาวน์โหลดภาพ prizefordice-install-${targetSlide}-${aspect.replace(':', 'x')}.png สำเร็จแล้ว!`);
+    setDownloadMsg(
+      targetLang === 'en'
+        ? `ดาวน์โหลดภาพภาษาอังกฤษ ${fileName} สำเร็จแล้ว!`
+        : `ดาวน์โหลดภาพ ${fileName} สำเร็จแล้ว!`
+    );
   };
 
   const handleDownloadAllSlides = async () => {
     const order: PosterSlideId[] = ['overview', 'ios', 'android', 'desktop'];
     for (const s of order) {
-      await downloadSlidePng(s);
+      await downloadSlidePng(s, lang);
       await new Promise((r) => window.setTimeout(r, 220));
     }
-    setDownloadMsg('ดาวน์โหลดภาพคู่มือครบทั้ง 4 ภาพสำเร็จแล้ว!');
+    setDownloadMsg(
+      lang === 'en'
+        ? 'ดาวน์โหลดภาพคู่มือภาษาอังกฤษครบทั้ง 4 ภาพสำเร็จแล้ว!'
+        : 'ดาวน์โหลดภาพคู่มือครบทั้ง 4 ภาพสำเร็จแล้ว!'
+    );
   };
 
   const captionText = useMemo(() => {
+    if (lang === 'en') {
+      const intro =
+        '📱 How to install the PRIZE FOR DICE app on your Home Screen (no App Store / Play Store needed)\nVisit 👉 https://prizefordice.com\n';
+      const ios =
+        '\n🍎 iPhone / iPad (Safari)\n• Important: If opened from LINE / IG / X, tap ⋯ or the compass icon and choose "Open in Safari" first\n1. Open prizefordice.com in Safari\n2. Tap the "Share" button (square with arrow pointing up)\n3. Select "Add to Home Screen"\n4. Tap "Add" in the top-right corner — done!\n';
+      const android =
+        '\n🤖 Android (Google Chrome)\n1. Open prizefordice.com in Google Chrome (or tap the install button on the site)\n2. Tap the 3-dot menu (⋮) in the top-right corner\n3. Select "Install app" or "Add to Home screen"\n4. Tap "Install" to confirm\n';
+      const desktop =
+        '\n💻 Desktop (Windows / Mac)\n• Chrome / Edge: Click the install icon at the right end of the address bar, then click Install\n• Mac Safari: Click File in the top-left menu > Add to Dock... > Add\n';
+
+      if (slide === 'ios') return `${intro}${ios}\n#DICE_SONRAY #PRIZEFORDICE`;
+      if (slide === 'android') return `${intro}${android}\n#DICE_SONRAY #PRIZEFORDICE`;
+      if (slide === 'desktop') return `${intro}${desktop}\n#DICE_SONRAY #PRIZEFORDICE`;
+      return `${intro}${ios}${android}${desktop}\n#DICE_SONRAY #PRIZEFORDICE`;
+    }
+
     const intro =
       '📱 วิธีติดตั้งแอป PRIZE FOR DICE ลงหน้าจอหลัก (ไม่ต้องโหลดผ่าน App Store / Play Store)\nเข้าเว็บ 👉 https://prizefordice.com\n';
     const ios =
@@ -1121,7 +1320,7 @@ export function AdminInstallTutorialStudio() {
     if (slide === 'android') return `${intro}${android}\n#DICE_SONRAY #PRIZEFORDICE`;
     if (slide === 'desktop') return `${intro}${desktop}\n#DICE_SONRAY #PRIZEFORDICE`;
     return `${intro}${ios}${android}${desktop}\n#DICE_SONRAY #PRIZEFORDICE`;
-  }, [slide]);
+  }, [lang, slide]);
 
   const handleCopyCaption = async () => {
     try {
@@ -1208,6 +1407,31 @@ export function AdminInstallTutorialStudio() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center rounded-xl border border-[#E6E3EF] dark:border-[#2C2642] p-0.5 bg-[#FAF8FF] dark:bg-[#191529]">
+              {(
+                [
+                  { id: 'th' as const, label: 'ไทย (TH)' },
+                  { id: 'en' as const, label: 'English (EN)' },
+                ] as const
+              ).map((opt) => {
+                const active = lang === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLang(opt.id)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#6D4AFF] text-white'
+                        : 'text-[#6E6A80] dark:text-[#A19DB2] hover:text-[#4930A8] dark:hover:text-[#DFD5FF]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
             {(
               [
                 { id: '4:5' as const, label: '4:5 (IG / X / FB)' },
@@ -1281,7 +1505,9 @@ export function AdminInstallTutorialStudio() {
           <div className="rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-4 sm:p-5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8]">
-                ข้อความคำอธิบายสำหรับโพสต์คู่กับภาพ
+                {lang === 'en'
+                  ? 'ข้อความคำอธิบายสำหรับโพสต์คู่กับภาพ (English)'
+                  : 'ข้อความคำอธิบายสำหรับโพสต์คู่กับภาพ (ไทย)'}
               </h3>
               <button
                 type="button"
