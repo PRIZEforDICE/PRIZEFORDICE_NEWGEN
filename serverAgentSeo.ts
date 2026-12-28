@@ -17,6 +17,7 @@ export const DEFAULT_CONTACT_EMAIL = 'contact@prizefordice.com';
 
 const STATIC_KNOWN_PATHS = new Set<string>([
   '/',
+  '/apps',
   '/about',
   '/contact',
   '/terms',
