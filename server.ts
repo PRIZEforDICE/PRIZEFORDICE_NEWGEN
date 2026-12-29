@@ -3964,21 +3964,34 @@ async function startServer() {
     return state.folders;
   };
 
+  const GIVEAWAY_INSTANCE_ID = crypto.randomBytes(8).toString('hex');
+  let selfLoopDetectedOrigin = '';
+
   const resolveGiveawayPeerOrigin = (): string => {
-    const remoteBase = (
-      process.env.REMOTE_CMS_SYNC_URL || 'https://prizefordice.com'
-    )
-      .trim()
-      .replace(/\/+$/, '');
+    const explicitRemote = (process.env.REMOTE_CMS_SYNC_URL || '').trim().replace(/\/+$/, '');
     const selfAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    const publicSiteUrl = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+    const isDevRuntime =
+      process.env.NODE_ENV !== 'production' ||
+      /ais-dev|ais-pre|localhost|127\.0\.0\.1/i.test(selfAppUrl);
+    const remoteBase = explicitRemote || (isDevRuntime ? 'https://prizefordice.com' : '');
     if (!remoteBase) return '';
     try {
       const parsedRemote = new URL(remoteBase);
-      const parsedSelf = selfAppUrl ? new URL(selfAppUrl) : null;
+      if (selfLoopDetectedOrigin && parsedRemote.origin === selfLoopDetectedOrigin) return '';
+      const selfOrigins = new Set<string>();
+      for (const candidate of [selfAppUrl, publicSiteUrl]) {
+        if (!candidate) continue;
+        try {
+          selfOrigins.add(new URL(candidate).origin);
+        } catch {
+          // ignore malformed env URL
+        }
+      }
       const isSelf =
         parsedRemote.hostname === 'localhost' ||
         parsedRemote.hostname === '127.0.0.1' ||
-        (parsedSelf && parsedRemote.origin === parsedSelf.origin);
+        selfOrigins.has(parsedRemote.origin);
       if (!isSelf && (parsedRemote.protocol === 'https:' || parsedRemote.protocol === 'http:')) {
         return parsedRemote.origin;
       }
@@ -4466,9 +4479,14 @@ async function startServer() {
           headers: {
             Accept: 'application/json',
             'X-PFD-Sync-Secret': secret,
+            'X-PFD-Instance-Id': GIVEAWAY_INSTANCE_ID,
           },
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.timeout(25_000),
         });
+        if (res.headers.get('x-pfd-instance-id') === GIVEAWAY_INSTANCE_ID) {
+          selfLoopDetectedOrigin = peerOrigin;
+          return { ok: true, changed: false };
+        }
         let usingPublicFallback = false;
         let json: {
           version?: number;
@@ -4665,9 +4683,13 @@ async function startServer() {
         }
         return { ok: true, changed: anyChanged };
       } catch (err) {
-        console.warn(
-          `[giveaway-upstream-sync] Failed: ${err instanceof Error ? err.message : String(err)}`
-        );
+        const errName = err instanceof Error ? err.name : '';
+        const errMsg = err instanceof Error ? err.message : String(err);
+        if (errName === 'TimeoutError' || errName === 'AbortError') {
+          console.info(`[giveaway-upstream-sync] Peer ${peerOrigin} timed out (will retry on next cycle).`);
+        } else {
+          console.warn(`[giveaway-upstream-sync] Failed: ${errMsg}`);
+        }
         return { ok: false, changed: false };
       } finally {
         giveawayUpstreamPullInFlight = null;
@@ -4740,6 +4762,7 @@ async function startServer() {
         }
       }
       safeSetHeader(res, 'Cache-Control', 'no-store');
+      safeSetHeader(res, 'X-PFD-Instance-Id', GIVEAWAY_INSTANCE_ID);
       res.json({
         ...state,
         fileManifest,
