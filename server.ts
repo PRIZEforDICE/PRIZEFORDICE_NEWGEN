@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { accessSync, constants as fsConstants, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import fs from 'fs/promises';
 import http from 'http';
+import https from 'https';
 import path from 'path';
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
@@ -3752,6 +3753,143 @@ async function startServer() {
     return { sizeBytes: stat.size, pubFile, mirrorFile };
   };
 
+  const GIVEAWAY_RELAY_CHUNK_BYTES = 8 * 1024 * 1024;
+
+  const sendStreamingHttpRequest = (
+    targetUrl: string,
+    options: {
+      method?: string;
+      headers?: Record<string, string>;
+      filePath?: string;
+      start?: number;
+      end?: number;
+      contentLength?: number;
+      timeoutMs?: number;
+    }
+  ): Promise<{ status: number; body: string }> =>
+    new Promise((resolve, reject) => {
+      let settled = false;
+      const parsed = new URL(targetUrl);
+      const client = parsed.protocol === 'https:' ? https : http;
+      const headers: Record<string, string> = { ...(options.headers || {}) };
+      if (typeof options.contentLength === 'number' && options.contentLength >= 0) {
+        headers['Content-Length'] = String(options.contentLength);
+      }
+
+      let readStream: ReturnType<typeof createReadStream> | null = null;
+      const finish = (fn: () => void) => {
+        if (settled) return;
+        settled = true;
+        fn();
+      };
+
+      const req = client.request(
+        parsed,
+        {
+          method: options.method || 'POST',
+          headers,
+          timeout: options.timeoutMs ?? 60_000,
+        },
+        (res) => {
+          const chunks: Buffer[] = [];
+          let totalLen = 0;
+          res.on('data', (chunk: Buffer) => {
+            if (totalLen < 65_536) {
+              chunks.push(chunk);
+              totalLen += chunk.length;
+            }
+          });
+          res.on('end', () => {
+            finish(() =>
+              resolve({
+                status: res.statusCode ?? 0,
+                body: Buffer.concat(chunks).toString('utf8'),
+              })
+            );
+          });
+          res.on('error', (err) => finish(() => reject(err)));
+        }
+      );
+
+      req.on('timeout', () => {
+        readStream?.destroy();
+        const err = new Error(`request timeout after ${options.timeoutMs ?? 60_000}ms`);
+        req.destroy(err);
+        finish(() => reject(err));
+      });
+
+      req.on('error', (err) => {
+        readStream?.destroy();
+        finish(() => reject(err));
+      });
+
+      if (options.filePath) {
+        readStream = createReadStream(options.filePath, {
+          ...(typeof options.start === 'number' ? { start: options.start } : {}),
+          ...(typeof options.end === 'number' ? { end: options.end } : {}),
+          highWaterMark: 256 * 1024,
+        });
+        readStream.on('error', (err) => {
+          req.destroy(err);
+          finish(() => reject(err));
+        });
+        readStream.pipe(req);
+      } else {
+        req.end();
+      }
+    });
+
+  const peerAlreadyHasMatchingGiveawayFile = async (
+    peerOrigin: string,
+    secret: string,
+    slug: string,
+    filename: string,
+    sizeBytes: number,
+    mtimeMs: number
+  ): Promise<boolean> => {
+    try {
+      const manifestRes = await fetch(`${peerOrigin}/backend/giveaway/sync-manifest`, {
+        headers: { 'X-PFD-Sync-Secret': secret, Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000),
+      }).catch(() => null);
+      if (manifestRes?.ok) {
+        const manifest = (await manifestRes.json()) as {
+          fileManifest?: Array<{ slug?: string; name?: string; sizeBytes?: number; modifiedAtMs?: number }>;
+        };
+        const hit = manifest.fileManifest?.find(
+          (f) =>
+            f &&
+            typeof f.slug === 'string' &&
+            f.slug.toLowerCase() === slug.toLowerCase() &&
+            f.name === filename
+        );
+        if (hit && Number(hit.sizeBytes) === sizeBytes) {
+          if (!hit.modifiedAtMs || Math.abs(hit.modifiedAtMs - mtimeMs) <= 2000) return true;
+        }
+        return false;
+      }
+      if (manifestRes?.status === 404) {
+        const detailRes = await fetch(
+          `${peerOrigin}/backend/giveaway/${encodeURIComponent(slug)}`,
+          {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(8000),
+          }
+        ).catch(() => null);
+        if (detailRes?.ok) {
+          const detail = (await detailRes.json()) as {
+            files?: Array<{ name?: string; sizeBytes?: number; modifiedAtMs?: number }>;
+          };
+          const hit = detail.files?.find((f) => f && f.name === filename);
+          if (hit && Number(hit.sizeBytes) === sizeBytes) return true;
+        }
+      }
+    } catch {
+      // Ignore probe error and proceed with relay
+    }
+    return false;
+  };
+
   type GiveawayCatalogEntry = GiveawayFolderRecord;
 
   const ALLOWED_GIVEAWAY_EXTS = new Set([
@@ -3907,44 +4045,126 @@ async function startServer() {
     const secret = (process.env.CMS_SYNC_SECRET || '').trim();
     if (!peerOrigin || !secret) return;
 
-    let fileStream: ReturnType<typeof createReadStream> | null = null;
-    try {
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/octet-stream',
-        'X-PFD-Sync-Secret': secret,
-        'X-PFD-Relay-Hop': '1',
-        'X-PFD-Giveaway-Op': params.op,
-        'X-PFD-Giveaway-Slug': encodeURIComponent(params.slug),
-        'X-PFD-Giveaway-Ts': String(params.ts ?? Date.now()),
-        ...(params.filename ? { 'X-PFD-Giveaway-File': encodeURIComponent(params.filename) } : {}),
-      };
+    const opTs = params.ts ?? Date.now();
+    const baseHeaders: Record<string, string> = {
+      'Content-Type': 'application/octet-stream',
+      'X-PFD-Sync-Secret': secret,
+      'X-PFD-Relay-Hop': '1',
+      'X-PFD-Giveaway-Op': params.op,
+      'X-PFD-Giveaway-Slug': encodeURIComponent(params.slug),
+      'X-PFD-Giveaway-Ts': String(opTs),
+      ...(params.filename ? { 'X-PFD-Giveaway-File': encodeURIComponent(params.filename) } : {}),
+    };
 
-      let body: BodyInit = new Uint8Array(0);
-      if (params.op === 'upload') {
-        if (!params.filePath) return;
-        const stat = await fs.stat(params.filePath).catch(() => null);
-        if (!stat?.isFile() || stat.size === 0) return;
-        headers['Content-Length'] = String(stat.size);
-        fileStream = createReadStream(params.filePath);
-        body = Readable.toWeb(fileStream) as unknown as BodyInit;
+    try {
+      if (params.op !== 'upload') {
+        const res = await sendStreamingHttpRequest(`${peerOrigin}/backend/giveaway/relay-file`, {
+          method: 'POST',
+          headers: baseHeaders,
+          contentLength: 0,
+          timeoutMs: 15_000,
+        });
+        if (res.status < 200 || res.status >= 300) {
+          console.warn(`[giveaway-relay-file] Peer push returned HTTP ${res.status} for ${params.slug}`);
+        }
+        return;
       }
 
-      const fetchInit: RequestInit & { duplex?: 'half' } = {
-        method: 'POST',
-        headers,
-        body,
-        ...(params.op === 'upload' ? { duplex: 'half' as const } : {}),
-        signal: AbortSignal.timeout(15 * 60 * 1000),
-      };
-      const res = await fetch(`${peerOrigin}/backend/giveaway/relay-file`, fetchInit);
-      if (!res.ok) {
-        console.warn(`[giveaway-relay-file] Peer push returned HTTP ${res.status} for ${params.slug}`);
+      if (!params.filePath || !params.filename) return;
+      const stat = await fs.stat(params.filePath).catch(() => null);
+      if (!stat?.isFile() || stat.size === 0) return;
+
+      // Avoid re-uploading when peer already stores the exact same file (e.g., shared storage / already synced)
+      const alreadySynced = await peerAlreadyHasMatchingGiveawayFile(
+        peerOrigin,
+        secret,
+        params.slug,
+        params.filename,
+        stat.size,
+        opTs
+      );
+      if (alreadySynced) return;
+
+      // Small files (<= 8 MB): direct single native HTTP/HTTPS stream
+      if (stat.size <= GIVEAWAY_RELAY_CHUNK_BYTES) {
+        const res = await sendStreamingHttpRequest(`${peerOrigin}/backend/giveaway/relay-file`, {
+          method: 'POST',
+          headers: baseHeaders,
+          filePath: params.filePath,
+          start: 0,
+          end: stat.size - 1,
+          contentLength: stat.size,
+          timeoutMs: 120_000,
+        });
+        if (res.status < 200 || res.status >= 300) {
+          console.warn(`[giveaway-relay-file] Peer push returned HTTP ${res.status} for ${params.slug}`);
+        }
+        return;
+      }
+
+      // Larger files (> 8 MB): try chunked relay first (bypasses proxy 100 MB caps)
+      const uploadId = crypto.randomBytes(12).toString('hex');
+      const totalChunks = Math.ceil(stat.size / GIVEAWAY_RELAY_CHUNK_BYTES);
+      let chunkEndpointUnsupported = false;
+
+      for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex += 1) {
+        const start = chunkIndex * GIVEAWAY_RELAY_CHUNK_BYTES;
+        const end = Math.min(stat.size, start + GIVEAWAY_RELAY_CHUNK_BYTES) - 1;
+        const chunkLen = end - start + 1;
+        const res = await sendStreamingHttpRequest(`${peerOrigin}/backend/giveaway/relay-file-chunk`, {
+          method: 'POST',
+          headers: {
+            ...baseHeaders,
+            'X-Upload-Id': uploadId,
+            'X-Chunk-Index': String(chunkIndex),
+            'X-Chunk-Total': String(totalChunks),
+            'X-Chunk-Offset': String(start),
+            'X-File-Size': String(stat.size),
+          },
+          filePath: params.filePath,
+          start,
+          end,
+          contentLength: chunkLen,
+          timeoutMs: 180_000,
+        });
+        if (res.status === 404 && chunkIndex === 0) {
+          chunkEndpointUnsupported = true;
+          break;
+        }
+        if (res.status < 200 || res.status >= 300) {
+          console.warn(
+            `[giveaway-relay-file] Chunk ${chunkIndex + 1}/${totalChunks} returned HTTP ${res.status} for ${params.slug}`
+          );
+          return;
+        }
+      }
+
+      if (!chunkEndpointUnsupported) return;
+
+      // Graceful fallback for older peer without /relay-file-chunk: native streaming <= 100 MB
+      if (stat.size <= 100 * 1024 * 1024) {
+        const res = await sendStreamingHttpRequest(`${peerOrigin}/backend/giveaway/relay-file`, {
+          method: 'POST',
+          headers: baseHeaders,
+          filePath: params.filePath,
+          start: 0,
+          end: stat.size - 1,
+          contentLength: stat.size,
+          timeoutMs: 10 * 60 * 1000,
+        });
+        if (res.status < 200 || res.status >= 300) {
+          console.warn(`[giveaway-relay-file] Peer push returned HTTP ${res.status} for ${params.slug}`);
+        }
+      } else {
+        console.warn(
+          `[giveaway-relay-file] Peer ${peerOrigin} does not support chunked relay yet; skipped pushing ${Math.round(stat.size / (1024 * 1024))} MB file ${params.filename}`
+        );
       }
     } catch (err) {
-      fileStream?.destroy();
-      console.warn(
-        `[giveaway-relay-file] Peer push failed: ${err instanceof Error ? err.message : String(err)}`
-      );
+      const errObj = err as Error & { code?: string; cause?: { code?: string; message?: string } };
+      const detail =
+        errObj?.cause?.code || errObj?.cause?.message || errObj?.code || errObj?.message || String(err);
+      console.warn(`[giveaway-relay-file] Peer push failed for ${params.slug}: ${detail}`);
     }
   };
 
@@ -4285,7 +4505,8 @@ async function startServer() {
             const delMs = mergedResult.state.deletedFiles[fileKey] || 0;
             if (delMs > 0 && f.modifiedAtMs <= delMs) continue;
             const remoteEntry = remoteFileMap.get(fileKey);
-            if (!remoteEntry || f.modifiedAtMs > remoteEntry.modifiedAtMs + 1000) {
+            const sameSize = Boolean(remoteEntry && remoteEntry.sizeBytes === f.sizeBytes);
+            if (!remoteEntry || (!sameSize && f.modifiedAtMs > remoteEntry.modifiedAtMs + 1000)) {
               const filePath = path.resolve(GIVEAWAY_ROOT_DIR, folder.slug, f.name);
               const stat = await fs.stat(filePath).catch(() => null);
               if (stat?.isFile() && stat.size > 0) {
@@ -5151,6 +5372,137 @@ async function startServer() {
       res.status(500).json({ error: 'GIVEAWAY_FILE_RELAY_FAILED' });
     } finally {
       if (tmpPath) await fs.unlink(tmpPath).catch(() => {});
+    }
+  });
+
+  // Protected peer relay: chunked streaming upload for arbitrarily large files across proxies
+  app.post('/backend/giveaway/relay-file-chunk', async (req: Request, res: Response) => {
+    try {
+      if (!(process.env.CMS_SYNC_SECRET || '').trim()) {
+        res.status(503).json({ error: 'RELAY_NOT_CONFIGURED' });
+        return;
+      }
+      if (!isValidRelaySyncSecret(req)) {
+        res.status(403).json({ error: 'FORBIDDEN_RELAY' });
+        return;
+      }
+      const slug = decodeURIComponent(String(req.headers['x-pfd-giveaway-slug'] || '').trim());
+      const rawName = decodeURIComponent(String(req.headers['x-pfd-giveaway-file'] || '').trim());
+      const baseName = path.basename(rawName);
+      const uploadId = String(req.headers['x-upload-id'] || '').trim();
+      const chunkIndex = Number(req.headers['x-chunk-index']);
+      const chunkTotal = Number(req.headers['x-chunk-total']);
+      const chunkOffsetHeader = req.headers['x-chunk-offset'];
+      const chunkOffset = chunkOffsetHeader !== undefined ? Number(chunkOffsetHeader) : NaN;
+      const rawTs = Number(req.headers['x-pfd-giveaway-ts'] || 0);
+      const opTs = Number.isFinite(rawTs) && rawTs > 0 ? rawTs : Date.now();
+
+      if (!SAFE_GIVEAWAY_SLUG_RE.test(slug) || !SAFE_GIVEAWAY_UPLOAD_ID_RE.test(uploadId)) {
+        res.status(400).json({ error: 'INVALID_REQUEST' });
+        return;
+      }
+      if (!baseName || baseName.startsWith('.') || baseName !== rawName) {
+        res.status(400).json({ error: 'INVALID_FILENAME' });
+        return;
+      }
+      const ext = path.extname(baseName).toLowerCase();
+      if (!ALLOWED_GIVEAWAY_EXTS.has(ext)) {
+        res.status(400).json({ error: 'INVALID_FILE' });
+        return;
+      }
+      if (
+        !Number.isInteger(chunkIndex) ||
+        !Number.isInteger(chunkTotal) ||
+        chunkIndex < 0 ||
+        chunkTotal < 1 ||
+        chunkIndex >= chunkTotal
+      ) {
+        res.status(400).json({ error: 'INVALID_CHUNK_INDEX' });
+        return;
+      }
+
+      const pubDir = path.resolve(GIVEAWAY_ROOT_DIR, slug);
+      const mirrorDir = path.resolve(GIVEAWAY_DATA_ROOT_DIR, slug);
+      const pubFile = path.resolve(pubDir, baseName);
+      const mirrorFile = path.resolve(mirrorDir, baseName);
+      if (
+        !pubDir.startsWith(GIVEAWAY_ROOT_DIR + path.sep) ||
+        !mirrorDir.startsWith(GIVEAWAY_DATA_ROOT_DIR + path.sep) ||
+        !pubFile.startsWith(pubDir + path.sep) ||
+        !mirrorFile.startsWith(mirrorDir + path.sep)
+      ) {
+        res.status(403).json({ error: 'FORBIDDEN_PATH' });
+        return;
+      }
+
+      await fs.mkdir(GIVEAWAY_TMP_DIR, { recursive: true });
+      const partPath = path.resolve(GIVEAWAY_TMP_DIR, `relay-chunk-${slug}-${uploadId}.part`);
+      if (!partPath.startsWith(GIVEAWAY_TMP_DIR + path.sep)) {
+        res.status(403).json({ error: 'FORBIDDEN_PATH' });
+        return;
+      }
+
+      const result = await withFileLock(partPath, async () => {
+        const writeOpts: { flags: 'w' | 'a' | 'r+'; start?: number } =
+          chunkIndex === 0
+            ? { flags: 'w' }
+            : Number.isFinite(chunkOffset) && chunkOffset >= 0
+              ? { flags: 'r+', start: chunkOffset }
+              : { flags: 'a' };
+
+        if (writeOpts.flags === 'r+') {
+          const exists = await fs.stat(partPath).catch(() => null);
+          if (!exists?.isFile()) {
+            throw new Error('MISSING_UPLOAD_SESSION');
+          }
+        }
+
+        const receivedBytes = await streamReadableToFile(req, partPath, writeOpts);
+        const partStat = await fs.stat(partPath);
+        if (chunkIndex < chunkTotal - 1) {
+          return { isFinal: false as const, receivedBytes, currentSizeBytes: partStat.size };
+        }
+        if (partStat.size === 0) {
+          await fs.unlink(partPath).catch(() => {});
+          throw new Error('EMPTY_FILE');
+        }
+        return { isFinal: true as const, partPath, totalBytes: partStat.size };
+      });
+
+      if (!result.isFinal) {
+        res.json({ ok: true, chunkIndex, receivedBytes: result.receivedBytes });
+        return;
+      }
+
+      try {
+        const skipStale = await withFileLock(GIVEAWAY_CATALOG_FILE, async () => {
+          const state = await readGiveawayCatalogState();
+          const fileKey = makeGiveawayFileTombstoneKey(slug, baseName);
+          const delMs = state.deletedFiles[fileKey] || 0;
+          if (delMs > opTs) return true;
+          const nextState = clearGiveawayFileDeleted(state, slug, baseName, opTs);
+          await writeGiveawayCatalogState(nextState, { skipRelay: true, action: 'upload', slug });
+          return false;
+        });
+        if (!skipStale) {
+          await installTempFileToGiveawayDirs(result.partPath, pubDir, mirrorDir, baseName, opTs);
+          broadcastCmsEvent('giveaway_updated', { action: 'upload', slug, updatedAt: Date.now() });
+        }
+        res.json({ ok: true, skipped: skipStale, sizeBytes: result.totalBytes });
+      } finally {
+        await fs.unlink(result.partPath).catch(() => {});
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'MISSING_UPLOAD_SESSION') {
+        res.status(409).json({ error: 'MISSING_UPLOAD_SESSION' });
+        return;
+      }
+      if (msg === 'EMPTY_FILE') {
+        res.status(400).json({ error: 'EMPTY_FILE' });
+        return;
+      }
+      res.status(500).json({ error: 'GIVEAWAY_FILE_RELAY_CHUNK_FAILED' });
     }
   });
 
