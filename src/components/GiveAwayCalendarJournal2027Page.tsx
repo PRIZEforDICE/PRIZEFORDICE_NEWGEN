@@ -158,7 +158,7 @@ function buildGiveAwayPublicUrl(slug: string): string {
 }
 
 export function GiveAwayCalendarJournal2027Page({
-  slug = 'CalendarJournal2027',
+  slug = '',
   onNavigateHub,
   onNavigateHome,
 }: GiveAwayCalendarJournal2027PageProps) {

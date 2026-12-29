@@ -43,6 +43,11 @@ import { useSeasonalTheme } from '../hooks/useSeasonalTheme';
 import { WinterGreetingStrip } from './WinterIllustrations';
 import { DiceMerchSection } from './DiceMerchSection';
 import { WithDiceWithLoveSection } from './WithDiceWithLoveSection';
+import {
+  getTodayIsoBkk,
+  getUpcomingScheduleEvents,
+  isScheduleEventToday,
+} from '../utils/upcomingSchedule';
 
 interface NativeMobileHomeProps {
   banners: HeroBannerItem[];
@@ -67,19 +72,6 @@ function triggerHaptic(ms = 6) {
   }
 }
 
-function getTodayIsoBkk(): string {
-  try {
-    const fmt = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Bangkok',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-    return fmt.format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
-}
 
 function resolveUpdateMediaThumb(item: TodayUpdateItem): string {
   const rawImage = (item.image || '').trim();
@@ -194,21 +186,12 @@ export function NativeMobileHome({
     }
   };
 
-  // Upcoming schedules prioritized cleanly (pinned / today / upcoming first)
-  const upcomingSchedules = useMemo(() => {
-    const todayIso = getTodayIsoBkk();
-    const valid = [...schedules].filter((ev) => ev.status !== 'Cancelled');
-    valid.sort((a, b) => {
-      const aDate = a.date || '9999-99-99';
-      const bDate = b.date || '9999-99-99';
-      const aFuture = aDate >= todayIso ? 0 : 1;
-      const bFuture = bDate >= todayIso ? 0 : 1;
-      if (aFuture !== bFuture) return aFuture - bFuture;
-      if (aFuture === 0) return aDate.localeCompare(bDate);
-      return bDate.localeCompare(aDate);
-    });
-    return valid.slice(0, 5);
-  }, [schedules]);
+  // Strictly 2 upcoming schedules (including today if not completed/cancelled)
+  const todayIsoBkk = getTodayIsoBkk();
+  const upcomingSchedules = useMemo(
+    () => getUpcomingScheduleEvents(schedules, todayIsoBkk, { limit: 2 }),
+    [schedules, todayIsoBkk]
+  );
 
   // Featured & recent works for horizontal album shelf
   const showcaseWorks = useMemo(() => {
@@ -281,11 +264,14 @@ export function NativeMobileHome({
     onNavigate(safe);
   };
 
+  const appCardClass =
+    'bg-white/95 dark:bg-[#13201B]/95 border border-[#EAE0D2]/85 dark:border-white/[0.08] shadow-[0_8px_24px_-14px_rgba(24,18,12,0.14)] dark:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)]';
+
   return (
-    <div className="lg:hidden pt-[calc(52px+env(safe-area-inset-top)+20px)] pb-6 space-y-6">
+    <div className="lg:hidden pt-[calc(52px+env(safe-area-inset-top)+24px)] pb-8 space-y-6">
       {/* 1. App Story Hero Carousel */}
       {banners.length > 0 && (
-        <section aria-label={isEn ? 'Featured banners' : 'ไฮไลต์หน้าแรก'} className="px-3.5 space-y-2">
+        <section aria-label={isEn ? 'Featured banners' : 'ไฮไลต์หน้าแรก'} className="px-4">
           <div
             onPointerDown={handleHeroPointerDown}
             onPointerUp={handleHeroPointerUp}
@@ -293,9 +279,8 @@ export function NativeMobileHome({
               pointerStartXRef.current = null;
               pointerStartYRef.current = null;
             }}
-            className="pfd-xmas-card relative w-full aspect-[16/9.5] rounded-[22px] overflow-hidden bg-[#101B16] border border-[#DFCEB7] dark:border-[#D4B77A]/30 touch-pan-y select-none"
+            className="relative w-full aspect-[16/9.6] rounded-[26px] overflow-hidden bg-[#101B16] ring-1 ring-black/[0.06] dark:ring-white/[0.1] shadow-[0_18px_36px_-18px_rgba(18,14,10,0.34)] dark:shadow-[0_22px_44px_-18px_rgba(0,0,0,0.72)] touch-pan-y select-none"
           >
-            <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 z-20 h-[3px] pfd-candy-stripe" />
             <motion.div
               animate={{ x: `-${safeHeroIndex * 100}%` }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -328,7 +313,7 @@ export function NativeMobileHome({
                     }}
                     className={`relative w-full h-full shrink-0 flex items-center justify-center ${
                       isUnifiedLogo
-                        ? 'bg-[linear-gradient(135deg,#F5EAE4_0%,#FBF5EE_52%,#E7F0EC_100%)] dark:bg-[linear-gradient(135deg,#12231C_0%,#0E1A15_55%,#241315_100%)] px-8'
+                        ? 'bg-[linear-gradient(135deg,#F7EFE8_0%,#FFFFFF_52%,#EAF2EE_100%)] dark:bg-[linear-gradient(135deg,#12231C_0%,#0E1A15_55%,#241315_100%)] px-8'
                         : ''
                     }`}
                   >
@@ -364,14 +349,20 @@ export function NativeMobileHome({
                         }
                       />
                     )}
+                    {!isUnifiedLogo && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/28 to-transparent"
+                      />
+                    )}
                   </a>
                 );
               })}
             </motion.div>
 
-            {/* Minimal inline slide dots */}
+            {/* Translucent native pill dot indicators */}
             {banners.length > 1 && (
-              <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 pointer-events-none">
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/28 backdrop-blur-md pointer-events-none">
                 {banners.map((b, idx) => (
                   <button
                     key={b.id}
@@ -384,7 +375,7 @@ export function NativeMobileHome({
                     }}
                     className={`pointer-events-auto h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                       idx === safeHeroIndex
-                        ? 'w-5 bg-white shadow-sm'
+                        ? 'w-5 bg-white shadow-xs'
                         : 'w-1.5 bg-white/55'
                     }`}
                   />
@@ -408,19 +399,19 @@ export function NativeMobileHome({
       {/* 2.6 #WithDICEWithLove Campaign Card (links to /HNY2027/ when unlocked) */}
       <WithDiceWithLoveSection variant="mobile" />
 
-      {/* 3. Today Updates — Swipeable App Feed Cards */}
+      {/* 3. Today Updates — Sleek Swipeable Feed Cards */}
       {todayUpdates.length > 0 && (
         <section aria-label="TODAY UPDATE" className="space-y-3">
-          <div className="px-4 flex items-center justify-between gap-2">
-            <h2 className="text-[16px] font-bold tracking-tight text-[#1F4234] dark:text-[#FAF4EC]">
+          <div className="px-4 flex items-baseline justify-between gap-2">
+            <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#1D1714] dark:text-[#FAF5EE]">
               {isEn ? 'Latest Updates' : 'อัปเดตล่าสุด'}
             </h2>
-            <span className="text-[11px] font-medium text-[#756558] dark:text-[#AFA593] tabular-nums">
+            <span className="text-[12px] font-medium text-[#7A6B5D] dark:text-[#A99F8E] tabular-nums">
               {todayUpdates.length} {isEn ? 'stories' : 'รายการ'}
             </span>
           </div>
 
-          <div className="pfd-no-scrollbar flex items-stretch gap-3 overflow-x-auto px-4 pb-1 snap-x snap-mandatory scroll-px-4">
+          <div className="pfd-no-scrollbar flex items-stretch gap-3.5 overflow-x-auto px-4 pb-1 snap-x snap-mandatory scroll-px-4">
             {todayUpdates.map((item) => {
               const thumb = resolveUpdateMediaThumb(item);
               const isVideo = Boolean(item.videoUrl || isAnyVideoUrl(item.image) || item.mediaType === 'video');
@@ -439,10 +430,9 @@ export function NativeMobileHome({
                       handleOpenUpdateSheet(item);
                     }
                   }}
-                  className="pfd-native-tap pfd-xmas-card snap-start shrink-0 w-[76vw] max-w-[292px] rounded-[20px] overflow-hidden flex flex-col cursor-pointer"
+                  className={`pfd-native-tap active:scale-[0.985] transition-transform duration-150 ${appCardClass} snap-start shrink-0 w-[78vw] max-w-[300px] rounded-[24px] overflow-hidden flex flex-col cursor-pointer`}
                 >
-                  <div className="relative aspect-[16/9.5] w-full bg-[#101B16] overflow-hidden">
-                    <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2.5px] pfd-candy-stripe" />
+                  <div className="relative aspect-[16/9.6] w-full bg-[#101B16] overflow-hidden">
                     {thumb ? (
                       <img
                         src={thumb}
@@ -468,16 +458,16 @@ export function NativeMobileHome({
                       </div>
                     )}
                     {isVideo && (
-                      <span className="absolute right-2.5 bottom-2.5 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm text-white flex items-center justify-center">
+                      <span className="absolute right-3 bottom-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center ring-1 ring-white/25">
                         <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                       </span>
                     )}
                   </div>
 
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-[10.5px] font-medium text-[#736355] dark:text-[#B5AB99] truncate">
-                        <span className="font-semibold text-[#A52B35] dark:text-[#DEC084]">
+                      <p className="text-[11px] font-medium text-[#7A6B5D] dark:text-[#A99F8E] truncate">
+                        <span className="font-semibold text-[#A52B35] dark:text-[#E5C582]">
                           {tagLabel}
                         </span>
                         {item.publishedDate && (
@@ -487,13 +477,13 @@ export function NativeMobileHome({
                           </>
                         )}
                       </p>
-                      <h3 className="text-[13.5px] font-bold leading-snug text-[#241C18] dark:text-[#F7F1E7] line-clamp-2">
+                      <h3 className="text-[14.5px] font-bold leading-[1.35] text-[#221A15] dark:text-[#F8F3EC] line-clamp-2">
                         {item.title}
                       </h3>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 border-t border-[#EDE2D4] dark:border-white/[0.08]">
-                      <span className="text-[11px] font-medium text-[#736355] dark:text-[#B5AB99] truncate">
+                    <div className="flex items-center justify-between pt-2 border-t border-[#F0E7DB] dark:border-white/[0.07]">
+                      <span className="text-[11.5px] font-medium text-[#7A6B5D] dark:text-[#A99F8E] truncate">
                         {item.authorName || 'PRIZE FOR DICE'}
                       </span>
                       <button
@@ -503,13 +493,13 @@ export function NativeMobileHome({
                           handleToggleLike(item);
                         }}
                         aria-label={isLiked ? 'Unlike' : 'Like'}
-                        className={`inline-flex items-center gap-1 min-h-[32px] px-2 -mr-1.5 rounded-full text-[11px] font-semibold tabular-nums cursor-pointer ${
+                        className={`inline-flex items-center justify-center gap-1 min-w-[44px] min-h-[36px] px-2 -mr-2 rounded-full text-[11.5px] font-semibold tabular-nums cursor-pointer active:scale-90 transition-transform ${
                           isLiked
                             ? 'text-rose-500'
-                            : 'text-[#736355] dark:text-[#B5AB99]'
+                            : 'text-[#7A6B5D] dark:text-[#A99F8E]'
                         }`}
                       >
-                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                        <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
                         <span>{item.likesCount + (isLiked ? 1 : 0)}</span>
                       </button>
                     </div>
@@ -521,10 +511,10 @@ export function NativeMobileHome({
         </section>
       )}
 
-      {/* 4. Upcoming Schedule — Inset Grouped Native Timeline */}
-      <section aria-label={isEn ? 'Upcoming Schedule' : 'ตารางงาน'} className="px-4 space-y-3">
+      {/* 4. Upcoming Schedule — Clean Inset Grouped List (Strictly 2 Upcoming Events) */}
+      <section aria-label={isEn ? 'Upcoming Schedule' : 'ตารางงานที่กำลังจะมาถึง'} className="px-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[16px] font-bold tracking-tight text-[#1F4234] dark:text-[#FAF4EC]">
+          <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#1D1714] dark:text-[#FAF5EE]">
             {isEn ? 'Upcoming Schedule' : 'ตารางงานใกล้ถึง'}
           </h2>
           <button
@@ -533,22 +523,35 @@ export function NativeMobileHome({
               triggerHaptic(5);
               onNavigate('/schedule');
             }}
-            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#A52B35] dark:text-[#DEC084] min-h-[36px] cursor-pointer"
+            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#A52B35] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
           >
             <span>{isEn ? 'See all' : 'ดูทั้งหมด'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="pfd-xmas-card relative rounded-[22px] overflow-hidden divide-y divide-[#EDE2D4] dark:divide-white/[0.08]">
-          <span aria-hidden="true" className="pointer-events-none block h-[3px] w-full pfd-candy-stripe" />
+        <div className={`${appCardClass} rounded-[24px] overflow-hidden`}>
           {upcomingSchedules.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#736355] dark:text-[#B5AB99]">
-              {isEn ? 'No scheduled events yet.' : 'ยังไม่มีรายการตารางงานในขณะนี้'}
+            <div className="px-5 py-7 text-center space-y-2">
+              <p className="text-[13px] font-semibold text-[#2E251F] dark:text-[#EAE2D6]">
+                {isEn ? 'No upcoming events yet' : 'ยังไม่มีตารางงานที่กำลังจะมาถึง'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(5);
+                  onNavigate('/schedule');
+                }}
+                className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-[#F5ECE1] dark:bg-white/[0.08] text-[12px] font-semibold text-[#A52B35] dark:text-[#E5C582] cursor-pointer"
+              >
+                <span>{isEn ? 'Open full calendar' : 'เปิดปฏิทินทั้งหมด'}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           ) : (
-            upcomingSchedules.map((ev) => {
+            upcomingSchedules.map((ev, idx) => {
               const unit = resolveUnitAccent(ev);
+              const isTodayEv = isScheduleEventToday(ev, todayIsoBkk);
               return (
                 <button
                   key={ev.id}
@@ -557,42 +560,54 @@ export function NativeMobileHome({
                     triggerHaptic(5);
                     onNavigate('/schedule', ev.id);
                   }}
-                  className="pfd-native-tap w-full px-3.5 py-3 flex items-center gap-3.5 text-left active:bg-[#F7ECE2] dark:active:bg-[#1D352B] cursor-pointer"
+                  className={`pfd-native-tap active:bg-[#F7EFE6] dark:active:bg-white/[0.05] w-full min-h-[82px] px-4 py-3.5 flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
+                    idx > 0 ? 'border-t border-[#F0E7DB] dark:border-white/[0.07]' : ''
+                  }`}
                 >
-                  {/* Festive Date Tile */}
-                  <div className="w-[46px] h-[50px] rounded-[14px] bg-white/58 dark:bg-white/[0.08] backdrop-blur-md border border-white/75 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col items-center justify-center shrink-0 tabular-nums">
-                    <span className="text-[9.5px] font-bold tracking-wider uppercase text-[#A52B35] dark:text-[#DEC084] leading-none">
-                      {ev.monthShort}
+                  {/* Crisp Date Badge */}
+                  <div
+                    className={`w-[50px] h-[54px] rounded-[16px] flex flex-col items-center justify-center shrink-0 tabular-nums ${
+                      isTodayEv
+                        ? 'bg-[#A52B35] text-white shadow-[0_8px_18px_-10px_rgba(165,43,53,0.65)]'
+                        : 'bg-[#F6EFE6] dark:bg-white/[0.07] text-[#1E1814] dark:text-[#F5EFE6]'
+                    }`}
+                  >
+                    <span
+                      className={`text-[9px] font-bold tracking-[0.08em] uppercase leading-none ${
+                        isTodayEv ? 'text-white/90' : 'text-[#A52B35] dark:text-[#E5C582]'
+                      }`}
+                    >
+                      {isTodayEv ? 'TODAY' : ev.monthShort}
                     </span>
-                    <span className="text-[18px] font-bold text-[#1F4234] dark:text-[#FAF4EC] leading-tight">
+                    <span className="text-[20px] font-bold leading-tight mt-0.5">
                       {ev.dayNumber}
                     </span>
                   </div>
 
                   {/* Event Details */}
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="text-[13px] font-bold text-[#241C18] dark:text-[#F7F1E7] leading-snug line-clamp-1">
+                    <p className="text-[14px] font-bold text-[#221A15] dark:text-[#F8F3EC] leading-snug line-clamp-1">
                       {ev.title}
                     </p>
-                    <p className="text-[11px] text-[#6B5B4E] dark:text-[#B5AB99] flex items-center gap-1.5 truncate">
+                    <p className="text-[11.5px] text-[#6B5B4E] dark:text-[#B5AB99] flex items-center gap-1.5 truncate">
                       <span className={`font-semibold ${unit.text}`}>{unit.label}</span>
                       {ev.timeDisplay && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <Clock className="w-3 h-3 shrink-0 opacity-75" />
+                          <Clock className="w-3 h-3 shrink-0 opacity-70" />
                           <span className="truncate tabular-nums">{ev.timeDisplay}</span>
                         </>
                       )}
                     </p>
-                    {ev.location && (
-                      <p className="text-[10.5px] text-[#7C6D5F] dark:text-[#A89E8C] flex items-center gap-1 truncate">
-                        <MapPin className="w-3 h-3 shrink-0 opacity-75" />
+                    {ev.location && ev.location !== '-' && (
+                      <p className="text-[11px] text-[#7C6D5F] dark:text-[#A09684] flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 shrink-0 opacity-70" />
                         <span className="truncate">{ev.location}</span>
                       </p>
                     )}
                   </div>
 
-                  <ChevronRight className="w-4 h-4 text-[#B5A490] dark:text-[#5E756A] shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-[#B9A996] dark:text-[#5B7268] shrink-0" />
                 </button>
               );
             })
@@ -600,16 +615,15 @@ export function NativeMobileHome({
         </div>
       </section>
 
-      {/* 5. Compact Paired Daily Dice Card */}
+      {/* 5. Compact Daily Dice Utility Card */}
       {currentPick && (
         <section aria-label={isEn ? 'Daily DICE pick' : 'ทอยลูกเต๋าสุ่มเมนู'} className="px-4">
-          <div className="pfd-xmas-card relative overflow-hidden rounded-[22px] p-3 flex items-center gap-3">
-            <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe" />
+          <div className={`${appCardClass} relative overflow-hidden rounded-[24px] p-3.5 flex items-center gap-3.5`}>
             <button
               type="button"
               onClick={handleRollDice}
               aria-label={isEn ? 'Roll dice' : 'ทอยลูกเต๋า'}
-              className="pfd-native-tap pfd-glass-btn w-[74px] h-[74px] rounded-[18px] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer"
+              className="pfd-native-tap active:scale-95 transition-transform w-[72px] h-[72px] rounded-[20px] bg-gradient-to-br from-[#FBF4EB] to-[#F1E6D8] dark:from-[#1B2F27] dark:to-[#13221C] ring-1 ring-[#E7D8C4] dark:ring-white/[0.1] flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer"
             >
               <motion.span
                 animate={{ rotate: isRolling ? 360 : 0, scale: isRolling ? 0.88 : 1 }}
@@ -617,7 +631,7 @@ export function NativeMobileHome({
               >
                 <DiceMark className="w-7 h-7" pips={activeDiceFace} colorful />
               </motion.span>
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#1F4234] dark:text-[#EBD5A7]">
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#1F4234] dark:text-[#E5C582]">
                 <RefreshCw className={`w-2.5 h-2.5 ${isRolling ? 'animate-spin' : ''}`} />
                 <span>{isEn ? 'Roll' : 'ทอย'}</span>
               </span>
@@ -629,17 +643,17 @@ export function NativeMobileHome({
                 triggerHaptic(5);
                 openHref(currentPick.targetPath);
               }}
-              className="pfd-native-tap min-w-0 flex-1 text-left space-y-0.5 cursor-pointer py-1"
+              className="pfd-native-tap active:opacity-80 min-w-0 flex-1 text-left space-y-0.5 cursor-pointer py-1"
             >
-              <p className="text-[10px] font-semibold text-[#A52B35] dark:text-[#DEC084] truncate">
+              <p className="text-[11px] font-semibold text-[#A52B35] dark:text-[#E5C582] truncate">
                 {currentPick.category}
               </p>
-              <p className="text-[13.5px] font-bold text-[#241C18] dark:text-[#F7F1E7] leading-snug line-clamp-2">
+              <p className="text-[14.5px] font-bold text-[#221A15] dark:text-[#F8F3EC] leading-snug line-clamp-2">
                 {currentPick.title}
               </p>
-              <p className="text-[11px] font-semibold text-[#5F5044] dark:text-[#BEB3A2] inline-flex items-center gap-0.5 pt-0.5">
+              <p className="text-[11.5px] font-semibold text-[#6E5F52] dark:text-[#B5AB99] inline-flex items-center gap-0.5 pt-0.5">
                 <span className="truncate">{currentPick.ctaLabel || (isEn ? 'Explore' : 'เปิดดู')}</span>
-                <ChevronRight className="w-3 h-3 shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               </p>
             </button>
           </div>
@@ -650,7 +664,7 @@ export function NativeMobileHome({
       {showcaseWorks.length > 0 && (
         <section aria-label={isEn ? 'Works & Albums' : 'ผลงานเพลงและอัลบั้ม'} className="space-y-3">
           <div className="px-4 flex items-center justify-between gap-2">
-            <h2 className="text-[16px] font-bold tracking-tight text-[#1F4234] dark:text-[#FAF4EC]">
+            <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#1D1714] dark:text-[#FAF5EE]">
               {isEn ? 'Music & Albums' : 'ผลงานเพลง & อัลบั้ม'}
             </h2>
             <button
@@ -659,14 +673,14 @@ export function NativeMobileHome({
                 triggerHaptic(5);
                 onNavigate('/works');
               }}
-              className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#A52B35] dark:text-[#DEC084] min-h-[36px] cursor-pointer"
+              className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#A52B35] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
             >
               <span>{isEn ? 'See all' : 'ดูทั้งหมด'}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="pfd-no-scrollbar flex items-start gap-3 overflow-x-auto px-4 snap-x snap-mandatory scroll-px-4">
+          <div className="pfd-no-scrollbar flex items-start gap-3.5 overflow-x-auto px-4 snap-x snap-mandatory scroll-px-4">
             {showcaseWorks.map((work) => {
               const cover = work.thumbnail || work.images?.[0] || '';
               const coverOpt = cover ? resolveOptimizedImageUrl(cover, 360) : '';
@@ -678,9 +692,9 @@ export function NativeMobileHome({
                     triggerHaptic(5);
                     onNavigate(`/works/${work.categorySlug}`, work.id);
                   }}
-                  className="pfd-native-tap snap-start shrink-0 w-[138px] text-left space-y-2 cursor-pointer"
+                  className="pfd-native-tap active:scale-[0.97] transition-transform duration-150 snap-start shrink-0 w-[142px] text-left space-y-2 cursor-pointer"
                 >
-                  <div className="relative aspect-square w-full rounded-[18px] overflow-hidden bg-[#EFE3D5] dark:bg-[#1D2F27] border border-[#E3D7C7] dark:border-[#D4B77A]/20 shadow-[0_8px_22px_-14px_rgba(31,66,52,0.3)]">
+                  <div className="relative aspect-square w-full rounded-[20px] overflow-hidden bg-[#EFE5D9] dark:bg-[#1A2B24] ring-1 ring-black/[0.05] dark:ring-white/[0.08] shadow-[0_12px_24px_-14px_rgba(24,18,12,0.28)]">
                     {coverOpt ? (
                       <img
                         src={coverOpt}
@@ -701,16 +715,16 @@ export function NativeMobileHome({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#A52B35] dark:text-[#DEC084]">
+                      <div className="w-full h-full flex items-center justify-center text-[#A52B35] dark:text-[#E5C582]">
                         <Disc3 className="w-8 h-8" />
                       </div>
                     )}
                   </div>
                   <div className="space-y-0.5 px-0.5">
-                    <p className="text-[12.5px] font-bold text-[#241C18] dark:text-[#F7F1E7] leading-snug line-clamp-1">
+                    <p className="text-[13px] font-bold text-[#221A15] dark:text-[#F8F3EC] leading-snug line-clamp-1">
                       {work.title}
                     </p>
-                    <p className="text-[10.5px] text-[#736355] dark:text-[#B5AB99] truncate tabular-nums">
+                    <p className="text-[11px] text-[#7A6B5D] dark:text-[#A99F8E] truncate tabular-nums">
                       {work.category}
                       {work.releaseDate ? ` · ${work.releaseDate.slice(0, 4)}` : ''}
                     </p>
@@ -720,24 +734,24 @@ export function NativeMobileHome({
             })}
           </div>
 
-          {/* Compact Paired Category Row: All Song / Albums / DICETUBE */}
-          <div className="px-4 grid grid-cols-2 gap-2.5 pt-0.5">
+          {/* Sleek Paired Shortcut Row */}
+          <div className="px-4 grid grid-cols-2 gap-3 pt-1">
             <button
               type="button"
               onClick={() => {
                 triggerHaptic(5);
                 onNavigate('/dicetube');
               }}
-              className="pfd-native-tap pfd-xmas-card rounded-2xl p-3 flex items-center gap-2.5 text-left cursor-pointer"
+              className={`pfd-native-tap active:scale-[0.98] transition-transform ${appCardClass} rounded-[20px] p-3.5 flex items-center gap-3 text-left cursor-pointer min-h-[68px]`}
             >
-              <span className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
-                <Film className="w-[18px] h-[18px]" />
+              <span className="w-10 h-10 rounded-[14px] bg-[#FDF1F2] dark:bg-rose-950/50 text-[#B42D39] dark:text-rose-300 flex items-center justify-center shrink-0">
+                <Film className="w-[19px] h-[19px]" />
               </span>
               <div className="min-w-0">
-                <p className="text-[12.5px] font-bold text-[#241C18] dark:text-[#F7F1E7] truncate">
+                <p className="text-[13px] font-bold text-[#221A15] dark:text-[#F8F3EC] truncate">
                   DICETUBE
                 </p>
-                <p className="text-[10px] text-[#736355] dark:text-[#B5AB99] truncate">
+                <p className="text-[11px] text-[#7A6B5D] dark:text-[#A99F8E] truncate">
                   {isEn ? 'Videos & MV' : 'คลังวิดีโอ & MV'}
                 </p>
               </div>
@@ -749,16 +763,16 @@ export function NativeMobileHome({
                 triggerHaptic(5);
                 onNavigate(workBlocks[1]?.href || '/works/albums');
               }}
-              className="pfd-native-tap pfd-xmas-card rounded-2xl p-3 flex items-center gap-2.5 text-left cursor-pointer"
+              className={`pfd-native-tap active:scale-[0.98] transition-transform ${appCardClass} rounded-[20px] p-3.5 flex items-center gap-3 text-left cursor-pointer min-h-[68px]`}
             >
-              <span className="w-9 h-9 rounded-xl bg-[#E7F0EC] dark:bg-[#1B352B] text-[#1F4234] dark:text-[#98CEB6] flex items-center justify-center shrink-0">
-                <Disc3 className="w-[18px] h-[18px]" />
+              <span className="w-10 h-10 rounded-[14px] bg-[#EDF5F1] dark:bg-[#193027] text-[#1F4E3C] dark:text-[#96CEB5] flex items-center justify-center shrink-0">
+                <Disc3 className="w-[19px] h-[19px]" />
               </span>
               <div className="min-w-0">
-                <p className="text-[12.5px] font-bold text-[#241C18] dark:text-[#F7F1E7] truncate">
+                <p className="text-[13px] font-bold text-[#221A15] dark:text-[#F8F3EC] truncate">
                   {isEn ? 'Albums' : 'อัลบั้มทั้งหมด'}
                 </p>
-                <p className="text-[10px] text-[#736355] dark:text-[#B5AB99] truncate tabular-nums">
+                <p className="text-[11px] text-[#7A6B5D] dark:text-[#A99F8E] truncate tabular-nums">
                   {works.length} {isEn ? 'tracks & items' : 'รายการ'}
                 </p>
               </div>
@@ -778,11 +792,11 @@ export function NativeMobileHome({
                 className={`h-[18px] w-auto object-contain shrink-0 ${getAdaptiveLogoClass(artistLogo)}`}
               />
             ) : (
-              <h2 className="text-[16px] font-bold tracking-tight text-[#1F4234] dark:text-[#FAF4EC]">
+              <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#1D1714] dark:text-[#FAF5EE]">
                 DICE
               </h2>
             )}
-            <span className="text-[12px] font-semibold text-[#736355] dark:text-[#B5AB99] tabular-nums">
+            <span className="text-[12.5px] font-medium text-[#7A6B5D] dark:text-[#A99F8E] tabular-nums">
               · {members.length} {isEn ? 'members' : 'สมาชิก'}
             </span>
           </div>
@@ -792,22 +806,22 @@ export function NativeMobileHome({
               triggerHaptic(5);
               onNavigate('/dice/members');
             }}
-            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#A52B35] dark:text-[#DEC084] min-h-[36px] cursor-pointer"
+            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#A52B35] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
           >
             <span>{isEn ? 'Profiles' : 'ประวัติทั้งหมด'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="pfd-no-scrollbar flex items-start gap-3 overflow-x-auto px-4 snap-x snap-mandatory scroll-px-4">
+        <div className="pfd-no-scrollbar flex items-start gap-3.5 overflow-x-auto px-4 snap-x snap-mandatory scroll-px-4">
           {members.map((member) => {
             const photoOpt = member.photo ? resolveOptimizedImageUrl(member.photo, 200) : '';
             const ringClass =
               member.unit === 'DICERED'
-                ? 'from-rose-500 to-rose-700'
+                ? 'from-rose-400 to-rose-600'
                 : member.unit === 'DICEBLUE'
-                  ? 'from-[#2D624C] to-[#1F4234]'
-                  : 'from-[#A52B35] to-[#C9A66B]';
+                  ? 'from-[#3A7B60] to-[#1F4234]'
+                  : 'from-[#B8323E] to-[#D4B06A]';
 
             return (
               <button
@@ -817,10 +831,10 @@ export function NativeMobileHome({
                   triggerHaptic(5);
                   onNavigate('/dice/members');
                 }}
-                className="pfd-native-tap snap-start shrink-0 w-[64px] flex flex-col items-center gap-1.5 cursor-pointer"
+                className="pfd-native-tap active:scale-95 transition-transform duration-150 snap-start shrink-0 w-[76px] flex flex-col items-center gap-1.5 cursor-pointer"
               >
-                <span className={`p-[2.5px] rounded-full bg-gradient-to-br ${ringClass}`}>
-                  <span className="block w-[56px] h-[56px] rounded-full overflow-hidden bg-[#EFE3D5] dark:bg-[#1B3128] border-2 border-white dark:border-[#0C1411]">
+                <span className={`p-[2.5px] rounded-full bg-gradient-to-br ${ringClass} shadow-[0_6px_14px_-8px_rgba(24,18,12,0.3)]`}>
+                  <span className="block w-[58px] h-[58px] rounded-full overflow-hidden bg-[#EFE5D9] dark:bg-[#1A2B24] border-2 border-[#FAF6F0] dark:border-[#0B1310]">
                     {photoOpt ? (
                       <img
                         src={photoOpt}
@@ -847,7 +861,7 @@ export function NativeMobileHome({
                     )}
                   </span>
                 </span>
-                <span className="text-[11px] font-semibold text-[#2B221D] dark:text-[#F1E9DD] truncate max-w-full">
+                <span className="text-[11.5px] font-semibold text-[#2B221D] dark:text-[#F1E9DD] truncate max-w-full">
                   {member.stageName}
                 </span>
               </button>
@@ -856,24 +870,26 @@ export function NativeMobileHome({
         </div>
 
         {/* Paired DICE Info Cards */}
-        <div className="px-4 grid grid-cols-2 gap-2.5 pt-1">
+        <div className="px-4 grid grid-cols-2 gap-3 pt-1">
           <button
             type="button"
             onClick={() => {
               triggerHaptic(5);
               onNavigate('/dice/information');
             }}
-            className="pfd-native-tap pfd-xmas-card rounded-2xl p-3.5 text-left space-y-1.5 cursor-pointer"
+            className={`pfd-native-tap active:scale-[0.98] transition-transform ${appCardClass} rounded-[20px] p-4 text-left space-y-2 cursor-pointer`}
           >
-            <span className="w-8 h-8 rounded-xl bg-[#F5EAE4] dark:bg-[#1B2D25] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center">
-              <BookOpen className="w-4 h-4" />
+            <span className="w-9 h-9 rounded-[12px] bg-[#F7EEE6] dark:bg-[#1C2F27] text-[#A52B35] dark:text-[#E5C582] flex items-center justify-center">
+              <BookOpen className="w-[18px] h-[18px]" />
             </span>
-            <p className="text-[12.5px] font-bold text-[#241C18] dark:text-[#F7F1E7] leading-snug">
-              {isEn ? 'DICE History' : 'ประวัติและข้อมูลวง'}
-            </p>
-            <p className="text-[10.5px] text-[#736355] dark:text-[#B5AB99] line-clamp-1">
-              {isEn ? 'Debut & facts' : 'เดบิวต์และข้อเท็จจริง'}
-            </p>
+            <div className="space-y-0.5">
+              <p className="text-[13px] font-bold text-[#221A15] dark:text-[#F8F3EC] leading-snug">
+                {isEn ? 'DICE History' : 'ประวัติและข้อมูลวง'}
+              </p>
+              <p className="text-[11px] text-[#7A6B5D] dark:text-[#A99F8E] line-clamp-1">
+                {isEn ? 'Debut & facts' : 'เดบิวต์และข้อเท็จจริง'}
+              </p>
+            </div>
           </button>
 
           <button
@@ -882,17 +898,19 @@ export function NativeMobileHome({
               triggerHaptic(5);
               onNavigate('/dice/about');
             }}
-            className="pfd-native-tap pfd-xmas-card rounded-2xl p-3.5 text-left space-y-1.5 cursor-pointer"
+            className={`pfd-native-tap active:scale-[0.98] transition-transform ${appCardClass} rounded-[20px] p-4 text-left space-y-2 cursor-pointer`}
           >
-            <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
+            <span className="w-9 h-9 rounded-[12px] bg-[#FCF4E3] dark:bg-amber-950/45 text-[#9A6E1C] dark:text-amber-300 flex items-center justify-center">
+              <Sparkles className="w-[18px] h-[18px]" />
             </span>
-            <p className="text-[12.5px] font-bold text-[#241C18] dark:text-[#F7F1E7] leading-snug">
-              {isEn ? 'About DICE' : 'ความหมายของ DICE'}
-            </p>
-            <p className="text-[10.5px] text-[#736355] dark:text-[#B5AB99] line-clamp-1">
-              {isEn ? 'Concept & fandom' : 'คอนเซ็ปต์และ PRIZE'}
-            </p>
+            <div className="space-y-0.5">
+              <p className="text-[13px] font-bold text-[#221A15] dark:text-[#F8F3EC] leading-snug">
+                {isEn ? 'About DICE' : 'ความหมายของ DICE'}
+              </p>
+              <p className="text-[11px] text-[#7A6B5D] dark:text-[#A99F8E] line-clamp-1">
+                {isEn ? 'Concept & fandom' : 'คอนเซ็ปต์และ PRIZE'}
+              </p>
+            </div>
           </button>
         </div>
       </section>
@@ -964,18 +982,17 @@ export function NativeMobileHome({
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.45 }}
               onDragEnd={handleSheetDragEnd}
-              className="pfd-glass-modal relative z-10 max-h-[85dvh] flex flex-col rounded-t-[30px] overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
+              className="pfd-glass-modal relative z-10 max-h-[85dvh] flex flex-col rounded-t-[32px] overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-18px_48px_-12px_rgba(0,0,0,0.28)]"
             >
-              <div aria-hidden="true" className="h-[3px] w-full pfd-candy-stripe shrink-0" />
               <div
                 onPointerDown={(e) => updateDragControls.start(e)}
                 className="touch-none select-none shrink-0"
               >
-                <div className="pt-2.5 pb-1.5 flex justify-center">
-                  <span className="w-10 h-1 rounded-full bg-[#C9B7A0] dark:bg-[#355246]" />
+                <div className="pt-3 pb-2 flex justify-center">
+                  <span className="w-10 h-1.5 rounded-full bg-[#D0C2B0] dark:bg-white/25" />
                 </div>
-                <div className="px-4 pb-2.5 flex items-center justify-between gap-2">
-                  <p className="text-[12px] font-bold text-[#A52B35] dark:text-[#DEC084] truncate">
+                <div className="px-5 pb-3 flex items-center justify-between gap-2">
+                  <p className="text-[12px] font-bold text-[#A52B35] dark:text-[#E5C582] truncate">
                     {(activeUpdate.tags?.[0] || 'UPDATE').replace(/^#/, '')}
                     {activeUpdate.publishedDate ? ` · ${activeUpdate.publishedDate}` : ''}
                   </p>
@@ -984,7 +1001,7 @@ export function NativeMobileHome({
                     onClick={() => setActiveUpdate(null)}
                     onPointerDown={(e) => e.stopPropagation()}
                     aria-label={isEn ? 'Close' : 'ปิด'}
-                    className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1B3128] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0 cursor-pointer"
+                    className="pfd-native-tap active:scale-90 transition-transform w-10 h-10 rounded-full bg-[#F3EAE0] dark:bg-white/[0.1] text-[#3B2E26] dark:text-[#F4ECE0] flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>

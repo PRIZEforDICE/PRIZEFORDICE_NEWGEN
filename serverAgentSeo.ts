@@ -59,7 +59,6 @@ const STATIC_KNOWN_PATHS = new Set<string>([
   '/letter-to-sonray',
   '/dicetube',
   '/GiveAway',
-  '/GiveAway/CalendarJournal2027',
   '/little-galaxy',
   '/memory-chain',
   '/login',

@@ -1448,7 +1448,7 @@ function AppContent() {
           }
         >
           <GiveAwayCalendarJournal2027Page
-            slug={getGiveAwayFolderSlug(pathname) || 'CalendarJournal2027'}
+            slug={getGiveAwayFolderSlug(pathname) || ''}
             onNavigateHub={() => navigateTo('/GiveAway')}
             onNavigateHome={handleNavigateHome}
           />

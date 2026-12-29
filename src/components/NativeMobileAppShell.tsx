@@ -654,8 +654,8 @@ export function NativeMobileAppShell({
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute top-0 inset-x-0 h-[3px] opacity-95 ${
-            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-90'
+          className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] opacity-85 ${
+            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-80'
           }`}
         />
         <div className="pointer-events-none absolute inset-x-1 top-full z-0">

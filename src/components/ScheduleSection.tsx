@@ -43,6 +43,7 @@ import { ModalPortal } from './ModalPortal';
 import { PageCustomBlocks, usePageContent } from './PageCustomBlocks';
 import { BirthdayAgendaRow, BirthdayHeroCard, BirthdayHomepageBanner } from './BirthdayUi';
 import { formatHappyMemberDay, getBirthdayUnitTone } from '../utils/birthdayDisplay';
+import { getUpcomingScheduleEvents, isScheduleEventToday } from '../utils/upcomingSchedule';
 
 interface ScheduleSectionProps {
   events: ScheduleEvent[];
@@ -488,32 +489,15 @@ export function ScheduleSection({
   const isAtMinMonth = activeMonth.year * 12 + activeMonth.monthIndex <= minScheduleTotal;
   const baseYm = today.ymKey >= '2026-11' ? today.ymKey : '2026-11';
 
-  // Events occurring strictly TODAY (Homepage)
-  const todayEvents = useMemo(() => {
-    return events.filter((ev) => {
-      if (ev.date === today.isoDate) return true;
-      return resolveEventYearMonth(ev, baseYm) === today.ymKey && ev.dayOfMonth === today.dayOfMonth;
-    });
-  }, [events, today, baseYm]);
-
-  // Next upcoming events shown automatically when today has no scheduled event
-  const upcomingEvents = useMemo(() => {
-    return events
-      .filter((ev) => {
-        if (ev.status === 'Completed') return false;
-        if (typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)) {
-          return ev.date > today.isoDate;
-        }
-        const ym = resolveEventYearMonth(ev, baseYm);
-        return ym > today.ymKey || (ym === today.ymKey && ev.dayOfMonth > today.dayOfMonth);
-      })
-      .sort((a, b) => {
-        const da = a.date || `${resolveEventYearMonth(a, baseYm)}-${String(a.dayOfMonth).padStart(2, '0')}`;
-        const db = b.date || `${resolveEventYearMonth(b, baseYm)}-${String(b.dayOfMonth).padStart(2, '0')}`;
-        return da.localeCompare(db);
-      })
-      .slice(0, 4);
-  }, [events, today, baseYm]);
+  // Strictly 2 upcoming events for homepage (including today if not completed/cancelled)
+  const homeUpcomingEvents = useMemo(
+    () =>
+      getUpcomingScheduleEvents(events, today.isoDate, {
+        limit: 2,
+        fallbackYm: baseYm,
+      }),
+    [events, today.isoDate, baseYm]
+  );
 
   const currentMonthEventsCount = useMemo(
     () => events.filter((ev) => resolveEventYearMonth(ev, baseYm) === today.ymKey).length,
@@ -1265,7 +1249,7 @@ export function ScheduleSection({
           )}
         </div>
 
-        {/* HOMEPAGE VIEW — COMPACT TODAY ONLY */}
+        {/* HOMEPAGE VIEW — STRICTLY 2 UPCOMING EVENTS */}
         {!isFullPage ? (
           <div className="relative overflow-hidden rounded-3xl pfd-xmas-card p-4 sm:p-6 space-y-4">
             <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[3px] pfd-candy-stripe" />
@@ -1273,7 +1257,7 @@ export function ScheduleSection({
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center shrink-0 shadow-xs">
                   <span className="text-[8px] font-bold uppercase tracking-wider leading-none">
-                    TODAY
+                    NEXT
                   </span>
                   <span className="text-base font-bold tabular-nums leading-tight">
                     {String(today.dayOfMonth).padStart(2, '0')}
@@ -1284,19 +1268,19 @@ export function ScheduleSection({
                     {today.label}
                   </p>
                   <h3 className="text-sm sm:text-base font-bold text-[#241C18] dark:text-[#F4F3F8] truncate">
-                    {isEn ? "Today's DICE Schedule" : 'ตารางงานวันนี้ (Today)'}
+                    {isEn ? 'Next Upcoming Schedule' : 'ตารางงานที่กำลังจะมาถึง'}
                   </h3>
                 </div>
               </div>
 
               <span className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
-                {todayEvents.length > 0
+                {homeUpcomingEvents.length > 0
                   ? isEn
-                    ? `${todayEvents.length} scheduled today`
-                    : `มี ${todayEvents.length} งานในวันนี้`
+                    ? `${homeUpcomingEvents.length} upcoming`
+                    : `${homeUpcomingEvents.length} งานถัดไป`
                   : isEn
-                    ? '0 events today'
-                    : 'ไม่มีตารางงานวันนี้'}
+                    ? '0 upcoming'
+                    : 'ยังไม่มีงานที่กำลังจะมาถึง'}
               </span>
             </div>
 
@@ -1309,135 +1293,81 @@ export function ScheduleSection({
               />
             )}
 
-            {todayEvents.length === 0 ? (
-              <div className="py-2 sm:py-3 space-y-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
-                      {isEn
-                        ? upcomingEvents.length > 0
-                          ? 'No events today — Coming up next'
-                          : 'No events scheduled for today'
-                        : upcomingEvents.length > 0
-                          ? 'วันนี้ยังไม่มีตารางงาน · งานถัดไปที่กำลังจะมาถึง'
-                          : 'วันนี้ยังไม่มีตารางงาน'}
-                    </p>
-                    <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] leading-[1.6] max-w-[65ch]">
-                      {isEn
-                        ? upcomingEvents.length > 0
-                          ? 'Tap any upcoming event below for details, venues, and calendar reminders.'
-                          : 'Open the full monthly calendar to check upcoming schedules for this month and next month.'
-                        : upcomingEvents.length > 0
-                          ? 'กดเลือกงานด้านล่างเพื่อดูรายละเอียด สถานที่ และเพิ่มแจ้งเตือนลงปฏิทินได้เลย'
-                          : 'กดเข้าไปที่หน้าปฏิทินเต็มเพื่อดูตารางงานทั้งหมดของเดือนนี้และเดือนถัดไปได้เลย'}
-                    </p>
-                  </div>
-                  {onOpenFullPage && (
-                    <a
-                      href="/schedule"
-                      onClick={(e) => {
-                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                          e.preventDefault();
-                          onOpenFullPage();
-                        }
-                      }}
-                      className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl sm:rounded-full pfd-glass-btn hover:bg-[#A52B35] text-[#1F4234] dark:text-[#EBD5A7] hover:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      <span>{isEn ? 'Browse Full Calendar' : 'เปิดปฏิทินทั้งหมด'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                    </a>
-                  )}
+            {homeUpcomingEvents.length === 0 ? (
+              <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8]">
+                    {isEn ? 'No upcoming events scheduled yet' : 'ยังไม่มีตารางงานที่กำลังจะมาถึง'}
+                  </p>
+                  <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] leading-[1.6] max-w-[65ch]">
+                    {isEn
+                      ? 'Open the full calendar to browse past schedules and future updates.'
+                      : 'เปิดดูปฏิทินเต็มเพื่อเช็กตารางงานที่ผ่านมาและอัปเดตงานใหม่'}
+                  </p>
                 </div>
-
-                {upcomingEvents.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                    {upcomingEvents.map((ev) => {
-                      const mode = normalizeScheduleMode(ev.eventType);
-                      const unitStyle = UNIT_STYLE[resolveScheduleUnit(ev)];
-                      return (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          data-pfd-block={`sched-next-${ev.id}`}
-                          data-touch-armed={isArmed(`sched-next-${ev.id}`) ? 'true' : undefined}
-                          onClick={(e) =>
-                            handleBlockAction(`sched-next-${ev.id}`, () => onSelectEvent(ev), e)
-                          }
-                          className="group min-h-[74px] text-left p-3 sm:p-3.5 rounded-2xl pfd-glass-subtle hover:border-[#A52B35] transition-colors flex items-center gap-3 cursor-pointer min-w-0"
-                        >
-                          <div
-                            className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 ${unitStyle.miniBoxClass}`}
-                          >
-                            <span className="text-[9px] font-bold uppercase leading-none">
-                              {ev.monthShort}
-                            </span>
-                            <span className="text-base font-bold tabular-nums leading-tight mt-0.5">
-                              {ev.dayNumber}
-                            </span>
-                          </div>
-                          <div className="min-w-0 flex-1 space-y-0.5">
-                            <p className={`text-[10.5px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
-                              {ev.timeDisplay}
-                              <span className="hidden sm:inline"> · {mode} · {resolveScheduleUnit(ev)}</span>
-                            </p>
-                            <h4 className="text-xs sm:text-sm font-bold leading-[1.35] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#EBD5A7] line-clamp-1">
-                              <span className="pfd-card-title">{ev.title}</span>
-                            </h4>
-                            <p className="text-[11px] text-[#6C5E53] dark:text-[#AFA392] truncate">
-                              {ev.location !== '-' ? `${ev.location} · ` : ''}
-                              {ev.relatedArtist}
-                            </p>
-                          </div>
-                          <ArrowRight className="w-4 h-4 text-[#6C5E53] group-hover:text-[#A52B35] shrink-0 transition-transform group-hover:translate-x-0.5" />
-                        </button>
-                      );
-                    })}
-                  </div>
+                {onOpenFullPage && (
+                  <a
+                    href="/schedule"
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        onOpenFullPage();
+                      }
+                    }}
+                    className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl sm:rounded-full pfd-glass-btn hover:bg-[#A52B35] text-[#1F4234] dark:text-[#EBD5A7] hover:text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <span>{isEn ? 'Browse Full Calendar' : 'เปิดปฏิทินทั้งหมด'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </a>
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                {todayEvents.map((ev) => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                {homeUpcomingEvents.map((ev) => {
                   const mode = normalizeScheduleMode(ev.eventType);
                   const unitStyle = UNIT_STYLE[resolveScheduleUnit(ev)];
+                  const isTodayEv = isScheduleEventToday(ev, today.isoDate, baseYm);
                   return (
                     <button
                       key={ev.id}
                       type="button"
-                      data-pfd-block={`sched-home-${ev.id}`}
-                      data-touch-armed={isArmed(`sched-home-${ev.id}`) ? 'true' : undefined}
+                      data-pfd-block={`sched-next-${ev.id}`}
+                      data-touch-armed={isArmed(`sched-next-${ev.id}`) ? 'true' : undefined}
                       onClick={(e) =>
-                        handleBlockAction(`sched-home-${ev.id}`, () => onSelectEvent(ev), e)
+                        handleBlockAction(`sched-next-${ev.id}`, () => onSelectEvent(ev), e)
                       }
-                      className="group min-h-[76px] text-left p-3 sm:p-4 rounded-2xl pfd-glass-subtle hover:border-[#A52B35] transition-colors flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5 cursor-pointer min-w-0"
+                      className="group min-h-[78px] text-left p-3.5 sm:p-4 rounded-2xl pfd-glass-subtle hover:border-[#A52B35] transition-colors flex items-center gap-3.5 cursor-pointer min-w-0"
                     >
-                      <div className="flex items-center justify-between sm:justify-center w-full sm:w-auto shrink-0">
-                        <div
-                          className={`w-10 h-10 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center shrink-0 ${unitStyle.selectedTileClass}`}
+                      <div
+                        className={`w-12 h-12 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center shrink-0 ${
+                          isTodayEv ? unitStyle.selectedTileClass : unitStyle.miniBoxClass
+                        }`}
+                      >
+                        <span
+                          className={`text-[8.5px] font-bold uppercase tracking-wider leading-none ${
+                            isTodayEv ? 'text-white/90' : ''
+                          }`}
                         >
-                          <span className="text-[8px] sm:text-[9px] font-bold tracking-wider text-white/90">
-                            TODAY
-                          </span>
-                          <span className="text-sm sm:text-lg font-bold tabular-nums leading-tight">
-                            {ev.dayNumber}
-                          </span>
-                        </div>
-                        <ArrowRight className="sm:hidden w-3.5 h-3.5 text-[#6C5E53] group-hover:text-[#A52B35] shrink-0" />
+                          {isTodayEv ? 'TODAY' : ev.monthShort}
+                        </span>
+                        <span className="text-base sm:text-lg font-bold tabular-nums leading-tight mt-0.5">
+                          {ev.dayNumber}
+                        </span>
                       </div>
-                      <div className="min-w-0 flex-1 space-y-0.5 w-full">
-                        <p className={`text-[10px] sm:text-[11px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className={`text-[10.5px] sm:text-[11px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
                           {ev.timeDisplay}
                           <span className="hidden sm:inline"> · {mode} · {resolveScheduleUnit(ev)}</span>
                         </p>
-                        <h4 className="text-xs sm:text-sm font-bold leading-[1.35] sm:leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#EBD5A7] line-clamp-2">
+                        <h4 className="text-xs sm:text-sm font-bold leading-[1.35] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#EBD5A7] line-clamp-1">
                           <span className="pfd-card-title">{ev.title}</span>
                         </h4>
-                        <p className="text-[10px] sm:text-xs text-[#6C5E53] dark:text-[#AFA392] truncate">
+                        <p className="text-[11px] text-[#6C5E53] dark:text-[#AFA392] truncate">
                           {ev.location !== '-' ? `${ev.location} · ` : ''}
                           {ev.relatedArtist}
                         </p>
                       </div>
-                      <ArrowRight className="hidden sm:block w-4 h-4 text-[#6C5E53] group-hover:text-[#A52B35] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="w-4 h-4 text-[#6C5E53] group-hover:text-[#A52B35] shrink-0 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   );
                 })}

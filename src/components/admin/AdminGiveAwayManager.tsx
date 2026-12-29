@@ -73,13 +73,37 @@ const EMPTY_DRAFT: FolderDraft = {
   isVisible: true,
 };
 
+const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024; // 8 MB chunks bypass proxy body caps & avoid RAM spikes
+
+interface UploadProgressState {
+  fileName: string;
+  fileIndex: number;
+  fileCount: number;
+  uploadedBytes: number;
+  totalBytes: number;
+  percent: number;
+}
+
+function createUploadId(): string {
+  const bytes = new Uint8Array(12);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 14)}`;
+}
+
 function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
   if (kb < 1024) return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
   const mb = kb / 1024;
-  return `${mb.toFixed(mb >= 100 ? 0 : 2)} MB`;
+  if (mb < 1024) return `${mb.toFixed(mb >= 100 ? 0 : 2)} MB`;
+  const gb = mb / 1024;
+  if (gb < 1024) return `${gb.toFixed(gb >= 100 ? 1 : 2)} GB`;
+  const tb = gb / 1024;
+  return `${tb.toFixed(2)} TB`;
 }
 
 export function AdminGiveAwayManager() {
@@ -93,6 +117,7 @@ export function AdminGiveAwayManager() {
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<UploadProgressState | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [confirmDeleteFolderId, setConfirmDeleteFolderId] = useState<string | null>(null);
@@ -100,6 +125,7 @@ export function AdminGiveAwayManager() {
 
   const [draft, setDraft] = useState<FolderDraft | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadAbortRef = useRef<AbortController | null>(null);
 
   const authHeaders = useCallback(
     (): Record<string, string> =>
@@ -107,11 +133,14 @@ export function AdminGiveAwayManager() {
     [accessToken]
   );
 
-  const loadFolders = useCallback(async (options?: { silent?: boolean }) => {
+  const loadFolders = useCallback(async (options?: { silent?: boolean; forceSync?: boolean }) => {
     const silent = options?.silent === true;
+    const url = options?.forceSync
+      ? '/backend/admin/giveaways?sync=1'
+      : '/backend/admin/giveaways';
     if (!silent) setIsLoading(true);
     try {
-      const res = await fetch('/backend/admin/giveaways', {
+      const res = await fetch(url, {
         headers: authHeaders(),
         cache: 'no-store',
       });
@@ -279,44 +308,115 @@ export function AdminGiveAwayManager() {
     }
   };
 
+  const handleCancelUpload = () => {
+    uploadAbortRef.current?.abort();
+  };
+
   const handleUploadFiles = async (fileList: FileList | File[]) => {
     if (!activeFolder) return;
     const files = Array.from(fileList);
     if (files.length === 0) return;
 
+    const controller = new AbortController();
+    uploadAbortRef.current = controller;
     setIsUploading(true);
     setStatusMessage(null);
     let uploaded = 0;
+    let cancelled = false;
     const errors: string[] = [];
 
-    for (const file of files) {
+    for (let fileIdx = 0; fileIdx < files.length; fileIdx += 1) {
+      if (controller.signal.aborted) {
+        cancelled = true;
+        break;
+      }
+      const file = files[fileIdx];
+      const totalBytes = file.size;
+      const totalChunks = Math.max(1, Math.ceil(totalBytes / UPLOAD_CHUNK_BYTES));
+      const uploadId = createUploadId();
+      setUploadProgress({
+        fileName: file.name,
+        fileIndex: fileIdx + 1,
+        fileCount: files.length,
+        uploadedBytes: 0,
+        totalBytes,
+        percent: 0,
+      });
+
       try {
-        const res = await fetch(
-          `/backend/admin/giveaways/${encodeURIComponent(activeFolder.slug)}/upload`,
-          {
-            method: 'POST',
-            headers: {
-              ...authHeaders(),
-              'Content-Type': 'application/octet-stream',
-              'X-File-Name': encodeURIComponent(file.name),
-            },
-            body: await file.arrayBuffer(),
+        let fileFailed = false;
+        for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex += 1) {
+          if (controller.signal.aborted) {
+            cancelled = true;
+            void fetch(
+              `/backend/admin/giveaways/${encodeURIComponent(activeFolder.slug)}/upload-chunk/${encodeURIComponent(uploadId)}`,
+              { method: 'DELETE', headers: authHeaders() }
+            ).catch(() => {});
+            break;
           }
-        );
-        const payload = (await res.json().catch(() => ({}))) as { message?: string };
-        if (!res.ok) {
-          errors.push(`${file.name}: ${payload.message || 'อัปโหลดไม่สำเร็จ'}`);
-        } else {
-          uploaded += 1;
+          const start = chunkIndex * UPLOAD_CHUNK_BYTES;
+          const end = Math.min(totalBytes, start + UPLOAD_CHUNK_BYTES);
+          const chunkBlob = file.slice(start, end);
+
+          const res = await fetch(
+            `/backend/admin/giveaways/${encodeURIComponent(activeFolder.slug)}/upload-chunk`,
+            {
+              method: 'POST',
+              headers: {
+                ...authHeaders(),
+                'Content-Type': 'application/octet-stream',
+                'X-File-Name': encodeURIComponent(file.name),
+                'X-Upload-Id': uploadId,
+                'X-Chunk-Index': String(chunkIndex),
+                'X-Chunk-Total': String(totalChunks),
+                'X-Chunk-Offset': String(start),
+                'X-File-Size': String(totalBytes),
+              },
+              body: chunkBlob,
+              signal: controller.signal,
+            }
+          );
+          const payload = (await res.json().catch(() => ({}))) as { message?: string };
+          if (!res.ok) {
+            errors.push(`${file.name}: ${payload.message || 'อัปโหลดไม่สำเร็จ'}`);
+            fileFailed = true;
+            break;
+          }
+          const pct = totalBytes > 0 ? Math.min(100, Math.round((end / totalBytes) * 100)) : 100;
+          setUploadProgress({
+            fileName: file.name,
+            fileIndex: fileIdx + 1,
+            fileCount: files.length,
+            uploadedBytes: end,
+            totalBytes,
+            percent: pct,
+          });
         }
-      } catch {
+        if (cancelled) break;
+        if (!fileFailed) uploaded += 1;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          cancelled = true;
+          void fetch(
+            `/backend/admin/giveaways/${encodeURIComponent(activeFolder.slug)}/upload-chunk/${encodeURIComponent(uploadId)}`,
+            { method: 'DELETE', headers: authHeaders() }
+          ).catch(() => {});
+          break;
+        }
         errors.push(`${file.name}: อัปโหลดไม่สำเร็จ`);
       }
     }
 
+    uploadAbortRef.current = null;
     setIsUploading(false);
+    setUploadProgress(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
-    if (errors.length > 0) {
+    if (cancelled) {
+      setStatusMessage({
+        type: 'err',
+        text: `ยกเลิกการอัปโหลดแล้ว (อัปโหลดสำเร็จก่อนยกเลิก ${uploaded} ไฟล์)`,
+      });
+    } else if (errors.length > 0) {
       setStatusMessage({
         type: 'err',
         text: `อัปโหลดสำเร็จ ${uploaded} ไฟล์ · ผิดพลาด: ${errors.join(', ')}`,
@@ -390,7 +490,7 @@ export function AdminGiveAwayManager() {
           </a>
           <button
             type="button"
-            onClick={() => void loadFolders()}
+            onClick={() => void loadFolders({ forceSync: true })}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-white dark:bg-[#131F1A] text-xs font-semibold text-[#4F433B] dark:text-[#D5CABB] cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -771,9 +871,37 @@ export function AdminGiveAwayManager() {
                 }`}
               >
                 <p className="text-xs font-medium text-[#4F433B] dark:text-[#D5CABB]">
-                  ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (PDF, JPG, PNG, WEBP, GIF, ZIP, ICS, TXT ฯลฯ · สูงสุด 25 MB ต่อไฟล์)
+                  ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (รองรับไฟล์ไม่จำกัดขนาด · แบ่งส่งอัตโนมัติ · PDF, JPG, PNG, WEBP, GIF, ZIP, ICS, TXT ฯลฯ)
                 </p>
               </div>
+
+              {uploadProgress && (
+                <div className="rounded-xl border border-[#BFDBFE] dark:border-[#1E3A5F] bg-[#EFF6FF] dark:bg-[#0E2036] p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[#1E3A8A] dark:text-[#BFDBFE] truncate">
+                      กำลังอัปโหลด ({uploadProgress.fileIndex}/{uploadProgress.fileCount}): {uploadProgress.fileName}
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="tabular-nums font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
+                        {formatFileSize(uploadProgress.uploadedBytes)} / {formatFileSize(uploadProgress.totalBytes)} ({uploadProgress.percent}%)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCancelUpload}
+                        className="px-2 py-0.5 rounded-md border border-[#93C5FD] dark:border-[#3B82F6]/50 text-[11px] font-semibold text-[#1E3A8A] dark:text-[#DBEAFE] hover:bg-white/70 dark:hover:bg-white/10 cursor-pointer"
+                      >
+                        ยกเลิก
+                      </button>
+                    </div>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/80 dark:bg-black/30 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#0B57D0] dark:bg-[#60A5FA] transition-[width] duration-150"
+                      style={{ width: `${uploadProgress.percent}%` }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Files List */}
               {activeFolder.files.length === 0 ? (
