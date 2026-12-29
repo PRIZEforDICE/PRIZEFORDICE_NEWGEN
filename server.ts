@@ -3716,10 +3716,14 @@ async function startServer() {
     return bytesWritten;
   };
 
-  const atomicCopyFile = async (srcPath: string, destPath: string): Promise<void> => {
+  const atomicCopyFile = async (srcPath: string, destPath: string, mtimeMs?: number): Promise<void> => {
     const tmpDest = `${destPath}.tmp-${crypto.randomBytes(6).toString('hex')}`;
     try {
       await fs.copyFile(srcPath, tmpDest);
+      if (typeof mtimeMs === 'number' && mtimeMs > 0) {
+        const mtime = new Date(mtimeMs);
+        await fs.utimes(tmpDest, mtime, mtime).catch(() => {});
+      }
       await fs.rename(tmpDest, destPath);
     } catch (err) {
       await fs.unlink(tmpDest).catch(() => {});
@@ -3743,13 +3747,9 @@ async function startServer() {
       fs.mkdir(pubDir, { recursive: true }),
       fs.mkdir(mirrorDir, { recursive: true }),
     ]);
-    await atomicCopyFile(srcTmpPath, pubFile);
-    await atomicCopyFile(srcTmpPath, mirrorFile);
+    await atomicCopyFile(srcTmpPath, pubFile, mtimeMs);
+    await atomicCopyFile(srcTmpPath, mirrorFile, mtimeMs);
     const stat = await fs.stat(pubFile);
-    if (typeof mtimeMs === 'number' && mtimeMs > 0) {
-      const mtime = new Date(mtimeMs);
-      await Promise.allSettled([fs.utimes(pubFile, mtime, mtime), fs.utimes(mirrorFile, mtime, mtime)]);
-    }
     return { sizeBytes: stat.size, pubFile, mirrorFile };
   };
 
@@ -4034,6 +4034,51 @@ async function startServer() {
     }
   };
 
+  const giveawayRelayInFlight = new Set<string>();
+  let giveawayRelayQueueRunning = false;
+  const giveawayRelayQueue: Array<{
+    op: 'upload';
+    slug: string;
+    filename: string;
+    filePath: string;
+    ts: number;
+    sizeBytes: number;
+  }> = [];
+
+  const enqueueGiveawayFilePush = (item: {
+    slug: string;
+    filename: string;
+    filePath: string;
+    ts: number;
+    sizeBytes: number;
+  }) => {
+    const key = makeGiveawayFileTombstoneKey(item.slug, item.filename);
+    if (giveawayRelayInFlight.has(key) || giveawayRelayQueue.some((q) => makeGiveawayFileTombstoneKey(q.slug, q.filename) === key)) {
+      return;
+    }
+    giveawayRelayQueue.push({ op: 'upload', ...item });
+    giveawayRelayQueue.sort((a, b) => a.sizeBytes - b.sizeBytes);
+    if (giveawayRelayQueueRunning) return;
+    giveawayRelayQueueRunning = true;
+    void (async () => {
+      try {
+        while (giveawayRelayQueue.length > 0) {
+          const next = giveawayRelayQueue.shift();
+          if (!next) break;
+          await relayGiveawayFileOpToPeer({
+            op: 'upload',
+            slug: next.slug,
+            filename: next.filename,
+            filePath: next.filePath,
+            ts: next.ts,
+          });
+        }
+      } finally {
+        giveawayRelayQueueRunning = false;
+      }
+    })();
+  };
+
   const relayGiveawayFileOpToPeer = async (params: {
     op: 'upload' | 'delete' | 'delete_folder';
     slug: string;
@@ -4055,6 +4100,13 @@ async function startServer() {
       'X-PFD-Giveaway-Ts': String(opTs),
       ...(params.filename ? { 'X-PFD-Giveaway-File': encodeURIComponent(params.filename) } : {}),
     };
+
+    const flightKey =
+      params.op === 'upload' && params.filename
+        ? makeGiveawayFileTombstoneKey(params.slug, params.filename)
+        : '';
+    if (flightKey && giveawayRelayInFlight.has(flightKey)) return;
+    if (flightKey) giveawayRelayInFlight.add(flightKey);
 
     try {
       if (params.op !== 'upload') {
@@ -4102,7 +4154,7 @@ async function startServer() {
         return;
       }
 
-      // Larger files (> 8 MB): try chunked relay first (bypasses proxy 100 MB caps)
+      // Larger files (> 8 MB): chunked relay (bypasses proxy 100 MB caps) with 1 retry per chunk
       const uploadId = crypto.randomBytes(12).toString('hex');
       const totalChunks = Math.ceil(stat.size / GIVEAWAY_RELAY_CHUNK_BYTES);
       let chunkEndpointUnsupported = false;
@@ -4111,35 +4163,60 @@ async function startServer() {
         const start = chunkIndex * GIVEAWAY_RELAY_CHUNK_BYTES;
         const end = Math.min(stat.size, start + GIVEAWAY_RELAY_CHUNK_BYTES) - 1;
         const chunkLen = end - start + 1;
-        const res = await sendStreamingHttpRequest(`${peerOrigin}/backend/giveaway/relay-file-chunk`, {
-          method: 'POST',
-          headers: {
-            ...baseHeaders,
-            'X-Upload-Id': uploadId,
-            'X-Chunk-Index': String(chunkIndex),
-            'X-Chunk-Total': String(totalChunks),
-            'X-Chunk-Offset': String(start),
-            'X-File-Size': String(stat.size),
-          },
-          filePath: params.filePath,
-          start,
-          end,
-          contentLength: chunkLen,
-          timeoutMs: 180_000,
-        });
+        let lastErr: unknown = null;
+        let res: { status: number; body: string } | null = null;
+
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            res = await sendStreamingHttpRequest(`${peerOrigin}/backend/giveaway/relay-file-chunk`, {
+              method: 'POST',
+              headers: {
+                ...baseHeaders,
+                'X-Upload-Id': uploadId,
+                'X-Chunk-Index': String(chunkIndex),
+                'X-Chunk-Total': String(totalChunks),
+                'X-Chunk-Offset': String(start),
+                'X-File-Size': String(stat.size),
+              },
+              filePath: params.filePath,
+              start,
+              end,
+              contentLength: chunkLen,
+              timeoutMs: 180_000,
+            });
+            lastErr = null;
+            if (res.status === 404 && chunkIndex === 0) break;
+            if (res.status >= 200 && res.status < 300) break;
+            if (res.status < 500 && res.status !== 408 && res.status !== 429) break;
+          } catch (attemptErr) {
+            lastErr = attemptErr;
+            res = null;
+          }
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 1500));
+          }
+        }
+
+        if (lastErr) throw lastErr;
+        if (!res) return;
         if (res.status === 404 && chunkIndex === 0) {
           chunkEndpointUnsupported = true;
           break;
         }
         if (res.status < 200 || res.status >= 300) {
           console.warn(
-            `[giveaway-relay-file] Chunk ${chunkIndex + 1}/${totalChunks} returned HTTP ${res.status} for ${params.slug}`
+            `[giveaway-relay-file] Chunk ${chunkIndex + 1}/${totalChunks} returned HTTP ${res.status} for ${params.slug}/${params.filename}`
           );
           return;
         }
       }
 
-      if (!chunkEndpointUnsupported) return;
+      if (!chunkEndpointUnsupported) {
+        console.log(
+          `[giveaway-relay-file] Synced ${params.slug}/${params.filename} (${Math.round(stat.size / (1024 * 1024))} MB) to ${peerOrigin}`
+        );
+        return;
+      }
 
       // Graceful fallback for older peer without /relay-file-chunk: native streaming <= 100 MB
       if (stat.size <= 100 * 1024 * 1024) {
@@ -4164,7 +4241,9 @@ async function startServer() {
       const errObj = err as Error & { code?: string; cause?: { code?: string; message?: string } };
       const detail =
         errObj?.cause?.code || errObj?.cause?.message || errObj?.code || errObj?.message || String(err);
-      console.warn(`[giveaway-relay-file] Peer push failed for ${params.slug}: ${detail}`);
+      console.warn(`[giveaway-relay-file] Peer push failed for ${params.slug}/${params.filename || ''}: ${detail}`);
+    } finally {
+      if (flightKey) giveawayRelayInFlight.delete(flightKey);
     }
   };
 
@@ -4228,6 +4307,9 @@ async function startServer() {
     }
   };
 
+  const isHiddenOrTempGiveawayFile = (name: string): boolean =>
+    !name || name.startsWith('.') || name.includes('.tmp-');
+
   const syncGiveawayDirsBidirectional = async (state: GiveawayCatalogState): Promise<void> => {
     const copyMissingSafe = async (srcDir: string, dstDir: string, slugKey: string) => {
       if (slugKey && state.deletedFolders[slugKey]) return;
@@ -4239,29 +4321,83 @@ async function startServer() {
           const childSlugKey = slugKey || ent.name.toLowerCase();
           if (state.deletedFolders[childSlugKey]) continue;
           await copyMissingSafe(srcPath, dstPath, childSlugKey);
-        } else if (ent.isFile() && !ent.name.startsWith('.') && slugKey) {
+        } else if (ent.isFile() && !isHiddenOrTempGiveawayFile(ent.name) && slugKey) {
           const fileKey = makeGiveawayFileTombstoneKey(slugKey, ent.name);
           const delMs = state.deletedFiles[fileKey] || 0;
           const srcStat = await fs.stat(srcPath).catch(() => null);
-          if (!srcStat?.isFile()) continue;
+          if (!srcStat?.isFile() || srcStat.size === 0) continue;
           if (delMs > 0 && srcStat.mtimeMs <= delMs) continue;
-          if (!existsSync(dstPath)) {
+          const dstStat = await fs.stat(dstPath).catch(() => null);
+          if (!dstStat?.isFile() || dstStat.size !== srcStat.size) {
             await fs.mkdir(dstDir, { recursive: true }).catch(() => {});
-            await fs.copyFile(srcPath, dstPath).catch(() => {});
+            await atomicCopyFile(srcPath, dstPath, srcStat.mtimeMs).catch(() => {});
           }
         }
       }
     };
-    await copyMissingSafe(GIVEAWAY_ROOT_DIR, GIVEAWAY_DATA_ROOT_DIR, '');
+    // Persistent DATA_DIR/giveaways is authoritative so deploys wiping public/GiveAway self-heal locally.
     await copyMissingSafe(GIVEAWAY_DATA_ROOT_DIR, GIVEAWAY_ROOT_DIR, '');
+    await copyMissingSafe(GIVEAWAY_ROOT_DIR, GIVEAWAY_DATA_ROOT_DIR, '');
+  };
+
+  const resolveGiveawayLocalFilePath = async (
+    slug: string,
+    filename: string
+  ): Promise<{ filePath: string; stat: import('fs').Stats } | null> => {
+    const baseName = path.basename(filename);
+    if (!SAFE_GIVEAWAY_SLUG_RE.test(slug) || isHiddenOrTempGiveawayFile(baseName) || baseName !== filename) {
+      return null;
+    }
+    const mirrorDir = path.resolve(GIVEAWAY_DATA_ROOT_DIR, slug);
+    const pubDir = path.resolve(GIVEAWAY_ROOT_DIR, slug);
+    const mirrorFile = path.resolve(mirrorDir, baseName);
+    const pubFile = path.resolve(pubDir, baseName);
+    if (!mirrorFile.startsWith(mirrorDir + path.sep) || !pubFile.startsWith(pubDir + path.sep)) {
+      return null;
+    }
+    const [mirrorStat, pubStat] = await Promise.all([
+      fs.stat(mirrorFile).catch(() => null),
+      fs.stat(pubFile).catch(() => null),
+    ]);
+    const validMirror = mirrorStat?.isFile() ? mirrorStat : null;
+    const validPub = pubStat?.isFile() ? pubStat : null;
+    if (validMirror && (!validPub || validMirror.mtimeMs >= validPub.mtimeMs)) {
+      return { filePath: mirrorFile, stat: validMirror };
+    }
+    if (validPub) {
+      return { filePath: pubFile, stat: validPub };
+    }
+    return null;
   };
 
   const scanGiveawayFolder = async (slug: string) => {
-    const dir = path.resolve(GIVEAWAY_ROOT_DIR, slug);
-    if (!dir.startsWith(GIVEAWAY_ROOT_DIR + path.sep)) {
+    const dataDirSlug = path.resolve(GIVEAWAY_DATA_ROOT_DIR, slug);
+    const pubDirSlug = path.resolve(GIVEAWAY_ROOT_DIR, slug);
+    if (
+      !dataDirSlug.startsWith(GIVEAWAY_DATA_ROOT_DIR + path.sep) ||
+      !pubDirSlug.startsWith(GIVEAWAY_ROOT_DIR + path.sep)
+    ) {
       return { files: [], totalFiles: 0, totalSizeBytes: 0, updatedAt: null as string | null };
     }
-    const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+
+    const byName = new Map<string, { name: string; stat: import('fs').Stats }>();
+    for (const rootDir of [GIVEAWAY_DATA_ROOT_DIR, GIVEAWAY_ROOT_DIR]) {
+      const dir = path.resolve(rootDir, slug);
+      if (!dir.startsWith(rootDir + path.sep)) continue;
+      const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+      for (const entry of entries) {
+        if (!entry.isFile() || isHiddenOrTempGiveawayFile(entry.name)) continue;
+        const resolved = path.resolve(dir, entry.name);
+        if (!resolved.startsWith(dir + path.sep)) continue;
+        const stat = await fs.stat(resolved).catch(() => null);
+        if (!stat?.isFile()) continue;
+        const existing = byName.get(entry.name);
+        if (!existing || stat.mtimeMs > existing.stat.mtimeMs) {
+          byName.set(entry.name, { name: entry.name, stat });
+        }
+      }
+    }
+
     const files: Array<{
       name: string;
       ext: string;
@@ -4275,22 +4411,17 @@ async function startServer() {
     }> = [];
     let totalSizeBytes = 0;
     let latestMs = 0;
+    const encSlug = encodeURIComponent(slug);
 
-    for (const entry of entries) {
-      if (!entry.isFile() || entry.name.startsWith('.')) continue;
-      const resolved = path.resolve(dir, entry.name);
-      if (!resolved.startsWith(dir + path.sep)) continue;
-      const stat = await fs.stat(resolved).catch(() => null);
-      if (!stat?.isFile()) continue;
-      const ext = path.extname(entry.name).toLowerCase();
+    for (const { name, stat } of byName.values()) {
+      const ext = path.extname(name).toLowerCase();
       const category = classifyGiveawayCategory(ext);
       const isPreviewableImage = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'].includes(ext);
       totalSizeBytes += stat.size;
       if (stat.mtimeMs > latestMs) latestMs = stat.mtimeMs;
-      const encSlug = encodeURIComponent(slug);
-      const encFile = encodeURIComponent(entry.name);
+      const encFile = encodeURIComponent(name);
       files.push({
-        name: entry.name,
+        name,
         ext: ext.replace(/^\./, ''),
         category,
         sizeBytes: stat.size,
@@ -4454,7 +4585,15 @@ async function startServer() {
           const mirrorFile = path.resolve(mirrorDir, baseName);
           if (!pubFile.startsWith(pubDir + path.sep) || !mirrorFile.startsWith(mirrorDir + path.sep)) continue;
 
-          const localStat = await fs.stat(pubFile).catch(() => null);
+          const [mirrorStat, pubStat] = await Promise.all([
+            fs.stat(mirrorFile).catch(() => null),
+            fs.stat(pubFile).catch(() => null),
+          ]);
+          const localStat = mirrorStat?.isFile() ? mirrorStat : pubStat?.isFile() ? pubStat : null;
+          if (localStat && (!pubStat?.isFile() || pubStat.size !== localStat.size) && mirrorStat?.isFile()) {
+            await fs.mkdir(pubDir, { recursive: true }).catch(() => {});
+            await atomicCopyFile(mirrorFile, pubFile, mirrorStat.mtimeMs).catch(() => {});
+          }
           const needsDownload =
             !localStat?.isFile() ||
             (rf.modifiedAtMs > localStat.mtimeMs + 1000 && rf.sizeBytes !== localStat.size);
@@ -4497,7 +4636,7 @@ async function startServer() {
           void relayGiveawayCatalogToPeer(mergedResult.state);
         }
 
-        // Push back local files missing or strictly newer on peer (skipping tombstoned items)
+        // Queue missing/newer local files sequentially (smallest first) to prevent concurrent duplicate pushes
         for (const folder of mergedResult.state.folders) {
           const scanned = await scanGiveawayFolder(folder.slug);
           for (const f of scanned.files) {
@@ -4507,15 +4646,14 @@ async function startServer() {
             const remoteEntry = remoteFileMap.get(fileKey);
             const sameSize = Boolean(remoteEntry && remoteEntry.sizeBytes === f.sizeBytes);
             if (!remoteEntry || (!sameSize && f.modifiedAtMs > remoteEntry.modifiedAtMs + 1000)) {
-              const filePath = path.resolve(GIVEAWAY_ROOT_DIR, folder.slug, f.name);
-              const stat = await fs.stat(filePath).catch(() => null);
-              if (stat?.isFile() && stat.size > 0) {
-                void relayGiveawayFileOpToPeer({
-                  op: 'upload',
+              const resolvedLocal = await resolveGiveawayLocalFilePath(folder.slug, f.name);
+              if (resolvedLocal && resolvedLocal.stat.size > 0) {
+                enqueueGiveawayFilePush({
                   slug: folder.slug,
                   filename: f.name,
-                  filePath,
+                  filePath: resolvedLocal.filePath,
                   ts: Math.round(f.modifiedAtMs || Date.now()),
+                  sizeBytes: resolvedLocal.stat.size,
                 });
               }
             }
@@ -4667,6 +4805,7 @@ async function startServer() {
           f.slug.toLowerCase().replace(/[\s-]+/g, '') === normalizedKey
       );
       if (!entry || entry.isVisible === false) {
+        safeSetHeader(res, 'Cache-Control', 'no-store');
         res.status(404).json({ error: 'FOLDER_NOT_FOUND' });
         return;
       }
@@ -4689,6 +4828,36 @@ async function startServer() {
     }
   });
 
+  // Public: serve GiveAway static preview/asset from persistent DATA_DIR/giveaways when public/GiveAway is empty
+  app.get('/GiveAway/:slug/:filename', async (req: Request, res: Response, next) => {
+    try {
+      const rawSlug = String(req.params.slug || '').trim();
+      const rawName = String(req.params.filename || '');
+      const normalizedKey = rawSlug.toLowerCase().replace(/[\s-]+/g, '');
+      const catalog = await readGiveawayCatalog();
+      const entry = catalog.find(
+        (f) =>
+          f.slug.toLowerCase() === rawSlug.toLowerCase() ||
+          f.id.toLowerCase() === rawSlug.toLowerCase() ||
+          f.slug.toLowerCase().replace(/[\s-]+/g, '') === normalizedKey
+      );
+      if (!entry || entry.isVisible === false) {
+        next();
+        return;
+      }
+      const resolved = await resolveGiveawayLocalFilePath(entry.slug, rawName);
+      if (!resolved) {
+        next();
+        return;
+      }
+      safeSetHeader(res, 'X-Content-Type-Options', 'nosniff');
+      safeSetHeader(res, 'Cache-Control', 'public, max-age=300');
+      res.sendFile(resolved.filePath);
+    } catch {
+      next();
+    }
+  });
+
   // Public: download a specific file safely from a GiveAway folder
   app.get('/backend/giveaway/:slug/download/:filename', async (req: Request, res: Response) => {
     try {
@@ -4702,6 +4871,7 @@ async function startServer() {
           f.slug.toLowerCase().replace(/[\s-]+/g, '') === normalizedKey
       );
       if (!entry || entry.isVisible === false) {
+        safeSetHeader(res, 'Cache-Control', 'no-store');
         res.status(404).json({ error: 'FOLDER_NOT_FOUND' });
         return;
       }
@@ -4733,6 +4903,7 @@ async function startServer() {
         }
       }
       if (!stat || !stat.isFile()) {
+        safeSetHeader(res, 'Cache-Control', 'no-store');
         res.status(404).json({ error: 'FILE_NOT_FOUND' });
         return;
       }
@@ -5481,7 +5652,9 @@ async function startServer() {
           const delMs = state.deletedFiles[fileKey] || 0;
           if (delMs > opTs) return true;
           const nextState = clearGiveawayFileDeleted(state, slug, baseName, opTs);
-          await writeGiveawayCatalogState(nextState, { skipRelay: true, action: 'upload', slug });
+          if (nextState !== state) {
+            await writeGiveawayCatalogState(nextState, { skipRelay: true, action: 'upload', slug });
+          }
           return false;
         });
         if (!skipStale) {

@@ -9,6 +9,8 @@ coverage/
 data/fan-members.json
 data/fan-moderation.json
 data/uploads/
+data/giveaways/
+public/GiveAway/
 public/uploads/fan-avatars/
 server.bundle.mjs
 

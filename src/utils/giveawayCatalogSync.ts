@@ -437,19 +437,28 @@ export function clearGiveawayFileDeleted(
 ): GiveawayCatalogState {
   const fileKey = makeGiveawayFileTombstoneKey(slug, filename);
   const slugKey = normalizeGiveawaySlugKey(slug);
+  const prevDel = state.deletedFiles[fileKey] || 0;
+  const folder = state.folders.find((f) => normalizeGiveawaySlugKey(f.slug) === slugKey);
+  const prevFolderMs = folder ? resolveFolderUpdatedMs(folder) : 0;
+
+  if (prevDel <= 0 && nowMs <= prevFolderMs) {
+    return state;
+  }
+
   const nextDeletedFiles = { ...state.deletedFiles };
-  const prevDel = nextDeletedFiles[fileKey] || 0;
-  const ts = Math.max(nowMs, prevDel + 1);
-  delete nextDeletedFiles[fileKey];
-  const nextFolders = state.folders.map((f) =>
-    normalizeGiveawaySlugKey(f.slug) === slugKey
-      ? {
-          ...f,
-          updatedAt: new Date(Math.max(ts, resolveFolderUpdatedMs(f) + 1)).toISOString(),
-          updatedAtMs: Math.max(ts, resolveFolderUpdatedMs(f) + 1),
-        }
-      : f
-  );
+  const ts = prevDel > 0 ? Math.max(nowMs, prevDel + 1) : nowMs;
+  if (prevDel > 0) delete nextDeletedFiles[fileKey];
+  const nextFolders = state.folders.map((f) => {
+    if (normalizeGiveawaySlugKey(f.slug) !== slugKey) return f;
+    const currentMs = resolveFolderUpdatedMs(f);
+    const nextMs = Math.max(ts, currentMs);
+    if (nextMs === currentMs) return f;
+    return {
+      ...f,
+      updatedAt: new Date(nextMs).toISOString(),
+      updatedAtMs: nextMs,
+    };
+  });
   return {
     version: 2,
     updatedAt: Math.max(state.updatedAt || 0, ts),

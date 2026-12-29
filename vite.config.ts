@@ -154,6 +154,21 @@ export default defineConfig(() => {
           }
         },
       },
+      // GiveAway binary files live persistently in DATA_DIR/giveaways and are
+      // served dynamically by Express (avoid duplicating hundreds of MB into dist/).
+      {
+        name: 'exclude-giveaway-from-dist',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distGiveaway = path.resolve(__dirname, 'dist', 'GiveAway');
+          if (fs.existsSync(distGiveaway)) {
+            fs.rmSync(distGiveaway, {recursive: true, force: true});
+          }
+        },
+      },
     ],
     resolve: {
       alias: {
