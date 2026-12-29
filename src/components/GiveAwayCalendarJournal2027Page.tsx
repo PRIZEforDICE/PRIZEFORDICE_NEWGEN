@@ -672,145 +672,248 @@ export function GiveAwayCalendarJournal2027Page({
                 </p>
               </div>
             ) : viewMode === 'list' ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#E1E5EA] text-xs font-medium text-[#444746]">
-                      <th className="py-2.5 pl-3 pr-3">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('name')}
-                          className="inline-flex items-center gap-1.5 hover:text-[#1F1F1F] cursor-pointer"
-                        >
-                          <span>{isEn ? 'Name' : 'ชื่อ'}</span>
-                          {renderSortIcon('name')}
-                        </button>
-                      </th>
-                      <th className="py-2.5 px-3 hidden sm:table-cell font-medium">
-                        {isEn ? 'Type' : 'ประเภท'}
-                      </th>
-                      <th className="py-2.5 px-3 hidden md:table-cell">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('modifiedAt')}
-                          className="inline-flex items-center gap-1.5 hover:text-[#1F1F1F] cursor-pointer"
-                        >
-                          <span>{isEn ? 'Last modified' : 'แก้ไขล่าสุด'}</span>
-                          {renderSortIcon('modifiedAt')}
-                        </button>
-                      </th>
-                      <th className="py-2.5 px-3 hidden sm:table-cell">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort('sizeBytes')}
-                          className="inline-flex items-center gap-1.5 hover:text-[#1F1F1F] cursor-pointer"
-                        >
-                          <span>{isEn ? 'File size' : 'ขนาดไฟล์'}</span>
-                          {renderSortIcon('sizeBytes')}
-                        </button>
-                      </th>
-                      <th className="py-2.5 pl-3 pr-3 text-right font-medium w-44">
-                        <span className="sr-only">
-                          {isEn ? 'Actions' : 'การทำงาน'}
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EEF1F4]">
+              <>
+                {/* Mobile List View — never overflows horizontally; Download button always visible */}
+                <div className="sm:hidden">
+                  <div className="px-2 py-2 border-b border-[#E1E5EA] flex items-center justify-between gap-2 text-xs font-medium text-[#444746]">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort('name')}
+                      className="inline-flex items-center gap-1.5 py-1 hover:text-[#1F1F1F] cursor-pointer"
+                    >
+                      <span>{isEn ? 'Name' : 'ชื่อ'}</span>
+                      {renderSortIcon('name')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleSort('sizeBytes')}
+                      className="inline-flex items-center gap-1.5 py-1 hover:text-[#1F1F1F] cursor-pointer"
+                    >
+                      <span>{isEn ? 'File size' : 'ขนาดไฟล์'}</span>
+                      {renderSortIcon('sizeBytes')}
+                    </button>
+                  </div>
+                  <ul className="divide-y divide-[#EEF1F4]">
                     {visibleFiles.map((file) => {
                       const meta = getFileTypeMeta(file.category, file.ext);
                       const isSelected = selectedName === file.name;
                       const Icon = meta.Icon;
 
                       return (
-                        <tr
+                        <li
                           key={file.name}
                           onClick={() => setSelectedName(file.name)}
-                          onDoubleClick={() => {
-                            if (file.isPreviewableImage) setPreviewFile(file);
-                          }}
-                          className={`group transition-colors cursor-default ${
-                            isSelected ? 'bg-[#C2E7FF]/45' : 'hover:bg-[#F0F4F9]'
+                          className={`px-2 py-3 transition-colors space-y-2.5 ${
+                            isSelected ? 'bg-[#C2E7FF]/35' : 'active:bg-[#F0F4F9]'
                           }`}
                         >
-                          <td className="py-2.5 pl-3 pr-3">
-                            <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${meta.tileBg}`}
+                            >
                               <Icon
-                                className={`w-5 h-5 shrink-0 ${meta.iconColor}`}
+                                className={`w-5 h-5 ${meta.iconColor}`}
                                 aria-hidden="true"
                               />
-                              <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium text-[#1F1F1F] truncate">
-                                  {file.name}
-                                </p>
-                                <p className="text-[11px] text-[#5E5E5E] sm:hidden tabular-nums">
-                                  {meta.label} · {formatFileSize(file.sizeBytes)}
-                                </p>
-                              </div>
                             </div>
-                          </td>
-                          <td className="py-2.5 px-3 text-[13px] text-[#5E5E5E] hidden sm:table-cell whitespace-nowrap">
-                            {meta.label}
-                          </td>
-                          <td className="py-2.5 px-3 text-[13px] text-[#5E5E5E] hidden md:table-cell tabular-nums whitespace-nowrap">
-                            {formatDriveDate(file.modifiedAt, isEn)}
-                          </td>
-                          <td className="py-2.5 px-3 text-[13px] text-[#5E5E5E] hidden sm:table-cell tabular-nums whitespace-nowrap">
-                            {formatFileSize(file.sizeBytes)}
-                          </td>
-                          <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1">
-                              {file.isPreviewableImage && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setPreviewFile(file);
-                                  }}
-                                  title={isEn ? 'Preview' : 'ดูตัวอย่าง'}
-                                  aria-label={`${isEn ? 'Preview' : 'ดูตัวอย่าง'} ${file.name}`}
-                                  className="w-8 h-8 rounded-full hover:bg-[#DFE5EE] text-[#444746] flex items-center justify-center transition-colors cursor-pointer"
-                                >
-                                  <Eye className="w-4 h-4" aria-hidden="true" />
-                                </button>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[14px] font-medium text-[#1F1F1F] leading-snug break-words">
+                                {file.name}
+                              </p>
+                              <p className="text-[12px] text-[#5E5E5E] mt-0.5 tabular-nums">
+                                {meta.label} · {formatFileSize(file.sizeBytes)}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleCopy(`file-${file.name}`, folderShareUrl);
+                              }}
+                              title={isEn ? 'Copy link' : 'คัดลอกลิงก์ไฟล์'}
+                              aria-label={`${isEn ? 'Copy link' : 'คัดลอกลิงก์'} ${file.name}`}
+                              className="w-9 h-9 rounded-full hover:bg-[#DFE5EE] active:bg-[#D0D9E6] text-[#444746] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                            >
+                              {copiedTarget === `file-${file.name}` ? (
+                                <Check className="w-4 h-4 text-[#188038]" aria-hidden="true" />
+                              ) : (
+                                <Copy className="w-4 h-4" aria-hidden="true" />
                               )}
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-2 pl-12">
+                            <a
+                              href={file.downloadUrl}
+                              download={file.name}
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`${isEn ? 'Download' : 'ดาวน์โหลด'} ${file.name}`}
+                              className="inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-full bg-[#0B57D0] active:bg-[#0842A0] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                            >
+                              <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              <span>{isEn ? 'Download' : 'ดาวน์โหลด'}</span>
+                            </a>
+
+                            {file.isPreviewableImage && (
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  void handleCopy(`file-${file.name}`, folderShareUrl);
+                                  setPreviewFile(file);
                                 }}
-                                title={isEn ? 'Copy link' : 'คัดลอกลิงก์ไฟล์'}
-                                aria-label={`${isEn ? 'Copy link' : 'คัดลอกลิงก์'} ${file.name}`}
-                                className="w-8 h-8 rounded-full hover:bg-[#DFE5EE] text-[#444746] flex items-center justify-center transition-colors cursor-pointer"
+                                aria-label={`${isEn ? 'Preview' : 'ดูตัวอย่าง'} ${file.name}`}
+                                className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-full border border-[#C4C7C5] bg-white active:bg-[#F0F4F9] text-[#444746] text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
                               >
-                                {copiedTarget === `file-${file.name}` ? (
-                                  <Check className="w-4 h-4 text-[#188038]" aria-hidden="true" />
-                                ) : (
-                                  <Copy className="w-4 h-4" aria-hidden="true" />
-                                )}
+                                <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <span>{isEn ? 'Preview' : 'ดูตัวอย่าง'}</span>
                               </button>
-                              <a
-                                href={file.downloadUrl}
-                                download={file.name}
-                                onClick={(e) => e.stopPropagation()}
-                                title={isEn ? 'Download' : 'ดาวน์โหลด'}
-                                aria-label={`${isEn ? 'Download' : 'ดาวน์โหลด'} ${file.name}`}
-                                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full hover:bg-[#D3E3FD] text-[#0B57D0] text-xs font-medium transition-colors"
-                              >
-                                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                <span className="hidden lg:inline">
-                                  {isEn ? 'Download' : 'ดาวน์โหลด'}
-                                </span>
-                              </a>
-                            </div>
-                          </td>
-                        </tr>
+                            )}
+                          </div>
+                        </li>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </ul>
+                </div>
+
+                {/* Tablet / Desktop Drive Table */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="w-full table-fixed text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#E1E5EA] text-xs font-medium text-[#444746]">
+                        <th className="py-2.5 pl-3 pr-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleSort('name')}
+                            className="inline-flex items-center gap-1.5 hover:text-[#1F1F1F] cursor-pointer"
+                          >
+                            <span>{isEn ? 'Name' : 'ชื่อ'}</span>
+                            {renderSortIcon('name')}
+                          </button>
+                        </th>
+                        <th className="py-2.5 px-3 font-medium w-20">
+                          {isEn ? 'Type' : 'ประเภท'}
+                        </th>
+                        <th className="py-2.5 px-3 hidden md:table-cell w-32">
+                          <button
+                            type="button"
+                            onClick={() => toggleSort('modifiedAt')}
+                            className="inline-flex items-center gap-1.5 hover:text-[#1F1F1F] cursor-pointer"
+                          >
+                            <span>{isEn ? 'Last modified' : 'แก้ไขล่าสุด'}</span>
+                            {renderSortIcon('modifiedAt')}
+                          </button>
+                        </th>
+                        <th className="py-2.5 px-3 w-24">
+                          <button
+                            type="button"
+                            onClick={() => toggleSort('sizeBytes')}
+                            className="inline-flex items-center gap-1.5 hover:text-[#1F1F1F] cursor-pointer"
+                          >
+                            <span>{isEn ? 'File size' : 'ขนาดไฟล์'}</span>
+                            {renderSortIcon('sizeBytes')}
+                          </button>
+                        </th>
+                        <th className="py-2.5 pl-3 pr-3 text-right font-medium w-32 lg:w-44">
+                          <span className="sr-only">
+                            {isEn ? 'Actions' : 'การทำงาน'}
+                          </span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EEF1F4]">
+                      {visibleFiles.map((file) => {
+                        const meta = getFileTypeMeta(file.category, file.ext);
+                        const isSelected = selectedName === file.name;
+                        const Icon = meta.Icon;
+
+                        return (
+                          <tr
+                            key={file.name}
+                            onClick={() => setSelectedName(file.name)}
+                            onDoubleClick={() => {
+                              if (file.isPreviewableImage) setPreviewFile(file);
+                            }}
+                            className={`group transition-colors cursor-default ${
+                              isSelected ? 'bg-[#C2E7FF]/45' : 'hover:bg-[#F0F4F9]'
+                            }`}
+                          >
+                            <td className="py-2.5 pl-3 pr-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <Icon
+                                  className={`w-5 h-5 shrink-0 ${meta.iconColor}`}
+                                  aria-hidden="true"
+                                />
+                                <p
+                                  title={file.name}
+                                  className="text-[13.5px] font-medium text-[#1F1F1F] truncate min-w-0"
+                                >
+                                  {file.name}
+                                </p>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 text-[13px] text-[#5E5E5E] whitespace-nowrap">
+                              {meta.label}
+                            </td>
+                            <td className="py-2.5 px-3 text-[13px] text-[#5E5E5E] hidden md:table-cell tabular-nums whitespace-nowrap">
+                              {formatDriveDate(file.modifiedAt, isEn)}
+                            </td>
+                            <td className="py-2.5 px-3 text-[13px] text-[#5E5E5E] tabular-nums whitespace-nowrap">
+                              {formatFileSize(file.sizeBytes)}
+                            </td>
+                            <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1">
+                                {file.isPreviewableImage && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setPreviewFile(file);
+                                    }}
+                                    title={isEn ? 'Preview' : 'ดูตัวอย่าง'}
+                                    aria-label={`${isEn ? 'Preview' : 'ดูตัวอย่าง'} ${file.name}`}
+                                    className="w-8 h-8 rounded-full hover:bg-[#DFE5EE] text-[#444746] flex items-center justify-center transition-colors cursor-pointer"
+                                  >
+                                    <Eye className="w-4 h-4" aria-hidden="true" />
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleCopy(`file-${file.name}`, folderShareUrl);
+                                  }}
+                                  title={isEn ? 'Copy link' : 'คัดลอกลิงก์ไฟล์'}
+                                  aria-label={`${isEn ? 'Copy link' : 'คัดลอกลิงก์'} ${file.name}`}
+                                  className="w-8 h-8 rounded-full hover:bg-[#DFE5EE] text-[#444746] flex items-center justify-center transition-colors cursor-pointer"
+                                >
+                                  {copiedTarget === `file-${file.name}` ? (
+                                    <Check className="w-4 h-4 text-[#188038]" aria-hidden="true" />
+                                  ) : (
+                                    <Copy className="w-4 h-4" aria-hidden="true" />
+                                  )}
+                                </button>
+                                <a
+                                  href={file.downloadUrl}
+                                  download={file.name}
+                                  onClick={(e) => e.stopPropagation()}
+                                  title={isEn ? 'Download' : 'ดาวน์โหลด'}
+                                  aria-label={`${isEn ? 'Download' : 'ดาวน์โหลด'} ${file.name}`}
+                                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full hover:bg-[#D3E3FD] text-[#0B57D0] text-xs font-medium transition-colors"
+                                >
+                                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  <span className="hidden lg:inline">
+                                    {isEn ? 'Download' : 'ดาวน์โหลด'}
+                                  </span>
+                                </a>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             ) : (
               <div className="p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {visibleFiles.map((file) => {
@@ -844,7 +947,7 @@ export function GiveAwayCalendarJournal2027Page({
                             {file.name}
                           </p>
                         </div>
-                        <div className="flex items-center gap-0.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -853,12 +956,12 @@ export function GiveAwayCalendarJournal2027Page({
                             }}
                             title={isEn ? 'Copy link' : 'คัดลอกลิงก์'}
                             aria-label={`${isEn ? 'Copy link' : 'คัดลอกลิงก์'} ${file.name}`}
-                            className="w-7 h-7 rounded-full hover:bg-white/80 text-[#444746] hover:text-[#0B57D0] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-white/80 text-[#444746] hover:text-[#0B57D0] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                           >
                             {copiedTarget === `file-${file.name}` ? (
-                              <Check className="w-3.5 h-3.5 text-[#188038]" aria-hidden="true" />
+                              <Check className="w-4 h-4 text-[#188038]" aria-hidden="true" />
                             ) : (
-                              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                              <Copy className="w-4 h-4" aria-hidden="true" />
                             )}
                           </button>
                           <a
@@ -867,9 +970,9 @@ export function GiveAwayCalendarJournal2027Page({
                             onClick={(e) => e.stopPropagation()}
                             title={isEn ? 'Download' : 'ดาวน์โหลด'}
                             aria-label={`${isEn ? 'Download' : 'ดาวน์โหลด'} ${file.name}`}
-                            className="w-7 h-7 rounded-full hover:bg-white/80 text-[#444746] hover:text-[#0B57D0] flex items-center justify-center shrink-0 transition-colors"
+                            className="w-8 h-8 rounded-full bg-[#D3E3FD]/70 hover:bg-[#D3E3FD] text-[#0B57D0] flex items-center justify-center shrink-0 transition-colors"
                           >
-                            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Download className="w-4 h-4" aria-hidden="true" />
                           </a>
                         </div>
                       </div>
@@ -916,7 +1019,7 @@ export function GiveAwayCalendarJournal2027Page({
           </div>
 
           <footer className="px-4 sm:px-6 py-2.5 border-t border-[#EDF0F4] bg-[#FAFBFC] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#5E5E5E]">
-            <span className="truncate">
+            <span className="truncate min-w-0 max-w-full">
               {folderShareUrl} ·{' '}
               {isEn ? 'Free for personal fan use only' : 'แจกฟรีสำหรับพี่ๆ PRIZE เท่านั้น ห้ามจำหน่าย'}
             </span>
