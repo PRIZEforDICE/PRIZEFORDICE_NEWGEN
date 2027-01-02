@@ -50,28 +50,28 @@ const ACCENT_STYLES: Record<
     cta: 'bg-[#0B57D0] hover:bg-[#0842A0] text-white dark:bg-[#7CACF8] dark:hover:bg-[#97C0FA] dark:text-[#0B192C]',
   },
   forest: {
-    topRule: 'bg-gradient-to-r from-[#1F4234] via-[#2F614D] to-[#C6A45C]',
-    iconBox: 'bg-[#1F4234] text-[#F5EFE2] dark:bg-[#DEC084] dark:text-[#15241E]',
+    topRule: 'bg-gradient-to-r from-[#4930A8] via-[#2F614D] to-[#C6A45C]',
+    iconBox: 'bg-[#4930A8] text-[#F5EFE2] dark:bg-[#B9A7FF] dark:text-[#161322]',
     surface:
-      'bg-[#FAFDFB] dark:bg-[#101C17] border-[#CFDCD4] dark:border-[#243C32] group-hover:border-[#1F4234]/55 dark:group-hover:border-[#DEC084]/55',
-    text: 'text-[#1F4234] dark:text-[#DEC084]',
-    cta: 'bg-[#1F4234] hover:bg-[#173328] text-[#FAF5EB] dark:bg-[#DEC084] dark:hover:bg-[#E8D09E] dark:text-[#15241E]',
+      'bg-[#FAFDFB] dark:bg-[#101C17] border-[#CFDCD4] dark:border-[#243C32] group-hover:border-[#4930A8]/55 dark:group-hover:border-[#B9A7FF]/55',
+    text: 'text-[#4930A8] dark:text-[#B9A7FF]',
+    cta: 'bg-[#4930A8] hover:bg-[#241E3B] text-[#FAF5EB] dark:bg-[#B9A7FF] dark:hover:bg-[#E8D09E] dark:text-[#161322]',
   },
   crimson: {
-    topRule: 'bg-gradient-to-r from-[#A52B35] via-[#C44550] to-[#D4B77A]',
-    iconBox: 'bg-[#A52B35] text-white dark:bg-[#C94853] dark:text-white',
+    topRule: 'bg-gradient-to-r from-[#6D4AFF] via-[#C44550] to-[#B9A7FF]',
+    iconBox: 'bg-[#6D4AFF] text-white dark:bg-[#C94853] dark:text-white',
     surface:
-      'bg-[#FFFCFB] dark:bg-[#1C1213] border-[#E8D5D2] dark:border-[#3F2629] group-hover:border-[#A52B35]/55 dark:group-hover:border-[#E5989B]/55',
-    text: 'text-[#A52B35] dark:text-[#E8A0A6]',
-    cta: 'bg-[#A52B35] hover:bg-[#8A222B] text-white dark:bg-[#C94853] dark:hover:bg-[#B43C46] dark:text-white',
+      'bg-[#FFFCFB] dark:bg-[#1C1213] border-[#E8D5D2] dark:border-[#3F2629] group-hover:border-[#6D4AFF]/55 dark:group-hover:border-[#E5989B]/55',
+    text: 'text-[#6D4AFF] dark:text-[#E8A0A6]',
+    cta: 'bg-[#6D4AFF] hover:bg-[#5734E6] text-white dark:bg-[#C94853] dark:hover:bg-[#B43C46] dark:text-white',
   },
   gold: {
     topRule: 'bg-gradient-to-r from-[#9E782D] via-[#C6A45C] to-[#E9D199]',
-    iconBox: 'bg-[#9E782D] text-white dark:bg-[#DEC084] dark:text-[#231B0E]',
+    iconBox: 'bg-[#9E782D] text-white dark:bg-[#B9A7FF] dark:text-[#231B0E]',
     surface:
-      'bg-[#FFFDF7] dark:bg-[#1A1610] border-[#E6DAC0] dark:border-[#3E3321] group-hover:border-[#9E782D]/55 dark:group-hover:border-[#DEC084]/55',
-    text: 'text-[#8C6923] dark:text-[#DEC084]',
-    cta: 'bg-[#8C6923] hover:bg-[#73551B] text-white dark:bg-[#DEC084] dark:hover:bg-[#E8D09E] dark:text-[#231B0E]',
+      'bg-[#FFFDF7] dark:bg-[#1A1610] border-[#E6DAC0] dark:border-[#3E3321] group-hover:border-[#9E782D]/55 dark:group-hover:border-[#B9A7FF]/55',
+    text: 'text-[#8C6923] dark:text-[#B9A7FF]',
+    cta: 'bg-[#8C6923] hover:bg-[#73551B] text-white dark:bg-[#B9A7FF] dark:hover:bg-[#E8D09E] dark:text-[#231B0E]',
   },
   slate: {
     topRule: 'bg-gradient-to-r from-[#334155] via-[#475569] to-[#94A3B8]',
@@ -172,11 +172,11 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
         {/* Clean Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
               <Gift className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{isEn ? 'PRIZE SPACE · GIVEAWAY' : 'พื้นที่พี่ไพรซ์ · GIVEAWAY'}</span>
             </p>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] [text-wrap:balance]">
               {isEn ? 'GiveAway Downloads' : 'คลังแจกไฟล์ GiveAway'}
             </h1>
             <p className="text-sm sm:text-base text-[#5C4E44] dark:text-[#CFC4B4] leading-[1.7] max-w-[60ch]">
@@ -199,7 +199,7 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
               onClick={() => void loadFolders()}
               disabled={isLoading}
               aria-label={isEn ? 'Refresh' : 'รีเฟรช'}
-              className="p-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] hover:border-[#A52B35] dark:hover:border-[#DEC084] text-[#241C18] dark:text-[#F7F1E7] transition-colors cursor-pointer disabled:opacity-50"
+              className="p-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] hover:border-[#6D4AFF] dark:hover:border-[#B9A7FF] text-[#22212A] dark:text-[#F4F3F8] transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`}
@@ -226,7 +226,7 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
               placeholder={
                 isEn ? 'Search giveaway folders...' : 'ค้นหาชื่อชุดไฟล์หรือโฟลเดอร์...'
               }
-              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#131F1A] border border-[#DFD0BC] dark:border-[#263B32] focus:border-[#A52B35] dark:focus:border-[#DEC084] focus:outline-none text-sm text-[#241C18] dark:text-[#F7F1E7] placeholder:text-[#8E7F70]"
+              className="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-[#131F1A] border border-[#CEC9DE] dark:border-[#282438] focus:border-[#6D4AFF] dark:focus:border-[#B9A7FF] focus:outline-none text-sm text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#8E7F70]"
             />
           </label>
         )}
@@ -238,22 +238,22 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
           </div>
         ) : error ? (
           <div className="py-12 px-6 rounded-2xl border border-[#E8D5D2] dark:border-[#3F2629] bg-[#FFFCFB] dark:bg-[#1C1213] text-center space-y-3">
-            <p className="text-sm text-[#A52B35] dark:text-[#E8A0A6]">{error}</p>
+            <p className="text-sm text-[#6D4AFF] dark:text-[#E8A0A6]">{error}</p>
             <button
               type="button"
               onClick={() => void loadFolders()}
-              className="px-5 py-2 min-h-[40px] rounded-xl bg-[#A52B35] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2 min-h-[40px] rounded-xl bg-[#6D4AFF] text-white text-xs font-semibold cursor-pointer"
             >
               {isEn ? 'Try again' : 'ลองใหม่'}
             </button>
           </div>
         ) : filteredFolders.length === 0 ? (
-          <div className="py-16 px-6 rounded-2xl border border-[#E3D7C7] dark:border-[#263B32] bg-[#FFFDF9] dark:bg-[#131F1A] text-center space-y-2">
+          <div className="py-16 px-6 rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-[#FFFFFF] dark:bg-[#131F1A] text-center space-y-2">
             <FolderOpen
               className="w-10 h-10 mx-auto text-[#8A7A6B] dark:text-[#A99E8E]"
               aria-hidden="true"
             />
-            <p className="text-base font-semibold text-[#241C18] dark:text-[#F7F1E7]">
+            <p className="text-base font-semibold text-[#22212A] dark:text-[#F4F3F8]">
               {searchQuery
                 ? isEn
                   ? 'No matching folders'
@@ -286,7 +286,7 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
                   key={folder.id}
                   type="button"
                   onClick={() => onNavigate(href)}
-                  className="group block w-full h-full text-left rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A52B35] dark:focus-visible:outline-[#DEC084]"
+                  className="group block w-full h-full text-left rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6D4AFF] dark:focus-visible:outline-[#B9A7FF]"
                 >
                   <article
                     className={`h-full flex flex-col overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-200 group-hover:-translate-y-0.5 shadow-[0_12px_30px_-20px_rgba(36,28,24,0.22)] dark:shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] ${accent.surface}`}
@@ -310,7 +310,7 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
                       </div>
 
                       <div className="space-y-2 flex-1">
-                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] [text-wrap:balance]">
+                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] [text-wrap:balance]">
                           {title}
                         </h2>
                         <p className="text-sm text-[#4F433B] dark:text-[#D5CABB] leading-[1.7] max-w-[54ch]">
@@ -318,7 +318,7 @@ export function GiveAwayHubPage({ onNavigate }: GiveAwayHubPageProps) {
                         </p>
                       </div>
 
-                      <div className="pt-4 mt-auto border-t border-[#241C18]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                      <div className="pt-4 mt-auto border-t border-[#22212A]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                         <div className="text-xs text-[#6E6053] dark:text-[#B4A897] tabular-nums flex items-center gap-2">
                           <span>
                             {folder.totalFiles} {isEn ? 'files' : 'ไฟล์'}

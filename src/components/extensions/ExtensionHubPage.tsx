@@ -41,13 +41,13 @@ const CARD_STYLES: Partial<Record<ExtensionSlug, CardStyleConfig>> = {
     metaTh: 'YouTube Music · Spotify · T-POP Stage',
     metaEn: 'YouTube Music · Spotify · T-POP Stage',
     surfaceClass:
-      'bg-[#FAFDFB] dark:bg-[#101C17] border-[#CFDCD4] dark:border-[#243C32] group-hover:border-[#1F4234]/60 dark:group-hover:border-[#DEC084]/55',
+      'bg-[#FAFDFB] dark:bg-[#101C17] border-[#CFDCD4] dark:border-[#243C32] group-hover:border-[#4930A8]/60 dark:group-hover:border-[#B9A7FF]/55',
     iconBoxClass:
-      'bg-[#1F4234] text-[#F5EFE2] dark:bg-[#DEC084] dark:text-[#15241E]',
-    accentTextClass: 'text-[#1F4234] dark:text-[#DEC084]',
+      'bg-[#4930A8] text-[#F5EFE2] dark:bg-[#B9A7FF] dark:text-[#161322]',
+    accentTextClass: 'text-[#4930A8] dark:text-[#B9A7FF]',
     ctaClass:
-      'bg-[#1F4234] hover:bg-[#173328] text-[#FAF5EB] dark:bg-[#DEC084] dark:hover:bg-[#E8D09E] dark:text-[#15241E]',
-    topRuleClass: 'bg-gradient-to-r from-[#1F4234] via-[#2F614D] to-[#C6A45C]',
+      'bg-[#4930A8] hover:bg-[#241E3B] text-[#FAF5EB] dark:bg-[#B9A7FF] dark:hover:bg-[#E8D09E] dark:text-[#161322]',
+    topRuleClass: 'bg-gradient-to-r from-[#4930A8] via-[#2F614D] to-[#C6A45C]',
   },
   'dice-live-count': {
     Icon: Activity,
@@ -64,13 +64,13 @@ const CARD_STYLES: Partial<Record<ExtensionSlug, CardStyleConfig>> = {
     metaTh: 'YouTube Data API v3 · อัปเดตทุก 60 วินาที',
     metaEn: 'YouTube Data API v3 · Auto-refresh 60s',
     surfaceClass:
-      'bg-[#FFFCFB] dark:bg-[#1C1213] border-[#E8D5D2] dark:border-[#3F2629] group-hover:border-[#A52B35]/60 dark:group-hover:border-[#E5989B]/55',
+      'bg-[#FFFCFB] dark:bg-[#1C1213] border-[#E8D5D2] dark:border-[#3F2629] group-hover:border-[#6D4AFF]/60 dark:group-hover:border-[#E5989B]/55',
     iconBoxClass:
-      'bg-[#A52B35] text-white dark:bg-[#C94853] dark:text-white',
-    accentTextClass: 'text-[#A52B35] dark:text-[#E8A0A6]',
+      'bg-[#6D4AFF] text-white dark:bg-[#C94853] dark:text-white',
+    accentTextClass: 'text-[#6D4AFF] dark:text-[#E8A0A6]',
     ctaClass:
-      'bg-[#A52B35] hover:bg-[#8A222B] text-white dark:bg-[#C94853] dark:hover:bg-[#B43C46] dark:text-white',
-    topRuleClass: 'bg-gradient-to-r from-[#A52B35] via-[#C44550] to-[#D4B77A]',
+      'bg-[#6D4AFF] hover:bg-[#5734E6] text-white dark:bg-[#C94853] dark:hover:bg-[#B43C46] dark:text-white',
+    topRuleClass: 'bg-gradient-to-r from-[#6D4AFF] via-[#C44550] to-[#B9A7FF]',
   },
 };
 
@@ -94,10 +94,10 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
         {/* Clean Editorial Header */}
         <header className="space-y-2.5 max-w-2xl">
-          <p className="text-xs font-semibold tracking-wider text-[#7A6B5C] dark:text-[#DEC084]/85">
+          <p className="text-xs font-semibold tracking-wider text-[#7A6B5C] dark:text-[#B9A7FF]/85">
             {pageContent.eyebrow}
           </p>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] [text-wrap:balance]">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] [text-wrap:balance]">
             {pageContent.heading}
           </h1>
           <p className="text-sm sm:text-base text-[#5C4E44] dark:text-[#CFC4B4] leading-[1.7] max-w-[65ch]">
@@ -124,7 +124,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
               <article
                 className={`relative h-full flex flex-col overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-200 group-hover:-translate-y-0.5 shadow-[0_12px_30px_-20px_rgba(36,28,24,0.22)] dark:shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] ${
                   style?.surfaceClass ??
-                  'bg-[#FFFDF9] dark:bg-[#131F1A] border-[#E3D7C7] dark:border-[#263B32]'
+                  'bg-[#FFFFFF] dark:bg-[#131F1A] border-[#E6E3EF] dark:border-[#282438]'
                 }`}
               >
                 {/* Thin Top Accent Bar */}
@@ -132,7 +132,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   aria-hidden="true"
                   className={`h-1 w-full shrink-0 ${
                     style?.topRuleClass ??
-                    'bg-gradient-to-r from-[#1F4234] to-[#C6A45C]'
+                    'bg-gradient-to-r from-[#4930A8] to-[#C6A45C]'
                   }`}
                 />
 
@@ -142,7 +142,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                         style?.iconBoxClass ??
-                        'bg-[#1F4234] text-white dark:bg-[#DEC084] dark:text-[#15241E]'
+                        'bg-[#4930A8] text-white dark:bg-[#B9A7FF] dark:text-[#161322]'
                       }`}
                     >
                       <Icon className="w-6 h-6" aria-hidden="true" />
@@ -152,7 +152,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                       <span
                         className={`text-xs font-semibold tabular-nums tracking-wide ${
                           style?.accentTextClass ??
-                          'text-[#7A6B5C] dark:text-[#DEC084]'
+                          'text-[#7A6B5C] dark:text-[#B9A7FF]'
                         }`}
                       >
                         {style
@@ -166,13 +166,13 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
 
                   {/* Title, Subtitle & Description */}
                   <div className="space-y-2.5 flex-1">
-                    <h2 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#241C18] dark:text-[#F7F1E7] leading-tight [text-wrap:balance]">
+                    <h2 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] leading-tight [text-wrap:balance]">
                       {card.title}
                     </h2>
                     <p
                       className={`text-xs sm:text-[13px] font-semibold tracking-wide ${
                         style?.accentTextClass ??
-                        'text-[#7A6B5C] dark:text-[#DEC084]'
+                        'text-[#7A6B5C] dark:text-[#B9A7FF]'
                       }`}
                     >
                       {card.subtitle}
@@ -182,12 +182,12 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                     </p>
 
                     {highlights.length > 0 && (
-                      <ul className="pt-3 space-y-2 border-t border-[#241C18]/8 dark:border-white/8 text-[13px] text-[#5C4E44] dark:text-[#C8BCAE]">
+                      <ul className="pt-3 space-y-2 border-t border-[#22212A]/8 dark:border-white/8 text-[13px] text-[#5C4E44] dark:text-[#C8BCAE]">
                         {highlights.map((line) => (
                           <li key={line} className="flex items-start gap-2.5">
                             <span
                               aria-hidden="true"
-                              className="text-[#8A7A6B] dark:text-[#DEC084] leading-[1.55] select-none"
+                              className="text-[#8A7A6B] dark:text-[#B9A7FF] leading-[1.55] select-none"
                             >
                               —
                             </span>
@@ -199,7 +199,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   </div>
 
                   {/* Hairline Footer Row with Metadata & Single CTA */}
-                  <div className="pt-5 mt-auto border-t border-[#241C18]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-5 mt-auto border-t border-[#22212A]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-[#6E6053] dark:text-[#B4A897] tabular-nums">
                       {style ? (isEn ? style.metaEn : style.metaTh) : card.href}
                     </span>
@@ -207,7 +207,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                     <span
                       className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         style?.ctaClass ??
-                        'bg-[#241C18] text-white dark:bg-[#DEC084] dark:text-[#16231D]'
+                        'bg-[#22212A] text-white dark:bg-[#B9A7FF] dark:text-[#16231D]'
                       }`}
                     >
                       <span>{isEn ? 'Open tool' : 'เปิดใช้งาน'}</span>
@@ -223,7 +223,7 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
             );
 
             const controlClass =
-              'group block w-full h-full text-left cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A52B35] dark:focus-visible:outline-[#DEC084]';
+              'group block w-full h-full text-left cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6D4AFF] dark:focus-visible:outline-[#B9A7FF]';
 
             return isExternal ? (
               <a

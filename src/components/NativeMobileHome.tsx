@@ -101,9 +101,9 @@ function resolveUnitAccent(ev: ScheduleEvent): { dot: string; label: string; tex
     };
   }
   return {
-    dot: 'bg-[#A52B35]',
+    dot: 'bg-[#6D4AFF]',
     label: 'DICE',
-    text: 'text-[#A52B35] dark:text-[#DEC084]',
+    text: 'text-[#6D4AFF] dark:text-[#B9A7FF]',
   };
 }
 
@@ -120,7 +120,7 @@ export function NativeMobileHome({
   onNavigate,
 }: NativeMobileHomeProps) {
   const { isEn } = useLanguage();
-  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
+  const { isNewYear, isWinter, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
 
   // Hero carousel state
   const [heroIndex, setHeroIndex] = useState(0);
@@ -265,7 +265,7 @@ export function NativeMobileHome({
   };
 
   const appCardClass =
-    'bg-white/95 dark:bg-[#13201B]/95 border border-[#EAE0D2]/85 dark:border-white/[0.08] shadow-[0_8px_24px_-14px_rgba(24,18,12,0.14)] dark:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)]';
+    'bg-white/95 dark:bg-[#15131E]/95 border border-[#EAE0D2]/85 dark:border-white/[0.08] shadow-[0_8px_24px_-14px_rgba(24,18,12,0.14)] dark:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)]';
 
   return (
     <div className="lg:hidden pt-[calc(52px+env(safe-area-inset-top)+24px)] pb-8 space-y-6">
@@ -390,7 +390,7 @@ export function NativeMobileHome({
       <NativeQuickActionsStrip onNavigate={(href) => onNavigate(href)} />
 
       {/* 2.5 Seasonal Showcase Card & Live Countdown (Winter only) */}
-      {!isNewYear && (
+      {isWinter && (
         <div className="-mt-1">
           <WinterGreetingStrip isEn={isEn} />
         </div>
@@ -453,7 +453,7 @@ export function NativeMobileHome({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1F4234] to-[#0E1915] text-white/75">
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#4930A8] to-[#0E1915] text-white/75">
                         <Film className="w-7 h-7" />
                       </div>
                     )}
@@ -467,7 +467,7 @@ export function NativeMobileHome({
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div className="space-y-1">
                       <p className="text-[11px] font-medium text-[#7A6B5D] dark:text-[#A99F8E] truncate">
-                        <span className="font-semibold text-[#A52B35] dark:text-[#E5C582]">
+                        <span className="font-semibold text-[#6D4AFF] dark:text-[#E5C582]">
                           {tagLabel}
                         </span>
                         {item.publishedDate && (
@@ -523,7 +523,7 @@ export function NativeMobileHome({
               triggerHaptic(5);
               onNavigate('/schedule');
             }}
-            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#A52B35] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
+            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#6D4AFF] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
           >
             <span>{isEn ? 'See all' : 'ดูทั้งหมด'}</span>
             <ChevronRight className="w-4 h-4" />
@@ -542,7 +542,7 @@ export function NativeMobileHome({
                   triggerHaptic(5);
                   onNavigate('/schedule');
                 }}
-                className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-[#F5ECE1] dark:bg-white/[0.08] text-[12px] font-semibold text-[#A52B35] dark:text-[#E5C582] cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full bg-[#F5ECE1] dark:bg-white/[0.08] text-[12px] font-semibold text-[#6D4AFF] dark:text-[#E5C582] cursor-pointer"
               >
                 <span>{isEn ? 'Open full calendar' : 'เปิดปฏิทินทั้งหมด'}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -568,13 +568,13 @@ export function NativeMobileHome({
                   <div
                     className={`w-[50px] h-[54px] rounded-[16px] flex flex-col items-center justify-center shrink-0 tabular-nums ${
                       isTodayEv
-                        ? 'bg-[#A52B35] text-white shadow-[0_8px_18px_-10px_rgba(165,43,53,0.65)]'
+                        ? 'bg-[#6D4AFF] text-white shadow-[0_8px_18px_-10px_rgba(109,74,255,0.65)]'
                         : 'bg-[#F6EFE6] dark:bg-white/[0.07] text-[#1E1814] dark:text-[#F5EFE6]'
                     }`}
                   >
                     <span
                       className={`text-[9px] font-bold tracking-[0.08em] uppercase leading-none ${
-                        isTodayEv ? 'text-white/90' : 'text-[#A52B35] dark:text-[#E5C582]'
+                        isTodayEv ? 'text-white/90' : 'text-[#6D4AFF] dark:text-[#E5C582]'
                       }`}
                     >
                       {isTodayEv ? 'TODAY' : ev.monthShort}
@@ -631,7 +631,7 @@ export function NativeMobileHome({
               >
                 <DiceMark className="w-7 h-7" pips={activeDiceFace} colorful />
               </motion.span>
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#1F4234] dark:text-[#E5C582]">
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#4930A8] dark:text-[#E5C582]">
                 <RefreshCw className={`w-2.5 h-2.5 ${isRolling ? 'animate-spin' : ''}`} />
                 <span>{isEn ? 'Roll' : 'ทอย'}</span>
               </span>
@@ -645,7 +645,7 @@ export function NativeMobileHome({
               }}
               className="pfd-native-tap active:opacity-80 min-w-0 flex-1 text-left space-y-0.5 cursor-pointer py-1"
             >
-              <p className="text-[11px] font-semibold text-[#A52B35] dark:text-[#E5C582] truncate">
+              <p className="text-[11px] font-semibold text-[#6D4AFF] dark:text-[#E5C582] truncate">
                 {currentPick.category}
               </p>
               <p className="text-[14.5px] font-bold text-[#221A15] dark:text-[#F8F3EC] leading-snug line-clamp-2">
@@ -673,7 +673,7 @@ export function NativeMobileHome({
                 triggerHaptic(5);
                 onNavigate('/works');
               }}
-              className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#A52B35] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
+              className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#6D4AFF] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
             >
               <span>{isEn ? 'See all' : 'ดูทั้งหมด'}</span>
               <ChevronRight className="w-4 h-4" />
@@ -694,7 +694,7 @@ export function NativeMobileHome({
                   }}
                   className="pfd-native-tap active:scale-[0.97] transition-transform duration-150 snap-start shrink-0 w-[142px] text-left space-y-2 cursor-pointer"
                 >
-                  <div className="relative aspect-square w-full rounded-[20px] overflow-hidden bg-[#EFE5D9] dark:bg-[#1A2B24] ring-1 ring-black/[0.05] dark:ring-white/[0.08] shadow-[0_12px_24px_-14px_rgba(24,18,12,0.28)]">
+                  <div className="relative aspect-square w-full rounded-[20px] overflow-hidden bg-[#EFE5D9] dark:bg-[#1F1B30] ring-1 ring-black/[0.05] dark:ring-white/[0.08] shadow-[0_12px_24px_-14px_rgba(24,18,12,0.28)]">
                     {coverOpt ? (
                       <img
                         src={coverOpt}
@@ -715,7 +715,7 @@ export function NativeMobileHome({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#A52B35] dark:text-[#E5C582]">
+                      <div className="w-full h-full flex items-center justify-center text-[#6D4AFF] dark:text-[#E5C582]">
                         <Disc3 className="w-8 h-8" />
                       </div>
                     )}
@@ -806,7 +806,7 @@ export function NativeMobileHome({
               triggerHaptic(5);
               onNavigate('/dice/members');
             }}
-            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#A52B35] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
+            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#6D4AFF] dark:text-[#E5C582] min-h-[44px] px-1 -mr-1 cursor-pointer active:opacity-70"
           >
             <span>{isEn ? 'Profiles' : 'ประวัติทั้งหมด'}</span>
             <ChevronRight className="w-4 h-4" />
@@ -820,7 +820,7 @@ export function NativeMobileHome({
               member.unit === 'DICERED'
                 ? 'from-rose-400 to-rose-600'
                 : member.unit === 'DICEBLUE'
-                  ? 'from-[#3A7B60] to-[#1F4234]'
+                  ? 'from-[#3A7B60] to-[#4930A8]'
                   : 'from-[#B8323E] to-[#D4B06A]';
 
             return (
@@ -834,7 +834,7 @@ export function NativeMobileHome({
                 className="pfd-native-tap active:scale-95 transition-transform duration-150 snap-start shrink-0 w-[76px] flex flex-col items-center gap-1.5 cursor-pointer"
               >
                 <span className={`p-[2.5px] rounded-full bg-gradient-to-br ${ringClass} shadow-[0_6px_14px_-8px_rgba(24,18,12,0.3)]`}>
-                  <span className="block w-[58px] h-[58px] rounded-full overflow-hidden bg-[#EFE5D9] dark:bg-[#1A2B24] border-2 border-[#FAF6F0] dark:border-[#0B1310]">
+                  <span className="block w-[58px] h-[58px] rounded-full overflow-hidden bg-[#EFE5D9] dark:bg-[#1F1B30] border-2 border-[#FAF6F0] dark:border-[#0B1310]">
                     {photoOpt ? (
                       <img
                         src={photoOpt}
@@ -855,13 +855,13 @@ export function NativeMobileHome({
                         className="w-full h-full object-cover object-top"
                       />
                     ) : (
-                      <span className="w-full h-full flex items-center justify-center text-xs font-bold text-[#A52B35]">
+                      <span className="w-full h-full flex items-center justify-center text-xs font-bold text-[#6D4AFF]">
                         {member.stageName.slice(0, 2)}
                       </span>
                     )}
                   </span>
                 </span>
-                <span className="text-[11.5px] font-semibold text-[#2B221D] dark:text-[#F1E9DD] truncate max-w-full">
+                <span className="text-[11.5px] font-semibold text-[#22212A] dark:text-[#F1E9DD] truncate max-w-full">
                   {member.stageName}
                 </span>
               </button>
@@ -879,7 +879,7 @@ export function NativeMobileHome({
             }}
             className={`pfd-native-tap active:scale-[0.98] transition-transform ${appCardClass} rounded-[20px] p-4 text-left space-y-2 cursor-pointer`}
           >
-            <span className="w-9 h-9 rounded-[12px] bg-[#F7EEE6] dark:bg-[#1C2F27] text-[#A52B35] dark:text-[#E5C582] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-[12px] bg-[#F7EEE6] dark:bg-[#1C2F27] text-[#6D4AFF] dark:text-[#E5C582] flex items-center justify-center">
               <BookOpen className="w-[18px] h-[18px]" />
             </span>
             <div className="space-y-0.5">
@@ -928,7 +928,7 @@ export function NativeMobileHome({
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pfd-native-tap pfd-glass-btn shrink-0 inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7]"
+                className="pfd-native-tap pfd-glass-btn shrink-0 inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full text-[11px] font-semibold text-[#4930A8] dark:text-[#DFD5FF]"
               >
                 <span>{social.label}</span>
                 <ArrowUpRight className="w-3 h-3 opacity-70" />
@@ -936,19 +936,21 @@ export function NativeMobileHome({
             ))}
           </div>
         )}
-        <p
-          className={`text-[10px] tracking-[0.12em] ${
-            isNewYear
-              ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
-              : 'font-xmas-serif uppercase tracking-[0.2em] text-[#A52B35] dark:text-[#DEC084]'
-          }`}
-        >
-          {isNewYear
-            ? isEn
-              ? `Happy New Year ${targetYear} · PRIZE FOR DICE`
-              : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai} · PRIZE FOR DICE`
-            : 'Winter & Christmas 2026 · PRIZE FOR DICE'}
-        </p>
+        {(isNewYear || isWinter) && (
+          <p
+            className={`text-[10px] tracking-[0.12em] ${
+              isNewYear
+                ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
+                : 'font-xmas-serif uppercase tracking-[0.2em] text-[#6D4AFF] dark:text-[#B9A7FF]'
+            }`}
+          >
+            {isNewYear
+              ? isEn
+                ? `Happy New Year ${targetYear} · PRIZE FOR DICE`
+                : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai} · PRIZE FOR DICE`
+              : 'Winter & Christmas 2026 · PRIZE FOR DICE'}
+          </p>
+        )}
         <p className="text-[10.5px] text-[#7C6D5F] dark:text-[#9E9482]">
           {LOCKED_COPYRIGHT}
         </p>
@@ -992,7 +994,7 @@ export function NativeMobileHome({
                   <span className="w-10 h-1.5 rounded-full bg-[#D0C2B0] dark:bg-white/25" />
                 </div>
                 <div className="px-5 pb-3 flex items-center justify-between gap-2">
-                  <p className="text-[12px] font-bold text-[#A52B35] dark:text-[#E5C582] truncate">
+                  <p className="text-[12px] font-bold text-[#6D4AFF] dark:text-[#E5C582] truncate">
                     {(activeUpdate.tags?.[0] || 'UPDATE').replace(/^#/, '')}
                     {activeUpdate.publishedDate ? ` · ${activeUpdate.publishedDate}` : ''}
                   </p>
@@ -1021,7 +1023,7 @@ export function NativeMobileHome({
                 )}
 
                 <div className="space-y-2">
-                  <h3 className="text-[17px] font-bold leading-snug text-[#241C18] dark:text-[#FAF4EC]">
+                  <h3 className="text-[17px] font-bold leading-snug text-[#22212A] dark:text-[#FAF4EC]">
                     {activeUpdate.title}
                   </h3>
                   {activeUpdate.summary && (
@@ -1042,7 +1044,7 @@ export function NativeMobileHome({
                     className={`pfd-native-tap min-h-[46px] px-4 rounded-2xl border inline-flex items-center justify-center gap-1.5 text-xs font-bold tabular-nums cursor-pointer ${
                       likedIds[activeUpdate.id]
                         ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-500/40 text-rose-600 dark:text-rose-300'
-                        : 'bg-[#F5ECE1] dark:bg-[#1D2F27] border-[#DFCEB7] dark:border-white/10 text-[#43372E] dark:text-[#E8DFD2]'
+                        : 'bg-[#F5ECE1] dark:bg-[#262236] border-[#DFCEB7] dark:border-white/10 text-[#43372E] dark:text-[#E8DFD2]'
                     }`}
                   >
                     <Heart
@@ -1061,7 +1063,7 @@ export function NativeMobileHome({
                         setActiveUpdate(null);
                         openHref(target);
                       }}
-                      className="pfd-native-tap flex-1 min-h-[46px] px-5 rounded-2xl bg-[#A52B35] hover:bg-[#8E202A] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-10px_rgba(165,43,53,0.55)] cursor-pointer"
+                      className="pfd-native-tap flex-1 min-h-[46px] px-5 rounded-2xl bg-[#6D4AFF] hover:bg-[#8E202A] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-10px_rgba(109,74,255,0.55)] cursor-pointer"
                     >
                       <span>{isEn ? 'Open Details' : 'เปิดดูเพิ่มเติม'}</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />

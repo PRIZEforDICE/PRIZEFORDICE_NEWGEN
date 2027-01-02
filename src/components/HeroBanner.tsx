@@ -22,7 +22,7 @@ const AUTO_SLIDE_INTERVAL_MS = 5500;
 
 export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
   const { isEn } = useLanguage();
-  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
+  const { isNewYear, isWinter, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
   const [bannerSizing, setBannerSizing] = useState(() => {
     const s = cmsStore.getSiteSettings().mediaSizing;
     return {
@@ -136,40 +136,46 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
       style={bannerSizing.maxHeight > 0 ? { maxHeight: `${bannerSizing.maxHeight}px` } : undefined}
       className={`relative w-full pt-[max(72px,calc(62px+env(safe-area-inset-top)))] pb-2.5 px-3.5 sm:p-0 sm:h-[58svh] sm:min-h-[360px] sm:max-h-[560px] lg:h-[100svh] lg:min-h-[560px] lg:max-h-[1080px] overflow-hidden select-none touch-pan-y ${
         isNewYear
-          ? 'bg-gradient-to-br from-[#F7EFE3]/80 via-[#FBF7F0]/55 to-[#EAEFE9]/75 dark:from-[#0B0E18]/92 dark:via-[#121524]/80 dark:to-[#1C141C]/88'
-          : 'bg-gradient-to-br from-[#F7EFE3]/80 via-[#FBF7F0]/55 to-[#EAEFE9]/75 dark:from-[#0E1914]/90 dark:via-[#121E18]/75 dark:to-[#1C1414]/85'
+          ? 'bg-gradient-to-br from-[#F7EFE3]/80 via-[#FAF9FC]/55 to-[#EAEFE9]/75 dark:from-[#0B0E18]/92 dark:via-[#121524]/80 dark:to-[#1C141C]/88'
+          : isWinter
+            ? 'bg-gradient-to-br from-[#F7EFE3]/80 via-[#FAF9FC]/55 to-[#EAEFE9]/75 dark:from-[#14121C]/90 dark:via-[#121E18]/75 dark:to-[#1C1414]/85'
+            : 'bg-[#FAF9FC] dark:bg-[#0F0E15]'
       }`}
     >
       <h1 className="sr-only">
         PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
       </h1>
 
-      {/* Seasonal ambient warmth orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-[6%] w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px] rounded-full opacity-75 dark:opacity-55"
-        style={{
-          background: isNewYear
-            ? 'radial-gradient(circle, rgba(226,188,100,0.22) 0%, rgba(201,123,141,0.14) 50%, transparent 74%)'
-            : 'radial-gradient(circle, rgba(165,43,53,0.18) 0%, rgba(180,154,101,0.14) 48%, transparent 74%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[6%] right-[4%] w-[260px] h-[240px] sm:w-[420px] sm:h-[380px] lg:w-[480px] lg:h-[440px] rounded-full opacity-75 dark:opacity-50"
-        style={{
-          background: isNewYear
-            ? 'radial-gradient(circle, rgba(36,48,86,0.22) 0%, rgba(226,188,100,0.16) 46%, transparent 74%)'
-            : 'radial-gradient(circle, rgba(31,66,52,0.2) 0%, rgba(180,154,101,0.12) 46%, transparent 74%)',
-        }}
-      />
+      {/* Seasonal ambient warmth orbs (hidden in normal theme) */}
+      {(isNewYear || isWinter) && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-[6%] w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px] rounded-full opacity-75 dark:opacity-55"
+            style={{
+              background: isNewYear
+                ? 'radial-gradient(circle, rgba(226,188,100,0.22) 0%, rgba(201,123,141,0.14) 50%, transparent 74%)'
+                : 'radial-gradient(circle, rgba(109,74,255,0.18) 0%, rgba(124,92,255,0.14) 48%, transparent 74%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[6%] right-[4%] w-[260px] h-[240px] sm:w-[420px] sm:h-[380px] lg:w-[480px] lg:h-[440px] rounded-full opacity-75 dark:opacity-50"
+            style={{
+              background: isNewYear
+                ? 'radial-gradient(circle, rgba(36,48,86,0.22) 0%, rgba(226,188,100,0.16) 46%, transparent 74%)'
+                : 'radial-gradient(circle, rgba(73,48,168,0.2) 0%, rgba(124,92,255,0.12) 46%, transparent 74%)',
+            }}
+          />
+        </>
+      )}
 
       {/* Responsive Slide Frame: natural 16:10 card on mobile, edge-to-edge on tablet/desktop */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={resetBannerPointer}
-        className="relative w-full aspect-[16/10] min-h-[205px] max-h-[380px] rounded-2xl border border-[#E3D7C7]/90 dark:border-[#D4B77A]/20 shadow-[0_18px_42px_-16px_rgba(31,66,52,0.22)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.65)] sm:aspect-auto sm:min-h-0 sm:max-h-none sm:h-full sm:rounded-none sm:border-0 sm:shadow-none overflow-hidden"
+        className="relative w-full aspect-[16/10] min-h-[205px] max-h-[380px] rounded-2xl border border-[#E6E3EF]/90 dark:border-[#B9A7FF]/20 shadow-[0_18px_42px_-16px_rgba(73,48,168,0.22)] dark:shadow-[0_20px_48px_-16px_rgba(0,0,0,0.65)] sm:aspect-auto sm:min-h-0 sm:max-h-none sm:h-full sm:rounded-none sm:border-0 sm:shadow-none overflow-hidden"
       >
         <motion.div
           animate={{ x: `-${safeIndex * 100}%` }}
@@ -211,7 +217,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     onNavigateInternal(safeHref);
                   }
                 }}
-                className={`relative w-full h-full shrink-0 flex items-center justify-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A52B35] ${
+                className={`relative w-full h-full shrink-0 flex items-center justify-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF] ${
                   isUnifiedLogo ? 'px-5 sm:px-8' : ''
                 }`}
               >
@@ -287,11 +293,11 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
         {/* Subtle Top & Bottom Scrims (full contrast on tablet/desktop where navbar & controls float over media) */}
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute inset-x-0 top-0 h-28 lg:h-36 bg-gradient-to-b from-[#1F4234]/14 via-transparent to-transparent"
+          className="hidden sm:block pointer-events-none absolute inset-x-0 top-0 h-28 lg:h-36 bg-gradient-to-b from-[#4930A8]/14 via-transparent to-transparent"
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-28 lg:h-40 bg-gradient-to-t from-[#0C1411]/30 via-[#0C1411]/8 to-transparent dark:from-black/55 dark:via-black/22"
+          className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-28 lg:h-40 bg-gradient-to-t from-[#0F0E15]/30 via-[#0F0E15]/8 to-transparent dark:from-black/55 dark:via-black/22"
         />
       </div>
 
@@ -301,7 +307,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
           <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
             {banners.length > 1 && (
               <div className="pointer-events-auto inline-flex items-center gap-2 shrink-0">
-                <span className="inline-flex items-center sm:px-3 sm:py-1.5 sm:rounded-xl sm:bg-[#162720]/70 sm:backdrop-blur-md sm:border sm:border-[#D4B77A]/35 sm:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)] text-[11px] sm:text-xs font-semibold text-[#62544A] dark:text-[#BEB3A2] sm:text-[#F7F1E7] tabular-nums pl-0.5">
+                <span className="inline-flex items-center sm:px-3 sm:py-1.5 sm:rounded-xl sm:bg-[#1A1726]/70 sm:backdrop-blur-md sm:border sm:border-[#B9A7FF]/35 sm:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.16)] text-[11px] sm:text-xs font-semibold text-[#5C586C] dark:text-[#A19DB2] sm:text-[#F4F3F8] tabular-nums pl-0.5">
                   {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
                 </span>
                 {isNewYear ? (
@@ -319,27 +325,27 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                       {isEn ? `New Year ${targetYear}` : `${thaiZodiac} ${buddhistYearThai}`}
                     </span>
                   </>
-                ) : (
+                ) : isWinter ? (
                   <>
-                    <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A52B35]/88 backdrop-blur-md border border-[#DEC084]/45 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#FFF8EE] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)]">
+                    <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#6D4AFF]/88 backdrop-blur-md border border-[#B9A7FF]/45 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#FFF8EE] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)]">
                       <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[#F6E4B7]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
                         <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17M12 6L9.5 8.5M12 6L14.5 8.5M12 18L9.5 15.5M12 18L14.5 15.5" />
                       </svg>
                       Winter &amp; Christmas 2026
                     </span>
-                    <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A52B35]/12 dark:bg-[#DEC084]/15 border border-[#A52B35]/25 dark:border-[#DEC084]/30 text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#A52B35] dark:text-[#DEC084]">
+                    <span className="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#6D4AFF]/12 dark:bg-[#B9A7FF]/15 border border-[#6D4AFF]/25 dark:border-[#B9A7FF]/30 text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
                       <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
                         <path d="M12 2V22M3.3 7L20.7 17M20.7 7L3.3 17" />
                       </svg>
                       Winter 2026
                     </span>
                   </>
-                )}
+                ) : null}
               </div>
             )}
 
             {banners.length > 1 && (
-              <div className="sm:hidden pointer-events-auto flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#162720]/85 border border-[#D4B77A]/28 shadow-[0_10px_24px_-10px_rgba(12,20,17,0.42)]">
+              <div className="sm:hidden pointer-events-auto flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#1A1726]/85 border border-[#B9A7FF]/28 shadow-[0_10px_24px_-10px_rgba(15,14,21,0.42)]">
                 <button
                   type="button"
                   onClick={() => setIsPaused((p) => !p)}
@@ -402,7 +408,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                   onNavigateInternal('/schedule');
                 }
               }}
-              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#A52B35] hover:bg-[#8E202A] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(165,43,53,0.6)] border border-[#E6C77A]/35 transition-colors whitespace-nowrap"
+              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#6D4AFF] hover:bg-[#8E202A] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(109,74,255,0.6)] border border-[#E6C77A]/35 transition-colors whitespace-nowrap"
             >
               <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{isEn ? 'Schedule' : 'ดูตารางงาน'}</span>
@@ -410,9 +416,9 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
 
             <a
               href="/HNY2027/"
-              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#0C1B38]/92 hover:bg-[#142A52] text-[#F9E8BC] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(7,16,34,0.65)] border border-[#E9C983]/50 transition-colors whitespace-nowrap"
+              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#0C1B38]/92 hover:bg-[#142A52] text-[#F9E8BC] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(7,16,34,0.65)] border border-[#C5B6FF]/50 transition-colors whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#E9C983] shrink-0" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5 text-[#C5B6FF] shrink-0" aria-hidden="true" />
               <span>{isEn ? 'Campaign' : 'ร่วมแคมเปญ'}</span>
             </a>
 
@@ -434,7 +440,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                   onNavigateInternal('/schedule');
                 }
               }}
-              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#FFFBF4]/92 sm:bg-[#162720]/75 hover:bg-white sm:hover:bg-[#162720]/90 sm:backdrop-blur-md text-[#1F4234] sm:text-[#F7F1E7] dark:bg-[#162720]/85 dark:text-[#F7F1E7] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(12,20,17,0.35)] border border-[#DFD0BC] sm:border-[#D4B77A]/35 transition-colors whitespace-nowrap"
+              className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#FFFBF4]/92 sm:bg-[#1A1726]/75 hover:bg-white sm:hover:bg-[#1A1726]/90 sm:backdrop-blur-md text-[#4930A8] sm:text-[#F4F3F8] dark:bg-[#1A1726]/85 dark:text-[#F4F3F8] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_10px_24px_-8px_rgba(15,14,21,0.35)] border border-[#CEC9DE] sm:border-[#B9A7FF]/35 transition-colors whitespace-nowrap"
             >
               <Newspaper className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{isEn ? 'Updates' : 'อัปเดตล่าสุด'}</span>
@@ -442,7 +448,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
           </nav>
 
           {banners.length > 1 && (
-            <div className="hidden sm:flex pointer-events-auto items-center gap-1.5 sm:gap-2 px-2 py-1.5 rounded-xl bg-[#162720]/70 backdrop-blur-md border border-[#D4B77A]/35 shadow-[0_10px_24px_-10px_rgba(12,20,17,0.42),inset_0_1px_0_rgba(255,255,255,0.14)] shrink-0">
+            <div className="hidden sm:flex pointer-events-auto items-center gap-1.5 sm:gap-2 px-2 py-1.5 rounded-xl bg-[#1A1726]/70 backdrop-blur-md border border-[#B9A7FF]/35 shadow-[0_10px_24px_-10px_rgba(15,14,21,0.42),inset_0_1px_0_rgba(255,255,255,0.14)] shrink-0">
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}

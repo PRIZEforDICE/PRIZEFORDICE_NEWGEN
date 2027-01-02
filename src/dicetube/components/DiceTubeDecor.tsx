@@ -26,26 +26,26 @@ export function FloatingDiceBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none [contain:strict]"
     >
-      {/* Christmas 2026 Ambient Orbs */}
+      {/* Soft DICE Lavender Ambient Orbs */}
       <div
-        className="absolute -top-32 -left-24 w-[38rem] h-[38rem] rounded-full opacity-70 dark:opacity-45"
+        className="absolute -top-32 -left-24 w-[38rem] h-[38rem] rounded-full opacity-75 dark:opacity-35"
         style={{
           background:
-            'radial-gradient(circle, rgba(165,43,53,0.22) 0%, rgba(180,154,101,0.14) 46%, transparent 72%)',
+            'radial-gradient(circle, rgba(109,74,255,0.14) 0%, rgba(197,182,255,0.12) 46%, transparent 72%)',
         }}
       />
       <div
-        className="absolute top-[14%] -right-28 w-[34rem] h-[34rem] rounded-full opacity-65 dark:opacity-35"
+        className="absolute top-[14%] -right-28 w-[34rem] h-[34rem] rounded-full opacity-65 dark:opacity-28"
         style={{
           background:
-            'radial-gradient(circle, rgba(31,66,52,0.22) 0%, rgba(180,154,101,0.12) 46%, transparent 72%)',
+            'radial-gradient(circle, rgba(124,92,255,0.12) 0%, rgba(226,218,247,0.14) 46%, transparent 72%)',
         }}
       />
       <div
-        className="absolute bottom-[-8rem] left-[18%] w-[42rem] h-[42rem] rounded-full opacity-68 dark:opacity-38"
+        className="absolute bottom-[-8rem] left-[18%] w-[42rem] h-[42rem] rounded-full opacity-60 dark:opacity-24"
         style={{
           background:
-            'radial-gradient(circle, rgba(180,154,101,0.22) 0%, rgba(31,66,52,0.14) 48%, transparent 74%)',
+            'radial-gradient(circle, rgba(197,182,255,0.16) 0%, rgba(109,74,255,0.08) 48%, transparent 74%)',
         }}
       />
 
@@ -55,7 +55,7 @@ export function FloatingDiceBackground() {
           viewBox="0 0 100 100"
           width={d.size}
           height={d.size}
-          className="absolute opacity-[0.06] dark:opacity-[0.045] text-[#A52B35] dark:text-[#DFD2BE]"
+          className="absolute opacity-[0.06] dark:opacity-[0.045] text-[#6D4AFF] dark:text-[#C5B6FF]"
           style={{
             top: d.top,
             left: d.left,
@@ -120,8 +120,8 @@ export function IntroSplash({ isDark }: { isDark: boolean }) {
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       } ${
         isDark
-          ? 'bg-[radial-gradient(circle_at_top_left,#13201B,#0C1411_55%,#09100D)]'
-          : 'bg-[radial-gradient(circle_at_top_left,#FBF7F0,#F5EAE4_50%,#EFE5D6)]'
+          ? 'bg-[radial-gradient(circle_at_top_left,#15131E,#0F0E15_55%,#0B0912)]'
+          : 'bg-[radial-gradient(circle_at_top_left,#FAF8FF,#F1EAFF_50%,#EBE2FF)]'
       }`}
     >
       <img
@@ -137,8 +137,8 @@ export function IntroSplash({ isDark }: { isDark: boolean }) {
         }}
         className="h-12 sm:h-14 w-auto max-w-[260px] object-contain"
       />
-      <div className="h-1 w-28 overflow-hidden rounded-full bg-[#ECD9CF]/60 dark:bg-white/10">
-        <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#FF0033] via-[#B49A65] to-[#A52B35]" />
+      <div className="h-1 w-28 overflow-hidden rounded-full bg-[#E2DAF7] dark:bg-white/10">
+        <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#FF0033] via-[#6D4AFF] to-[#7C3AED]" />
       </div>
     </div>
   );

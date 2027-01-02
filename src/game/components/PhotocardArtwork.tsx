@@ -17,8 +17,8 @@ const RARITY_STYLES: Record<PhotocardRarity, { badge: string; ring: string }> = 
     ring: 'border-sky-300 dark:border-sky-700',
   },
   'Super Rare': {
-    badge: 'bg-[#F5EAE4] text-[#A52B35] border-[#DFC9BE] dark:bg-[#1D2F27]/60 dark:text-[#DEC084] dark:border-[#DEC084]/40',
-    ring: 'border-[#B49A65] dark:border-[#A52B35]',
+    badge: 'bg-[#F1ECFF] text-[#6D4AFF] border-[#DFC9BE] dark:bg-[#262236]/60 dark:text-[#B9A7FF] dark:border-[#B9A7FF]/40',
+    ring: 'border-[#6D4AFF] dark:border-[#6D4AFF]',
   },
   Limited: {
     badge: 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800',
@@ -186,15 +186,15 @@ export function PhotocardArtwork({
 
       {/* Bottom nameplate */}
       <div className="relative z-20 px-3 py-2 bg-white/95 dark:bg-[#161322]/95 border-t border-[#ECE9F6] dark:border-[#2C2740]">
-        <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-[#A52B35] dark:text-[#DEC084]">
+        <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-[#6D4AFF] dark:text-[#B9A7FF]">
           <span>{card.code}</span>
           <span>{card.category}</span>
         </div>
-        <p className="text-xs sm:text-sm font-bold text-[#241C18] dark:text-[#F4F3F8] truncate">
+        <p className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
           {card.title}
         </p>
         {size === 'lg' && (
-          <p className="text-[11px] text-[#6C5E53] dark:text-[#AFA392] truncate">
+          <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate">
             {card.subtitle}
           </p>
         )}

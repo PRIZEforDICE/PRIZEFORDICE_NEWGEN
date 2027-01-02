@@ -66,6 +66,14 @@ import { registerMvCounterRoutes } from './serverMvCounter.ts';
 import { registerFansubRoutes } from './serverFansub.ts';
 import { registerKetchupShopRoutes } from './serverKetchupShop.ts';
 import { FEATURE_FLAGS } from './src/config/features.ts';
+import {
+  closeMysqlPool,
+  enqueueMysqlAnalyticsPageview,
+  getMysqlConfig,
+  probeMysqlHealth,
+} from './serverMysql.ts';
+import { serverMetrics } from './serverMetrics.ts';
+import { ConcurrencyGate, SingleFlightGroup } from './serverTrafficGuard.ts';
 const MEDIA_MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_MEDIA_EXTENSIONS = new Set([
   'png',
@@ -1465,9 +1473,7 @@ function broadcastCmsEvent(eventName: string, payload: unknown) {
 
 const DEFAULT_WEBSITE_SOCIAL_LINKS = [
   { label: 'TikTok', handle: 'PRIZEFORDICE', url: 'https://www.tiktok.com/@PRIZEFORDICE' },
-  { label: 'Facebook', handle: 'PRIZEFORDICE', url: 'https://www.facebook.com/PRIZEFORDICE' },
   { label: 'X', handle: 'PRIZEFORDICE', url: 'https://x.com/PRIZEFORDICE' },
-  { label: 'Instagram', handle: 'prizefordice_th', url: 'https://www.instagram.com/prizefordice_th/' },
 ];
 
 const LEGACY_WEBSITE_BANNER_LOGOS = new Set([
@@ -1528,16 +1534,30 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
     const sObj = { ...(settings as Record<string, unknown>) };
     let settingsChanged = false;
     const links = Array.isArray(sObj.socialLinks) ? (sObj.socialLinks as Array<Record<string, unknown>>) : null;
-    if (
-      links &&
-      links.length > 0 &&
-      links.every((l) => {
+    if (links && links.length > 0) {
+      const isRemovedPrizeSocial = (l: Record<string, unknown>) => {
+        const url = typeof l?.url === 'string' ? l.url.toLowerCase() : '';
+        const handle = typeof l?.handle === 'string' ? l.handle.toLowerCase() : '';
+        return (
+          url.includes('facebook.com/prizefordice') ||
+          url.includes('instagram.com/prizefordice') ||
+          handle === 'prizefordice_th'
+        );
+      };
+      const isArtistOnly = links.every((l) => {
         const handle = typeof l?.handle === 'string' ? l.handle.toLowerCase() : '';
         return handle.includes('dice.sonray') || handle.includes('dice_sonray');
-      })
-    ) {
-      sObj.socialLinks = DEFAULT_WEBSITE_SOCIAL_LINKS;
-      settingsChanged = true;
+      });
+      if (isArtistOnly) {
+        sObj.socialLinks = DEFAULT_WEBSITE_SOCIAL_LINKS;
+        settingsChanged = true;
+      } else {
+        const cleaned = links.filter((l) => !isRemovedPrizeSocial(l));
+        if (cleaned.length !== links.length) {
+          sObj.socialLinks = cleaned;
+          settingsChanged = true;
+        }
+      }
     }
 
     const rawLogo = typeof sObj.websiteLogo === 'string' ? sObj.websiteLogo.trim() : '';
@@ -2746,13 +2766,36 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', true);
+  const backendAdmissionGate = new ConcurrencyGate(
+    Math.max(100, Number(process.env.MAX_CONCURRENT_API_REQUESTS) || 500),
+    0
+  );
+  app.use(serverMetrics.middleware());
   app.use((req: Request, res: Response, next: NextFunction) => {
     safeSetHeader(res, 'X-Content-Type-Options', 'nosniff');
+    safeSetHeader(res, 'X-DNS-Prefetch-Control', 'off');
+    safeSetHeader(res, 'X-Permitted-Cross-Domain-Policies', 'none');
     safeSetHeader(res, 'Referrer-Policy', 'strict-origin-when-cross-origin');
     safeSetHeader(res, 'Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
     if (req.secure || fwdProto === 'https') {
       safeSetHeader(res, 'Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    if (
+      req.path.startsWith('/backend/') &&
+      !req.path.startsWith('/backend/health') &&
+      req.path !== '/backend/cms/stream' &&
+      req.path !== '/backend/campaigns/with-dice-with-love/stream'
+    ) {
+      const slot = backendAdmissionGate.tryAcquire();
+      if (!slot) {
+        safeSetHeader(res, 'Retry-After', '2');
+        safeSetHeader(res, 'Cache-Control', 'no-store');
+        res.status(503).json({ error: 'SERVER_BUSY', retryAfterSec: 2 });
+        return;
+      }
+      res.once('finish', slot.release);
+      res.once('close', slot.release);
     }
     next();
   });
@@ -4260,6 +4303,15 @@ async function startServer() {
     }
   };
 
+  const GIVEAWAY_CACHE_TTL_MS = 5_000;
+  let giveawayListCache: SerializedPayloadCache | null = null;
+  const giveawayFolderCache = new Map<string, SerializedPayloadCache>();
+  const giveawaySingleFlight = new SingleFlightGroup<SerializedPayloadCache>();
+  const invalidateGiveawayCaches = () => {
+    giveawayListCache = null;
+    giveawayFolderCache.clear();
+  };
+
   const writeGiveawayCatalogState = async (
     state: GiveawayCatalogState,
     options?: { skipRelay?: boolean; action?: string; slug?: string }
@@ -4268,6 +4320,7 @@ async function startServer() {
     if (GIVEAWAY_CATALOG_FILE !== REPO_GIVEAWAY_CATALOG_FILE) {
       await writeGiveawayStateFile(REPO_GIVEAWAY_CATALOG_FILE, state).catch(() => {});
     }
+    invalidateGiveawayCaches();
     broadcastCmsEvent('giveaway_updated', {
       action: options?.action || 'updated',
       slug: options?.slug || null,
@@ -4679,6 +4732,7 @@ async function startServer() {
         }
 
         if (anyChanged) {
+          invalidateGiveawayCaches();
           broadcastCmsEvent('giveaway_updated', { action: 'sync', slug: null, updatedAt: Date.now() });
         }
         return { ok: true, changed: anyChanged };
@@ -4708,24 +4762,40 @@ async function startServer() {
     await syncGiveawayDirsBidirectional(state);
   }).catch(() => {});
 
-  // Public: list visible GiveAway folders with live file counts
-  app.get('/backend/giveaways', async (_req: Request, res: Response) => {
+  // Public: list visible GiveAway folders with live file counts (5s single-flight RAM cache to prevent disk I/O spikes)
+  app.get('/backend/giveaways', async (req: Request, res: Response) => {
     try {
-      const catalog = await readGiveawayCatalog();
-      const visible = catalog.filter((f) => f.isVisible !== false);
-      const folders = await Promise.all(
-        visible.map(async (entry) => {
-          const scanned = await scanGiveawayFolder(entry.slug);
-          return {
-            ...entry,
-            totalFiles: scanned.totalFiles,
-            totalSizeBytes: scanned.totalSizeBytes,
-            updatedAt: scanned.updatedAt || entry.updatedAt || null,
-          };
-        })
-      );
+      const now = Date.now();
+      let payload =
+        giveawayListCache && now - giveawayListCache.builtAt < GIVEAWAY_CACHE_TTL_MS
+          ? giveawayListCache
+          : null;
+      if (!payload) {
+        payload = await giveawaySingleFlight.run('list', async () => {
+          const freshNow = Date.now();
+          if (giveawayListCache && freshNow - giveawayListCache.builtAt < GIVEAWAY_CACHE_TTL_MS) {
+            return giveawayListCache;
+          }
+          const catalog = await readGiveawayCatalog();
+          const visible = catalog.filter((f) => f.isVisible !== false);
+          const folders = await Promise.all(
+            visible.map(async (entry) => {
+              const scanned = await scanGiveawayFolder(entry.slug);
+              return {
+                ...entry,
+                totalFiles: scanned.totalFiles,
+                totalSizeBytes: scanned.totalSizeBytes,
+                updatedAt: scanned.updatedAt || entry.updatedAt || null,
+              };
+            })
+          );
+          const built = await buildSerializedPayload({ folders });
+          giveawayListCache = built;
+          return built;
+        });
+      }
       safeSetHeader(res, 'Cache-Control', 'no-store, must-revalidate');
-      res.json({ folders });
+      sendCachedBufferResponse(req, res, payload);
     } catch {
       res.status(500).json({ error: 'GIVEAWAY_LIST_FAILED' });
     }
@@ -4815,7 +4885,7 @@ async function startServer() {
     }
   });
 
-  // Public: read specific GiveAway folder
+  // Public: read specific GiveAway folder (5s single-flight RAM cache to prevent disk I/O spikes)
   app.get('/backend/giveaway/:slug', async (req: Request, res: Response) => {
     try {
       const rawSlug = String(req.params.slug || '').trim();
@@ -4832,20 +4902,42 @@ async function startServer() {
         res.status(404).json({ error: 'FOLDER_NOT_FOUND' });
         return;
       }
-      const scanned = await scanGiveawayFolder(entry.slug);
+      const cacheKey = entry.slug.toLowerCase();
+      const now = Date.now();
+      const existingCached = giveawayFolderCache.get(cacheKey);
+      let payload =
+        existingCached && now - existingCached.builtAt < GIVEAWAY_CACHE_TTL_MS
+          ? existingCached
+          : null;
+      if (!payload) {
+        payload = await giveawaySingleFlight.run(`folder:${cacheKey}`, async () => {
+          const fresh = giveawayFolderCache.get(cacheKey);
+          if (fresh && Date.now() - fresh.builtAt < GIVEAWAY_CACHE_TTL_MS) {
+            return fresh;
+          }
+          const scanned = await scanGiveawayFolder(entry.slug);
+          const built = await buildSerializedPayload({
+            folderPath: `/GiveAway/${entry.slug}`,
+            slug: entry.slug,
+            displayName: entry.titleTh || entry.titleEn || entry.slug,
+            displayNameTh: entry.titleTh,
+            displayNameEn: entry.titleEn,
+            totalFiles: scanned.totalFiles,
+            totalSizeBytes: scanned.totalSizeBytes,
+            updatedAt: scanned.updatedAt || entry.updatedAt || null,
+            files: scanned.files,
+          });
+          if (giveawayFolderCache.size > 100) {
+            const oldestKey = giveawayFolderCache.keys().next().value;
+            if (oldestKey) giveawayFolderCache.delete(oldestKey);
+          }
+          giveawayFolderCache.set(cacheKey, built);
+          return built;
+        });
+      }
       safeSetHeader(res, 'Cache-Control', 'no-store, must-revalidate');
       safeSetHeader(res, 'X-Content-Type-Options', 'nosniff');
-      res.json({
-        folderPath: `/GiveAway/${entry.slug}`,
-        slug: entry.slug,
-        displayName: entry.titleTh || entry.titleEn || entry.slug,
-        displayNameTh: entry.titleTh,
-        displayNameEn: entry.titleEn,
-        totalFiles: scanned.totalFiles,
-        totalSizeBytes: scanned.totalSizeBytes,
-        updatedAt: scanned.updatedAt || entry.updatedAt || null,
-        files: scanned.files,
-      });
+      sendCachedBufferResponse(req, res, payload);
     } catch {
       res.status(500).json({ error: 'FOLDER_READ_FAILED' });
     }
@@ -6492,9 +6584,11 @@ async function startServer() {
   });
 
 
-  // Server health check for Express backend monitors
+  // Server health check for Express backend monitors (preserves existing JSON contract)
   app.get('/backend/health', (_req: Request, res: Response) => {
     const pbCfg = getPocketBaseConfigSummary();
+    const mysqlCfg = getMysqlConfig();
+    safeSetHeader(res, 'Cache-Control', 'no-store');
     res.json({
       ok: true,
       timestamp: Date.now(),
@@ -6502,9 +6596,38 @@ async function startServer() {
       pocketbaseConfigured: pbCfg.configured,
       pocketbaseBaseUrl: pbCfg.baseUrl,
       cloudSyncConfigured: pbCfg.configured,
+      mysqlEnabled: mysqlCfg.flags.enabled,
+      mysqlConfigured: mysqlCfg.configured,
       relayConfigured: Boolean(
         (process.env.REMOTE_CMS_SYNC_URL || '').trim() && (process.env.CMS_SYNC_SECRET || '').trim()
       ),
+    });
+  });
+
+  // Zero-I/O liveness probe (for Hostinger / container restarts / uptime monitors)
+  app.get('/backend/health/live', (_req: Request, res: Response) => {
+    safeSetHeader(res, 'Cache-Control', 'no-store');
+    res.status(200).json({ ok: true, status: 'alive', uptimeSec: Math.round(process.uptime()) });
+  });
+
+  // Dependency readiness probe (never exposes credentials, hosts, or internal paths)
+  app.get('/backend/health/ready', async (_req: Request, res: Response) => {
+    const pbCfg = getPocketBaseConfigSummary();
+    const cmsReady = existsSync(cmsStateFile) || existsSync(dataDir);
+    const mysqlSummary = await probeMysqlHealth({ runPing: getMysqlConfig().flags.enabled });
+    const mysqlHealthyOrOptional =
+      !mysqlSummary.enabled || !mysqlSummary.configured || mysqlSummary.status === 'connected';
+    const ready = cmsReady;
+    safeSetHeader(res, 'Cache-Control', 'no-store');
+    res.status(ready ? 200 : 503).json({
+      ok: ready,
+      status: ready && mysqlHealthyOrOptional ? 'ready' : ready ? 'degraded' : 'not_ready',
+      checkedAt: new Date().toISOString(),
+      dependencies: {
+        primaryStore: cmsReady ? 'ready' : 'unavailable',
+        pocketbaseConfigured: pbCfg.configured,
+        mysql: mysqlSummary.status,
+      },
     });
   });
 
@@ -10739,6 +10862,8 @@ async function startServer() {
       }
       store.updatedAt = Date.now();
       scheduleAnalyticsPersist();
+      // Optional non-blocking batch mirror when MYSQL_ENABLED=true && MYSQL_ANALYTICS_ENABLED=true
+      enqueueMysqlAnalyticsPageview(cleanPath, todayIso);
       res.status(200).json({ ok: true });
     } catch {
       res.status(200).json({ ok: false });
@@ -10911,6 +11036,38 @@ async function startServer() {
       });
     } catch {
       res.status(500).json({ error: 'OVERVIEW_LOAD_FAILED' });
+    }
+  });
+
+  // Protected real-time SRE observability metrics (Admin only, zero fabricated numbers, zero secrets)
+  app.get('/backend/admin/metrics', requireAdminRole, async (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const snapshot = serverMetrics.getSnapshot();
+      const mysqlHealth = await probeMysqlHealth({ runPing: false });
+      const pbCfg = getPocketBaseConfigSummary();
+      safeSetHeader(res, 'Cache-Control', 'no-store');
+      res.json({
+        ...snapshot,
+        sseClients: {
+          cmsActive: cmsSseClients.size,
+          cmsMax: MAX_SSE_CLIENTS,
+        },
+        admissionGate: backendAdmissionGate.stats,
+        caches: {
+          mediaOptEntries: mediaOptRamCache.size,
+          mediaOptBytes: mediaOptRamBytes,
+          mediaOptMaxBytes: MEDIA_OPT_RAM_MAX_BYTES,
+          cmsVersionCached: Boolean(cmsVersionResponseCache),
+          cmsLiteCached: Boolean(cmsLiteResponseCache),
+        },
+        pocketbase: {
+          configured: pbCfg.configured,
+          status: pbCfg.configured ? 'configured' : 'not_configured',
+        },
+        mysql: mysqlHealth,
+      });
+    } catch {
+      res.status(500).json({ error: 'METRICS_LOAD_FAILED' });
     }
   });
 
@@ -11951,11 +12108,17 @@ async function startServer() {
     }
     cmsSseClients.clear();
     cmsSseClientsByIp.clear();
-    httpServer.close(() => {
-      process.exit(0);
-    });
+    serverMetrics.destroy();
+    const finishShutdown = () => {
+      void closeMysqlPool().finally(() => {
+        process.exit(0);
+      });
+    };
+    httpServer.close(finishShutdown);
     setTimeout(() => {
-      process.exit(0);
+      void closeMysqlPool().finally(() => {
+        process.exit(0);
+      });
     }, 5000).unref();
   };
   process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));

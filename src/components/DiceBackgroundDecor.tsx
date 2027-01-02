@@ -7,9 +7,9 @@ import { BotanicalPineCorner } from './WinterIllustrations';
 function WireframeDiceSvg({
   className = '',
   pips = 5,
-  primaryHex = '#A52B35',
-  secondaryHex = '#1F4234',
-  tertiaryHex = '#B49A65',
+  primaryHex = '#6D4AFF',
+  secondaryHex = '#4930A8',
+  tertiaryHex = '#6D4AFF',
 }: {
   className?: string;
   pips?: 1 | 3 | 5 | 6;
@@ -145,7 +145,11 @@ const SNOW_FLAKES: Array<{
 const LIGHT_SNOW_FLAKES = SNOW_FLAKES.filter((_, idx) => idx % 2 === 0);
 
 export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
-  const { isNewYear } = useSeasonalTheme();
+  const { isNewYear, isWinter } = useSeasonalTheme();
+
+  if (!isNewYear && !isWinter) {
+    return null;
+  }
 
   if (isNewYear) {
     return (
@@ -325,7 +329,7 @@ export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
         className="absolute inset-0 opacity-[0.42] dark:opacity-[0.24]"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(148, 178, 192, 0.34) 1.2px, transparent 1.2px), radial-gradient(rgba(180, 154, 101, 0.22) 1px, transparent 1px)',
+            'radial-gradient(rgba(148, 178, 192, 0.34) 1.2px, transparent 1.2px), radial-gradient(rgba(124,92,255, 0.22) 1px, transparent 1px)',
           backgroundSize: '42px 42px',
           backgroundPosition: '0 0, 21px 21px',
         }}
@@ -334,7 +338,7 @@ export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
       {/* Subtle frosted winter window edge glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 shadow-[inset_0_0_96px_rgba(160,189,204,0.28)] dark:shadow-[inset_0_0_110px_rgba(212,183,122,0.12)]"
+        className="pointer-events-none absolute inset-0 shadow-[inset_0_0_96px_rgba(160,189,204,0.28)] dark:shadow-[inset_0_0_110px_rgba(185,167,255,0.12)]"
       />
 
       {/* Hand-drawn Botanical Pine & Holly Berry Four-Corner Garlands */}
@@ -386,7 +390,7 @@ export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
               <span
                 key={idx}
                 style={style}
-                className={`pfd-xmas-snow-dot ${visibilityCls} absolute text-[#B49A65] dark:text-[#F4E1B1]`}
+                className={`pfd-xmas-snow-dot ${visibilityCls} absolute text-[#6D4AFF] dark:text-[#F4E1B1]`}
               >
                 <svg
                   width={flake.size + 4}
@@ -409,7 +413,7 @@ export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
                 width: `${flake.size}px`,
                 height: `${flake.size}px`,
               }}
-              className={`pfd-xmas-snow-dot ${visibilityCls} absolute rounded-full bg-white/95 border border-[#9BB5C2]/40 dark:border-transparent dark:bg-[#F7F1E7]/90`}
+              className={`pfd-xmas-snow-dot ${visibilityCls} absolute rounded-full bg-white/95 border border-[#9BB5C2]/40 dark:border-transparent dark:bg-[#F4F3F8]/90`}
             />
           );
         })}
@@ -420,9 +424,9 @@ export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
         <WireframeDiceSvg
           className="w-28 h-28 lg:w-32 lg:h-32"
           pips={5}
-          primaryHex="#A52B35"
-          secondaryHex="#1F4234"
-          tertiaryHex="#B49A65"
+          primaryHex="#6D4AFF"
+          secondaryHex="#4930A8"
+          tertiaryHex="#6D4AFF"
         />
       </div>
 
@@ -434,23 +438,23 @@ export const DiceBackgroundDecor = memo(function DiceBackgroundDecor() {
         <WireframeDiceSvg
           className="w-24 h-24 lg:w-30 lg:h-30"
           pips={6}
-          primaryHex="#1F4234"
-          secondaryHex="#B49A65"
-          tertiaryHex="#A52B35"
+          primaryHex="#4930A8"
+          secondaryHex="#6D4AFF"
+          tertiaryHex="#6D4AFF"
         />
       </div>
 
       <div className="hidden xl:block absolute top-[68%] left-[5.5%] opacity-55 dark:opacity-42 pfd-bg-float-e">
-        <SnowflakeSvg className="w-16 h-16" strokeHex="#B49A65" />
+        <SnowflakeSvg className="w-16 h-16" strokeHex="#6D4AFF" />
       </div>
 
       <div className="hidden lg:block absolute bottom-[14%] right-[5.5%] opacity-60 dark:opacity-50 pfd-bg-float-d">
         <WireframeDiceSvg
           className="w-24 h-24 lg:w-28 lg:h-28"
           pips={3}
-          primaryHex="#B49A65"
-          secondaryHex="#A52B35"
-          tertiaryHex="#1F4234"
+          primaryHex="#6D4AFF"
+          secondaryHex="#6D4AFF"
+          tertiaryHex="#4930A8"
         />
       </div>
 

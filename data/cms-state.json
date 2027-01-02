@@ -560,7 +560,7 @@
   "_meta": {
     "works": 1798389298713,
     "banners": 1798389288371,
-    "todayUpdates": 1798389293009,
+    "todayUpdates": 1798710399582,
     "dicePicks": 1798389295640,
     "galleryItems": 1796223407046,
     "charts": 1795954439171,
@@ -568,24 +568,24 @@
     "trends": 1795954439171,
     "spotlights": 1798389294408,
     "homepageSections": 1798389288229,
-    "siteSettings": 1798389286297,
+    "siteSettings": 1798710400015,
     "workCategoryBlocks": 1798389298920,
     "artists": 1798389300125,
     "diceCategoryBlocks": 1798389300483,
     "fanGalleryItems": 1796223407046,
     "news": 1796271274388,
-    "schedules": 1798389292569,
+    "schedules": 1798912344585,
     "prizeGuide": 1798389300611,
     "menus": 1798389294277,
     "systemNotices": 1798389293184,
     "changelogEntries": 1798389293438,
-    "notificationCenter": 1798389286297,
-    "cmsTranslations": 1798389286297,
+    "notificationCenter": 1798710400015,
+    "cmsTranslations": 1798710400015,
     "megaColumns": 1798389278092,
     "fanbases": 1798389278092
   },
   "_updatedBy": "superadmin@prizefordice.com",
-  "_updatedAt": 1798484748600,
+  "_updatedAt": 1798912394187,
   "banners": [
     {
       "id": "banner-1795944072847",
@@ -597,64 +597,7 @@
       "isActive": true
     }
   ],
-  "todayUpdates": [
-    {
-      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "authorName": "PRIZE FOR DICE",
-      "id": "tu-1798204582560",
-      "image": "https://prizefordice.com/api/files/pbc_4100000008/kt391d9o5e8yqe9/ha_ym5_x_ac_aako5j_6rqel4yo82.webp",
-      "imageAlt": "[ENG SUB] DICE - ผ่านทุกด่านให้ได้ ใครจะเป็น CHRISTMAS CHAMPION! 🏆🎄",
-      "likesCount": 2,
-      "linkUrl": "youtu.be/49PFBDObC0U",
-      "mediaType": "image",
-      "publishedDate": "Dec 25, 2026",
-      "readTime": "2 min read",
-      "sharesCount": 0,
-      "summary": "Merry Christmas! 🎅 ของขวัญคริสต์มาสปีนี้มาแล้ววว! มาเล่นเกมไปด้วยกัน ชิงแชมป์ CHRISTMAS CHAMPION ค้าบบ ✨",
-      "tags": [
-        "TODAY UPDATE!"
-      ],
-      "title": "[ENG SUB] DICE - ผ่านทุกด่านให้ได้ ใครจะเป็น CHRISTMAS CHAMPION! 🏆🎄",
-      "viewsCount": 2
-    },
-    {
-      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "authorName": "PRIZE FOR DICE",
-      "id": "tu-1798193728654",
-      "image": "https://prizefordice.com/api/files/pbc_4100000008/qqchtra9xv4n4z5/ha_teroca_yaimkl5_e6xymaox52.webp",
-      "imageAlt": "It's Beginning to Sound Like Christmas! คริสต์มาสอีฟปีนี้ พวกเรามีอะไรจะให้ทุกคน 🎅🏻🎶💋✨",
-      "likesCount": 4,
-      "linkUrl": "youtu.be/3b-51Af4GtU",
-      "mediaType": "image",
-      "publishedDate": "Dec 25, 2026",
-      "readTime": "2 min read",
-      "sharesCount": 0,
-      "summary": "Christmas Medley | Cover by DICERED",
-      "tags": [
-        "TODAY UPDATE!"
-      ],
-      "title": "It's Beginning to Sound Like Christmas! คริสต์มาสอีฟปีนี้ พวกเรามีอะไรจะให้ทุกคน 🎅🏻🎶💋✨",
-      "viewsCount": 4
-    },
-    {
-      "authorAvatar": "/assets/aistudio/PRIZEFORDICE_NEWLOGO_WT-Photoroom_4846ddb1.png",
-      "authorName": "PRIZE FOR DICE",
-      "id": "tu-1798193827982",
-      "image": "https://prizefordice.com/api/files/pbc_4100000008/ogs0q61bbcl0ies/x2_twitter_12hq6pl0k7.R19fnBiOlphOgqP.webp",
-      "imageAlt": "Thank you for all the love and support for ‘รอ SIS (TER)’ 🦮✨",
-      "likesCount": 1,
-      "linkUrl": "https://x.com/DICE_SONRAY/status/2135388148439871654",
-      "mediaType": "image",
-      "publishedDate": "Dec 25, 2026",
-      "readTime": "2 min read",
-      "summary": "37 MILLION Plays on YouTube Music , 21 MILLION Views on YouTube , 11 MILLION Streams on Spotify | ดีใจที่มีทุกคนคอยอยู่ตรงนี้ และพาเพลงของพวกเราเดินทางไปด้วยกันนะค้าบ ขอให้เราได้เติบโตไปพร้อมกันแบบนี้อีกนาน ๆ เลย 🤟🏻🐶",
-      "tags": [
-        "TODAY UPDATE"
-      ],
-      "title": "Thank you for all the love and support for ‘รอ SIS (TER)’ 🦮✨",
-      "viewsCount": 2
-    }
-  ],
+  "todayUpdates": [],
   "dicePicks": [
     {
       "accentImage": "https://prizefordice.com/api/files/pbc_4100000008/931abxn887nu7zk/lockpao_dicered_nzkkzvtqfh.webp",
@@ -850,18 +793,8 @@
       },
       {
         "handle": "PRIZEFORDICE",
-        "label": "Facebook",
-        "url": "https://www.facebook.com/PRIZEFORDICE"
-      },
-      {
-        "handle": "PRIZEFORDICE",
         "label": "X",
         "url": "https://x.com/PRIZEFORDICE"
-      },
-      {
-        "handle": "prizefordice_th",
-        "label": "Instagram",
-        "url": "https://www.instagram.com/prizefordice_th/"
       }
     ],
     "subtitle": "DICE (SONRAY MUSIC) Fan Information & Content Platform",
@@ -1443,6 +1376,63 @@
       "weekdayShort": "SUN"
     },
     {
+      "accessType": "Broadcast / Online",
+      "artistTokens": [
+        "MIN",
+        "JISANG"
+      ],
+      "date": "2027-01-19",
+      "dayNumber": "19",
+      "dayOfMonth": 19,
+      "description": "แลกปิ่นโต (MIN JISANG)",
+      "eventType": "Online",
+      "id": "sch-1798912339598",
+      "location": "Facebook, YouTube : เทพลีลา",
+      "monthShort": "ม.ค.",
+      "posterImage": "https://prizefordice.com/api/files/pbc_4100000008/g8ye5ps8lneq0yq/dice_all_pv_3_1vmi0qflwi.png",
+      "posterTheme": "purple",
+      "relatedArtist": "MIN JISANG",
+      "seoDescription": "แลกปิ่นโต (MIN JISANG)",
+      "startTime": "18:45",
+      "status": "Confirmed",
+      "streamingLink": "https://www.youtube.com/@thepleelaofficial",
+      "timeBucket": "upcoming",
+      "timeDisplay": "18:45 น.",
+      "timezone": "ICT",
+      "title": "แลกปิ่นโต",
+      "weekdayShort": "TUE"
+    },
+    {
+      "accessType": "Broadcast / Online",
+      "artistTokens": [
+        "APO",
+        "OBO",
+        "MADDOC",
+        "OTTO",
+        "FRAME"
+      ],
+      "date": "2027-01-18",
+      "dayNumber": "18",
+      "dayOfMonth": 18,
+      "description": "หมาเลี้ยงหน่อย (APO OBO MADDOC OTTO FRAME)",
+      "eventType": "Online",
+      "id": "sch-1798912295238",
+      "location": "Gluta Story",
+      "monthShort": "ม.ค.",
+      "posterImage": "https://prizefordice.com/api/files/pbc_4100000008/xp0yon7w2kzog6s/dice_all_pv_2_i9jrglk2j3.png",
+      "posterTheme": "purple",
+      "relatedArtist": "APO OBO MADDOC OTTO FRAME",
+      "seoDescription": "หมาเลี้ยงหน่อย (APO OBO MADDOC OTTO FRAME)",
+      "startTime": "19:00",
+      "status": "Confirmed",
+      "streamingLink": "https://www.youtube.com/@GlutaStory",
+      "timeBucket": "upcoming",
+      "timeDisplay": "19:00 น.",
+      "timezone": "ICT",
+      "title": "หมาเลี้ยงหน่อย",
+      "weekdayShort": "MON"
+    },
+    {
       "accessType": "Ticket / Closed",
       "artistTokens": [
         "ALL MEMBERS"
@@ -1466,6 +1456,91 @@
       "timezone": "ICT",
       "title": "SPARK SENSE CONCERT The Rhythm of Possibilities",
       "weekdayShort": "SAT"
+    },
+    {
+      "accessType": "Open Event",
+      "artistTokens": [
+        "ALL MEMBERS"
+      ],
+      "date": "2027-01-14",
+      "dayNumber": "14",
+      "dayOfMonth": 14,
+      "description": "งานเปิด มีโซนสำหรับผู้โชคดีที่ได้รับสิทธิเข้าร่วมงาน สำหรับ แฟน ๆ ที่ไม่ได้รับสิทธิเข้างานสามารถรับชมได้รอบๆ \nบริเวณงาน (พื้นที่มีจำกัด)\nExclusive entry for invited guests and selected fans only. Fans without entry access are welcome to support from the surrounding area (limited space).",
+      "eventType": "Event",
+      "id": "sch-1798912250270",
+      "location": "1st Floor Eden Zone, centralwOrld",
+      "monthShort": "ม.ค.",
+      "posterImage": "https://prizefordice.com/api/files/pbc_4100000008/sxe98ar3cidosix/36dzb41z7jz_7itqpp4tfa.png",
+      "posterTheme": "purple",
+      "relatedArtist": "ALL MEMBERS",
+      "seoDescription": "งานเปิด มีโซนสำหรับผู้โชคดีที่ได้รับสิทธิเข้าร่วมงาน สำหรับ แฟน ๆ ที่ไม่ได้รับสิทธิเข้างานสามารถรับชมได้รอบๆ บริเวณงาน (พื้นที่มีจำกัด) Exclusive entry fo…",
+      "startTime": "16:30",
+      "status": "Confirmed",
+      "timeBucket": "upcoming",
+      "timeDisplay": "16:30 น.",
+      "timezone": "ICT",
+      "title": "OREO - MORE DUNK-ABLE THAN EVER!",
+      "weekdayShort": "THU"
+    },
+    {
+      "accessType": "Broadcast / Online",
+      "artistTokens": [
+        "MIN",
+        "ALEX",
+        "JAY",
+        "APO",
+        "CHEESE",
+        "MADDOC",
+        "OTTO",
+        "FRAME"
+      ],
+      "date": "2027-01-13",
+      "dayNumber": "13",
+      "dayOfMonth": 13,
+      "description": "TBA (MIN ALEX JAY APO CHEESE MADDOC OTTO FRAME)",
+      "eventType": "Online",
+      "id": "sch-1798912181406",
+      "location": "TBA",
+      "monthShort": "ม.ค.",
+      "posterImage": "https://prizefordice.com/api/files/pbc_4100000008/qibknthocjmhmuq/2lsnpkpb5cx_eyo8twr3n0.png",
+      "posterTheme": "purple",
+      "relatedArtist": "MIN ALEX JAY APO CHEESE MADDOC OTTO FRAME",
+      "seoDescription": "TBA (MIN ALEX JAY APO CHEESE MADDOC OTTO FRAME)",
+      "startTime": "",
+      "status": "TBA",
+      "streamingLink": "TBA",
+      "timeBucket": "upcoming",
+      "timeDisplay": "TBA",
+      "timezone": "ICT",
+      "title": "TBA",
+      "weekdayShort": "WED"
+    },
+    {
+      "accessType": "Broadcast / Online",
+      "artistTokens": [
+        "DICERED",
+        "ALL MEMBERS"
+      ],
+      "date": "2027-01-06",
+      "dayNumber": "06",
+      "dayOfMonth": 6,
+      "description": "THE INTERVIEW (DICERED ALL MEMBERS)",
+      "eventType": "Online",
+      "id": "sch-1798912127790",
+      "location": "YouTube : THE STANDARD POP",
+      "monthShort": "ม.ค.",
+      "posterImage": "https://prizefordice.com/api/files/pbc_4100000008/uztfqukj8av7pxa/dice_all_pv_0n0audhnwx.png",
+      "posterTheme": "purple",
+      "relatedArtist": "DICERED ALL MEMBERS",
+      "seoDescription": "THE INTERVIEW (DICERED ALL MEMBERS)",
+      "startTime": "19:00",
+      "status": "Confirmed",
+      "streamingLink": "https://www.youtube.com/@TheStandardPop",
+      "timeBucket": "upcoming",
+      "timeDisplay": "19:00 น.",
+      "timezone": "ICT",
+      "title": "THE INTERVIEW",
+      "weekdayShort": "WED"
     },
     {
       "accessType": "Open Event",
@@ -2126,14 +2201,6 @@
     },
     {
       "hasMegaMenu": false,
-      "href": "https://blog.prizefordice.com",
-      "id": "nav-blog",
-      "isVisible": true,
-      "label": "BLOG",
-      "order": 2
-    },
-    {
-      "hasMegaMenu": false,
       "href": "/schedule",
       "id": "nav-schedule",
       "isVisible": true,
@@ -2385,12 +2452,6 @@
           "id": "mm-w-dicetube",
           "isVisible": true,
           "label": "DICETUBE"
-        },
-        {
-          "href": "https://documentary.prizefordice.com",
-          "id": "mm-w-documentary",
-          "isVisible": true,
-          "label": "สารคดีน้องไดซ์"
         }
       ]
     },

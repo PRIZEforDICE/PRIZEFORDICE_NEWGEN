@@ -469,8 +469,8 @@ export function AdminGiveAwayManager() {
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-[#241C18] dark:text-[#F7F1E7] flex items-center gap-2">
-            <Gift className="w-5 h-5 text-[#A52B35] dark:text-[#DEC084]" />
+          <h2 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] flex items-center gap-2">
+            <Gift className="w-5 h-5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
             <span>จัดการ GiveAway & โฟลเดอร์ดาวน์โหลด</span>
           </h2>
           <p className="text-xs text-[#6E6053] dark:text-[#B4A897]">
@@ -483,7 +483,7 @@ export function AdminGiveAwayManager() {
             href="/GiveAway"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-white dark:bg-[#131F1A] text-xs font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:border-[#A52B35] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-white dark:bg-[#131F1A] text-xs font-semibold text-[#4930A8] dark:text-[#DFD5FF] hover:border-[#6D4AFF] transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>เปิดหน้า /GiveAway</span>
@@ -491,7 +491,7 @@ export function AdminGiveAwayManager() {
           <button
             type="button"
             onClick={() => void loadFolders({ forceSync: true })}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-white dark:bg-[#131F1A] text-xs font-semibold text-[#4F433B] dark:text-[#D5CABB] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-white dark:bg-[#131F1A] text-xs font-semibold text-[#4F433B] dark:text-[#D5CABB] cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>รีเฟรช</span>
@@ -499,7 +499,7 @@ export function AdminGiveAwayManager() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#A52B35] hover:bg-[#8B212A] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6D4AFF] hover:bg-[#8B212A] text-white text-xs font-semibold cursor-pointer"
           >
             <FolderPlus className="w-3.5 h-3.5" />
             <span>เพิ่มโฟลเดอร์ใหม่</span>
@@ -511,7 +511,7 @@ export function AdminGiveAwayManager() {
         <div
           className={`px-4 py-3 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             statusMessage.type === 'ok'
-              ? 'bg-[#EDF7F1] border-[#B7DFC7] text-[#1F4234] dark:bg-[#11241B] dark:border-[#28543F] dark:text-[#9FD3B6]'
+              ? 'bg-[#EDF7F1] border-[#B7DFC7] text-[#4930A8] dark:bg-[#11241B] dark:border-[#28543F] dark:text-[#9FD3B6]'
               : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B] dark:bg-[#2A1416] dark:border-[#5C2328] dark:text-[#FCA5A5]'
           }`}
         >
@@ -530,16 +530,16 @@ export function AdminGiveAwayManager() {
       {draft && (
         <form
           onSubmit={handleSaveDraft}
-          className="rounded-2xl border border-[#DFD0BC] dark:border-[#2B4439] bg-white dark:bg-[#131F1A] p-5 space-y-4"
+          className="rounded-2xl border border-[#CEC9DE] dark:border-[#322952] bg-white dark:bg-[#131F1A] p-5 space-y-4"
         >
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-[#241C18] dark:text-[#F7F1E7]">
+            <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
               {draft.id ? `แก้ไขโฟลเดอร์: ${draft.slug}` : 'สร้างโฟลเดอร์ GiveAway ใหม่'}
             </h3>
             <button
               type="button"
               onClick={() => setDraft(null)}
-              className="p-1.5 rounded-lg hover:bg-[#F3ECE1] dark:hover:bg-[#1D2F27] text-[#6E6053] cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-[#ECE9F4] dark:hover:bg-[#262236] text-[#6E6053] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -557,7 +557,7 @@ export function AdminGiveAwayManager() {
                 value={draft.slug}
                 onChange={(e) => setDraft({ ...draft, slug: e.target.value })}
                 placeholder="เช่น Wallpaper2027 (ไม่เว้นวรรค ไม่ใช้ -)"
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7] disabled:opacity-60"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8] disabled:opacity-60"
               />
               <span className="block text-[11px] text-[#6E6053] dark:text-[#B4A897] truncate">
                 ลิงก์: https://prizefordice.com/GiveAway/{draft.slug.trim().replace(/[\s-]+/g, '') || '...'}
@@ -575,7 +575,7 @@ export function AdminGiveAwayManager() {
                     accent: e.target.value as FolderDraft['accent'],
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               >
                 <option value="blue">Blue (Google Drive Blue)</option>
                 <option value="forest">Forest (เขียวเข้ม–ทอง)</option>
@@ -594,7 +594,7 @@ export function AdminGiveAwayManager() {
                 required
                 value={draft.titleTh}
                 onChange={(e) => setDraft({ ...draft, titleTh: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               />
             </label>
             <label className="space-y-1 text-xs">
@@ -605,7 +605,7 @@ export function AdminGiveAwayManager() {
                 type="text"
                 value={draft.titleEn}
                 onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               />
             </label>
 
@@ -617,7 +617,7 @@ export function AdminGiveAwayManager() {
                 rows={2}
                 value={draft.descriptionTh}
                 onChange={(e) => setDraft({ ...draft, descriptionTh: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               />
             </label>
             <label className="space-y-1 text-xs">
@@ -628,7 +628,7 @@ export function AdminGiveAwayManager() {
                 rows={2}
                 value={draft.descriptionEn}
                 onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               />
             </label>
 
@@ -641,7 +641,7 @@ export function AdminGiveAwayManager() {
                 value={draft.badgeTh}
                 onChange={(e) => setDraft({ ...draft, badgeTh: e.target.value })}
                 placeholder="เช่น แจกฟรี 2027"
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               />
             </label>
             <label className="space-y-1 text-xs">
@@ -653,7 +653,7 @@ export function AdminGiveAwayManager() {
                 value={draft.badgeEn}
                 onChange={(e) => setDraft({ ...draft, badgeEn: e.target.value })}
                 placeholder="e.g. Free 2027"
-                className="w-full px-3 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#241C18] dark:text-[#F7F1E7]"
+                className="w-full px-3 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] bg-[#FCFBF8] dark:bg-[#0D1713] text-[#22212A] dark:text-[#F4F3F8]"
               />
             </label>
           </div>
@@ -673,14 +673,14 @@ export function AdminGiveAwayManager() {
               <button
                 type="button"
                 onClick={() => setDraft(null)}
-                className="px-4 py-2 rounded-xl border border-[#DFD0BC] dark:border-[#2B4439] text-xs font-semibold text-[#4F433B] dark:text-[#D5CABB] cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#CEC9DE] dark:border-[#322952] text-xs font-semibold text-[#4F433B] dark:text-[#D5CABB] cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-5 py-2 rounded-xl bg-[#1F4234] hover:bg-[#173328] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded-xl bg-[#4930A8] hover:bg-[#241E3B] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
               >
                 {isSaving ? 'กำลังบันทึก...' : 'บันทึกโฟลเดอร์'}
               </button>
@@ -694,11 +694,11 @@ export function AdminGiveAwayManager() {
         {/* Left: Folders List */}
         <div className="lg:col-span-5 space-y-3">
           {isLoading ? (
-            <div className="p-8 rounded-2xl border border-[#DFD0BC] dark:border-[#2B4439] bg-white dark:bg-[#131F1A] text-center text-xs text-[#6E6053]">
+            <div className="p-8 rounded-2xl border border-[#CEC9DE] dark:border-[#322952] bg-white dark:bg-[#131F1A] text-center text-xs text-[#6E6053]">
               กำลังโหลด...
             </div>
           ) : folders.length === 0 ? (
-            <div className="p-8 rounded-2xl border border-[#DFD0BC] dark:border-[#2B4439] bg-white dark:bg-[#131F1A] text-center text-xs text-[#6E6053]">
+            <div className="p-8 rounded-2xl border border-[#CEC9DE] dark:border-[#322952] bg-white dark:bg-[#131F1A] text-center text-xs text-[#6E6053]">
               ยังไม่มีโฟลเดอร์ กด “เพิ่มโฟลเดอร์ใหม่” เพื่อเริ่มต้น
             </div>
           ) : (
@@ -710,13 +710,13 @@ export function AdminGiveAwayManager() {
                   onClick={() => setSelectedId(folder.id)}
                   className={`rounded-2xl border p-4 space-y-3 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-[#A52B35] bg-[#FFF8F6] dark:border-[#DEC084] dark:bg-[#1A241E]'
-                      : 'border-[#DFD0BC] bg-white hover:bg-[#FBF7F0] dark:border-[#263B32] dark:bg-[#131F1A] dark:hover:bg-[#192822]'
+                      ? 'border-[#6D4AFF] bg-[#FFF8F6] dark:border-[#B9A7FF] dark:bg-[#1A241E]'
+                      : 'border-[#CEC9DE] bg-white hover:bg-[#FAF9FC] dark:border-[#282438] dark:bg-[#131F1A] dark:hover:bg-[#192822]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-[#241C18] dark:text-[#F7F1E7] truncate">
+                      <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                         {folder.titleTh}
                       </h3>
                       <p className="text-[11px] font-mono text-[#6E6053] dark:text-[#B4A897] truncate">
@@ -735,7 +735,7 @@ export function AdminGiveAwayManager() {
                     <button
                       type="button"
                       onClick={() => openEditForm(folder)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DFD0BC] dark:border-[#2B4439] text-[11px] font-medium text-[#241C18] dark:text-[#F7F1E7] hover:bg-white dark:hover:bg-[#0D1713] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CEC9DE] dark:border-[#322952] text-[11px] font-medium text-[#22212A] dark:text-[#F4F3F8] hover:bg-white dark:hover:bg-[#0D1713] cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>แก้ไข</span>
@@ -743,11 +743,11 @@ export function AdminGiveAwayManager() {
                     <button
                       type="button"
                       onClick={() => void handleToggleVisibility(folder)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DFD0BC] dark:border-[#2B4439] text-[11px] font-medium text-[#241C18] dark:text-[#F7F1E7] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CEC9DE] dark:border-[#322952] text-[11px] font-medium text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
                     >
                       {folder.isVisible ? (
                         <>
-                          <Eye className="w-3 h-3 text-[#1F4234] dark:text-[#86EFAC]" />
+                          <Eye className="w-3 h-3 text-[#4930A8] dark:text-[#86EFAC]" />
                           <span>แสดงอยู่</span>
                         </>
                       ) : (
@@ -760,7 +760,7 @@ export function AdminGiveAwayManager() {
                     <button
                       type="button"
                       onClick={() => void handleCopyUrl(folder.slug)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DFD0BC] dark:border-[#2B4439] text-[11px] font-medium text-[#241C18] dark:text-[#F7F1E7] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CEC9DE] dark:border-[#322952] text-[11px] font-medium text-[#22212A] dark:text-[#F4F3F8] cursor-pointer"
                     >
                       {copiedSlug === folder.slug ? (
                         <Check className="w-3 h-3 text-[#16A34A]" />
@@ -773,7 +773,7 @@ export function AdminGiveAwayManager() {
                       href={`/GiveAway/${folder.slug}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DFD0BC] dark:border-[#2B4439] text-[11px] font-medium text-[#0B57D0] dark:text-[#8AB4F8]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CEC9DE] dark:border-[#322952] text-[11px] font-medium text-[#0B57D0] dark:text-[#8AB4F8]"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span>เปิดดู</span>
@@ -813,7 +813,7 @@ export function AdminGiveAwayManager() {
         </div>
 
         {/* Right: Active Folder File Uploader & File Table */}
-        <div className="lg:col-span-7 rounded-2xl border border-[#DFD0BC] dark:border-[#263B32] bg-white dark:bg-[#131F1A] p-5 space-y-5">
+        <div className="lg:col-span-7 rounded-2xl border border-[#CEC9DE] dark:border-[#282438] bg-white dark:bg-[#131F1A] p-5 space-y-5">
           {!activeFolder ? (
             <p className="py-12 text-center text-xs text-[#6E6053]">
               เลือกโฟลเดอร์ทางซ้ายเพื่อจัดการไฟล์
@@ -822,7 +822,7 @@ export function AdminGiveAwayManager() {
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-[#241C18] dark:text-[#F7F1E7]">
+                  <h3 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
                     ไฟล์ใน {activeFolder.titleTh}
                   </h3>
                   <p className="text-xs text-[#6E6053] dark:text-[#B4A897]">
@@ -918,7 +918,7 @@ export function AdminGiveAwayManager() {
                       <div className="flex items-center gap-3 min-w-0">
                         <FileText className="w-4 h-4 text-[#0B57D0] dark:text-[#8AB4F8] shrink-0" />
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#241C18] dark:text-[#F7F1E7] truncate">
+                          <p className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] truncate">
                             {file.name}
                           </p>
                           <p className="text-[11px] text-[#6E6053] dark:text-[#B4A897] tabular-nums">
@@ -931,7 +931,7 @@ export function AdminGiveAwayManager() {
                         <a
                           href={file.downloadUrl}
                           download={file.name}
-                          className="px-2.5 py-1.5 rounded-lg border border-[#DFD0BC] dark:border-[#2B4439] text-[11px] font-medium text-[#1F4234] dark:text-[#EBD5A7]"
+                          className="px-2.5 py-1.5 rounded-lg border border-[#CEC9DE] dark:border-[#322952] text-[11px] font-medium text-[#4930A8] dark:text-[#DFD5FF]"
                         >
                           ดาวน์โหลด
                         </a>

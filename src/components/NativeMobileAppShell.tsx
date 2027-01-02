@@ -131,7 +131,7 @@ export function NativeMobileAppShell({
   onNavigatePage,
 }: NativeMobileAppShellProps) {
   const { lang, setLang, isEn, preloadLanguage } = useLanguage();
-  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
+  const { isNewYear, isWinter, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
 
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -503,7 +503,7 @@ export function NativeMobileAppShell({
     {
       href: '/roadmap',
       icon: Map,
-      tint: 'bg-[#EBF2EE] dark:bg-[#15241E]/55 text-[#1F4234] dark:text-[#96CBB3]',
+      tint: 'bg-[#F1ECFF] dark:bg-[#161322]/55 text-[#4930A8] dark:text-[#B9A7FF]',
       title: isEn ? 'DICE Roadmap' : 'เส้นทางของ DICE',
       subtitle: isEn ? '2026–2027 journey & milestones' : 'แผนกิจกรรมปี 2026–2027',
     },
@@ -524,14 +524,14 @@ export function NativeMobileAppShell({
     {
       href: '/extension',
       icon: Puzzle,
-      tint: 'bg-[#F5EAE4] dark:bg-[#1B3128] text-[#A52B35] dark:text-[#DEC084]',
+      tint: 'bg-[#F1ECFF] dark:bg-[#1B3128] text-[#6D4AFF] dark:text-[#B9A7FF]',
       title: isEn ? 'Extensions & Charts' : 'ส่วนเสริม & ชาร์ต',
       subtitle: isEn ? 'DICE Chart & MV view counter' : 'ชาร์ตเพลงและยอดวิว MV',
     },
     {
       href: '/search',
       icon: Search,
-      tint: 'bg-[#EFE6DA] dark:bg-[#1F352C] text-[#1F4234] dark:text-[#EBD5A7]',
+      tint: 'bg-[#EFE6DA] dark:bg-[#1F352C] text-[#4930A8] dark:text-[#DFD5FF]',
       title: isEn ? 'Search Everything' : 'ค้นหาทั้งหมด',
       subtitle: isEn ? 'Schedules, works & info' : 'ค้นหาตารางงาน ผลงาน และข้อมูล',
     },
@@ -555,7 +555,7 @@ export function NativeMobileAppShell({
             exit={{ opacity: 0, scale: 1.03, pointerEvents: 'none' }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             aria-hidden="true"
-            className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[linear-gradient(155deg,#FAF2E6_0%,#FFFDF8_48%,#E7F0EC_100%)] dark:bg-[linear-gradient(155deg,#0C1411_0%,#13251F_52%,#221315_100%)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+            className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[linear-gradient(155deg,#FAF2E6_0%,#FFFDF8_48%,#E7F0EC_100%)] dark:bg-[linear-gradient(155deg,#0F0E15_0%,#13251F_52%,#221315_100%)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.86, y: 10 }}
@@ -563,21 +563,21 @@ export function NativeMobileAppShell({
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col items-center gap-3.5"
             >
-              <div className="relative w-24 h-24 rounded-[26px] bg-[#8B22F0] shadow-[0_22px_48px_-14px_rgba(139,34,240,0.5)] border-2 border-[#DEC084]/65 overflow-hidden flex items-center justify-center">
+              <div className="relative w-24 h-24 rounded-[26px] bg-[#8B22F0] shadow-[0_22px_48px_-14px_rgba(139,34,240,0.5)] border-2 border-[#B9A7FF]/65 overflow-hidden flex items-center justify-center">
                 <img
                   src="/pwa-192x192.png?v=20261225"
                   alt="PRIZE FOR DICE"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <p className="text-sm font-bold tracking-[0.16em] text-[#1F4234] dark:text-[#F7F1E7]">
+              <p className="text-sm font-bold tracking-[0.16em] text-[#4930A8] dark:text-[#F4F3F8]">
                 PRIZE FOR DICE
               </p>
               <p
                 className={`text-[11px] tracking-[0.12em] ${
                   isNewYear
                     ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
-                    : 'font-xmas-serif uppercase tracking-[0.22em] text-[#A52B35] dark:text-[#DEC084]'
+                    : 'font-xmas-serif uppercase tracking-[0.22em] text-[#6D4AFF] dark:text-[#B9A7FF]'
                 }`}
               >
                 {isNewYear
@@ -601,7 +601,7 @@ export function NativeMobileAppShell({
           }}
           className="fixed left-1/2 top-[calc(52px+env(safe-area-inset-top))] z-[45] pointer-events-none transition-[transform,opacity] duration-150"
         >
-          <div className="w-9 h-9 rounded-full bg-white/95 dark:bg-[#15241E]/95 border border-[#E3D7C7] dark:border-white/15 shadow-[0_10px_24px_-8px_rgba(31,66,52,0.35)] flex items-center justify-center text-[#A52B35] dark:text-[#DEC084]">
+          <div className="w-9 h-9 rounded-full bg-white/95 dark:bg-[#161322]/95 border border-[#E6E3EF] dark:border-white/15 shadow-[0_10px_24px_-8px_rgba(73,48,168,0.35)] flex items-center justify-center text-[#6D4AFF] dark:text-[#B9A7FF]">
             <RefreshCw
               className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`}
               style={
@@ -620,7 +620,7 @@ export function NativeMobileAppShell({
             transform: `translate(${-16 + edgeSwipeProgress * 30}px, -50%) scale(${0.8 + edgeSwipeProgress * 0.25})`,
             opacity: Math.min(1, edgeSwipeProgress * 1.15),
           }}
-          className="fixed left-0 top-1/2 z-[45] pointer-events-none w-9 h-9 rounded-full bg-[#A52B35] text-white shadow-[0_10px_24px_-8px_rgba(165,43,53,0.6)] flex items-center justify-center"
+          className="fixed left-0 top-1/2 z-[45] pointer-events-none w-9 h-9 rounded-full bg-[#6D4AFF] text-white shadow-[0_10px_24px_-8px_rgba(109,74,255,0.6)] flex items-center justify-center"
         >
           <ChevronLeft className="w-5 h-5" strokeWidth={2.4} />
         </div>
@@ -636,7 +636,7 @@ export function NativeMobileAppShell({
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             role="status"
-            className="fixed left-1/2 -translate-x-1/2 top-[calc(60px+env(safe-area-inset-top))] z-[46] pointer-events-none px-4 py-1.5 rounded-full bg-[#1F4234]/95 dark:bg-[#DEC084]/95 text-[#FFF9F0] dark:text-[#14251F] text-[11.5px] font-semibold shadow-[0_12px_28px_-10px_rgba(12,20,17,0.45)] whitespace-nowrap"
+            className="fixed left-1/2 -translate-x-1/2 top-[calc(60px+env(safe-area-inset-top))] z-[46] pointer-events-none px-4 py-1.5 rounded-full bg-[#4930A8]/95 dark:bg-[#B9A7FF]/95 text-[#FFF9F0] dark:text-[#14251F] text-[11.5px] font-semibold shadow-[0_12px_28px_-10px_rgba(15,14,21,0.45)] whitespace-nowrap"
           >
             {refreshToast}
           </motion.div>
@@ -648,19 +648,23 @@ export function NativeMobileAppShell({
         aria-label={isEn ? 'App header' : 'แถบหัวแอป'}
         className={`fixed top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)] bg-white/56 dark:bg-[#0B1612]/62 backdrop-blur-[18px] backdrop-saturate-[1.65] transition-[border-color,box-shadow] duration-200 border-b ${
           isScrolled
-            ? 'border-white/75 dark:border-white/18 shadow-[inset_0_-1px_0_rgba(255,255,255,0.55),0_10px_28px_-14px_rgba(24,52,42,0.26)] dark:shadow-[inset_0_-1px_0_rgba(212,183,122,0.14),0_12px_30px_-14px_rgba(0,0,0,0.78)]'
+            ? 'border-white/75 dark:border-white/18 shadow-[inset_0_-1px_0_rgba(255,255,255,0.55),0_10px_28px_-14px_rgba(73,48,168,0.26)] dark:shadow-[inset_0_-1px_0_rgba(185,167,255,0.14),0_12px_30px_-14px_rgba(0,0,0,0.78)]'
             : 'border-white/55 dark:border-white/12 shadow-[inset_0_-1px_0_rgba(255,255,255,0.4)]'
         }`}
       >
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] opacity-85 ${
-            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-80'
-          }`}
-        />
-        <div className="pointer-events-none absolute inset-x-1 top-full z-0">
-          {isNewYear ? <NewYearLightsGarland compact /> : <FairyLightsGarland compact />}
-        </div>
+        {(isNewYear || isWinter) && (
+          <>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] opacity-85 ${
+                isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-80'
+              }`}
+            />
+            <div className="pointer-events-none absolute inset-x-1 top-full z-0">
+              {isNewYear ? <NewYearLightsGarland compact /> : <FairyLightsGarland compact />}
+            </div>
+          </>
+        )}
         <div className="relative h-[52px] px-2 flex items-center justify-between gap-2">
           {/* Left Slot: Brand Logo (Home) or Back Chevron (Sub-page) */}
           <div className="flex items-center shrink-0 z-10">
@@ -690,7 +694,7 @@ export function NativeMobileAppShell({
                 type="button"
                 onClick={handleBack}
                 aria-label={isEn ? 'Go back' : 'ย้อนกลับ'}
-                className="pfd-native-tap inline-flex items-center justify-center w-[44px] h-[44px] rounded-xl text-[#241C18] dark:text-[#F4F3F8] active:bg-black/[0.06] dark:active:bg-white/[0.1] shrink-0 cursor-pointer"
+                className="pfd-native-tap inline-flex items-center justify-center w-[44px] h-[44px] rounded-xl text-[#22212A] dark:text-[#F4F3F8] active:bg-black/[0.06] dark:active:bg-white/[0.1] shrink-0 cursor-pointer"
               >
                 <ChevronLeft className="w-[23px] h-[23px]" strokeWidth={2.2} />
               </button>
@@ -699,13 +703,13 @@ export function NativeMobileAppShell({
 
           {/* Centered Native Page Title on Sub-Pages */}
           {!isHome && (
-            <h1 className="pointer-events-none absolute inset-x-[92px] text-center text-[15.5px] font-bold tracking-tight text-[#241C18] dark:text-[#F5F4FA] truncate">
+            <h1 className="pointer-events-none absolute inset-x-[92px] text-center text-[15.5px] font-bold tracking-tight text-[#22212A] dark:text-[#F5F4FA] truncate">
               {pageTitle}
             </h1>
           )}
 
           {/* Right Slot: Compact Native Action Icons */}
-          <div className="flex items-center gap-0.5 shrink-0 z-10 text-[#241C18] dark:text-[#F4F3F8]">
+          <div className="flex items-center gap-0.5 shrink-0 z-10 text-[#22212A] dark:text-[#F4F3F8]">
             <button
               type="button"
               onClick={() => {
@@ -736,7 +740,7 @@ export function NativeMobileAppShell({
               >
                 <Bell className="w-[19px] h-[19px]" strokeWidth={2} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A52B35] text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums shadow-sm">
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#6D4AFF] text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums shadow-sm">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -773,12 +777,14 @@ export function NativeMobileAppShell({
         aria-label={isEn ? 'Bottom navigation' : 'แถบนำทางด้านล่าง'}
         className="pfd-liquid-bar fixed bottom-[max(0.55rem,env(safe-area-inset-bottom))] inset-x-2.5 z-40 rounded-[28px] overflow-hidden"
       >
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-0 inset-x-8 h-[1.5px] opacity-90 ${
-            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-xmas-ribbon-rule opacity-85'
-          }`}
-        />
+        {(isNewYear || isWinter) && (
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 inset-x-8 h-[1.5px] opacity-90 ${
+              isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-xmas-ribbon-rule opacity-85'
+            }`}
+          />
+        )}
         <div className="grid grid-cols-5 h-[60px] items-center px-1.5">
           {[
             {
@@ -830,7 +836,7 @@ export function NativeMobileAppShell({
                   <motion.span
                     layoutId="pfd-native-tab-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-y-1.5 w-[calc(100%-6px)] max-w-[70px] rounded-[22px] bg-[linear-gradient(145deg,rgba(178,52,64,0.92),rgba(130,28,38,0.92))] dark:bg-[linear-gradient(145deg,rgba(182,56,68,0.82),rgba(31,66,52,0.86))] border border-white/40 dark:border-[#DEC084]/45 shadow-[0_8px_18px_-8px_rgba(165,43,53,0.52),inset_0_1px_0.5px_rgba(255,255,255,0.45)]"
+                    className="absolute inset-y-1.5 w-[calc(100%-6px)] max-w-[70px] rounded-[22px] bg-[linear-gradient(145deg,rgba(178,52,64,0.92),rgba(130,28,38,0.92))] dark:bg-[linear-gradient(145deg,rgba(182,56,68,0.82),rgba(73,48,168,0.86))] border border-white/40 dark:border-[#B9A7FF]/45 shadow-[0_8px_18px_-8px_rgba(109,74,255,0.52),inset_0_1px_0.5px_rgba(255,255,255,0.45)]"
                     aria-hidden="true"
                   />
                 )}
@@ -843,7 +849,7 @@ export function NativeMobileAppShell({
                     className={`w-[19px] h-[19px] transition-colors ${
                       isActive
                         ? 'text-[#FFF9F0]'
-                        : 'text-[#5C4F44] dark:text-[#C8BDAE]'
+                        : 'text-[#5C4F44] dark:text-[#A19DB2]'
                     }`}
                     strokeWidth={isActive ? 2.25 : 1.9}
                   />
@@ -852,7 +858,7 @@ export function NativeMobileAppShell({
                   className={`relative z-10 text-[10px] leading-tight tracking-tight truncate max-w-full px-0.5 transition-colors ${
                     isActive
                       ? 'font-bold text-[#FFF9F0]'
-                      : 'font-medium text-[#5C4F44] dark:text-[#C8BDAE]'
+                      : 'font-medium text-[#5C4F44] dark:text-[#A19DB2]'
                   }`}
                 >
                   {tab.label}
@@ -893,7 +899,9 @@ export function NativeMobileAppShell({
               onDragEnd={handleSheetDragEnd(() => setIsMoreOpen(false))}
               className="pfd-glass-modal relative z-10 max-h-[86dvh] flex flex-col rounded-t-[30px] overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))]"
             >
-              <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[4px] pfd-candy-stripe" />
+              {(isNewYear || isWinter) && (
+                <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 h-[4px] pfd-candy-stripe" />
+              )}
               {/* Grab Handle + Header (Swipe-to-Dismiss Zone) */}
               <div
                 onPointerDown={(e) => moreDragControls.start(e)}
@@ -913,14 +921,14 @@ export function NativeMobileAppShell({
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[15px] font-bold text-[#1F4234] dark:text-[#F7F1E7] truncate">
+                      <p className="text-[15px] font-bold text-[#4930A8] dark:text-[#F4F3F8] truncate">
                         PRIZE FOR DICE
                       </p>
                       <p
                         className={`text-[10px] tracking-[0.1em] truncate ${
                           isNewYear
                             ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
-                            : 'font-xmas-serif uppercase tracking-[0.18em] text-[#A52B35] dark:text-[#DEC084]'
+                            : 'font-xmas-serif uppercase tracking-[0.18em] text-[#6D4AFF] dark:text-[#B9A7FF]'
                         }`}
                       >
                         {isNewYear
@@ -936,7 +944,7 @@ export function NativeMobileAppShell({
                     onClick={() => setIsMoreOpen(false)}
                     onPointerDown={(e) => e.stopPropagation()}
                     aria-label={isEn ? 'Close menu' : 'ปิดเมนู'}
-                    className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1D352B] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center shrink-0 cursor-pointer"
+                    className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1D352B] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -955,18 +963,18 @@ export function NativeMobileAppShell({
                     }}
                     className="pfd-native-tap min-h-[48px] px-3.5 rounded-2xl bg-white dark:bg-[#14251F] border border-[#E6D8C6] dark:border-[#2A4439] flex items-center gap-2.5 text-left cursor-pointer"
                   >
-                    <span className="w-8 h-8 rounded-xl bg-[#F5EAE4] dark:bg-[#1F352C] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-[#F1ECFF] dark:bg-[#1F352C] flex items-center justify-center shrink-0">
                       {isDark ? (
                         <Sun className="w-4 h-4 text-amber-400" />
                       ) : (
-                        <Moon className="w-4 h-4 text-[#A52B35]" />
+                        <Moon className="w-4 h-4 text-[#6D4AFF]" />
                       )}
                     </span>
                     <div className="min-w-0">
                       <p className="text-[10px] text-[#6E5F52] dark:text-[#B8AD9B]">
                         {isEn ? 'Appearance' : 'ธีมหน้าจอ'}
                       </p>
-                      <p className="text-xs font-bold text-[#241C18] dark:text-[#F7F1E7] truncate">
+                      <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                         {isDark
                           ? isEn
                             ? 'Dark Mode'
@@ -990,15 +998,15 @@ export function NativeMobileAppShell({
                     aria-expanded={isLangExpanded}
                     className={`pfd-native-tap min-h-[48px] px-3.5 rounded-2xl border flex items-center gap-2.5 text-left cursor-pointer transition-colors ${
                       isLangExpanded
-                        ? 'bg-[#A52B35] border-[#A52B35] text-white'
-                        : 'bg-white dark:bg-[#14251F] border-[#E6D8C6] dark:border-[#2A4439] text-[#241C18] dark:text-[#F7F1E7]'
+                        ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white'
+                        : 'bg-white dark:bg-[#14251F] border-[#E6D8C6] dark:border-[#2A4439] text-[#22212A] dark:text-[#F4F3F8]'
                     }`}
                   >
                     <span
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                         isLangExpanded
                           ? 'bg-white/20 text-white'
-                          : 'bg-[#F5EAE4] dark:bg-[#1F352C] text-[#A52B35] dark:text-[#DEC084]'
+                          : 'bg-[#F1ECFF] dark:bg-[#1F352C] text-[#6D4AFF] dark:text-[#B9A7FF]'
                       }`}
                     >
                       <Globe className="w-4 h-4" />
@@ -1036,8 +1044,8 @@ export function NativeMobileAppShell({
                         }}
                         className={`pfd-native-tap min-h-[40px] px-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-1 cursor-pointer ${
                           lang === opt.code
-                            ? 'bg-[#A52B35] text-white'
-                            : 'bg-[#F6ECE2] dark:bg-[#1B3128] text-[#241C18] dark:text-[#F7F1E7]'
+                            ? 'bg-[#6D4AFF] text-white'
+                            : 'bg-[#F6ECE2] dark:bg-[#1B3128] text-[#22212A] dark:text-[#F4F3F8]'
                         }`}
                       >
                         <span className="truncate">{opt.nativeLabel}</span>
@@ -1072,7 +1080,7 @@ export function NativeMobileAppShell({
                             <Icon className="w-[18px] h-[18px]" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[13.5px] font-semibold text-[#241C18] dark:text-[#F7F1E7] truncate">
+                            <p className="text-[13.5px] font-semibold text-[#22212A] dark:text-[#F4F3F8] truncate">
                               {item.title}
                             </p>
                             <p className="text-[11px] text-[#6E5F52] dark:text-[#B8AD9B] truncate">
@@ -1100,9 +1108,9 @@ export function NativeMobileAppShell({
                       {isSharedLink ? (
                         <Check className="w-[17px] h-[17px] text-emerald-600 dark:text-emerald-400 shrink-0" />
                       ) : (
-                        <Share2 className="w-[17px] h-[17px] text-[#A52B35] dark:text-[#DEC084] shrink-0" />
+                        <Share2 className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
                       )}
-                      <span className="text-[13px] font-medium text-[#241C18] dark:text-[#F4ECE2] flex-1 truncate">
+                      <span className="text-[13px] font-medium text-[#22212A] dark:text-[#F4ECE2] flex-1 truncate">
                         {isSharedLink
                           ? isEn
                             ? 'App link copied'
@@ -1122,8 +1130,8 @@ export function NativeMobileAppShell({
                           onClick={() => handleSheetNavigate(item.href)}
                           className="pfd-native-tap w-full min-h-[48px] px-4 py-2 flex items-center gap-3 text-left active:bg-[#F6ECE2] dark:active:bg-[#1B3128] cursor-pointer"
                         >
-                          <Icon className="w-[17px] h-[17px] text-[#A52B35] dark:text-[#DEC084] shrink-0" />
-                          <span className="text-[13px] font-medium text-[#241C18] dark:text-[#F4ECE2] flex-1 truncate">
+                          <Icon className="w-[17px] h-[17px] text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
+                          <span className="text-[13px] font-medium text-[#22212A] dark:text-[#F4ECE2] flex-1 truncate">
                             {item.label}
                           </span>
                           <ChevronRight className="w-4 h-4 text-[#B5A490] dark:text-[#5F756A] shrink-0" />
@@ -1142,7 +1150,7 @@ export function NativeMobileAppShell({
                         href={social.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="pfd-native-tap inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-[#14251F] border border-[#E6D8C6] dark:border-[#2A4439] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7]"
+                        className="pfd-native-tap inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-[#14251F] border border-[#E6D8C6] dark:border-[#2A4439] text-[11px] font-semibold text-[#4930A8] dark:text-[#DFD5FF]"
                       >
                         <span>{social.label}</span>
                         <ArrowUpRight className="w-3 h-3 opacity-70" />
@@ -1190,7 +1198,9 @@ export function NativeMobileAppShell({
               className="pfd-glass-modal relative z-10 max-h-[82dvh] flex flex-col rounded-t-[30px] overflow-hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             >
               {/* Festive candy-stripe top edge */}
-              <div aria-hidden="true" className="h-[3px] w-full pfd-candy-stripe shrink-0" />
+              {(isNewYear || isWinter) && (
+                <div aria-hidden="true" className="h-[3px] w-full pfd-candy-stripe shrink-0" />
+              )}
 
               {/* Grab Handle + Header (Swipe-to-Dismiss Zone) */}
               <div
@@ -1203,7 +1213,7 @@ export function NativeMobileAppShell({
 
                 <div className="px-4 pb-3 pt-1 border-b border-[#E6D8C6] dark:border-[#2A4439] flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[15px] font-bold text-[#1F4234] dark:text-[#F7F1E7] truncate">
+                    <p className="text-[15px] font-bold text-[#4930A8] dark:text-[#F4F3F8] truncate">
                       {notifHeaderTitle}
                     </p>
                     <p className="text-[11px] text-[#6E5F52] dark:text-[#B8AD9B] tabular-nums">
@@ -1226,9 +1236,9 @@ export function NativeMobileAppShell({
                       onClick={() => void triggerManualRefresh(false)}
                       disabled={isRefreshing}
                       aria-label={isEn ? 'Refresh notifications' : 'รีเฟรชการแจ้งเตือน'}
-                      className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1B3128] text-[#62544A] dark:text-[#D2C7B4] flex items-center justify-center cursor-pointer disabled:opacity-60"
+                      className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1B3128] text-[#5C586C] dark:text-[#D2C7B4] flex items-center justify-center cursor-pointer disabled:opacity-60"
                     >
-                      <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#A52B35] dark:text-[#DEC084]' : ''}`} />
+                      <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#6D4AFF] dark:text-[#B9A7FF]' : ''}`} />
                     </button>
                     {unreadCount > 0 && (
                       <button
@@ -1237,7 +1247,7 @@ export function NativeMobileAppShell({
                           triggerHaptic(5);
                           markAllNotifsRead();
                         }}
-                        className="pfd-native-tap inline-flex items-center gap-1 px-3 h-9 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] cursor-pointer"
+                        className="pfd-native-tap inline-flex items-center gap-1 px-3 h-9 rounded-full bg-[#F1ECFF] dark:bg-[#2C2640] text-[11px] font-semibold text-[#4930A8] dark:text-[#DFD5FF] cursor-pointer"
                       >
                         <CheckCheck className="w-3.5 h-3.5" />
                         <span>{isEn ? 'Mark all' : 'อ่านทั้งหมด'}</span>
@@ -1247,7 +1257,7 @@ export function NativeMobileAppShell({
                       type="button"
                       onClick={() => setIsNotifOpen(false)}
                       aria-label={isEn ? 'Close notifications' : 'ปิดการแจ้งเตือน'}
-                      className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1B3128] text-[#A52B35] dark:text-[#DEC084] flex items-center justify-center cursor-pointer"
+                      className="pfd-native-tap w-9 h-9 rounded-full bg-[#F2E4D9] dark:bg-[#1B3128] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1273,12 +1283,12 @@ export function NativeMobileAppShell({
                         }}
                         className={`pfd-native-tap w-full px-4 py-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
                           isUnread
-                            ? 'bg-[#F5EAE4]/85 dark:bg-[#1B3128]/75'
+                            ? 'bg-[#F1ECFF]/85 dark:bg-[#1B3128]/75'
                             : 'bg-transparent active:bg-[#F6ECE2] dark:active:bg-[#162922]'
                         }`}
                       >
                         {item.image && (
-                          <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#F5EAE4] dark:bg-[#1B3128] border border-[#E6D8C6] dark:border-white/10 shrink-0 mt-0.5">
+                          <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#F1ECFF] dark:bg-[#1B3128] border border-[#E6D8C6] dark:border-white/10 shrink-0 mt-0.5">
                             <img
                               src={resolveOptimizedImageUrl(item.image, 160)}
                               alt={item.title}
@@ -1300,7 +1310,7 @@ export function NativeMobileAppShell({
                         )}
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-snug">
-                            <span className="font-semibold text-[#A52B35] dark:text-[#DEC084]">
+                            <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                               {item.badge}
                             </span>
                             {item.meta && (
@@ -1327,7 +1337,7 @@ export function NativeMobileAppShell({
                           <p
                             className={`text-[13px] leading-snug line-clamp-2 ${
                               isUnread
-                                ? 'font-semibold text-[#241C18] dark:text-[#F7F1E7]'
+                                ? 'font-semibold text-[#22212A] dark:text-[#F4F3F8]'
                                 : 'font-medium text-[#52453B] dark:text-[#CFC6B8]'
                             }`}
                           >
@@ -1338,7 +1348,7 @@ export function NativeMobileAppShell({
                           {isUnread && (
                             <span
                               aria-label={isEn ? 'Unread' : 'ยังไม่ได้อ่าน'}
-                              className="w-2 h-2 rounded-full bg-[#A52B35] dark:bg-[#DEC084] shrink-0"
+                              className="w-2 h-2 rounded-full bg-[#6D4AFF] dark:bg-[#B9A7FF] shrink-0"
                             />
                           )}
                           <ChevronRight className="w-4 h-4 text-[#B5A490] dark:text-[#5F756A] shrink-0" />

@@ -23,7 +23,7 @@ export function ExtensionHeaderBar({ activeSlug, onNavigate }: ExtensionHeaderBa
       <button
         type="button"
         onClick={() => onNavigate('/extension')}
-        className="inline-flex items-center gap-1.5 px-4 min-h-[40px] sm:min-h-[36px] rounded-full bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 backdrop-blur-md border border-[#DFD0BC]/85 dark:border-[#2B4439] text-xs font-semibold text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB]/90 dark:hover:bg-[#21362D]/90 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-4 min-h-[40px] sm:min-h-[36px] rounded-full bg-[#F1ECFF]/80 dark:bg-[#242033]/80 backdrop-blur-md border border-[#CEC9DE]/85 dark:border-[#322952] text-xs font-semibold text-[#4930A8] dark:text-[#F1ECFF] hover:bg-[#E2DAF7]/90 dark:hover:bg-[#2C2640]/90 transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>{isEn ? 'Back to All Extensions' : 'กลับไปหน้า Extension ทั้งหมด'}</span>
@@ -37,8 +37,8 @@ export function ExtensionHeaderBar({ activeSlug, onNavigate }: ExtensionHeaderBa
           const isExternal = item.href.startsWith('http://') || item.href.startsWith('https://');
           const pillClass = `inline-flex items-center gap-2 px-4 min-h-[40px] sm:min-h-[36px] rounded-full text-xs font-semibold border backdrop-blur-md transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             isActive
-              ? 'bg-[#A52B35]/90 border-[#D24B57]/50 text-white shadow-sm'
-              : 'bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 border-[#DFD0BC]/85 dark:border-[#2B4439] text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB]/90 dark:hover:bg-[#21362D]/90'
+              ? 'bg-[#6D4AFF]/90 border-[#B9A7FF]/50 text-white shadow-sm'
+              : 'bg-[#F1ECFF]/80 dark:bg-[#242033]/80 border-[#CEC9DE]/85 dark:border-[#322952] text-[#4930A8] dark:text-[#F1ECFF] hover:bg-[#E2DAF7]/90 dark:hover:bg-[#2C2640]/90'
           }`;
 
           if (isExternal) {

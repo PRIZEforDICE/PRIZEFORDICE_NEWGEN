@@ -1,4 +1,4 @@
-export type SeasonalTheme = 'winter' | 'newyear';
+export type SeasonalTheme = 'normal' | 'winter' | 'newyear';
 
 export type NewYearMode = 'countdown' | 'celebrating' | 'inactive';
 
@@ -13,6 +13,8 @@ export interface BangkokDateParts {
 
 export interface NewYearThemeState {
   season: SeasonalTheme;
+  isNormal: boolean;
+  isWinter: boolean;
   isNewYear: boolean;
   isPreviewOverride: boolean;
   targetYear: number;
@@ -83,10 +85,13 @@ function getPreviewOverride(search?: string): SeasonalTheme | null {
   try {
     const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
     const raw = (params.get('season') || params.get('theme') || '').trim().toLowerCase();
+    if (raw === 'normal' || raw === 'default' || raw === 'standard' || raw === 'none') {
+      return 'normal';
+    }
     if (raw === 'newyear' || raw === 'new-year' || raw === 'ny') {
       return 'newyear';
     }
-    if (raw === 'winter' || raw === 'xmas' || raw === 'christmas' || raw === 'default') {
+    if (raw === 'winter' || raw === 'xmas' || raw === 'christmas') {
       return 'winter';
     }
   } catch {
@@ -96,13 +101,9 @@ function getPreviewOverride(search?: string): SeasonalTheme | null {
 }
 
 /**
- * Annual recurring New Year window in Thailand time (ICT, UTC+7):
+ * Annual recurring New Year window helper in Thailand time (ICT, UTC+7):
  * Starts Dec 28 at 18:00:00 +07:00
  * Ends   Jan 3  at 00:00:00 +07:00 (exclusive)
- *
- * Covers Dec 28 (evening), Dec 29, Dec 30, Dec 31, Jan 1, and Jan 2 every year
- * (including New Year 2027: 2026-12-28T18:00:00+07:00 -> 2027-01-03T00:00:00+07:00,
- * and New Year 2028: 2027-12-28T18:00:00+07:00 -> 2028-01-03T00:00:00+07:00).
  */
 export function isWithinNewYearWindow(now: Date = new Date()): boolean {
   const { month, day, hour } = getBangkokDateParts(now);
@@ -113,8 +114,6 @@ export function isWithinNewYearWindow(now: Date = new Date()): boolean {
 
 /**
  * Determines the celebrated New Year target year for any given instant in ICT.
- * On Dec 28 (18:00)–31, 2026 -> 2027. On Jan 1-2, 2027 -> 2027.
- * On Dec 28 (18:00)–31, 2027 -> 2028. On Jan 1-2, 2028 -> 2028.
  */
 export function getNewYearTargetYear(now: Date = new Date()): number {
   const { year, month } = getBangkokDateParts(now);
@@ -124,10 +123,14 @@ export function getNewYearTargetYear(now: Date = new Date()): number {
   return year + 1;
 }
 
+/** Website defaults to clean normal theme unless explicitly overridden via ?season=. */
+export const AUTO_SEASONAL_THEMES_ENABLED = false;
+
 export function getSeasonalTheme(now: Date = new Date(), search?: string): SeasonalTheme {
   const override = getPreviewOverride(search);
   if (override) return override;
-  return isWithinNewYearWindow(now) ? 'newyear' : 'winter';
+  if (!AUTO_SEASONAL_THEMES_ENABLED) return 'normal';
+  return isWithinNewYearWindow(now) ? 'newyear' : 'normal';
 }
 
 export function getNewYearThemeState(
@@ -136,8 +139,11 @@ export function getNewYearThemeState(
 ): NewYearThemeState {
   const override = getPreviewOverride(search);
   const inWindow = isWithinNewYearWindow(now);
-  const season: SeasonalTheme = override ?? (inWindow ? 'newyear' : 'winter');
+  const season: SeasonalTheme =
+    override ?? (AUTO_SEASONAL_THEMES_ENABLED && inWindow ? 'newyear' : 'normal');
   const isNewYear = season === 'newyear';
+  const isWinter = season === 'winter';
+  const isNormal = season === 'normal';
 
   const parts = getBangkokDateParts(now);
   const targetYear = getNewYearTargetYear(now);
@@ -171,6 +177,8 @@ export function getNewYearThemeState(
 
   return {
     season,
+    isNormal,
+    isWinter,
     isNewYear,
     isPreviewOverride: override !== null,
     targetYear,

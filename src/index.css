@@ -12,45 +12,45 @@
 }
 
 :root {
-  --pfd-primary: #A52B35;
-  --pfd-deep: #1F4234;
-  --pfd-gold: #B49A65;
-  --pfd-soft: #F5EAE4;
-  --pfd-light: #FBF5EE;
-  --pfd-bg: #FBF7F0;
-  --pfd-bg-secondary: #F3ECE0;
-  --pfd-text-primary: #241C18;
-  --pfd-text-secondary: #62544A;
-  --pfd-border: #E3D7C7;
+  --pfd-primary: #6D4AFF;
+  --pfd-deep: #4930A8;
+  --pfd-gold: #7C5CFF;
+  --pfd-soft: #F1ECFF;
+  --pfd-light: #F7F7FA;
+  --pfd-bg: #FAF9FC;
+  --pfd-bg-secondary: #ECE9F4;
+  --pfd-text-primary: #22212A;
+  --pfd-text-secondary: #5C586C;
+  --pfd-border: #E6E3EF;
   --pfd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pfd-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   /* Liquid Glass Optics — Light */
-  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(252, 249, 244, 0.42) 48%, rgba(246, 241, 234, 0.58) 100%);
-  --lg-surface-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(253, 250, 246, 0.62) 52%, rgba(247, 242, 235, 0.74) 100%);
-  --lg-border: rgba(255, 255, 255, 0.82);
-  --lg-border-edge: rgba(180, 154, 101, 0.24);
-  --lg-shadow: 0 16px 38px -20px rgba(24, 52, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.94);
-  --lg-shadow-sm: 0 10px 24px -14px rgba(24, 52, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 249, 252, 0.56) 48%, rgba(241, 236, 255, 0.6) 100%);
+  --lg-surface-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 249, 252, 0.7) 52%, rgba(241, 236, 255, 0.78) 100%);
+  --lg-border: rgba(255, 255, 255, 0.86);
+  --lg-border-edge: rgba(109, 74, 255, 0.14);
+  --lg-shadow: 0 16px 38px -20px rgba(73, 48, 168, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --lg-shadow-sm: 0 10px 24px -14px rgba(73, 48, 168, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark {
-  --pfd-primary: #D24B57;
-  --pfd-deep: #DEC084;
-  --pfd-gold: #D4B77A;
-  --pfd-soft: #1D2F27;
-  --pfd-light: #15241E;
-  --pfd-bg: #0A120F;
-  --pfd-bg-secondary: #101D18;
-  --pfd-text-primary: #F7F1E7;
-  --pfd-text-secondary: #C8BDAE;
-  --pfd-border: #263B32;
+  --pfd-primary: #B9A7FF;
+  --pfd-deep: #E6E0F6;
+  --pfd-gold: #C5B6FF;
+  --pfd-soft: #242033;
+  --pfd-light: #1A1726;
+  --pfd-bg: #0F0E15;
+  --pfd-bg-secondary: #15131E;
+  --pfd-text-primary: #F4F3F8;
+  --pfd-text-secondary: #A19DB2;
+  --pfd-border: #282438;
   /* Liquid Glass Optics — Dark */
-  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(19, 34, 28, 0.46) 46%, rgba(11, 20, 17, 0.62) 100%);
-  --lg-surface-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 32, 27, 0.72) 50%, rgba(11, 20, 17, 0.82) 100%);
-  --lg-border: rgba(255, 255, 255, 0.18);
-  --lg-border-edge: rgba(212, 183, 122, 0.22);
-  --lg-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  --lg-shadow-sm: 0 12px 26px -14px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(21, 19, 30, 0.56) 46%, rgba(15, 14, 21, 0.72) 100%);
+  --lg-surface-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(21, 19, 30, 0.76) 50%, rgba(15, 14, 21, 0.86) 100%);
+  --lg-border: rgba(255, 255, 255, 0.14);
+  --lg-border-edge: rgba(185, 167, 255, 0.16);
+  --lg-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --lg-shadow-sm: 0 12px 26px -14px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 @layer base {
@@ -83,7 +83,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgba(165, 43, 53, 0.45);
+    outline: 2px solid rgba(109, 74, 255, 0.48);
     outline-offset: 2px;
     transition: outline-offset 180ms var(--pfd-ease);
   }
@@ -98,7 +98,7 @@ html {
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   scrollbar-width: thin;
-  scrollbar-color: rgba(165, 43, 53, 0.3) transparent;
+  scrollbar-color: rgba(109, 74, 255, 0.3) transparent;
 }
 
 html::-webkit-scrollbar {
@@ -111,21 +111,20 @@ html::-webkit-scrollbar-track {
 }
 
 html::-webkit-scrollbar-thumb {
-  background-color: rgba(165, 43, 53, 0.28);
+  background-color: rgba(109, 74, 255, 0.28);
   border-radius: 999px;
 }
 
 html::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(165, 43, 53, 0.5);
+  background-color: rgba(109, 74, 255, 0.5);
 }
 
 body {
   background-color: var(--pfd-bg);
   background-image:
-    radial-gradient(ellipse 68% 48% at 14% 8%, rgba(169, 206, 224, 0.30), transparent 62%),
-    radial-gradient(ellipse 62% 45% at 88% 12%, rgba(226, 178, 174, 0.22), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 50% 52%, rgba(235, 214, 170, 0.18), transparent 65%),
-    radial-gradient(ellipse 64% 48% at 22% 90%, rgba(144, 192, 172, 0.20), transparent 64%);
+    radial-gradient(ellipse 68% 48% at 14% 8%, rgba(226, 218, 247, 0.48), transparent 62%),
+    radial-gradient(ellipse 62% 45% at 88% 12%, rgba(213, 201, 255, 0.32), transparent 60%),
+    radial-gradient(ellipse 64% 48% at 22% 90%, rgba(236, 233, 244, 0.42), transparent 64%);
   color: var(--pfd-text-primary);
   font-family: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
   line-height: 1.7;
@@ -140,10 +139,9 @@ body {
 
 .dark body {
   background-image:
-    radial-gradient(ellipse 68% 48% at 12% 10%, rgba(44, 108, 92, 0.34), transparent 62%),
-    radial-gradient(ellipse 62% 45% at 88% 12%, rgba(165, 43, 53, 0.22), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 50% 55%, rgba(180, 154, 101, 0.14), transparent 66%),
-    radial-gradient(ellipse 64% 52% at 18% 92%, rgba(56, 114, 134, 0.22), transparent 65%);
+    radial-gradient(ellipse 68% 48% at 12% 10%, rgba(109, 74, 255, 0.14), transparent 62%),
+    radial-gradient(ellipse 62% 45% at 88% 12%, rgba(73, 48, 168, 0.14), transparent 60%),
+    radial-gradient(ellipse 64% 52% at 18% 92%, rgba(50, 41, 82, 0.18), transparent 65%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -951,104 +949,104 @@ select {
 }
 
 .pfd-glass-subtle {
-  background-color: rgba(255, 252, 248, 0.78);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 240, 0.42) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.74);
+  background-color: rgba(250, 249, 252, 0.84);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 236, 255, 0.44) 100%);
+  border: 1px solid rgba(230, 227, 239, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 6px 16px -12px rgba(24, 52, 42, 0.14);
+    0 6px 16px -12px rgba(73, 48, 168, 0.12);
 }
 
 .dark .pfd-glass-subtle {
-  background-color: rgba(22, 39, 32, 0.74);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 29, 24, 0.52) 100%);
-  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(26, 23, 38, 0.78);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(21, 19, 30, 0.56) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 8px 18px -12px rgba(0, 0, 0, 0.48);
 }
 
 .pfd-glass-modal {
-  background-color: rgba(255, 253, 249, 0.9);
+  background-color: rgba(255, 255, 255, 0.94);
   background-image: var(--lg-surface-strong);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(230, 227, 239, 0.95);
   outline: 0.5px solid var(--lg-border-edge);
   outline-offset: -0.5px;
   box-shadow:
-    0 26px 64px -20px rgba(18, 36, 29, 0.34),
+    0 26px 64px -20px rgba(73, 48, 168, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .dark .pfd-glass-modal {
-  background-color: rgba(14, 24, 20, 0.92);
+  background-color: rgba(20, 18, 28, 0.94);
   background-image: var(--lg-surface-strong);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-color: rgba(255, 255, 255, 0.22);
-  outline-color: rgba(212, 183, 122, 0.2);
+  border-color: rgba(255, 255, 255, 0.16);
+  outline-color: rgba(185, 167, 255, 0.16);
   box-shadow:
     0 28px 68px -18px rgba(0, 0, 0, 0.84),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .pfd-glass-input {
-  background-color: rgba(255, 253, 250, 0.82);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 244, 238, 0.54) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 255, 255, 0.88);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(247, 247, 250, 0.64) 100%);
+  border: 1px solid rgba(230, 227, 239, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 0 0 0.5px rgba(180, 154, 101, 0.26);
+    0 0 0 0.5px rgba(109, 74, 255, 0.14);
 }
 
 .dark .pfd-glass-input {
-  background-color: rgba(18, 32, 26, 0.82);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(14, 25, 21, 0.58) 100%);
-  border-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(22, 19, 34, 0.86);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(15, 14, 21, 0.6) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 0 0.5px rgba(212, 183, 122, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 0.5px rgba(185, 167, 255, 0.16);
 }
 
 .pfd-glass-btn {
-  background-color: rgba(255, 253, 249, 0.84);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(248, 244, 238, 0.54) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background-color: rgba(255, 255, 255, 0.9);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(247, 247, 250, 0.64) 100%);
+  border: 1px solid rgba(230, 227, 239, 0.92);
   box-shadow: var(--lg-shadow-sm);
 }
 
 .dark .pfd-glass-btn {
-  background-color: rgba(22, 38, 32, 0.82);
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 31, 26, 0.58) 100%);
-  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(26, 23, 38, 0.86);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(20, 18, 28, 0.64) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow: var(--lg-shadow-sm);
 }
 
 /* Floating Liquid Glass Navigation Bar / Capsule Dock */
 .pfd-liquid-bar {
-  background-color: rgba(255, 253, 250, 0.82);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(252, 248, 242, 0.52) 48%, rgba(245, 240, 232, 0.72) 100%);
+  background-color: rgba(255, 255, 255, 0.86);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 249, 252, 0.68) 48%, rgba(241, 236, 255, 0.72) 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.84);
-  outline: 0.5px solid rgba(180, 154, 101, 0.22);
+  border: 1px solid rgba(230, 227, 239, 0.95);
+  outline: 0.5px solid rgba(109, 74, 255, 0.14);
   outline-offset: -0.5px;
   box-shadow:
-    0 14px 36px -16px rgba(24, 52, 42, 0.22),
+    0 14px 36px -16px rgba(73, 48, 168, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .dark .pfd-liquid-bar {
-  background-color: rgba(14, 24, 20, 0.84);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(16, 29, 24, 0.62) 48%, rgba(10, 18, 15, 0.78) 100%);
+  background-color: rgba(20, 18, 28, 0.88);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(21, 19, 30, 0.68) 48%, rgba(15, 14, 21, 0.82) 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-color: rgba(255, 255, 255, 0.20);
-  outline-color: rgba(212, 183, 122, 0.20);
+  border-color: rgba(255, 255, 255, 0.16);
+  outline-color: rgba(185, 167, 255, 0.14);
   box-shadow:
     0 16px 40px -16px rgba(0, 0, 0, 0.76),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 @media (max-width: 767px) {
@@ -1312,7 +1310,7 @@ select {
 }
 
 [data-pfd-block][data-touch-armed="true"] {
-  outline: 1.5px solid rgba(165, 43, 53, 0.45);
+  outline: 1.5px solid rgba(109, 74, 255, 0.45);
   outline-offset: 2px;
 }
 
@@ -1359,26 +1357,26 @@ select {
 
 .cc-outline-text {
   color: transparent;
-  -webkit-text-stroke: 1.25px rgba(31, 66, 52, 0.34);
+  -webkit-text-stroke: 1.25px rgba(73, 48, 168, 0.3);
   transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     -webkit-text-stroke-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cc-marquee-group:hover .cc-outline-text,
 .cc-outline-text:hover {
-  color: #A52B35;
+  color: #6D4AFF;
   -webkit-text-stroke-color: transparent;
 }
 
 .cc-outline-text-subtle {
   color: transparent;
-  -webkit-text-stroke: 1.25px rgba(165, 43, 53, 0.32);
+  -webkit-text-stroke: 1.25px rgba(109, 74, 255, 0.28);
   transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     -webkit-text-stroke-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cc-marquee-group:hover .cc-outline-text-subtle {
-  color: #A52B35;
+  color: #6D4AFF;
   -webkit-text-stroke-color: transparent;
 }
 
@@ -1795,3 +1793,69 @@ html.dark[data-season="newyear"] .pfd-xmas-card {
     opacity: 0;
   }
 }
+
+/* ============================================================================
+   DEFAULT NORMAL THEME (original PRIZE FOR DICE palette — non-seasonal)
+   Active when data-season="normal" (default) or before hydration.
+   Seasonal themes remain available via ?season=winter or ?season=newyear.
+   ============================================================================ */
+:is(html[data-season="normal"], html:not([data-season])) {
+  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(250, 249, 252, 0.72) 55%, rgba(241, 236, 255, 0.56) 100%);
+  --lg-border: rgba(230, 227, 239, 0.9);
+  --lg-border-edge: rgba(109, 74, 255, 0.1);
+  --lg-shadow: 0 10px 28px -16px rgba(73, 48, 168, 0.14);
+}
+
+:is(html[data-season="normal"], html:not([data-season])).dark {
+  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(21, 19, 30, 0.7) 55%, rgba(15, 14, 21, 0.82) 100%);
+  --lg-border: rgba(40, 36, 56, 0.95);
+  --lg-border-edge: rgba(185, 167, 255, 0.12);
+  --lg-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.62);
+}
+
+:is(html[data-season="normal"], html:not([data-season])) body {
+  background-color: #FAF9FC;
+  color: #22212A;
+}
+
+:is(html[data-season="normal"], html:not([data-season])).dark body {
+  background-color: #0F0E15;
+  color: #F4F3F8;
+}
+
+:is(html[data-season="normal"], html:not([data-season])) :is(.pfd-candy-stripe, .pfd-xmas-ribbon-rule, .pfd-ny-ribbon-rule) {
+  display: none !important;
+}
+
+:is(html[data-season="normal"], html:not([data-season])) :is(.pfd-xmas-card, .pfd-glass-card) {
+  background-color: rgba(255, 255, 255, 0.96);
+  background-image: none;
+  border-color: #E6E3EF;
+  outline: none;
+  box-shadow: 0 8px 24px -16px rgba(73, 48, 168, 0.12);
+}
+
+:is(html[data-season="normal"], html:not([data-season])).dark :is(.pfd-xmas-card, .pfd-glass-card) {
+  background-color: rgba(21, 19, 30, 0.94);
+  background-image: none;
+  border-color: #282438;
+  outline: none;
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.55);
+}
+
+:is(html[data-season="normal"], html:not([data-season])) :is(.pfd-liquid-bar, .pfd-glass-surface, .pfd-glass-modal) {
+  background-color: rgba(255, 255, 255, 0.92);
+  background-image: none;
+  border-color: #E6E3EF;
+  outline: none;
+  box-shadow: 0 12px 30px -16px rgba(73, 48, 168, 0.16);
+}
+
+:is(html[data-season="normal"], html:not([data-season])).dark :is(.pfd-liquid-bar, .pfd-glass-surface, .pfd-glass-modal) {
+  background-color: rgba(21, 19, 30, 0.92);
+  background-image: none;
+  border-color: #282438;
+  outline: none;
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.72);
+}
+

@@ -1880,9 +1880,18 @@ export const cmsStore = {
   getSiteSettings: (): SiteSettings => {
     const saved = readObject<SiteSettings>(KEYS.siteSettings, siteSettings);
     const savedSocial = Array.isArray(saved.socialLinks) ? saved.socialLinks : [];
+    const filteredSocial = savedSocial.filter((l) => {
+      const u = (l?.url || '').toLowerCase();
+      const h = (l?.handle || '').toLowerCase();
+      return (
+        !u.includes('facebook.com/prizefordice') &&
+        !u.includes('instagram.com/prizefordice') &&
+        h !== 'prizefordice_th'
+      );
+    });
     const isLegacyArtistOnlyLinks =
-      savedSocial.length > 0 &&
-      savedSocial.every((l) => {
+      filteredSocial.length > 0 &&
+      filteredSocial.every((l) => {
         const h = (l?.handle || '').toLowerCase();
         return h.includes('dice.sonray') || h.includes('dice_sonray');
       });
@@ -1899,9 +1908,9 @@ export const cmsStore = {
       ...saved,
       websiteLogo: resolvedWebsiteLogo,
       socialLinks:
-        savedSocial.length === 0 || isLegacyArtistOnlyLinks
+        filteredSocial.length === 0 || isLegacyArtistOnlyLinks
           ? siteSettings.socialLinks
-          : savedSocial,
+          : filteredSocial,
       copyright: LOCKED_COPYRIGHT,
       aboutWebsite: {
         ...siteSettings.aboutWebsite!,

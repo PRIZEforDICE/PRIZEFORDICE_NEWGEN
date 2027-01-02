@@ -170,7 +170,7 @@ export function FloatingHeader({
   onNavigatePage,
 }: FloatingHeaderProps) {
   const { lang, setLang, isEn, preloadLanguage } = useLanguage();
-  const { isNewYear } = useSeasonalTheme();
+  const { isNewYear, isWinter } = useSeasonalTheme();
   const { memberUser, signOut } = useMemberAuth();
   const [isMegaOpen, setIsMegaOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -454,7 +454,7 @@ export function FloatingHeader({
               setIsNotifOpen(false);
             }}
             aria-hidden="true"
-            className={`fixed inset-0 z-40 bg-[#0C1411]/55 backdrop-blur-xs pointer-events-auto ${
+            className={`fixed inset-0 z-40 bg-[#0F0E15]/55 backdrop-blur-xs pointer-events-auto ${
               isMobileOpen ? 'lg:hidden' : 'sm:hidden'
             }`}
           />
@@ -470,76 +470,80 @@ export function FloatingHeader({
           data-live-section="header"
           data-live-label="แถบเมนูนำทาง (Navbar)"
           className={`pfd-liquid-bar relative overflow-visible flex items-center justify-between gap-2 sm:gap-4 h-[54px] sm:h-[60px] px-4 sm:px-6 rounded-2xl sm:rounded-[22px] transition-[background-color,border-color,box-shadow] duration-300 ${
-            isScrolled || isMegaOpen || isMobileOpen ? 'shadow-[0_22px_54px_-18px_rgba(24,52,42,0.28)] dark:shadow-[0_24px_58px_-16px_rgba(0,0,0,0.85)]' : ''
+            isScrolled || isMegaOpen || isMobileOpen ? 'shadow-[0_22px_54px_-18px_rgba(73,48,168,0.28)] dark:shadow-[0_24px_58px_-16px_rgba(0,0,0,0.85)]' : ''
           }`}
         >
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-3 right-3 h-[3px] rounded-full opacity-95 ${
-              isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-90'
-            }`}
-          />
-          {/* Draped warm twinkling fairy lights beneath the floating navbar */}
-          <div className="pointer-events-none hidden lg:block absolute inset-x-4 top-[57px] z-0">
-            {isNewYear ? <NewYearLightsGarland /> : <FairyLightsGarland />}
-          </div>
-          <div className="pointer-events-none lg:hidden absolute inset-x-3 top-[52px] z-0">
-            {isNewYear ? <NewYearLightsGarland compact /> : <FairyLightsGarland compact />}
-          </div>
-          {!isNewYear && (
+          {(isNewYear || isWinter) && (
             <>
-              {/* Subtle snow-dusted corner caps along top edge of navbar */}
-              <svg
+              <span
                 aria-hidden="true"
-                viewBox="0 0 120 14"
-                fill="none"
-                className="pointer-events-none hidden sm:block absolute -top-[4px] left-5 w-24 h-3 opacity-90 dark:opacity-80"
-              >
-                <path
-                  d="M2 8C14 2 28 3 38 7C50 1 66 2 76 6C88 2 104 3 118 8C110 11 96 10 86 12C70 9 54 11 40 12C24 9 10 11 2 8Z"
-                  className="fill-white/95 dark:fill-[#E9F1F4]/85"
-                />
-              </svg>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 96 14"
-                fill="none"
-                className="pointer-events-none hidden sm:block absolute -top-[4px] right-7 w-20 h-3 opacity-90 dark:opacity-80"
-              >
-                <path
-                  d="M2 8C14 3 28 2 40 6C54 1 70 2 82 6C88 4 92 6 94 8C84 11 70 10 56 12C40 9 20 11 2 8Z"
-                  className="fill-white/95 dark:fill-[#E9F1F4]/85"
-                />
-              </svg>
+                className={`pointer-events-none absolute top-0 left-3 right-3 h-[3px] rounded-full opacity-95 ${
+                  isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-candy-stripe opacity-90'
+                }`}
+              />
+              {/* Draped warm twinkling fairy lights beneath the floating navbar */}
+              <div className="pointer-events-none hidden lg:block absolute inset-x-4 top-[57px] z-0">
+                {isNewYear ? <NewYearLightsGarland /> : <FairyLightsGarland />}
+              </div>
+              <div className="pointer-events-none lg:hidden absolute inset-x-3 top-[52px] z-0">
+                {isNewYear ? <NewYearLightsGarland compact /> : <FairyLightsGarland compact />}
+              </div>
+              {isWinter && (
+                <>
+                  {/* Subtle snow-dusted corner caps along top edge of navbar */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 120 14"
+                    fill="none"
+                    className="pointer-events-none hidden sm:block absolute -top-[4px] left-5 w-24 h-3 opacity-90 dark:opacity-80"
+                  >
+                    <path
+                      d="M2 8C14 2 28 3 38 7C50 1 66 2 76 6C88 2 104 3 118 8C110 11 96 10 86 12C70 9 54 11 40 12C24 9 10 11 2 8Z"
+                      className="fill-white/95 dark:fill-[#E9F1F4]/85"
+                    />
+                  </svg>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 96 14"
+                    fill="none"
+                    className="pointer-events-none hidden sm:block absolute -top-[4px] right-7 w-20 h-3 opacity-90 dark:opacity-80"
+                  >
+                    <path
+                      d="M2 8C14 3 28 2 40 6C54 1 70 2 82 6C88 4 92 6 94 8C84 11 70 10 56 12C40 9 20 11 2 8Z"
+                      className="fill-white/95 dark:fill-[#E9F1F4]/85"
+                    />
+                  </svg>
+                </>
+              )}
+              {/* Delicate swaying ornaments/stars tucked beneath far outer edges */}
+              <div className="pointer-events-none hidden xl:flex items-start gap-1.5 absolute top-[57px] left-6 z-0 opacity-95 drop-shadow-[0_3px_6px_rgba(15,14,21,0.28)]">
+                {isNewYear ? (
+                  <>
+                    <NewYearHangingStar variant="gold" stringLength={16} delay="0s" />
+                    <NewYearHangingStar variant="pearl" stringLength={28} delay="1.2s" />
+                  </>
+                ) : (
+                  <>
+                    <HangingOrnament variant="crimson" stringLength={16} delay="0s" />
+                    <HangingOrnament variant="gold" stringLength={28} delay="1.2s" />
+                  </>
+                )}
+              </div>
+              <div className="pointer-events-none hidden xl:flex items-start gap-1.5 absolute top-[57px] right-6 z-0 opacity-95 drop-shadow-[0_3px_6px_rgba(15,14,21,0.28)]">
+                {isNewYear ? (
+                  <>
+                    <NewYearHangingStar variant="rose" stringLength={24} delay="0.6s" />
+                    <NewYearHangingStar variant="gold" stringLength={14} delay="1.8s" />
+                  </>
+                ) : (
+                  <>
+                    <HangingOrnament variant="pine" stringLength={24} delay="0.6s" />
+                    <HangingOrnament variant="crimson" stringLength={14} delay="1.8s" />
+                  </>
+                )}
+              </div>
             </>
           )}
-          {/* Delicate swaying ornaments/stars tucked beneath far outer edges */}
-          <div className="pointer-events-none hidden xl:flex items-start gap-1.5 absolute top-[57px] left-6 z-0 opacity-95 drop-shadow-[0_3px_6px_rgba(12,20,17,0.28)]">
-            {isNewYear ? (
-              <>
-                <NewYearHangingStar variant="gold" stringLength={16} delay="0s" />
-                <NewYearHangingStar variant="pearl" stringLength={28} delay="1.2s" />
-              </>
-            ) : (
-              <>
-                <HangingOrnament variant="crimson" stringLength={16} delay="0s" />
-                <HangingOrnament variant="gold" stringLength={28} delay="1.2s" />
-              </>
-            )}
-          </div>
-          <div className="pointer-events-none hidden xl:flex items-start gap-1.5 absolute top-[57px] right-6 z-0 opacity-95 drop-shadow-[0_3px_6px_rgba(12,20,17,0.28)]">
-            {isNewYear ? (
-              <>
-                <NewYearHangingStar variant="rose" stringLength={24} delay="0.6s" />
-                <NewYearHangingStar variant="gold" stringLength={14} delay="1.8s" />
-              </>
-            ) : (
-              <>
-                <HangingOrnament variant="pine" stringLength={24} delay="0.6s" />
-                <HangingOrnament variant="crimson" stringLength={14} delay="1.8s" />
-              </>
-            )}
-          </div>
           {/* Left: Stacked PRIZE FOR DICE Logo + Clean Flat Navigation Links */}
           <div className="flex items-center min-w-0 flex-1">
             <a
@@ -549,7 +553,7 @@ export function FloatingHeader({
                 handleLinkClick('/');
               }}
               aria-label={isEn ? 'PRIZE FOR DICE Home' : 'PRIZE FOR DICE หน้าแรก'}
-              className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35] rounded-xl"
+              className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-xl"
             >
               {(() => {
                 const rawLogoSrc =
@@ -611,8 +615,8 @@ export function FloatingHeader({
                     }}
                     className={`inline-flex items-center justify-center h-8 px-2.5 xl:px-3 rounded-lg leading-none transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none ${
                       isActive
-                        ? 'text-[#A52B35] dark:text-[#DEC084] bg-[#A52B35]/10 dark:bg-[#DEC084]/14 font-semibold'
-                        : 'text-[#2C231E]/85 dark:text-[#EFE7DA]/85 hover:text-[#A52B35] dark:hover:text-[#DEC084] hover:bg-[#1F4234]/[0.06] dark:hover:bg-white/[0.08]'
+                        ? 'text-[#6D4AFF] dark:text-[#B9A7FF] bg-[#6D4AFF]/10 dark:bg-[#B9A7FF]/14 font-semibold'
+                        : 'text-[#2C231E]/85 dark:text-[#EFE7DA]/85 hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] hover:bg-[#4930A8]/[0.06] dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -626,8 +630,8 @@ export function FloatingHeader({
                 aria-expanded={isMegaOpen}
                 className={`inline-flex items-center justify-center gap-1 h-8 px-2.5 xl:px-3 rounded-lg leading-none transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isMegaOpen
-                    ? 'text-[#A52B35] dark:text-[#DEC084] bg-[#A52B35]/10 dark:bg-[#DEC084]/14 font-semibold'
-                    : 'text-[#2C231E]/85 dark:text-[#EFE7DA]/85 hover:text-[#A52B35] dark:hover:text-[#DEC084] hover:bg-[#1F4234]/[0.06] dark:hover:bg-white/[0.08]'
+                    ? 'text-[#6D4AFF] dark:text-[#B9A7FF] bg-[#6D4AFF]/10 dark:bg-[#B9A7FF]/14 font-semibold'
+                    : 'text-[#2C231E]/85 dark:text-[#EFE7DA]/85 hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] hover:bg-[#4930A8]/[0.06] dark:hover:bg-white/[0.08]'
                 }`}
               >
                 <span>{isEn ? 'All Pages' : 'เมนูทั้งหมด'}</span>
@@ -641,7 +645,7 @@ export function FloatingHeader({
           </div>
 
           {/* Right: Monochrome Social Icons + Search + Utility Controls */}
-          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 text-[#1F4234] dark:text-[#F2EAD9]">
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 text-[#4930A8] dark:text-[#F2EAD9]">
             {/* Official Social Links matching reference rhythm */}
             <div className="hidden sm:flex items-center gap-0.5 mr-0.5">
               <a
@@ -714,7 +718,7 @@ export function FloatingHeader({
                 title={isEn ? 'Switch language' : 'สลับภาษาเว็บไซต์'}
                 className={`flex items-center justify-center w-8 sm:w-auto sm:px-2.5 h-8 sm:h-9 gap-1 rounded-lg sm:rounded-xl transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                   isLangMenuOpen
-                    ? 'bg-[#241C18] text-white dark:bg-white dark:text-[#15241E]'
+                    ? 'bg-[#22212A] text-white dark:bg-white dark:text-[#161322]'
                     : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
                 }`}
               >
@@ -734,7 +738,7 @@ export function FloatingHeader({
                     transition={{ duration: 0.14 }}
                     className="pfd-glass-modal absolute right-0 top-full mt-2 w-52 max-h-80 overflow-y-auto rounded-2xl p-1.5 z-50"
                   >
-                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2]">
+                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#5C586C] dark:text-[#A19DB2]">
                       {isEn ? 'Language' : 'เลือกภาษา'}
                     </p>
                     {LANGUAGE_OPTIONS.map((opt) => (
@@ -749,8 +753,8 @@ export function FloatingHeader({
                         }}
                         className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors mt-0.5 first:mt-0 ${
                           lang === opt.code
-                            ? 'bg-[#A52B35]/88 text-white'
-                            : 'text-[#241C18] dark:text-[#F4F3F8] hover:bg-[#F5EAE4]/70 dark:hover:bg-[#21362D]/70'
+                            ? 'bg-[#6D4AFF]/88 text-white'
+                            : 'text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#F1ECFF]/70 dark:hover:bg-[#2C2640]/70'
                         }`}
                       >
                         <span className="truncate">
@@ -790,7 +794,7 @@ export function FloatingHeader({
                   title={notifHeaderTitle}
                   className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl transition-colors shrink-0 cursor-pointer ${
                     isNotifOpen
-                      ? 'bg-[#241C18] text-white dark:bg-white dark:text-[#15241E]'
+                      ? 'bg-[#22212A] text-white dark:bg-white dark:text-[#161322]'
                       : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
                   }`}
                 >
@@ -799,8 +803,8 @@ export function FloatingHeader({
                     <span
                       className={`absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full text-[9px] font-bold inline-flex items-center justify-center tabular-nums border ${
                         isNotifOpen
-                          ? 'bg-white text-[#241C18] border-[#241C18]'
-                          : 'bg-[#A52B35] text-white border-[#D6D4E0] dark:border-[#15241E]'
+                          ? 'bg-white text-[#22212A] border-[#22212A]'
+                          : 'bg-[#6D4AFF] text-white border-[#D6D4E0] dark:border-[#161322]'
                       }`}
                     >
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -833,7 +837,7 @@ export function FloatingHeader({
                 }
                 className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl transition-colors shrink-0 cursor-pointer overflow-hidden p-0 ${
                   isProfileMenuOpen
-                    ? 'bg-[#241C18] text-white dark:bg-white dark:text-[#15241E]'
+                    ? 'bg-[#22212A] text-white dark:bg-white dark:text-[#161322]'
                     : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
                 }`}
               >
@@ -867,7 +871,7 @@ export function FloatingHeader({
                     transition={{ duration: 0.14 }}
                     className="pfd-glass-modal absolute right-0 top-full mt-2 w-60 rounded-2xl p-2 z-50 space-y-1"
                   >
-                    <div className="pfd-glass-subtle px-3 py-2.5 rounded-xl text-[11px] leading-relaxed text-[#5D4F45] dark:text-[#DFD2BE]">
+                    <div className="pfd-glass-subtle px-3 py-2.5 rounded-xl text-[11px] leading-relaxed text-[#5D4F45] dark:text-[#D5C9FF]">
                       {isEn
                         ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
                         : 'เพื่อให้ใช้งานได้สะดวกยิ่งขึ้น ทางเราจะปิดใช้งานระบบเข้าสู่ระบบเพื่อให้ทุกคนสามารถเข้าใช้งานได้ทุกส่วนของเว็บไซต์'}
@@ -882,19 +886,19 @@ export function FloatingHeader({
                       }}
                       className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-full text-xs font-semibold transition-colors ${
                         themeLockedDark
-                          ? 'text-[#AFA392] opacity-85 cursor-not-allowed'
-                          : 'text-[#241C18] dark:text-[#F4F3F8] hover:bg-[#F5EAE4]/80 dark:hover:bg-[#21362D]/75 hover:text-[#1F4234] dark:hover:text-[#EBD5A7] cursor-pointer'
+                          ? 'text-[#A19DB2] opacity-85 cursor-not-allowed'
+                          : 'text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#F1ECFF]/80 dark:hover:bg-[#2C2640]/75 hover:text-[#4930A8] dark:hover:text-[#DFD5FF] cursor-pointer'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2.5">
                         {isDark || themeLockedDark ? (
-                          <Moon className="w-4 h-4 text-[#DEC084]" />
+                          <Moon className="w-4 h-4 text-[#B9A7FF]" />
                         ) : (
                           <Sun className="w-4 h-4 text-amber-500" />
                         )}
                         <span>{isEn ? 'Theme' : 'ธีม'}</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#F5EAE4] dark:bg-[#21362D] text-[10px] font-bold text-[#1F4234] dark:text-[#EBD5A7]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#F1ECFF] dark:bg-[#2C2640] text-[10px] font-bold text-[#4930A8] dark:text-[#DFD5FF]">
                         {themeLockedDark
                           ? isEn
                             ? 'Dark Only'
@@ -916,9 +920,9 @@ export function FloatingHeader({
                         setIsProfileMenuOpen(false);
                         handleLinkClick('/contact');
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] hover:bg-[#F5EAE4]/80 dark:hover:bg-[#21362D]/75 hover:text-[#1F4234] dark:hover:text-[#EBD5A7] transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#F1ECFF]/80 dark:hover:bg-[#2C2640]/75 hover:text-[#4930A8] dark:hover:text-[#DFD5FF] transition-colors cursor-pointer"
                     >
-                      <Mail className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084]" />
+                      <Mail className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
                       <span>{isEn ? 'Contact' : 'ติดต่อเรา'}</span>
                     </button>
 
@@ -929,7 +933,7 @@ export function FloatingHeader({
 
                     {memberUser && (
                       <>
-                        <div className="my-1 border-t border-[#EFEBF7] dark:border-[#263B32]" />
+                        <div className="my-1 border-t border-[#EFEBF7] dark:border-[#282438]" />
                         <button
                           type="button"
                           onClick={() => {
@@ -968,7 +972,7 @@ export function FloatingHeader({
               aria-expanded={isMobileOpen}
               className={`lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer ${
                 isMobileOpen
-                  ? 'bg-[#241C18] text-white dark:bg-white dark:text-[#15241E]'
+                  ? 'bg-[#22212A] text-white dark:bg-white dark:text-[#161322]'
                   : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
               }`}
             >
@@ -999,10 +1003,10 @@ export function FloatingHeader({
               {/* Panel Header */}
               <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-white/40 dark:bg-white/[0.03]">
                 <div className="min-w-0">
-                  <p className="text-sm sm:text-[13px] font-bold text-[#241C18] dark:text-[#F4F3F8] truncate">
+                  <p className="text-sm sm:text-[13px] font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                     {notifHeaderTitle}
                   </p>
-                  <p className="text-xs sm:text-[11px] text-[#62544A] dark:text-[#BEB3A2] mt-0.5">
+                  <p className="text-xs sm:text-[11px] text-[#5C586C] dark:text-[#A19DB2] mt-0.5">
                     {unreadCount > 0
                       ? isEn
                         ? `${unreadCount} unread updates`
@@ -1019,7 +1023,7 @@ export function FloatingHeader({
                     <button
                       type="button"
                       onClick={markAllNotifsRead}
-                      className="inline-flex items-center gap-1 px-3 min-h-[40px] sm:min-h-[32px] rounded-xl bg-[#F5EAE4] dark:bg-[#21362D] text-xs sm:text-[11px] font-semibold text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB] transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-3 min-h-[40px] sm:min-h-[32px] rounded-xl bg-[#F1ECFF] dark:bg-[#2C2640] text-xs sm:text-[11px] font-semibold text-[#4930A8] dark:text-[#DFD5FF] hover:bg-[#E2DAF7] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       <span>{isEn ? 'Mark all' : 'อ่านทั้งหมด'}</span>
@@ -1040,7 +1044,7 @@ export function FloatingHeader({
               {/* Scrollable Feed */}
               <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-black/[0.06] dark:divide-white/10">
                 {notifications.length === 0 ? (
-                  <div className="py-12 px-5 text-center text-sm sm:text-xs text-[#62544A] dark:text-[#BEB3A2]">
+                  <div className="py-12 px-5 text-center text-sm sm:text-xs text-[#5C586C] dark:text-[#A19DB2]">
                     {isEn ? 'No new updates right now.' : 'ยังไม่มีรายการอัปเดตใหม่ในขณะนี้'}
                   </div>
                 ) : (
@@ -1057,7 +1061,7 @@ export function FloatingHeader({
                         }}
                         className={`w-full min-h-[60px] px-4 sm:px-5 py-3.5 sm:py-3 text-left flex items-start justify-between gap-3 transition-colors cursor-pointer active:bg-[#EAE3FF] dark:active:bg-[#2C2350] ${
                           isUnread
-                            ? 'bg-[#F5EAE4]/70 dark:bg-[#1D2F27]/65 hover:bg-[#F5EAE4]/95 dark:hover:bg-[#243A31]/80'
+                            ? 'bg-[#F1ECFF]/70 dark:bg-[#262236]/65 hover:bg-[#F1ECFF]/95 dark:hover:bg-[#243A31]/80'
                             : 'bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                         }`}
                       >
@@ -1084,7 +1088,7 @@ export function FloatingHeader({
                         )}
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs sm:text-[11px] leading-snug">
-                            <span className="font-semibold text-[#A52B35] dark:text-[#DEC084]">
+                            <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                               {item.badge}
                             </span>
                             {item.meta && (
@@ -1092,7 +1096,7 @@ export function FloatingHeader({
                                 <span aria-hidden="true" className="text-[#B8B2CC] dark:text-[#5B5475]">
                                   ·
                                 </span>
-                                <span className="text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
+                                <span className="text-[#5C586C] dark:text-[#A19DB2] tabular-nums">
                                   {item.meta}
                                 </span>
                               </>
@@ -1111,7 +1115,7 @@ export function FloatingHeader({
                           <p
                             className={`text-[13.5px] sm:text-xs leading-snug line-clamp-2 ${
                               isUnread
-                                ? 'font-semibold text-[#241C18] dark:text-[#F4F3F8]'
+                                ? 'font-semibold text-[#22212A] dark:text-[#F4F3F8]'
                                 : 'font-medium text-[#4A4659] dark:text-[#CFCBE0]'
                             }`}
                           >
@@ -1123,7 +1127,7 @@ export function FloatingHeader({
                           {isUnread && (
                             <span
                               aria-label={isEn ? 'Unread' : 'ยังไม่ได้อ่าน'}
-                              className="w-2 h-2 rounded-full bg-[#A52B35] shrink-0"
+                              className="w-2 h-2 rounded-full bg-[#6D4AFF] shrink-0"
                             />
                           )}
                           <ArrowUpRight className="w-3.5 h-3.5 text-[#9B95B0] dark:text-[#746D8F] shrink-0" />
@@ -1147,7 +1151,7 @@ export function FloatingHeader({
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               onMouseEnter={openMegaMenu}
-              className="hidden lg:block mt-2.5 rounded-2xl bg-[#FFFBF4]/92 dark:bg-[#13201B]/92 backdrop-blur-lg backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_56px_-16px_rgba(12,20,17,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-16px_rgba(0,0,0,0.68)] px-8 py-7"
+              className="hidden lg:block mt-2.5 rounded-2xl bg-[#FFFBF4]/92 dark:bg-[#15131E]/92 backdrop-blur-lg backdrop-saturate-150 border border-[#E6E3EF] dark:border-[#B9A7FF]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_56px_-16px_rgba(15,14,21,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_56px_-16px_rgba(0,0,0,0.68)] px-8 py-7"
             >
               <div className="grid grid-cols-12 gap-6">
                 <div className="col-span-9 flex flex-col justify-between pr-6 border-r border-[#EFEBF7] dark:border-[#242034]">
@@ -1161,13 +1165,13 @@ export function FloatingHeader({
                         className="space-y-2.5 min-w-0"
                       >
                         <div className="pb-1.5 border-b border-[#F2EFF9] dark:border-[#221E33]">
-                          <p className="text-[10px] uppercase tracking-[0.12em] text-[#62544A] dark:text-[#BEB3A2] font-semibold truncate">
+                          <p className="text-[10px] uppercase tracking-[0.12em] text-[#5C586C] dark:text-[#A19DB2] font-semibold truncate">
                             {col.englishHeading}
                           </p>
                           <button
                             type="button"
                             onClick={() => handleLinkClick(col.href)}
-                            className="text-sm font-semibold text-[#241C18] dark:text-[#F4F3F8] hover:text-[#A52B35] dark:hover:text-[#DEC084] mt-0.5 cursor-pointer text-left transition-colors truncate block w-full"
+                            className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] mt-0.5 cursor-pointer text-left transition-colors truncate block w-full"
                           >
                             {col.heading}
                           </button>
@@ -1185,20 +1189,20 @@ export function FloatingHeader({
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={() => setIsMegaOpen(false)}
-                                  className="group w-full text-left px-2 py-1.5 -mx-2 rounded-lg text-[12.5px] font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#A52B35] dark:hover:text-[#EBD5A7] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors flex items-center justify-between gap-1 cursor-pointer min-w-0"
+                                  className="group w-full text-left px-2 py-1.5 -mx-2 rounded-lg text-[12.5px] font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#6D4AFF] dark:hover:text-[#DFD5FF] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors flex items-center justify-between gap-1 cursor-pointer min-w-0"
                                 >
                                   <span className="truncate">{link.label}</span>
-                                  <ArrowUpRight className="w-3 h-3 text-[#A52B35] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                  <ArrowUpRight className="w-3 h-3 text-[#6D4AFF] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                                 </a>
                               ) : (
                                 <button
                                   key={link.id}
                                   type="button"
                                   onClick={() => handleLinkClick(link.href)}
-                                  className="group w-full text-left px-2 py-1.5 -mx-2 rounded-lg text-[12.5px] font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#A52B35] dark:hover:text-[#EBD5A7] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors flex items-center justify-between gap-1 cursor-pointer min-w-0"
+                                  className="group w-full text-left px-2 py-1.5 -mx-2 rounded-lg text-[12.5px] font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#6D4AFF] dark:hover:text-[#DFD5FF] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors flex items-center justify-between gap-1 cursor-pointer min-w-0"
                                 >
                                   <span className="truncate">{link.label}</span>
-                                  <ArrowUpRight className="w-3 h-3 text-[#A52B35] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                  <ArrowUpRight className="w-3 h-3 text-[#6D4AFF] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                                 </button>
                               );
                             })}
@@ -1209,21 +1213,21 @@ export function FloatingHeader({
 
                   {/* Clean Info Utility Bar (Only essential About & Contact links) */}
                   <div className="pt-4 mt-5 border-t border-[#F2EFF9] dark:border-[#221E33] flex items-center justify-between gap-4">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#62544A] dark:text-[#BEB3A2]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5C586C] dark:text-[#A19DB2]">
                       {isEn ? 'Info' : 'ข้อมูลเว็บไซต์'}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleLinkClick('/about')}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#A52B35] dark:hover:text-[#EBD5A7] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#6D4AFF] dark:hover:text-[#DFD5FF] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors cursor-pointer"
                       >
                         {isEn ? 'About Website' : 'เกี่ยวกับเว็บ'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleLinkClick('/contact')}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#A52B35] dark:hover:text-[#EBD5A7] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#5D4F45] dark:text-[#CEC3B3] hover:text-[#6D4AFF] dark:hover:text-[#DFD5FF] hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors cursor-pointer"
                       >
                         {isEn ? 'Contact' : 'ติดต่อเรา'}
                       </button>
@@ -1234,10 +1238,10 @@ export function FloatingHeader({
                 {/* Right Spotlight */}
                 <div className="col-span-3 space-y-3">
                   <div className="flex items-center justify-between pb-1.5 border-b border-[#F2EFF9] dark:border-[#221E33]">
-                    <span className="text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8]">
+                    <span className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
                       {isEn ? 'Recommended for You' : 'แนะนำสำหรับคุณ'}
                     </span>
-                    <span className="text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
+                    <span className="text-[11px] text-[#5C586C] dark:text-[#A19DB2]">
                       DICE Highlights
                     </span>
                   </div>
@@ -1249,7 +1253,7 @@ export function FloatingHeader({
                         onClick={() => handleLinkClick(item.targetSection, item.targetId)}
                         className="w-full text-left group flex items-start gap-3 p-2 -mx-2 rounded-xl hover:bg-[#F6EEE3] dark:hover:bg-[#1C2E27] transition-colors cursor-pointer"
                       >
-                        <div className="w-15 h-11 rounded-lg overflow-hidden bg-[#F5EAE4] dark:bg-[#1D2F27] shrink-0">
+                        <div className="w-15 h-11 rounded-lg overflow-hidden bg-[#F1ECFF] dark:bg-[#262236] shrink-0">
                           {item.thumbnail && (
                             <SmartMedia
                               src={item.thumbnail}
@@ -1259,18 +1263,18 @@ export function FloatingHeader({
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
-                            <span className="text-[#A52B35] dark:text-[#DEC084] font-medium">
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#5C586C] dark:text-[#A19DB2]">
+                            <span className="text-[#6D4AFF] dark:text-[#B9A7FF] font-medium">
                               {item.category}
                             </span>
                             <span aria-hidden="true">·</span>
                             <span className="tabular-nums">{item.date}</span>
                           </div>
-                          <p className="text-xs font-medium text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] line-clamp-2 mt-0.5">
+                          <p className="text-xs font-medium text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] line-clamp-2 mt-0.5">
                             {item.title}
                           </p>
                         </div>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#6C5E53] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#777584] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
                       </button>
                     ))}
                   </div>
@@ -1289,15 +1293,15 @@ export function FloatingHeader({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:hidden mt-2 rounded-2xl bg-[#FFFBF4]/94 dark:bg-[#13201B]/94 backdrop-blur-lg backdrop-saturate-150 border border-[#E3D7C7] dark:border-[#D4B77A]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-16px_rgba(17,15,25,0.38)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4 space-y-5"
+              className="lg:hidden mt-2 rounded-2xl bg-[#FFFBF4]/94 dark:bg-[#15131E]/94 backdrop-blur-lg backdrop-saturate-150 border border-[#E6E3EF] dark:border-[#B9A7FF]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-16px_rgba(17,15,25,0.38)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4 space-y-5"
             >
               {/* Section 1: Main Quick Navigation (2-col clean icon cards with active highlight) */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between px-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A52B35] dark:text-[#DEC084]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
                     {isEn ? 'Main Menu' : 'เมนูหลัก'}
                   </p>
-                  <span className="text-[11px] text-[#62544A] dark:text-[#BEB3A2]">
+                  <span className="text-[11px] text-[#5C586C] dark:text-[#A19DB2]">
                     {isEn ? 'Tap to go' : 'เลือกหน้าที่ต้องการ'}
                   </span>
                 </div>
@@ -1337,15 +1341,15 @@ export function FloatingHeader({
                         }}
                         className={`min-h-[46px] px-3 py-2 rounded-2xl border text-left text-xs font-semibold transition-colors flex items-center gap-2.5 min-w-0 cursor-pointer ${
                           isActive
-                            ? 'bg-[#A52B35] border-[#A52B35] text-white shadow-[0_8px_20px_-8px_rgba(165,43,53,0.6)]'
-                            : 'bg-[#FBF5EE] dark:bg-[#1B2C25] border-[#E3D7C7] dark:border-[#243A31] text-[#241C18] dark:text-[#F4F3F8] hover:border-[#A52B35]/50'
+                            ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-[0_8px_20px_-8px_rgba(109,74,255,0.6)]'
+                            : 'bg-[#F7F7FA] dark:bg-[#1B2C25] border-[#E6E3EF] dark:border-[#243A31] text-[#22212A] dark:text-[#F4F3F8] hover:border-[#6D4AFF]/50'
                         }`}
                       >
                         <span
                           className={`w-7 h-7 rounded-xl inline-flex items-center justify-center shrink-0 ${
                             isActive
                               ? 'bg-white/20 text-white'
-                              : 'bg-white dark:bg-[#1E3129] text-[#A52B35] dark:text-[#DEC084]'
+                              : 'bg-white dark:bg-[#1E3129] text-[#6D4AFF] dark:text-[#B9A7FF]'
                           }`}
                         >
                           {getNavIcon()}
@@ -1360,21 +1364,21 @@ export function FloatingHeader({
 
               {/* Section 2: Organized Category Accordions (Prevents clutter from 20+ links at once) */}
               <div className="space-y-2">
-                <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2]">
+                <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#5C586C] dark:text-[#A19DB2]">
                   {isEn ? 'All Categories' : 'หมวดหมู่ทั้งหมด'}
                 </p>
 
-                <div className="rounded-2xl border border-[#E3D7C7] dark:border-[#243A31] bg-[#FAF9FD] dark:bg-[#191527] divide-y divide-[#E3D7C7] dark:divide-[#27223B] overflow-hidden">
+                <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#243A31] bg-[#FAF9FD] dark:bg-[#191527] divide-y divide-[#E6E3EF] dark:divide-[#27223B] overflow-hidden">
                   {megaColumns.map((col) => {
                     const visibleLinks = col.links.filter((l) => l.isVisible);
                     if (visibleLinks.length === 0) return null;
                     const isExpanded = openMobileCategory === col.id;
 
                     const getCatIcon = () => {
-                      if (col.href.startsWith('/dice')) return <Users className="w-4 h-4 text-[#A52B35] shrink-0" />;
-                      if (col.href.startsWith('/works')) return <Disc3 className="w-4 h-4 text-[#A52B35] shrink-0" />;
-                      if (col.href.startsWith('/extension')) return <Puzzle className="w-4 h-4 text-[#A52B35] shrink-0" />;
-                      return <Compass className="w-4 h-4 text-[#A52B35] shrink-0" />;
+                      if (col.href.startsWith('/dice')) return <Users className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
+                      if (col.href.startsWith('/works')) return <Disc3 className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
+                      if (col.href.startsWith('/extension')) return <Puzzle className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
+                      return <Compass className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
                     };
 
                     return (
@@ -1388,28 +1392,28 @@ export function FloatingHeader({
                           className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#F3EFFF]/65 dark:hover:bg-[#221C38]/65 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-7 h-7 rounded-xl bg-white dark:bg-[#231D38] border border-[#E3D7C7] dark:border-[#322B4E] inline-flex items-center justify-center shrink-0">
+                            <span className="w-7 h-7 rounded-xl bg-white dark:bg-[#231D38] border border-[#E6E3EF] dark:border-[#322B4E] inline-flex items-center justify-center shrink-0">
                               {getCatIcon()}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-[#241C18] dark:text-[#F4F3F8] truncate">
+                              <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                                 {col.heading}
                               </p>
-                              <p className="text-[10px] text-[#62544A] dark:text-[#BEB3A2] truncate">
+                              <p className="text-[10px] text-[#5C586C] dark:text-[#A19DB2] truncate">
                                 {col.englishHeading} · {visibleLinks.length}{' '}
                                 {isEn ? 'pages' : 'หน้า'}
                               </p>
                             </div>
                           </div>
                           <ChevronDown
-                            className={`w-4 h-4 text-[#6C5E53] dark:text-[#AFA392] transition-transform duration-200 shrink-0 ${
-                              isExpanded ? 'rotate-180 text-[#A52B35]' : ''
+                            className={`w-4 h-4 text-[#777584] dark:text-[#A19DB2] transition-transform duration-200 shrink-0 ${
+                              isExpanded ? 'rotate-180 text-[#6D4AFF]' : ''
                             }`}
                           />
                         </button>
 
                         {isExpanded && (
-                          <div className="px-3 pb-3 pt-1 bg-white/75 dark:bg-[#13201B]/70 grid grid-cols-2 gap-1.5">
+                          <div className="px-3 pb-3 pt-1 bg-white/75 dark:bg-[#15131E]/70 grid grid-cols-2 gap-1.5">
                             {visibleLinks.map((link) => {
                               const isExternal = link.href.startsWith('http');
                               const isLinkActive =
@@ -1433,8 +1437,8 @@ export function FloatingHeader({
                                   }}
                                   className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between gap-1.5 min-w-0 transition-colors cursor-pointer ${
                                     isLinkActive
-                                      ? 'bg-[#F5EAE4] dark:bg-[#20342B] text-[#1F4234] dark:text-[#EBD5A7] font-semibold'
-                                      : 'bg-[#FBF5EE] dark:bg-[#1B2C25] text-[#241C18] dark:text-[#E8E5F5] hover:text-[#A52B35]'
+                                      ? 'bg-[#F1ECFF] dark:bg-[#20342B] text-[#4930A8] dark:text-[#DFD5FF] font-semibold'
+                                      : 'bg-[#F7F7FA] dark:bg-[#1B2C25] text-[#22212A] dark:text-[#E8E5F5] hover:text-[#6D4AFF]'
                                   }`}
                                 >
                                   <span className="truncate">{link.label}</span>
@@ -1463,27 +1467,27 @@ export function FloatingHeader({
                       className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#F3EFFF]/65 dark:hover:bg-[#221C38]/65 transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-7 h-7 rounded-xl bg-white dark:bg-[#231D38] border border-[#E3D7C7] dark:border-[#322B4E] inline-flex items-center justify-center shrink-0">
-                          <Info className="w-4 h-4 text-[#A52B35] shrink-0" />
+                        <span className="w-7 h-7 rounded-xl bg-white dark:bg-[#231D38] border border-[#E6E3EF] dark:border-[#322B4E] inline-flex items-center justify-center shrink-0">
+                          <Info className="w-4 h-4 text-[#6D4AFF] shrink-0" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#241C18] dark:text-[#F4F3F8] truncate">
+                          <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                             {isEn ? 'Info' : 'ข้อมูลเว็บไซต์'}
                           </p>
-                          <p className="text-[10px] text-[#62544A] dark:text-[#BEB3A2] truncate">
+                          <p className="text-[10px] text-[#5C586C] dark:text-[#A19DB2] truncate">
                             {isEn ? 'About · Contact' : 'เกี่ยวกับเว็บ · ติดต่อเรา'}
                           </p>
                         </div>
                       </div>
                       <ChevronDown
-                        className={`w-4 h-4 text-[#6C5E53] dark:text-[#AFA392] transition-transform duration-200 shrink-0 ${
-                          openMobileCategory === 'info-support' ? 'rotate-180 text-[#A52B35]' : ''
+                        className={`w-4 h-4 text-[#777584] dark:text-[#A19DB2] transition-transform duration-200 shrink-0 ${
+                          openMobileCategory === 'info-support' ? 'rotate-180 text-[#6D4AFF]' : ''
                         }`}
                       />
                     </button>
 
                     {openMobileCategory === 'info-support' && (
-                      <div className="px-3 pb-3 pt-1 bg-white/75 dark:bg-[#13201B]/70 grid grid-cols-2 gap-1.5">
+                      <div className="px-3 pb-3 pt-1 bg-white/75 dark:bg-[#15131E]/70 grid grid-cols-2 gap-1.5">
                         <a
                           href="/about"
                           onClick={(e) => {
@@ -1492,7 +1496,7 @@ export function FloatingHeader({
                               handleLinkClick('/about');
                             }
                           }}
-                          className="min-h-[40px] px-2 rounded-xl bg-[#FBF5EE] dark:bg-[#1B2C25] text-xs font-medium text-[#241C18] dark:text-[#E8E5F5] hover:text-[#A52B35] flex items-center justify-center cursor-pointer truncate"
+                          className="min-h-[40px] px-2 rounded-xl bg-[#F7F7FA] dark:bg-[#1B2C25] text-xs font-medium text-[#22212A] dark:text-[#E8E5F5] hover:text-[#6D4AFF] flex items-center justify-center cursor-pointer truncate"
                         >
                           {isEn ? 'About' : 'เกี่ยวกับเว็บ'}
                         </a>
@@ -1504,7 +1508,7 @@ export function FloatingHeader({
                               handleLinkClick('/contact');
                             }
                           }}
-                          className="min-h-[40px] px-2 rounded-xl bg-[#FBF5EE] dark:bg-[#1B2C25] text-xs font-medium text-[#241C18] dark:text-[#E8E5F5] hover:text-[#A52B35] flex items-center justify-center cursor-pointer truncate"
+                          className="min-h-[40px] px-2 rounded-xl bg-[#F7F7FA] dark:bg-[#1B2C25] text-xs font-medium text-[#22212A] dark:text-[#E8E5F5] hover:text-[#6D4AFF] flex items-center justify-center cursor-pointer truncate"
                         >
                           {isEn ? 'Contact' : 'ติดต่อเรา'}
                         </a>
@@ -1515,7 +1519,7 @@ export function FloatingHeader({
               </div>
 
               {/* Section 3: Account & Preferences Card */}
-              <div className="pt-3 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-2.5">
+              <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] space-y-2.5">
                 <div className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F6F3FF] dark:bg-[#211A3A] border border-[#E5DDFB] dark:border-[#342959] text-[11px] leading-relaxed text-[#4F4868] dark:text-[#CFC7EB]">
                   {isEn
                     ? 'For a smoother experience, member sign-in is disabled so everyone can access all parts of the site.'
@@ -1535,16 +1539,16 @@ export function FloatingHeader({
                     onClick={() => {
                       if (!themeLockedDark) onToggleTheme();
                     }}
-                    className={`min-h-[42px] px-3 rounded-2xl bg-[#FBF5EE] dark:bg-[#1B2C25] border border-[#E3D7C7] dark:border-[#2E2845] text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8] flex items-center justify-center gap-2 ${
+                    className={`min-h-[42px] px-3 rounded-2xl bg-[#F7F7FA] dark:bg-[#1B2C25] border border-[#E6E3EF] dark:border-[#2E2845] text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] flex items-center justify-center gap-2 ${
                       themeLockedDark ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer'
                     }`}
                   >
                     {themeLockedDark ? (
-                      <Moon className="w-4 h-4 text-[#DEC084] shrink-0" />
+                      <Moon className="w-4 h-4 text-[#B9A7FF] shrink-0" />
                     ) : isDark ? (
                       <Sun className="w-4 h-4 text-amber-500 shrink-0" />
                     ) : (
-                      <Moon className="w-4 h-4 text-[#A52B35] shrink-0" />
+                      <Moon className="w-4 h-4 text-[#6D4AFF] shrink-0" />
                     )}
                     <span>
                       {themeLockedDark
@@ -1567,8 +1571,8 @@ export function FloatingHeader({
                     aria-expanded={isMobileLangOpen}
                     className={`min-h-[42px] px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                       isMobileLangOpen
-                        ? 'bg-[#A52B35] border-[#A52B35] text-white'
-                        : 'bg-[#FBF5EE] dark:bg-[#1B2C25] border-[#E3D7C7] dark:border-[#2E2845] text-[#241C18] dark:text-[#F4F3F8]'
+                        ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white'
+                        : 'bg-[#F7F7FA] dark:bg-[#1B2C25] border-[#E6E3EF] dark:border-[#2E2845] text-[#22212A] dark:text-[#F4F3F8]'
                     }`}
                   >
                     <Globe className="w-4 h-4 shrink-0" />
@@ -1585,7 +1589,7 @@ export function FloatingHeader({
                 </div>
 
                 {isMobileLangOpen && (
-                  <div className="grid grid-cols-2 gap-1.5 p-2 rounded-2xl bg-[#FBF5EE] dark:bg-[#1B1729] border border-[#E3D7C7] dark:border-[#243A31]">
+                  <div className="grid grid-cols-2 gap-1.5 p-2 rounded-2xl bg-[#F7F7FA] dark:bg-[#1B1729] border border-[#E6E3EF] dark:border-[#243A31]">
                     {LANGUAGE_OPTIONS.map((opt) => (
                       <button
                         key={opt.code}
@@ -1598,8 +1602,8 @@ export function FloatingHeader({
                         }}
                         className={`min-h-[38px] px-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-1 cursor-pointer transition-colors ${
                           lang === opt.code
-                            ? 'bg-[#A52B35] text-white'
-                            : 'bg-white dark:bg-[#231E36] text-[#241C18] dark:text-[#F4F3F8]'
+                            ? 'bg-[#6D4AFF] text-white'
+                            : 'bg-white dark:bg-[#231E36] text-[#22212A] dark:text-[#F4F3F8]'
                         }`}
                       >
                         <span className="truncate">{opt.nativeLabel}</span>

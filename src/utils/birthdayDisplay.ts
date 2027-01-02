@@ -49,38 +49,38 @@ export function getBirthdayUnitTone(unit: BirthdayUnitKey): BirthdayUnitTone {
   if (unit === 'DICERED') {
     return {
       label: 'DICERED',
-      inkLight: '#7E242D',
-      inkDark: '#E6A0A7',
-      ruleClass: 'bg-[#8E2A33] dark:bg-[#D88B92]',
+      inkLight: '#BE123C',
+      inkDark: '#FDA4AF',
+      ruleClass: 'bg-rose-500 dark:bg-rose-400',
       plateBgClass:
-        'bg-[#261618] dark:bg-[#1D1012] border-[#8E2A33]/35 dark:border-[#D88B92]/30 text-[#F7ECE6]',
-      plateAccentClass: 'text-[#E6C596]',
-      textAccentClass: 'text-[#8E2A33] dark:text-[#E8A4AB]',
-      dotClass: 'bg-[#8E2A33] dark:bg-[#E09299]',
+        'bg-rose-50 dark:bg-rose-950/45 border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-200',
+      plateAccentClass: 'text-rose-600 dark:text-rose-300',
+      textAccentClass: 'text-rose-600 dark:text-rose-300',
+      dotClass: 'bg-rose-500 dark:bg-rose-400',
     };
   }
   if (unit === 'DICEBLUE') {
     return {
       label: 'DICEBLUE',
-      inkLight: '#234C6B',
-      inkDark: '#99C2DE',
-      ruleClass: 'bg-[#2B5B80] dark:bg-[#82B2D4]',
+      inkLight: '#0369A1',
+      inkDark: '#7DD3FC',
+      ruleClass: 'bg-sky-500 dark:bg-sky-400',
       plateBgClass:
-        'bg-[#13202A] dark:bg-[#0D161E] border-[#2B5B80]/35 dark:border-[#82B2D4]/30 text-[#EAF2F8]',
-      plateAccentClass: 'text-[#C9D8E4]',
-      textAccentClass: 'text-[#2B5B80] dark:text-[#98C2DF]',
-      dotClass: 'bg-[#2B5B80] dark:bg-[#82B2D4]',
+        'bg-sky-50 dark:bg-sky-950/45 border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-200',
+      plateAccentClass: 'text-sky-600 dark:text-sky-300',
+      textAccentClass: 'text-sky-600 dark:text-sky-300',
+      dotClass: 'bg-sky-500 dark:bg-sky-400',
     };
   }
   return {
     label: 'DICE',
-    inkLight: '#6F5832',
-    inkDark: '#DCC391',
-    ruleClass: 'bg-[#8C7244] dark:bg-[#D4B77A]',
+    inkLight: '#5734E6',
+    inkDark: '#C5B6FF',
+    ruleClass: 'bg-[#6D4AFF] dark:bg-[#B9A7FF]',
     plateBgClass:
-      'bg-[#1F2520] dark:bg-[#161B17] border-[#8C7244]/40 dark:border-[#D4B77A]/35 text-[#F6F0E4]',
-    plateAccentClass: 'text-[#DEC596]',
-    textAccentClass: 'text-[#7A6136] dark:text-[#DEC596]',
-    dotClass: 'bg-[#8C7244] dark:bg-[#D4B77A]',
+      'bg-[#F1ECFF] dark:bg-[#241E3B] border-[#DFD5FF] dark:border-[#6D4AFF]/35 text-[#4930A8] dark:text-[#E6E0F6]',
+    plateAccentClass: 'text-[#6D4AFF] dark:text-[#B9A7FF]',
+    textAccentClass: 'text-[#6D4AFF] dark:text-[#B9A7FF]',
+    dotClass: 'bg-[#6D4AFF] dark:bg-[#B9A7FF]',
   };
 }

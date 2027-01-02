@@ -48,7 +48,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: 'DICE',
       icon: Users,
       tileClass:
-        'bg-[#FCF6E8] dark:bg-[#282115] text-[#9A7126] dark:text-[#E9C983] ring-[#EFE0BE] dark:ring-[#4E4025]',
+        'bg-[#FCF6E8] dark:bg-[#282115] text-[#9A7126] dark:text-[#C5B6FF] ring-[#EFE0BE] dark:ring-[#4E4025]',
     },
     {
       id: 'guide',
@@ -64,7 +64,7 @@ export function NativeQuickActionsStrip({ onNavigate }: NativeQuickActionsStripP
       label: isEn ? 'Roadmap' : 'เส้นทาง',
       icon: Map,
       tileClass:
-        'bg-[#F7F1E7] dark:bg-[#241E16] text-[#7F5E33] dark:text-[#E2C290] ring-[#E6DAC4] dark:ring-[#493D29]',
+        'bg-[#F4F3F8] dark:bg-[#241E16] text-[#7F5E33] dark:text-[#E2C290] ring-[#E6DAC4] dark:ring-[#493D29]',
     },
     {
       id: 'extension',

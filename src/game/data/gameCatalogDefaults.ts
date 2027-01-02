@@ -399,7 +399,7 @@ export const DEFAULT_GAME_WORLD_CATALOG: GameWorldCatalog = {
       title: 'ชั้นวางของสะสม Minimal Oak',
       category: 'display',
       costPoints: 140,
-      primaryColor: '#F3ECE1',
+      primaryColor: '#ECE9F4',
       accentColor: '#A78BFA',
       modelType: 'shelf',
       width: 1.8,

@@ -284,16 +284,16 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-4 sm:space-y-6">
         {(pageContent.heading || pageContent.subtitle) && (
           <div className="space-y-1">
-            <p className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
+            <p className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
               {pageContent.eyebrow}
             </p>
             {pageContent.heading && (
-              <h2 className="text-xl sm:text-2xl font-bold text-[#241C18] dark:text-[#F4F3F8]">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
                 {pageContent.heading}
               </h2>
             )}
             {pageContent.subtitle && (
-              <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] max-w-[65ch]">{pageContent.subtitle}</p>
+              <p className="text-sm text-[#5C586C] dark:text-[#A19DB2] leading-[1.7] max-w-[65ch]">{pageContent.subtitle}</p>
             )}
           </div>
         )}
@@ -310,7 +310,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
             className="pointer-events-none absolute -left-16 top-1/2 -translate-y-1/2 w-[420px] h-[360px] rounded-full opacity-75 dark:opacity-40"
             style={{
               background:
-                'radial-gradient(circle, rgba(165,43,53,0.16) 0%, rgba(212,183,122,0.18) 50%, transparent 76%)',
+                'radial-gradient(circle, rgba(109,74,255,0.16) 0%, rgba(185,167,255,0.18) 50%, transparent 76%)',
             }}
           />
 
@@ -335,7 +335,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                   handleOpenLightbox();
                 }
               }}
-              className="group relative w-full h-[210px] sm:h-[340px] md:h-[380px] lg:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3D7C7]/80 dark:border-[#D4B77A]/20 bg-[#13201B] shadow-[0_28px_64px_-18px_rgba(31,66,52,0.26),inset_0_1px_0_rgba(255,255,255,0.25)] dark:shadow-[0_28px_64px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(247,241,231,0.1)] ring-1 ring-[#A52B35]/15 dark:ring-white/10 cursor-zoom-in [contain:layout_paint]"
+              className="group relative w-full h-[210px] sm:h-[340px] md:h-[380px] lg:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E6E3EF]/80 dark:border-[#B9A7FF]/20 bg-[#15131E] shadow-[0_28px_64px_-18px_rgba(73,48,168,0.26),inset_0_1px_0_rgba(255,255,255,0.25)] dark:shadow-[0_28px_64px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(247,241,231,0.1)] ring-1 ring-[#6D4AFF]/15 dark:ring-white/10 cursor-zoom-in [contain:layout_paint]"
             >
               {/* Subtle atmospheric radial gradient behind portrait/square assets without heavy blur recomposition */}
               <div
@@ -343,7 +343,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 45%, rgba(165,43,53,0.24) 0%, rgba(12,25,20,0.88) 75%)',
+                    'radial-gradient(circle at 50% 45%, rgba(109,74,255,0.24) 0%, rgba(12,25,20,0.88) 75%)',
                 }}
               />
 
@@ -433,7 +433,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
 
               {isVideo && (
                 <span className="pointer-events-none absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/72 text-white text-[11px] font-semibold border border-white/15">
-                  <Film className="w-3.5 h-3.5 text-[#DEC084]" />
+                  <Film className="w-3.5 h-3.5 text-[#B9A7FF]" />
                   <span>{isEn ? 'VIDEO CLIP' : 'คลิปวิดีโอ'}</span>
                 </span>
               )}
@@ -447,7 +447,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                     setIsYouTubePlaying(true);
                   }}
                   aria-label={isEn ? 'Play video clip' : 'เล่นคลิปวิดีโอ'}
-                  className="absolute inset-0 m-auto z-20 w-16 h-16 rounded-full bg-[#A52B35]/92 hover:bg-[#8E202A] text-white shadow-[0_14px_32px_rgba(165,43,53,0.55)] inline-flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                  className="absolute inset-0 m-auto z-20 w-16 h-16 rounded-full bg-[#6D4AFF]/92 hover:bg-[#8E202A] text-white shadow-[0_14px_32px_rgba(109,74,255,0.55)] inline-flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
                 >
                   <Play className="w-7 h-7 fill-current ml-0.5" />
                 </button>
@@ -483,7 +483,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                         ? 'Mute video'
                         : 'ปิดเสียงวิดีโอ'
                   }
-                  className="absolute bottom-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/72 hover:bg-[#A52B35] text-white text-[11px] font-semibold border border-white/15 transition-colors cursor-pointer"
+                  className="absolute bottom-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/72 hover:bg-[#6D4AFF] text-white text-[11px] font-semibold border border-white/15 transition-colors cursor-pointer"
                 >
                   {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
                   <span>{isMuted ? (isEn ? 'Muted' : 'ปิดเสียง') : isEn ? 'Sound On' : 'เปิดเสียง'}</span>
@@ -524,11 +524,11 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                 >
                   {/* Header Kicker */}
                   <div className="flex items-center justify-between gap-2 text-xs pt-0.5">
-                    <span className="inline-flex items-center gap-2 font-semibold tracking-wider text-[#A52B35] dark:text-[#DEC084]">
+                    <span className="inline-flex items-center gap-2 font-semibold tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
                       <DiceMark className="w-4 h-4 shrink-0" pips={1} colorful />
                       <span>{current.tags.join(' · ')}</span>
                     </span>
-                    <span className="text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
+                    <span className="text-[#5C586C] dark:text-[#A19DB2] tabular-nums">
                       {safeIndex + 1} / {items.length}
                     </span>
                   </div>
@@ -548,10 +548,10 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                       }}
                       className="block space-y-2 rounded-xl -mx-2 px-2 py-1 cursor-pointer group"
                     >
-                      <h2 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors line-clamp-2 [text-wrap:balance]">
+                      <h2 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
                         <span className="pfd-card-title">{current.title}</span>
                       </h2>
-                      <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] line-clamp-3">
+                      <p className="text-sm text-[#5C586C] dark:text-[#A19DB2] leading-[1.7] line-clamp-3">
                         {current.summary}
                       </p>
                     </a>
@@ -572,10 +572,10 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                       }}
                       className="space-y-2 rounded-xl -mx-2 px-2 py-1 cursor-pointer group"
                     >
-                      <h2 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#241C18] dark:text-[#F4F3F8] group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors line-clamp-2 [text-wrap:balance]">
+                      <h2 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
                         <span className="pfd-card-title">{current.title}</span>
                       </h2>
-                      <p className="text-sm text-[#62544A] dark:text-[#BEB3A2] leading-[1.7] line-clamp-3">
+                      <p className="text-sm text-[#5C586C] dark:text-[#A19DB2] leading-[1.7] line-clamp-3">
                         {current.summary}
                       </p>
                     </div>
@@ -591,18 +591,18 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                       />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#241C18] dark:text-[#F4F3F8]">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
                         <span className="truncate">{current.authorName || 'PRIZE FOR DICE'}</span>
-                        <BadgeCheck className="w-4 h-4 text-[#A52B35] shrink-0" />
+                        <BadgeCheck className="w-4 h-4 text-[#6D4AFF] shrink-0" />
                       </div>
-                      <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] tabular-nums">
+                      <p className="text-xs text-[#5C586C] dark:text-[#A19DB2] tabular-nums">
                         {current.publishedDate}
                       </p>
                     </div>
                   </div>
 
                   {/* Interactive Footer Bar (Persisted Likes & Reads) */}
-                  <div className="pt-3 border-t border-[#E3D7C7]/80 dark:border-[#263B32] flex items-center justify-between gap-3 text-xs text-[#62544A] dark:text-[#BEB3A2]">
+                  <div className="pt-3 border-t border-[#E6E3EF]/80 dark:border-[#282438] flex items-center justify-between gap-3 text-xs text-[#5C586C] dark:text-[#A19DB2]">
                     <div className="flex items-center gap-4">
                       <button
                         type="button"
@@ -611,7 +611,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                         className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                           isLiked
                             ? 'text-rose-600 dark:text-rose-400 font-semibold'
-                            : 'hover:text-[#241C18] dark:hover:text-[#F4F3F8]'
+                            : 'hover:text-[#22212A] dark:hover:text-[#F4F3F8]'
                         }`}
                       >
                         <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
@@ -635,10 +635,10 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                           setSavedIds((prev) => ({ ...prev, [current.id]: !prev[current.id] }))
                         }
                         aria-label={isEn ? 'Bookmark update' : 'บันทึกอัปเดต'}
-                        className={`w-8 h-8 rounded-full border border-[#DFD0BC]/85 dark:border-white/15 inline-flex items-center justify-center transition-colors cursor-pointer ${
+                        className={`w-8 h-8 rounded-full border border-[#CEC9DE]/85 dark:border-white/15 inline-flex items-center justify-center transition-colors cursor-pointer ${
                           isSaved
-                            ? 'bg-[#A52B35]/95 text-white'
-                            : 'bg-[#F5EAE4]/75 dark:bg-white/[0.08] text-[#1F4234] dark:text-[#EBD5A7] hover:bg-[#E7D5CB]/90'
+                            ? 'bg-[#6D4AFF]/95 text-white'
+                            : 'bg-[#F1ECFF]/75 dark:bg-white/[0.08] text-[#4930A8] dark:text-[#DFD5FF] hover:bg-[#E2DAF7]/90'
                         }`}
                       >
                         <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
@@ -658,7 +658,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                     setActiveIndex((prev) => (prev - 1 + items.length) % items.length)
                   }
                   aria-label={isEn ? 'Previous update' : 'อัปเดตก่อนหน้า'}
-                  className="w-10 h-10 rounded-full pfd-glass-btn text-[#1F4234] dark:text-[#F5EAE4] hover:bg-white/90 dark:hover:bg-[#21362D]/85 inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full pfd-glass-btn text-[#4930A8] dark:text-[#F1ECFF] hover:bg-white/90 dark:hover:bg-[#2C2640]/85 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -666,7 +666,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                   type="button"
                   onClick={() => setActiveIndex((prev) => (prev + 1) % items.length)}
                   aria-label={isEn ? 'Next update' : 'อัปเดตถัดไป'}
-                  className="w-10 h-10 rounded-full pfd-glass-btn text-[#1F4234] dark:text-[#F5EAE4] hover:bg-white/90 dark:hover:bg-[#21362D]/85 inline-flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full pfd-glass-btn text-[#4930A8] dark:text-[#F1ECFF] hover:bg-white/90 dark:hover:bg-[#2C2640]/85 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -674,7 +674,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                   type="button"
                   onClick={() => setIsAutoPlaying((prev) => !prev)}
                   aria-label={isAutoPlaying ? 'หยุดเลื่อนอัตโนมัติ' : 'เล่นเลื่อนอัตโนมัติ'}
-                  className="h-10 px-4 rounded-full pfd-glass-btn text-[#1F4234] dark:text-[#F5EAE4] hover:bg-white/90 dark:hover:bg-[#21362D]/85 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                  className="h-10 px-4 rounded-full pfd-glass-btn text-[#4930A8] dark:text-[#F1ECFF] hover:bg-white/90 dark:hover:bg-[#2C2640]/85 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{isAutoPlaying ? (isEn ? 'Auto' : 'อัตโนมัติ') : (isEn ? 'Paused' : 'หยุดอยู่')}</span>

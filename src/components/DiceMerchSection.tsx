@@ -81,13 +81,13 @@ function getPrimaryStamp(
   if (product.badges.includes('PRE-ORDER')) {
     return {
       label: 'PRE-ORDER',
-      className: 'bg-[#1F4234]/90 text-[#FAF3E8]',
+      className: 'bg-[#4930A8]/90 text-[#FAF3E8]',
     };
   }
   if (product.badges.includes('NEW')) {
     return {
       label: 'NEW',
-      className: 'bg-[#A52B35]/92 text-[#FAF3E8]',
+      className: 'bg-[#6D4AFF]/92 text-[#FAF3E8]',
     };
   }
   if (product.badges.includes('HOT')) {
@@ -117,7 +117,7 @@ function ProductImage({
   if (!src || failed) {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center gap-2 bg-[#F1E7DA] dark:bg-[#172B23] text-[#8E7A65] dark:text-[#8FA89B] ${className}`}
+        className={`w-full h-full flex flex-col items-center justify-center gap-2 bg-[#F1E7DA] dark:bg-[#1E1A30] text-[#8E7A65] dark:text-[#8FA89B] ${className}`}
       >
         <ShoppingBag className="w-8 h-8 opacity-75" />
         <span className="text-[10px] font-medium tracking-wider uppercase">DICE Merch</span>
@@ -251,7 +251,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
       <section aria-label={isEn ? 'Official DICE Merch' : 'สินค้าทางการของ DICE'} className="space-y-2.5">
         <div className="px-4 flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-bold tracking-tight text-[#1F4234] dark:text-[#FAF4EC] leading-tight">
+            <h2 className="text-[16px] font-bold tracking-tight text-[#4930A8] dark:text-[#FAF4EC] leading-tight">
               {isEn ? 'Official DICE Merch' : 'สินค้าทางการของ DICE'}
             </h2>
             <p className="text-[11px] font-medium text-[#736355] dark:text-[#B5AB99]">
@@ -262,7 +262,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
             href={artistUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#A52B35] dark:text-[#DEC084] min-h-[36px] shrink-0"
+            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] min-h-[36px] shrink-0"
           >
             <span>{isEn ? 'Shop all' : 'ไปที่ร้าน'}</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${product.title}${product.priceFormatted ? ` — ${product.priceFormatted}` : ''} — See More`}
-                  className="pfd-native-tap pfd-glass-card group relative shrink-0 snap-start w-[154px] aspect-[4/5] rounded-[18px] overflow-hidden block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
+                  className="pfd-native-tap pfd-glass-card group relative shrink-0 snap-start w-[154px] aspect-[4/5] rounded-[18px] overflow-hidden block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
                 >
                   <ProductImage
                     src={product.coverImage}
@@ -308,7 +308,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                     </span>
                   )}
                   <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#0C1813]/45 opacity-0 transition-opacity duration-250 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100">
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/88 dark:bg-[#0E1E17]/88 border border-white/80 dark:border-[#DEC084]/40 text-[#1F4234] dark:text-[#FAF4EC] text-[11px] font-bold tracking-wide shadow-lg">
+                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/88 dark:bg-[#0E1E17]/88 border border-white/80 dark:border-[#B9A7FF]/40 text-[#4930A8] dark:text-[#FAF4EC] text-[11px] font-bold tracking-wide shadow-lg">
                       <span>See More</span>
                       <ArrowUpRight className="w-3 h-3" />
                     </span>
@@ -339,17 +339,17 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
         {/* Editorial Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#A52B35] dark:text-[#DEC084]">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#6D4AFF] dark:text-[#B9A7FF]">
               <DiceMark className="w-4 h-4" pips={6} colorful />
               <span>OFFICIAL MERCHANDISE · KETCHUP SHOP</span>
             </p>
             <h2
               id="dice-merch-heading"
-              className="text-xl sm:text-3xl font-bold tracking-tight text-[#1F4234] dark:text-[#FAF4EC]"
+              className="text-xl sm:text-3xl font-bold tracking-tight text-[#4930A8] dark:text-[#FAF4EC]"
             >
               {isEn ? 'Official DICE Merchandise' : 'สินค้าทางการของ DICE'}
             </h2>
-            <p className="text-sm sm:text-base text-[#62544A] dark:text-[#BEB3A2] leading-[1.6]">
+            <p className="text-sm sm:text-base text-[#5C586C] dark:text-[#A19DB2] leading-[1.6]">
               {isEn ? 'Official Merchandise' : 'สินค้าออฟฟิเชียล'}
             </p>
           </div>
@@ -362,7 +362,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                   onClick={() => scrollRail('left')}
                   disabled={!canScrollLeft}
                   aria-label={isEn ? 'Scroll merchandise left' : 'เลื่อนสินค้าไปทางซ้าย'}
-                  className="pfd-glass-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-[#1F4234] dark:text-[#FAF4EC] hover:text-[#A52B35] dark:hover:text-[#DEC084] disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="pfd-glass-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-[#4930A8] dark:text-[#FAF4EC] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -371,7 +371,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                   onClick={() => scrollRail('right')}
                   disabled={!canScrollRight}
                   aria-label={isEn ? 'Scroll merchandise right' : 'เลื่อนสินค้าไปทางขวา'}
-                  className="pfd-glass-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-[#1F4234] dark:text-[#FAF4EC] hover:text-[#A52B35] dark:hover:text-[#DEC084] disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="pfd-glass-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-[#4930A8] dark:text-[#FAF4EC] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -382,7 +382,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
               href={artistUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 bg-[#1F4234] hover:bg-[#163226] dark:bg-[#DEC084] dark:hover:bg-[#E7CFA0] text-[#FAF3E8] dark:text-[#0E1A15] text-xs font-semibold rounded-full transition-colors shadow-[0_8px_20px_-10px_rgba(31,66,52,0.45)] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 bg-[#4930A8] hover:bg-[#163226] dark:bg-[#B9A7FF] dark:hover:bg-[#E7CFA0] text-[#FAF3E8] dark:text-[#0E1A15] text-xs font-semibold rounded-full transition-colors shadow-[0_8px_20px_-10px_rgba(73,48,168,0.45)] whitespace-nowrap"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>{isEn ? 'Visit Ketchup Shop' : 'ไปที่ร้าน Ketchup Shop'}</span>
@@ -393,7 +393,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
 
         {/* Filter Bar — Clean underline typography tabs */}
         {products.length > 0 && (
-          <div className="flex items-center justify-between gap-4 border-b border-[#DFD2C0] dark:border-[#D4B77A]/20">
+          <div className="flex items-center justify-between gap-4 border-b border-[#DFD2C0] dark:border-[#B9A7FF]/20">
             <div
               role="tablist"
               aria-label={isEn ? 'Filter merchandise by category' : 'กรองสินค้าตามหมวดหมู่'}
@@ -413,8 +413,8 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                     }}
                     className={`relative shrink-0 pb-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'text-[#A52B35] dark:text-[#DEC084]'
-                        : 'text-[#6D5D4F] dark:text-[#ABA08E] hover:text-[#1F4234] dark:hover:text-[#FAF4EC]'
+                        ? 'text-[#6D4AFF] dark:text-[#B9A7FF]'
+                        : 'text-[#6D5D4F] dark:text-[#ABA08E] hover:text-[#4930A8] dark:hover:text-[#FAF4EC]'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -425,7 +425,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                       <motion.span
                         layoutId="dice-merch-tab-indicator"
                         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute bottom-0 inset-x-0 h-[2px] bg-[#A52B35] dark:bg-[#DEC084]"
+                        className="absolute bottom-0 inset-x-0 h-[2px] bg-[#6D4AFF] dark:bg-[#B9A7FF]"
                       />
                     )}
                   </button>
@@ -453,14 +453,14 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
         {/* Error State */}
         {!isLoading && error && products.length === 0 && (
           <div className="pfd-xmas-card rounded-[16px] p-8 sm:p-10 text-center space-y-4">
-            <p className="text-sm sm:text-base font-semibold text-[#241C18] dark:text-[#F7F1E7]">
+            <p className="text-sm sm:text-base font-semibold text-[#22212A] dark:text-[#F4F3F8]">
               {error}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => void fetchProducts(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#A52B35] hover:bg-[#8E202A] text-white text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6D4AFF] hover:bg-[#8E202A] text-white text-xs font-semibold cursor-pointer transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Try again' : 'ลองโหลดอีกครั้ง'}</span>
@@ -469,7 +469,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                 href={artistUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#B49A65]/50 text-[#1F4234] dark:text-[#DEC084] text-xs font-semibold hover:border-[#A52B35] transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#6D4AFF]/50 text-[#4930A8] dark:text-[#B9A7FF] text-xs font-semibold hover:border-[#6D4AFF] transition-colors"
               >
                 <span>{isEn ? 'Open Ketchup Shop directly' : 'เปิดร้าน Ketchup Shop โดยตรง'}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -494,7 +494,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${product.title}${product.priceFormatted ? ` — ${product.priceFormatted}` : ''} — See More`}
-                    className="pfd-xmas-card group relative shrink-0 snap-start w-[210px] sm:w-[250px] lg:w-[272px] aspect-[4/5] rounded-[20px] overflow-hidden block transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52B35]"
+                    className="pfd-xmas-card group relative shrink-0 snap-start w-[210px] sm:w-[250px] lg:w-[272px] aspect-[4/5] rounded-[20px] overflow-hidden block transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
                   >
                     {product.badges.includes('NEW') && (
                       <span
@@ -520,7 +520,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
 
                     {/* Hover / Focus "See More" Glass Overlay */}
                     <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#0C1813]/48 opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-focus-visible:opacity-100">
-                      <span className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white/90 dark:bg-[#0F2019]/90 border border-white/85 dark:border-[#DEC084]/45 text-[#1F4234] dark:text-[#FAF4EC] text-xs sm:text-sm font-bold tracking-wide shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] translate-y-2 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                      <span className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white/90 dark:bg-[#0F2019]/90 border border-white/85 dark:border-[#B9A7FF]/45 text-[#4930A8] dark:text-[#FAF4EC] text-xs sm:text-sm font-bold tracking-wide shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] translate-y-2 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0">
                         <span>See More</span>
                         <ArrowUpRight className="w-4 h-4" />
                       </span>
@@ -536,7 +536,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                 type="button"
                 onClick={() => scrollRail('left')}
                 aria-label={isEn ? 'Previous items' : 'ดูสินค้าก่อนหน้า'}
-                className="hidden sm:flex pfd-liquid-bar absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full items-center justify-center text-[#1F4234] dark:text-[#FAF4EC] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-opacity duration-200 opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 cursor-pointer"
+                className="hidden sm:flex pfd-liquid-bar absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full items-center justify-center text-[#4930A8] dark:text-[#FAF4EC] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-opacity duration-200 opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -546,7 +546,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                 type="button"
                 onClick={() => scrollRail('right')}
                 aria-label={isEn ? 'Next items' : 'ดูสินค้าถัดไป'}
-                className="hidden sm:flex pfd-liquid-bar absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full items-center justify-center text-[#1F4234] dark:text-[#FAF4EC] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-opacity duration-200 opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 cursor-pointer"
+                className="hidden sm:flex pfd-liquid-bar absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full items-center justify-center text-[#4930A8] dark:text-[#FAF4EC] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-opacity duration-200 opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100 cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -563,7 +563,7 @@ export function DiceMerchSection({ variant = 'desktop' }: DiceMerchSectionProps)
                 href={storeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#1F4234] dark:text-[#DEC084] hover:underline underline-offset-2"
+                className="font-semibold text-[#4930A8] dark:text-[#B9A7FF] hover:underline underline-offset-2"
               >
                 shop.ketchupofficial.com
               </a>

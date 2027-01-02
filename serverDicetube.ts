@@ -17,7 +17,7 @@ export const TADA_LABELS_CHANNEL_ID = 'UChvk1ez0-qeKEn12-CYxrzQ';
 const DICE_SONRAY_UPLOADS = 'UUxmo74UP2OUMJehxTkV3Gvw';
 const TADA_LABELS_UPLOADS = 'UUhvk1ez0-qeKEn12-CYxrzQ';
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 
 export type DiceTubeVideoType = 'video' | 'short' | 'live';
 
@@ -226,9 +226,6 @@ export function classifyVideoCategory(params: {
   }
   if (t.includes('documentary') || t.includes('สารคดี')) return 'documentary';
   if (t.includes('dice playlist') || t.includes('playlist')) return 'playlist';
-  if (t.includes('studio') || t.includes('recording') || t.includes('ห้องอัด') || t.includes('rec.')) {
-    return 'studio';
-  }
   if (
     t.includes('dance practice') ||
     t.includes('choreography') ||
@@ -238,6 +235,9 @@ export function classifyVideoCategory(params: {
     t.includes('challenge')
   ) {
     return 'dance';
+  }
+  if (t.includes('studio') || t.includes('recording') || t.includes('ห้องอัด') || t.includes('rec.')) {
+    return 'studio';
   }
   if (t.includes('vlog') || t.includes('travel') || t.includes('trip') || t.includes('เที่ยว')) {
     return 'vlog';
@@ -560,6 +560,57 @@ async function fetchTextWithTimeout(url: string, timeoutMs = 14000): Promise<str
   }
 }
 
+/**
+ * Authoritative fallback check for YouTube Shorts vs regular Videos/Live.
+ * YouTube responds with HTTP 200 on /shorts/<id> for genuine Shorts and
+ * HTTP 303 redirect to /watch?v=<id> for regular horizontal Videos/Live streams.
+ */
+async function checkIsYouTubeShortUrl(id: string, timeoutMs = 5000): Promise<boolean | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`https://www.youtube.com/shorts/${encodeURIComponent(id)}`, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: controller.signal,
+      headers: {
+        'User-Agent': DEFAULT_UA,
+      },
+    });
+    if (res.status === 200) return true;
+    if (res.status >= 300 && res.status < 400) return false;
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveShortChecksBounded(
+  ids: string[],
+  concurrency = 6
+): Promise<Map<string, boolean>> {
+  const results = new Map<string, boolean>();
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < ids.length) {
+      const idx = cursor;
+      cursor += 1;
+      const id = ids[idx];
+      if (!id) continue;
+      const flag = await checkIsYouTubeShortUrl(id);
+      if (typeof flag === 'boolean') {
+        results.set(id, flag);
+      }
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, Math.max(1, ids.length)) }, () => worker())
+  );
+  return results;
+}
+
 async function fetchFromYouTubeApi(
   apiKey: string
 ): Promise<{ channel: DiceTubeChannelInfo; videos: DiceTubeVideo[] }> {
@@ -616,12 +667,45 @@ async function fetchFromYouTubeApi(
     return ids;
   };
 
-  const [diceIds, tadaIds] = await Promise.all([
-    collectPlaylistIds(DICE_SONRAY_UPLOADS, 60),
+  const diceSuffix = DICE_SONRAY_CHANNEL_ID.slice(2);
+  const tadaSuffix = TADA_LABELS_CHANNEL_ID.slice(2);
+
+  const [
+    diceVideoIds,
+    diceShortIds,
+    diceLiveIds,
+    diceAllIds,
+    tadaVideoIds,
+    tadaShortIds,
+    tadaLiveIds,
+    tadaAllIds,
+  ] = await Promise.all([
+    collectPlaylistIds(`UULF${diceSuffix}`, 60).catch(() => []),
+    collectPlaylistIds(`UUSH${diceSuffix}`, 60).catch(() => []),
+    collectPlaylistIds(`UULV${diceSuffix}`, 30).catch(() => []),
+    collectPlaylistIds(DICE_SONRAY_UPLOADS, 60).catch(() => []),
+    collectPlaylistIds(`UULF${tadaSuffix}`, 30, isTadaDiceVideo).catch(() => []),
+    collectPlaylistIds(`UUSH${tadaSuffix}`, 30, isTadaDiceVideo).catch(() => []),
+    collectPlaylistIds(`UULV${tadaSuffix}`, 15, isTadaDiceVideo).catch(() => []),
     collectPlaylistIds(TADA_LABELS_UPLOADS, 30, isTadaDiceVideo).catch(() => []),
   ]);
 
-  const uniqueIds = Array.from(new Set([...diceIds, ...tadaIds]));
+  const authShortSet = new Set([...diceShortIds, ...tadaShortIds]);
+  const authLiveSet = new Set([...diceLiveIds, ...tadaLiveIds]);
+  const authVideoSet = new Set([...diceVideoIds, ...tadaVideoIds]);
+
+  const uniqueIds = Array.from(
+    new Set([
+      ...diceShortIds,
+      ...diceLiveIds,
+      ...diceVideoIds,
+      ...diceAllIds,
+      ...tadaShortIds,
+      ...tadaLiveIds,
+      ...tadaVideoIds,
+      ...tadaAllIds,
+    ])
+  );
   const videos: DiceTubeVideo[] = [];
 
   for (let i = 0; i < uniqueIds.length; i += 50) {
@@ -645,12 +729,22 @@ async function fetchFromYouTubeApi(
       const durationSec = parseIsoDurationToSec(item?.contentDetails?.duration);
       const isLiveNow = snippet.liveBroadcastContent === 'live';
       const hasLiveDetails = Boolean(item?.liveStreamingDetails?.actualStartTime);
+      const forcedType: DiceTubeVideoType | undefined = isLiveNow
+        ? 'live'
+        : authShortSet.has(id)
+          ? 'short'
+          : authLiveSet.has(id)
+            ? 'live'
+            : authVideoSet.has(id)
+              ? 'video'
+              : undefined;
       const type = classifyVideoType({
         title,
         description,
         durationSec,
         hasLiveDetails,
         isLiveNow,
+        forcedType,
       });
       const category = classifyVideoCategory({ title, description, type });
       const thumbs = snippet.thumbnails || {};
@@ -710,9 +804,26 @@ async function fetchFromPublicYouTube(): Promise<{
   videos: DiceTubeVideo[];
 }> {
   const channelInfo = createDefaultChannelInfo();
-  const map = new Map<string, DiceTubeVideo>();
+  const shortsMap = new Map<string, DiceTubeVideo>();
+  const livesMap = new Map<string, DiceTubeVideo>();
+  const videosMap = new Map<string, DiceTubeVideo>();
+  const extrasMap = new Map<string, DiceTubeVideo>();
+  const rssMap = new Map<
+    string,
+    {
+      id: string;
+      title: string;
+      description: string;
+      channelId: string;
+      channelTitle: string;
+      channelHandle: string;
+      publishedAt: string;
+      viewCount: number;
+    }
+  >();
 
   const parseLockupItem = (
+    target: Map<string, DiceTubeVideo>,
     lm: any,
     defaultChannelId: string,
     defaultChannelTitle: string,
@@ -722,7 +833,7 @@ async function fetchFromPublicYouTube(): Promise<{
     filter?: (title: string, desc: string) => boolean
   ) => {
     const id = String(lm?.contentId || '');
-    if (!id || map.has(id)) return;
+    if (!id || target.has(id)) return;
     const meta = lm?.metadata?.lockupMetadataViewModel;
     const title = extractText(meta?.title).trim();
     if (!title) return;
@@ -768,17 +879,11 @@ async function fetchFromPublicYouTube(): Promise<{
       description: '',
       durationSec,
       isLiveNow,
-      forcedType,
+      forcedType: isLiveNow ? 'live' : forcedType,
     });
     const category = classifyVideoCategory({ title, description: '', type });
 
-    const sources = lm?.contentImage?.thumbnailViewModel?.image?.sources || [];
-    const thumbLow =
-      sources?.[0]?.url || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
-    const thumbHigh =
-      sources?.[sources.length - 1]?.url || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-
-    map.set(id, {
+    target.set(id, {
       id,
       title,
       description: '',
@@ -787,7 +892,7 @@ async function fetchFromPublicYouTube(): Promise<{
       channelHandle: defaultHandle,
       publishedAt: parseRelativeAgeToIso(publishedText, orderIdx * 1000),
       publishedTimeText: normalizePublishedText(publishedText),
-      thumbnail: canonicalThumb(id, 'mqdefault'),
+      thumbnail: canonicalThumb(id, type === 'short' ? 'hqdefault' : 'mqdefault'),
       thumbnailHigh: canonicalThumb(id, 'hqdefault'),
       durationSec,
       durationText: isLiveNow ? 'LIVE' : durationText || formatDurationSec(durationSec),
@@ -806,6 +911,7 @@ async function fetchFromPublicYouTube(): Promise<{
   };
 
   const parseVideoRenderer = (
+    target: Map<string, DiceTubeVideo>,
     vr: any,
     defaultChannelId: string,
     defaultChannelTitle: string,
@@ -815,7 +921,7 @@ async function fetchFromPublicYouTube(): Promise<{
     filter?: (title: string, desc: string) => boolean
   ) => {
     const id = String(vr?.videoId || '');
-    if (!id || map.has(id)) return;
+    if (!id || target.has(id)) return;
     const title = extractText(vr.title).trim();
     if (!title) return;
     const desc = extractText(vr.descriptionSnippet).trim();
@@ -841,10 +947,10 @@ async function fetchFromPublicYouTube(): Promise<{
       description: desc,
       durationSec,
       isLiveNow,
-      forcedType,
+      forcedType: isLiveNow ? 'live' : forcedType,
     });
     const category = classifyVideoCategory({ title, description: desc, type });
-    map.set(id, {
+    target.set(id, {
       id,
       title,
       description: desc,
@@ -853,8 +959,8 @@ async function fetchFromPublicYouTube(): Promise<{
       channelHandle: defaultHandle,
       publishedAt: parseRelativeAgeToIso(publishedText, orderIdx * 1000),
       publishedTimeText: normalizePublishedText(publishedText),
-      thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
-      thumbnailHigh: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      thumbnail: canonicalThumb(id, type === 'short' ? 'hqdefault' : 'mqdefault'),
+      thumbnailHigh: canonicalThumb(id, 'hqdefault'),
       durationSec,
       durationText: isLiveNow ? 'LIVE' : durationText || formatDurationSec(durationSec),
       viewCount: parseApproxViews(viewText),
@@ -872,30 +978,30 @@ async function fetchFromPublicYouTube(): Promise<{
   };
 
   const parseReelItem = (
+    target: Map<string, DiceTubeVideo>,
     rr: any,
     defaultChannelId: string,
     defaultChannelTitle: string,
     defaultHandle: string,
-    orderIdx: number
+    orderIdx: number,
+    filter?: (title: string, desc: string) => boolean
   ) => {
     const id = String(
       rr?.videoId ||
         rr?.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId ||
         ''
     );
-    if (!id || map.has(id)) return;
+    if (!id || target.has(id)) return;
     const title =
       extractText(rr.headline).trim() ||
       String(rr?.overlayMetadata?.primaryText?.content || '').trim() ||
       'DICE Short';
+    if (filter && !filter(title, '#shorts')) return;
     const viewText =
       extractText(rr.viewCountText) ||
       String(rr?.overlayMetadata?.secondaryText?.content || '');
-    const thumbArr = rr?.thumbnailViewModel?.thumbnailViewModel?.image?.sources || [];
-    const thumbUrl =
-      thumbArr?.[thumbArr.length - 1]?.url || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-    map.set(id, {
+    target.set(id, {
       id,
       title,
       description: '#shorts',
@@ -919,6 +1025,7 @@ async function fetchFromPublicYouTube(): Promise<{
   };
 
   const scrapeChannelTabAllPages = async (
+    target: Map<string, DiceTubeVideo>,
     url: string,
     defaultChannelId: string,
     defaultChannelTitle: string,
@@ -952,7 +1059,7 @@ async function fetchFromPublicYouTube(): Promise<{
       const rootNode = activeTab?.content?.richGridRenderer?.contents || data;
       const initialContents = Array.isArray(rootNode) ? rootNode : null;
 
-      let orderIdx = 0;
+      let orderIdx = target.size;
       const ingest = (node: any) => {
         const found = {
           video: [] as any[],
@@ -963,6 +1070,7 @@ async function fetchFromPublicYouTube(): Promise<{
         collectRenderersFromNode(node, found);
         for (const lm of found.lockup) {
           parseLockupItem(
+            target,
             lm,
             defaultChannelId,
             defaultChannelTitle,
@@ -974,6 +1082,7 @@ async function fetchFromPublicYouTube(): Promise<{
         }
         for (const vr of found.video) {
           parseVideoRenderer(
+            target,
             vr,
             defaultChannelId,
             defaultChannelTitle,
@@ -984,7 +1093,15 @@ async function fetchFromPublicYouTube(): Promise<{
           );
         }
         for (const rr of found.reel) {
-          parseReelItem(rr, defaultChannelId, defaultChannelTitle, defaultHandle, orderIdx++);
+          parseReelItem(
+            target,
+            rr,
+            defaultChannelId,
+            defaultChannelTitle,
+            defaultHandle,
+            orderIdx++,
+            filter
+          );
         }
         return found.continuation;
       };
@@ -1072,43 +1189,20 @@ async function fetchFromPublicYouTube(): Promise<{
         if (!id || !title) continue;
         const desc = descMatch ? decodeXmlEntities(descMatch[1]).trim() : '';
         if (filter && !filter(title, desc)) continue;
-        const existing = map.get(id);
-        const publishedAt =
-          pubMatch?.[1]?.trim() || existing?.publishedAt || new Date(0).toISOString();
-        const viewCount = Number(viewsMatch?.[1] || existing?.viewCount || 0);
-        if (existing) {
-          existing.publishedAt = publishedAt;
-          if (!existing.description && desc) existing.description = desc;
-          if (viewCount > existing.viewCount) existing.viewCount = viewCount;
-          if (existing.type !== 'live' && existing.type !== 'short') {
-            existing.category = classifyVideoCategory({
-              title: existing.title,
-              description: existing.description,
-              type: existing.type,
-            });
-          }
-          continue;
+        const publishedAt = pubMatch?.[1]?.trim() || new Date(0).toISOString();
+        const viewCount = Number(viewsMatch?.[1] || 0);
+        if (!rssMap.has(id)) {
+          rssMap.set(id, {
+            id,
+            title,
+            description: desc,
+            channelId,
+            channelTitle: defaultChannelTitle,
+            channelHandle: defaultHandle,
+            publishedAt,
+            viewCount,
+          });
         }
-        const type = classifyVideoType({ title, description: desc, durationSec: 0 });
-        map.set(id, {
-          id,
-          title,
-          description: desc,
-          channelId,
-          channelTitle: defaultChannelTitle,
-          channelHandle: defaultHandle,
-          publishedAt,
-          thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
-          thumbnailHigh: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-          durationSec: 0,
-          durationText: '',
-          viewCount,
-          likeCount: 0,
-          commentCount: 0,
-          type,
-          category: classifyVideoCategory({ title, description: desc, type }),
-          url: `https://www.youtube.com/watch?v=${id}`,
-        });
       }
     } catch {
       // Ignore RSS failure
@@ -1116,17 +1210,9 @@ async function fetchFromPublicYouTube(): Promise<{
   };
 
   await Promise.all([
-    // ALL @dice.sonray videos (Day 1 to present)
+    // ALL @dice.sonray authoritative tabs (isolated into separate maps so race order never affects type)
     scrapeChannelTabAllPages(
-      'https://www.youtube.com/@dice.sonray/videos',
-      DICE_SONRAY_CHANNEL_ID,
-      'DICE',
-      '@dice.sonray',
-      'video',
-      60
-    ),
-    // ALL @dice.sonray Shorts (Day 1 to present)
-    scrapeChannelTabAllPages(
+      shortsMap,
       'https://www.youtube.com/@dice.sonray/shorts',
       DICE_SONRAY_CHANNEL_ID,
       'DICE',
@@ -1134,8 +1220,8 @@ async function fetchFromPublicYouTube(): Promise<{
       'short',
       60
     ),
-    // ALL @dice.sonray Live streams & replays (Day 1 to present)
     scrapeChannelTabAllPages(
+      livesMap,
       'https://www.youtube.com/@dice.sonray/streams',
       DICE_SONRAY_CHANNEL_ID,
       'DICE',
@@ -1143,8 +1229,49 @@ async function fetchFromPublicYouTube(): Promise<{
       'live',
       30
     ),
-    // ALL @TADALABELS videos mentioning DICE (search + videos tab)
     scrapeChannelTabAllPages(
+      videosMap,
+      'https://www.youtube.com/@dice.sonray/videos',
+      DICE_SONRAY_CHANNEL_ID,
+      'DICE',
+      '@dice.sonray',
+      'video',
+      60
+    ),
+    // @TADALABELS authoritative tabs filtered to DICE content
+    scrapeChannelTabAllPages(
+      shortsMap,
+      'https://www.youtube.com/@TADALABELS/shorts',
+      TADA_LABELS_CHANNEL_ID,
+      'TADA LABELS',
+      '@tadalabels',
+      'short',
+      25,
+      isTadaDiceVideo
+    ),
+    scrapeChannelTabAllPages(
+      livesMap,
+      'https://www.youtube.com/@TADALABELS/streams',
+      TADA_LABELS_CHANNEL_ID,
+      'TADA LABELS',
+      '@tadalabels',
+      'live',
+      15,
+      isTadaDiceVideo
+    ),
+    scrapeChannelTabAllPages(
+      videosMap,
+      'https://www.youtube.com/@TADALABELS/videos',
+      TADA_LABELS_CHANNEL_ID,
+      'TADA LABELS',
+      '@tadalabels',
+      'video',
+      25,
+      isTadaDiceVideo
+    ),
+    // Search fallback for older @TADALABELS videos mentioning DICE
+    scrapeChannelTabAllPages(
+      extrasMap,
       'https://www.youtube.com/@TADALABELS/search?query=DICE',
       TADA_LABELS_CHANNEL_ID,
       'TADA LABELS',
@@ -1153,21 +1280,136 @@ async function fetchFromPublicYouTube(): Promise<{
       15,
       isTadaDiceVideo
     ),
-    scrapeChannelTabAllPages(
-      'https://www.youtube.com/@TADALABELS/videos',
-      TADA_LABELS_CHANNEL_ID,
-      'TADA LABELS',
-      '@tadalabels',
-      undefined,
-      25,
-      isTadaDiceVideo
-    ),
-    // RSS overlay for exact ISO published dates & exact latest view counts
+    // RSS collected separately purely for exact ISO published dates, descriptions, & latest views
     scrapeRss(DICE_SONRAY_CHANNEL_ID, 'DICE', '@dice.sonray'),
     scrapeRss(TADA_LABELS_CHANNEL_ID, 'TADA LABELS', '@tadalabels', isTadaDiceVideo),
   ]);
 
-  const videos = Array.from(map.values()).sort(
+  // Merge strictly by authoritative source priority:
+  // 1) /shorts tab  2) /streams tab  3) /videos tab  4) search extras  5) RSS-only unknowns
+  const merged = new Map<string, DiceTubeVideo>();
+
+  for (const [id, item] of shortsMap) {
+    merged.set(id, {
+      ...item,
+      type: 'short',
+      category: 'shorts',
+      thumbnail: canonicalThumb(id, 'hqdefault'),
+      thumbnailHigh: canonicalThumb(id, 'hqdefault'),
+      url: `https://www.youtube.com/shorts/${id}`,
+    });
+  }
+  for (const [id, item] of livesMap) {
+    if (merged.has(id)) continue;
+    merged.set(id, {
+      ...item,
+      type: 'live',
+      category: 'live',
+      url: `https://www.youtube.com/watch?v=${id}`,
+    });
+  }
+  for (const [id, item] of videosMap) {
+    if (merged.has(id)) continue;
+    const type: DiceTubeVideoType = item.isLiveNow ? 'live' : 'video';
+    merged.set(id, {
+      ...item,
+      type,
+      category: classifyVideoCategory({ title: item.title, description: item.description, type }),
+      url: `https://www.youtube.com/watch?v=${id}`,
+    });
+  }
+
+  // Track items whose type came only from non-authoritative sources (search or RSS)
+  const uncertainIds: string[] = [];
+  for (const [id, item] of extrasMap) {
+    if (merged.has(id)) continue;
+    merged.set(id, item);
+    if (item.type !== 'live' && (item.durationSec === 0 || item.durationSec <= 185)) {
+      uncertainIds.push(id);
+    }
+  }
+  for (const [id, rss] of rssMap) {
+    const existing = merged.get(id);
+    if (existing) {
+      // Enrich metadata ONLY — NEVER overwrite authoritative type!
+      if (rss.publishedAt && rss.publishedAt !== new Date(0).toISOString()) {
+        existing.publishedAt = rss.publishedAt;
+      }
+      if (!existing.description && rss.description) {
+        existing.description = rss.description;
+      }
+      if (rss.viewCount > existing.viewCount) {
+        existing.viewCount = rss.viewCount;
+      }
+      if (existing.type === 'video') {
+        existing.category = classifyVideoCategory({
+          title: existing.title,
+          description: existing.description,
+          type: 'video',
+        });
+      }
+      continue;
+    }
+    const type = classifyVideoType({
+      title: rss.title,
+      description: rss.description,
+      durationSec: 0,
+    });
+    merged.set(id, {
+      id,
+      title: rss.title,
+      description: rss.description,
+      channelId: rss.channelId,
+      channelTitle: rss.channelTitle,
+      channelHandle: rss.channelHandle,
+      publishedAt: rss.publishedAt,
+      thumbnail: canonicalThumb(id, type === 'short' ? 'hqdefault' : 'mqdefault'),
+      thumbnailHigh: canonicalThumb(id, 'hqdefault'),
+      durationSec: 0,
+      durationText: type === 'short' ? 'SHORTS' : '',
+      viewCount: rss.viewCount,
+      likeCount: 0,
+      commentCount: 0,
+      type,
+      category: classifyVideoCategory({ title: rss.title, description: rss.description, type }),
+      url:
+        type === 'short'
+          ? `https://www.youtube.com/shorts/${id}`
+          : `https://www.youtube.com/watch?v=${id}`,
+    });
+    if (type !== 'live') {
+      uncertainIds.push(id);
+    }
+  }
+
+  // Deterministically verify uncertain items (e.g. RSS-only @tadalabels uploads) via /shorts HEAD redirect
+  if (uncertainIds.length > 0) {
+    const uniqueUncertain = Array.from(new Set(uncertainIds)).slice(0, 60);
+    const checks = await resolveShortChecksBounded(uniqueUncertain, 6);
+    for (const [id, isShort] of checks) {
+      const item = merged.get(id);
+      if (!item || item.type === 'live') continue;
+      if (isShort) {
+        item.type = 'short';
+        item.category = 'shorts';
+        item.durationText = item.durationText || 'SHORTS';
+        item.thumbnail = canonicalThumb(id, 'hqdefault');
+        item.thumbnailHigh = canonicalThumb(id, 'hqdefault');
+        item.url = `https://www.youtube.com/shorts/${id}`;
+      } else if (item.type === 'short') {
+        item.type = 'video';
+        item.category = classifyVideoCategory({
+          title: item.title,
+          description: item.description,
+          type: 'video',
+        });
+        item.thumbnail = canonicalThumb(id, 'mqdefault');
+        item.url = `https://www.youtube.com/watch?v=${id}`;
+      }
+    }
+  }
+
+  const videos = Array.from(merged.values()).sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
 
@@ -1196,16 +1438,52 @@ export function registerDicetubeRoutes(opts: {
 
   const sanitizeVideos = (videos: DiceTubeVideo[]): DiceTubeVideo[] =>
     videos.map((v) => {
+      const normalizedType: DiceTubeVideoType =
+        v.type === 'short' || v.url?.includes('/shorts/') || v.category === 'shorts'
+          ? 'short'
+          : v.type === 'live' || v.isLiveNow || v.category === 'live'
+            ? 'live'
+            : 'video';
+      const normalizedCategory: DiceTubeCategoryKey =
+        normalizedType === 'short'
+          ? 'shorts'
+          : normalizedType === 'live'
+            ? 'live'
+            : v.category && v.category !== 'shorts' && v.category !== 'live'
+              ? v.category
+              : classifyVideoCategory({
+                  title: v.title,
+                  description: v.description || '',
+                  type: 'video',
+                });
+      const normalizedUrl =
+        normalizedType === 'short'
+          ? `https://www.youtube.com/shorts/${v.id}`
+          : `https://www.youtube.com/watch?v=${v.id}`;
       const hasSignedLow = v.thumbnail?.includes('sqp=') || v.thumbnail?.includes('?rs=');
       const hasSignedHigh =
         v.thumbnailHigh?.includes('sqp=') || v.thumbnailHigh?.includes('?rs=');
-      if (!hasSignedLow && !hasSignedHigh) return v;
+      const nextThumb = hasSignedLow
+        ? canonicalThumb(v.id, normalizedType === 'short' ? 'hqdefault' : 'mqdefault')
+        : v.thumbnail;
+      const nextThumbHigh = hasSignedHigh ? canonicalThumb(v.id, 'hqdefault') : v.thumbnailHigh;
+
+      if (
+        normalizedType === v.type &&
+        normalizedCategory === v.category &&
+        normalizedUrl === v.url &&
+        nextThumb === v.thumbnail &&
+        nextThumbHigh === v.thumbnailHigh
+      ) {
+        return v;
+      }
       return {
         ...v,
-        thumbnail: hasSignedLow
-          ? canonicalThumb(v.id, v.type === 'short' ? 'hqdefault' : 'mqdefault')
-          : v.thumbnail,
-        thumbnailHigh: hasSignedHigh ? canonicalThumb(v.id, 'hqdefault') : v.thumbnailHigh,
+        type: normalizedType,
+        category: normalizedCategory,
+        url: normalizedUrl,
+        thumbnail: nextThumb,
+        thumbnailHigh: nextThumbHigh,
       };
     });
 

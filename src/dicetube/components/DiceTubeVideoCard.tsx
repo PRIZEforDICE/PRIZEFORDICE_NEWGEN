@@ -48,7 +48,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
   const categoryStyle = video.category ? DICETUBE_CATEGORY_STYLES[video.category] : undefined;
 
   return (
-    <article className="group flex flex-col rounded-2xl p-2 bg-white/68 dark:bg-[#13201B]/72 border border-white/80 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_10px_24px_-18px_rgba(31,66,52,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_28px_-18px_rgba(0,0,0,0.58)] hover:bg-white/92 dark:hover:bg-[#1A2B24]/90 hover:-translate-y-1 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [contain:layout_style]">
+    <article className="group flex flex-col rounded-2xl p-2 bg-white/68 dark:bg-[#15131E]/72 border border-white/80 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_10px_24px_-18px_rgba(73,48,168,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_28px_-18px_rgba(0,0,0,0.58)] hover:bg-white/92 dark:hover:bg-[#1F1B30]/90 hover:-translate-y-1 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [contain:layout_style]">
       <div
         role="button"
         tabIndex={0}
@@ -59,7 +59,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
             onSelect(video.id);
           }
         }}
-        className={`relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#ECD9CF]/75 via-[#F3DFDA]/60 to-[#E1EBE5]/70 dark:from-[#1B2C25] dark:via-[#15241E] dark:to-[#101B17] cursor-pointer ${
+        className={`relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#ECD9CF]/75 via-[#F3DFDA]/60 to-[#E1EBE5]/70 dark:from-[#1B2C25] dark:via-[#161322] dark:to-[#101B17] cursor-pointer ${
           compactShort ? 'aspect-[9/16]' : 'aspect-video'
         }`}
       >
@@ -89,7 +89,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/22 transition-colors duration-300 flex items-center justify-center"
         >
-          <span className="w-11 h-11 rounded-full bg-white/92 dark:bg-[#13201B]/92 text-[#A52B35] dark:text-[#DEC084] shadow-lg flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+          <span className="w-11 h-11 rounded-full bg-white/92 dark:bg-[#15131E]/92 text-[#6D4AFF] dark:text-[#B9A7FF] shadow-lg flex items-center justify-center opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
             <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
           </span>
         </div>
@@ -104,7 +104,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
 
         {/* Duration / Live overlay */}
         {isLive ? (
-          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#A52B35] text-white text-[10px] font-bold font-mono tracking-wide shadow">
+          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#6D4AFF] text-white text-[10px] font-bold font-mono tracking-wide shadow">
             <Radio className="w-3 h-3" />
             <span>{video.isLiveNow ? 'LIVE' : video.durationText || 'LIVE'}</span>
           </span>
@@ -125,7 +125,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
           aria-label={isSaved ? copy.saved : copy.save}
           className={`absolute top-2 right-2 w-8 h-8 rounded-full inline-flex items-center justify-center border border-white/30 transition-[opacity,transform,background-color] duration-200 cursor-pointer ${
             isSaved
-              ? 'bg-[#A52B35] text-white opacity-100 scale-100'
+              ? 'bg-[#6D4AFF] text-white opacity-100 scale-100'
               : 'bg-black/65 text-white opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 focus:opacity-100 focus:scale-100'
           }`}
         >
@@ -167,14 +167,14 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="w-9 h-9 rounded-full object-cover shrink-0 bg-[#F5EAE4] dark:bg-white/10 ring-1 ring-white/60 dark:ring-white/15"
+              className="w-9 h-9 rounded-full object-cover shrink-0 bg-[#F1ECFF] dark:bg-white/10 ring-1 ring-white/60 dark:ring-white/15"
             />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="text-[13.5px] sm:text-sm font-semibold leading-snug text-[#241C18] dark:text-[#F7F1E7] line-clamp-2 group-hover:text-[#A52B35] dark:group-hover:text-[#DEC084] transition-colors">
+            <h3 className="text-[13.5px] sm:text-sm font-semibold leading-snug text-[#22212A] dark:text-[#F4F3F8] line-clamp-2 group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
               {video.title}
             </h3>
-            <p className="text-xs text-[#62544A] dark:text-[#DFD2BE]/75 truncate flex items-center gap-1.5">
+            <p className="text-xs text-[#5C586C] dark:text-[#D5C9FF]/75 truncate flex items-center gap-1.5">
               <span className="truncate">{video.channelHandle}</span>
               {categoryLabel && (
                 <>
@@ -183,7 +183,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
                   </span>
                   <span
                     className={`font-semibold truncate shrink-0 ${
-                      categoryStyle?.textClass ?? 'text-[#A52B35] dark:text-[#DEC084]'
+                      categoryStyle?.textClass ?? 'text-[#6D4AFF] dark:text-[#B9A7FF]'
                     }`}
                   >
                     {categoryLabel}
@@ -191,7 +191,7 @@ export const DiceTubeVideoCard = memo(function DiceTubeVideoCard({
                 </>
               )}
             </p>
-            <p className="text-[11.5px] font-mono tabular-nums text-[#6F6156] dark:text-[#DFD2BE]/65 truncate">
+            <p className="text-[11.5px] font-mono tabular-nums text-[#6F6156] dark:text-[#D5C9FF]/65 truncate">
               {viewStr} {copy.views}
               {relDate ? ` · ${relDate}` : ''}
             </p>

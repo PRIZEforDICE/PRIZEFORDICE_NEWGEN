@@ -66,7 +66,7 @@ export function Footer({
   onOpenAdmin,
 }: FooterProps) {
   const { lang, setLang, isEn } = useLanguage();
-  const { isNewYear, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
+  const { isNewYear, isWinter, targetYear, buddhistYearThai, thaiZodiac } = useSeasonalTheme();
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
   const adminTapRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
@@ -123,29 +123,33 @@ export function Footer({
       {/* Seasonal Panoramic Horizon */}
       {isNewYear ? (
         <NewYearHorizon targetYear={targetYear} className="-mb-px" />
-      ) : (
+      ) : isWinter ? (
         <WinterVillageHorizon className="-mb-px" />
-      )}
+      ) : null}
 
       <footer
         id="footer"
-        className={`relative backdrop-blur-lg backdrop-saturate-[1.55] border-t pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))] ${
+        className={`relative border-t pt-12 sm:pt-16 pb-[max(3rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pb-[max(4rem,calc(4rem+env(safe-area-inset-bottom)))] ${
           isNewYear
-            ? 'bg-[#FCF8EE]/72 dark:bg-[#0E111C]/72 border-[#D4B574]/38 dark:border-[#E6C77A]/24 shadow-[inset_0_1.5px_0_rgba(255,248,228,0.85),0_-18px_46px_-26px_rgba(26,35,58,0.22)] dark:shadow-[inset_0_1px_0_rgba(246,228,178,0.16),0_-22px_54px_-22px_rgba(0,0,0,0.8)]'
-            : 'bg-white/54 dark:bg-[#0B1612]/66 border-white/80 dark:border-white/15 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.92),0_-18px_46px_-26px_rgba(24,52,42,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.72)]'
+            ? 'backdrop-blur-lg backdrop-saturate-[1.55] bg-[#FCF8EE]/72 dark:bg-[#0E111C]/72 border-[#D4B574]/38 dark:border-[#E6C77A]/24 shadow-[inset_0_1.5px_0_rgba(255,248,228,0.85),0_-18px_46px_-26px_rgba(26,35,58,0.22)] dark:shadow-[inset_0_1px_0_rgba(246,228,178,0.16),0_-22px_54px_-22px_rgba(0,0,0,0.8)]'
+            : isWinter
+              ? 'backdrop-blur-lg backdrop-saturate-[1.55] bg-white/54 dark:bg-[#0B1612]/66 border-white/80 dark:border-white/15 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.92),0_-18px_46px_-26px_rgba(73,48,168,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-18px_48px_-22px_rgba(0,0,0,0.72)]'
+              : 'bg-[#F4F2FA] dark:bg-[#15131E] border-[#E6E3EF] dark:border-[#282438]'
         }`}
       >
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-0 inset-x-0 h-[3px] ${
-            isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-xmas-ribbon-rule'
-          }`}
-        />
+        {(isNewYear || isWinter) && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 inset-x-0 h-[3px] ${
+              isNewYear ? 'pfd-ny-ribbon-rule' : 'pfd-xmas-ribbon-rule'
+            }`}
+          />
+        )}
 
       {/* Translucent Two-Dice (6 and 5) Watermark Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0 text-[#1F4234] dark:text-[#DEC084]"
+        className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0 text-[#4930A8] dark:text-[#B9A7FF]"
       >
         <div className="absolute -bottom-8 -right-4 sm:right-12 flex items-end gap-5 opacity-[0.065] dark:opacity-[0.08]">
           <div className="-rotate-12 transform">
@@ -217,38 +221,34 @@ export function Footer({
             <DicePrismStrip
               size="sm"
               mono
-              className="text-[#1F4234] dark:text-[#DEC084]"
+              className="text-[#4930A8] dark:text-[#B9A7FF]"
             />
-            <p
-              className={`text-xs tracking-[0.12em] ${
-                isNewYear
-                  ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
-                  : 'font-xmas-serif uppercase tracking-[0.22em] text-[#A52B35] dark:text-[#DEC084]'
-              }`}
-            >
-              {isNewYear
-                ? isEn
-                  ? `Happy New Year ${targetYear} · PRIZE FOR DICE`
-                  : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai} · PRIZE FOR DICE`
-                : 'Winter & Christmas 2026 · PRIZE FOR DICE'}
-            </p>
-            <p
-              className={`text-sm font-medium bg-clip-text text-transparent ${
-                isNewYear
-                  ? 'bg-gradient-to-r from-[#9E2436] via-[#C69A3C] to-[#1E5B52] dark:from-[#F6DC94] dark:via-[#E69FB2] dark:to-[#6EC9B6]'
-                  : 'bg-gradient-to-r from-[#A52B35] via-[#B49A65] to-[#1F4234] dark:from-[#E16B76] dark:via-[#DEC084] dark:to-[#79B49B]'
-              }`}
-            >
+            {(isNewYear || isWinter) && (
+              <p
+                className={`text-xs tracking-[0.12em] ${
+                  isNewYear
+                    ? 'font-thai-royal text-[#8E2436] dark:text-[#ECCF84]'
+                    : 'font-xmas-serif uppercase tracking-[0.22em] text-[#6D4AFF] dark:text-[#B9A7FF]'
+                }`}
+              >
+                {isNewYear
+                  ? isEn
+                    ? `Happy New Year ${targetYear} · PRIZE FOR DICE`
+                    : `สวัสดีปีใหม่ ${thaiZodiac} พ.ศ. ${buddhistYearThai} · PRIZE FOR DICE`
+                  : 'Winter & Christmas 2026 · PRIZE FOR DICE'}
+              </p>
+            )}
+            <p className="text-sm font-medium text-[#6D4AFF] dark:text-[#E06B75]">
               {settings.tagline}
             </p>
-            <p className="text-sm leading-[1.7] text-[#62544A] dark:text-[#BEB3A2] max-w-[65ch]">
+            <p className="text-sm leading-[1.7] text-[#5C586C] dark:text-[#A19DB2] max-w-[65ch]">
               {settings.description}
             </p>
-            <p className="text-xs text-[#62544A] dark:text-[#BEB3A2]">
+            <p className="text-xs text-[#5C586C] dark:text-[#A19DB2]">
               {isEn ? 'Contact:' : 'ติดต่อเว็บไซต์:'}{' '}
               <a
                 href={`mailto:${settings.contactEmail || 'contact@prizefordice.com'}`}
-                className="font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline"
+                className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline"
               >
                 {settings.contactEmail || 'contact@prizefordice.com'}
               </a>
@@ -261,7 +261,7 @@ export function Footer({
                   e.preventDefault();
                   onNavigate('/apps');
                 }}
-                className="text-xs font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline whitespace-nowrap"
+                className="text-xs font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline whitespace-nowrap"
               >
                 {isEn ? 'App download page' : 'หน้าดาวน์โหลดแอป'}
               </a>
@@ -277,7 +277,7 @@ export function Footer({
                     href={col.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-block text-xs font-bold text-[#241C18] dark:text-[#F7F1E7] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-colors text-left"
+                    className="inline-block text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors text-left"
                   >
                     {col.heading}
                   </a>
@@ -285,7 +285,7 @@ export function Footer({
                   <button
                     type="button"
                     onClick={() => onNavigate(col.href)}
-                    className="text-xs font-bold text-[#241C18] dark:text-[#F7F1E7] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-colors cursor-pointer text-left"
+                    className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer text-left"
                   >
                     {col.heading}
                   </button>
@@ -307,7 +307,7 @@ export function Footer({
                                 onNavigate(link.href);
                               }
                             }}
-                            className="block truncate text-xs leading-[1.6] text-[#62544A] dark:text-[#BEB3A2] hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-colors"
+                            className="block truncate text-xs leading-[1.6] text-[#5C586C] dark:text-[#A19DB2] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors"
                           >
                             {link.label}
                           </a>
@@ -321,7 +321,7 @@ export function Footer({
         </div>
 
         {/* Bottom Bar: Copyright, Icon-Only Socials, Compact Legal Links & Disclaimer */}
-        <div className="pt-6 border-t border-[#E3D7C7] dark:border-[#263B32] space-y-4 text-xs text-[#62544A] dark:text-[#BEB3A2]">
+        <div className="pt-6 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#5C586C] dark:text-[#A19DB2]">
           {/* Row 1: Copyright + Icon-only Socials & Language Switcher */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
             <p
@@ -340,7 +340,7 @@ export function Footer({
                   rel="noreferrer"
                   aria-label={`${social.label}${social.handle ? ` (${social.handle})` : ''}`}
                   title={`${social.label}${social.handle ? ` · ${social.handle}` : ''}`}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full pfd-glass-btn text-[#1F4234] dark:text-[#DEC084] hover:text-white hover:bg-[#A52B35] hover:border-[#A52B35] transition-all duration-200 ease-[var(--pfd-ease)]"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full pfd-glass-btn text-[#4930A8] dark:text-[#B9A7FF] hover:text-white hover:bg-[#6D4AFF] hover:border-[#6D4AFF] transition-all duration-200 ease-[var(--pfd-ease)]"
                 >
                   <SocialGlyph label={social.label} />
                 </a>
@@ -356,8 +356,8 @@ export function Footer({
                   title={isEn ? 'Switch language' : 'สลับภาษาเว็บไซต์'}
                   className={`inline-flex items-center justify-center gap-1 px-2.5 h-9 rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
                     isLangMenuOpen
-                      ? 'border-[#A52B35] bg-[#A52B35] text-white shadow-xs'
-                      : 'pfd-glass-btn hover:border-[#A52B35]/55 text-[#1F4234] dark:text-[#F7F1E7]'
+                      ? 'border-[#6D4AFF] bg-[#6D4AFF] text-white shadow-xs'
+                      : 'pfd-glass-btn hover:border-[#6D4AFF]/55 text-[#4930A8] dark:text-[#F4F3F8]'
                   }`}
                 >
                   <Globe className="w-[16px] h-[16px] shrink-0" />
@@ -374,7 +374,7 @@ export function Footer({
                       transition={{ duration: 0.14 }}
                       className="absolute right-0 bottom-full mb-2 w-52 max-h-80 overflow-y-auto rounded-2xl pfd-glass-modal p-1.5 z-50"
                     >
-                      <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#62544A] dark:text-[#BEB3A2]">
+                      <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#5C586C] dark:text-[#A19DB2]">
                         {isEn ? 'Language' : 'เลือกภาษา'}
                       </p>
                       {LANGUAGE_OPTIONS.map((opt) => (
@@ -387,8 +387,8 @@ export function Footer({
                           }}
                           className={`w-full flex items-center justify-between px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors mt-0.5 first:mt-0 ${
                             lang === opt.code
-                              ? 'bg-[#A52B35] text-white'
-                              : 'text-[#241C18] dark:text-[#F7F1E7] hover:bg-[#F5EAE4]/80 dark:hover:bg-[#1D2F27]/80'
+                              ? 'bg-[#6D4AFF] text-white'
+                              : 'text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#F1ECFF]/80 dark:hover:bg-[#262236]/80'
                           }`}
                         >
                           <span className="truncate">
@@ -423,7 +423,7 @@ export function Footer({
                       e.preventDefault();
                       onNavigate(item.href);
                     }}
-                    className="hover:text-[#A52B35] dark:hover:text-[#DEC084] transition-colors whitespace-nowrap"
+                    className="hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors whitespace-nowrap"
                   >
                     {item.label}
                   </a>

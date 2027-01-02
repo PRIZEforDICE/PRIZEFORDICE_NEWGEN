@@ -31,9 +31,7 @@ export const siteSettings: SiteSettings = {
   contactEmail: 'contact@prizefordice.com',
   socialLinks: [
     { label: 'TikTok', handle: 'PRIZEFORDICE', url: 'https://www.tiktok.com/@PRIZEFORDICE' },
-    { label: 'Facebook', handle: 'PRIZEFORDICE', url: 'https://www.facebook.com/PRIZEFORDICE' },
     { label: 'X', handle: 'PRIZEFORDICE', url: 'https://x.com/PRIZEFORDICE' },
-    { label: 'Instagram', handle: 'prizefordice_th', url: 'https://www.instagram.com/prizefordice_th/' },
   ],
   aboutWebsite: {
     eyebrow: 'ABOUT WEBSITE',

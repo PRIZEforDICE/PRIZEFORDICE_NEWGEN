@@ -13,58 +13,58 @@ export const DICE_SPECTRUM: Record<
   }
 > = {
   1: {
-    name: 'Holiday Crimson',
-    hex: '#A52B35',
-    softLight: 'bg-[#F8EAE6]',
-    softDark: 'dark:bg-[#2B191C]',
-    border: 'border-[#A52B35]/35',
-    text: 'text-[#A52B35] dark:text-[#F0A0A8]',
-    gradient: 'from-[#A52B35] to-[#C88B4E]',
+    name: 'DICE Violet',
+    hex: '#6D4AFF',
+    softLight: 'bg-[#F1ECFF]',
+    softDark: 'dark:bg-[#241D3D]',
+    border: 'border-[#6D4AFF]/35',
+    text: 'text-[#6D4AFF] dark:text-[#C5B6FF]',
+    gradient: 'from-[#6D4AFF] to-[#9E82FF]',
   },
   2: {
-    name: 'Pine Evergreen',
-    hex: '#1F4234',
-    softLight: 'bg-[#EBF2EE]',
-    softDark: 'dark:bg-[#172B23]',
-    border: 'border-[#1F4234]/35',
-    text: 'text-[#1F4234] dark:text-[#96CBB3]',
-    gradient: 'from-[#1F4234] to-[#2F6852]',
+    name: 'Sky Prism',
+    hex: '#0EA5E9',
+    softLight: 'bg-[#EDF7FD]',
+    softDark: 'dark:bg-[#132533]',
+    border: 'border-[#0EA5E9]/35',
+    text: 'text-[#0284C7] dark:text-[#7DD3FC]',
+    gradient: 'from-[#0284C7] to-[#38BDF8]',
   },
   3: {
-    name: 'Holly Berry',
-    hex: '#9A2535',
-    softLight: 'bg-[#F7E8EA]',
-    softDark: 'dark:bg-[#2D181C]',
-    border: 'border-[#9A2535]/35',
-    text: 'text-[#9A2535] dark:text-[#EEA0AA]',
-    gradient: 'from-[#9A2535] to-[#C9414C]',
+    name: 'Royal Indigo',
+    hex: '#4F46E5',
+    softLight: 'bg-[#EEF0FF]',
+    softDark: 'dark:bg-[#1C1E38]',
+    border: 'border-[#4F46E5]/35',
+    text: 'text-[#4F46E5] dark:text-[#A5B4FC]',
+    gradient: 'from-[#4F46E5] to-[#6D4AFF]',
   },
   4: {
-    name: 'Antique Gold',
-    hex: '#B49A65',
-    softLight: 'bg-[#F8F1E2]',
-    softDark: 'dark:bg-[#2B2418]',
-    border: 'border-[#B49A65]/40',
-    text: 'text-[#8F7035] dark:text-[#DEC084]',
-    gradient: 'from-[#A68447] to-[#D4B77A]',
+    name: 'Soft Iris',
+    hex: '#7C5CFF',
+    softLight: 'bg-[#F3EFFF]',
+    softDark: 'dark:bg-[#241E3B]',
+    border: 'border-[#7C5CFF]/35',
+    text: 'text-[#5734E6] dark:text-[#B9A7FF]',
+    gradient: 'from-[#5734E6] to-[#9E82FF]',
   },
   5: {
-    name: 'Winter Fir',
-    hex: '#285240',
-    softLight: 'bg-[#EAF1EC]',
-    softDark: 'dark:bg-[#162821]',
-    border: 'border-[#285240]/35',
-    text: 'text-[#244E3D] dark:text-[#94CEB6]',
-    gradient: 'from-[#285240] to-[#B49A65]',
+    name: 'Deep Orchid',
+    hex: '#8B5CF6',
+    softLight: 'bg-[#F5F0FF]',
+    softDark: 'dark:bg-[#251B3A]',
+    border: 'border-[#8B5CF6]/35',
+    text: 'text-[#7C3AED] dark:text-[#C4B5FD]',
+    gradient: 'from-[#7C3AED] to-[#A78BFA]',
   },
   6: {
-    name: 'Garnet Velvet',
-    hex: '#842029',
-    softLight: 'bg-[#F5EAE4]',
-    softDark: 'dark:bg-[#28181A]',
-    border: 'border-[#842029]/35',
-    text: 'text-[#842029] dark:text-[#E8A5AB]',
-    gradient: 'from-[#842029] to-[#A52B35]',
+    name: 'Midnight Violet',
+    hex: '#4930A8',
+    softLight: 'bg-[#ECE9F4]',
+    softDark: 'dark:bg-[#1E1930]',
+    border: 'border-[#4930A8]/35',
+    text: 'text-[#4930A8] dark:text-[#B9A7FF]',
+    gradient: 'from-[#4930A8] to-[#6D4AFF]',
   },
 };
 
@@ -108,42 +108,42 @@ export function DiceMark({
       )}
       {pips === 2 && (
         <>
-          <circle cx="9.2" cy="9.2" r="1.85" fill={useColor ? '#A52B35' : 'currentColor'} />
-          <circle cx="18.8" cy="18.8" r="1.85" fill={useColor ? '#1F4234' : 'currentColor'} />
+          <circle cx="9.2" cy="9.2" r="1.85" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="18.8" cy="18.8" r="1.85" fill={useColor ? '#0EA5E9' : 'currentColor'} />
         </>
       )}
       {pips === 3 && (
         <>
-          <circle cx="8.5" cy="8.5" r="1.7" fill={useColor ? '#1F4234' : 'currentColor'} />
-          <circle cx="14" cy="14" r="2" fill={useColor ? '#B49A65' : 'currentColor'} />
-          <circle cx="19.5" cy="19.5" r="1.7" fill={useColor ? '#A52B35' : 'currentColor'} />
+          <circle cx="8.5" cy="8.5" r="1.7" fill={useColor ? '#4F46E5' : 'currentColor'} />
+          <circle cx="14" cy="14" r="2" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="19.5" cy="19.5" r="1.7" fill={useColor ? '#0EA5E9' : 'currentColor'} />
         </>
       )}
       {pips === 4 && (
         <>
-          <circle cx="9" cy="9" r="1.7" fill={useColor ? '#A52B35' : 'currentColor'} />
-          <circle cx="19" cy="9" r="1.7" fill={useColor ? '#B49A65' : 'currentColor'} />
-          <circle cx="9" cy="19" r="1.7" fill={useColor ? '#1F4234' : 'currentColor'} />
-          <circle cx="19" cy="19" r="1.7" fill={useColor ? '#9A2535' : 'currentColor'} />
+          <circle cx="9" cy="9" r="1.7" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="19" cy="9" r="1.7" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="9" cy="19" r="1.7" fill={useColor ? '#4930A8' : 'currentColor'} />
+          <circle cx="19" cy="19" r="1.7" fill={useColor ? '#6D4AFF' : 'currentColor'} />
         </>
       )}
       {pips === 5 && (
         <>
-          <circle cx="8.5" cy="8.5" r="1.6" fill={useColor ? '#A52B35' : 'currentColor'} />
-          <circle cx="19.5" cy="8.5" r="1.6" fill={useColor ? '#1F4234' : 'currentColor'} />
-          <circle cx="14" cy="14" r="1.95" fill={useColor ? '#B49A65' : 'currentColor'} />
-          <circle cx="8.5" cy="19.5" r="1.6" fill={useColor ? '#1F4234' : 'currentColor'} />
-          <circle cx="19.5" cy="19.5" r="1.6" fill={useColor ? '#A52B35' : 'currentColor'} />
+          <circle cx="8.5" cy="8.5" r="1.6" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="19.5" cy="8.5" r="1.6" fill={useColor ? '#4930A8' : 'currentColor'} />
+          <circle cx="14" cy="14" r="1.95" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="8.5" cy="19.5" r="1.6" fill={useColor ? '#4930A8' : 'currentColor'} />
+          <circle cx="19.5" cy="19.5" r="1.6" fill={useColor ? '#6D4AFF' : 'currentColor'} />
         </>
       )}
       {pips === 6 && (
         <>
-          <circle cx="9" cy="8" r="1.55" fill={useColor ? '#A52B35' : 'currentColor'} />
-          <circle cx="19" cy="8" r="1.55" fill={useColor ? '#1F4234' : 'currentColor'} />
-          <circle cx="9" cy="14" r="1.55" fill={useColor ? '#B49A65' : 'currentColor'} />
-          <circle cx="19" cy="14" r="1.55" fill={useColor ? '#A52B35' : 'currentColor'} />
-          <circle cx="9" cy="20" r="1.55" fill={useColor ? '#1F4234' : 'currentColor'} />
-          <circle cx="19" cy="20" r="1.55" fill={useColor ? '#B49A65' : 'currentColor'} />
+          <circle cx="9" cy="8" r="1.55" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="19" cy="8" r="1.55" fill={useColor ? '#4930A8' : 'currentColor'} />
+          <circle cx="9" cy="14" r="1.55" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="19" cy="14" r="1.55" fill={useColor ? '#6D4AFF' : 'currentColor'} />
+          <circle cx="9" cy="20" r="1.55" fill={useColor ? '#4930A8' : 'currentColor'} />
+          <circle cx="19" cy="20" r="1.55" fill={useColor ? '#6D4AFF' : 'currentColor'} />
         </>
       )}
     </svg>

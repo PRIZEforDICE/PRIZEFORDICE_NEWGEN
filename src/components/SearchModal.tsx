@@ -104,7 +104,7 @@ export function SearchModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#241C18]/45 dark:bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#22212A]/45 dark:bg-black/70 backdrop-blur-sm"
             onClick={onClose}
             role="dialog"
             aria-modal="true"
@@ -116,11 +116,11 @@ export function SearchModal({
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl bg-white/82 dark:bg-[#13201B]/86 backdrop-blur-2xl backdrop-saturate-150 border border-white/75 dark:border-white/15 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-white/82 dark:bg-[#15131E]/86 backdrop-blur-2xl backdrop-saturate-150 border border-white/75 dark:border-white/15 shadow-2xl overflow-hidden"
           >
             {/* Search Input Header */}
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E3D7C7] dark:border-[#263B32]">
-              <Search className="w-5 h-5 text-[#A52B35] dark:text-[#DEC084] shrink-0" />
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E6E3EF] dark:border-[#282438]">
+              <Search className="w-5 h-5 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -131,13 +131,13 @@ export function SearchModal({
                     ? 'Search #DICESCHEDULE, songs, works, or members...'
                     : 'ค้นหาตารางงาน DICE ผลงาน หรือสมาชิก...'
                 }
-                className="w-full bg-transparent text-sm sm:text-base text-[#241C18] dark:text-[#F4F3F8] placeholder:text-[#62544A] dark:placeholder:text-[#BEB3A2] focus:outline-none"
+                className="w-full bg-transparent text-sm sm:text-base text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#5C586C] dark:placeholder:text-[#A19DB2] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] hover:text-[#241C18] dark:hover:text-[#F4F3F8] px-2 py-1 cursor-pointer"
+                  className="text-xs font-medium text-[#5C586C] dark:text-[#A19DB2] hover:text-[#22212A] dark:hover:text-[#F4F3F8] px-2 py-1 cursor-pointer"
                 >
                   {isEn ? 'Clear' : 'ล้าง'}
                 </button>
@@ -146,7 +146,7 @@ export function SearchModal({
                 type="button"
                 onClick={onClose}
                 aria-label={isEn ? 'Close search dialog' : 'ปิดหน้าต่างค้นหา'}
-                className="w-8 h-8 rounded-full inline-flex items-center justify-center bg-[#F5EAE4]/80 dark:bg-[#1B2D25]/80 text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB]/90 cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-full inline-flex items-center justify-center bg-[#F1ECFF]/80 dark:bg-[#242033]/80 text-[#4930A8] dark:text-[#F1ECFF] hover:bg-[#E2DAF7]/90 cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -156,7 +156,7 @@ export function SearchModal({
             <div className="px-5 py-3 bg-[#F7F7FA]/55 dark:bg-white/[0.04] border-b border-white/60 dark:border-white/10 space-y-2.5">
               {!query && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-                  <span className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] shrink-0">
+                  <span className="text-xs font-medium text-[#5C586C] dark:text-[#A19DB2] shrink-0">
                     {isEn ? 'Suggested:' : 'คำค้นแนะนำ:'}
                   </span>
                   {suggestions.map((term) => (
@@ -164,7 +164,7 @@ export function SearchModal({
                       key={term}
                       type="button"
                       onClick={() => setQuery(term)}
-                      className="text-xs px-3 py-1 rounded-full bg-[#F5EAE4] dark:bg-[#1B2D25] border border-[#DFD0BC]/85 dark:border-[#2B4439] text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="text-xs px-3 py-1 rounded-full bg-[#F1ECFF] dark:bg-[#242033] border border-[#CEC9DE]/85 dark:border-[#322952] text-[#4930A8] dark:text-[#F1ECFF] hover:bg-[#E2DAF7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {term}
                     </button>
@@ -180,8 +180,8 @@ export function SearchModal({
                     onClick={() => setActiveTab(tab.id)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       activeTab === tab.id
-                        ? 'bg-[#A52B35] border-[#D24B57]/50 text-white'
-                        : 'bg-[#F5EAE4] dark:bg-[#1B2D25] border-[#DFD0BC]/85 dark:border-[#2B4439] text-[#1F4234] dark:text-[#F5EAE4] hover:bg-[#E7D5CB] dark:hover:bg-[#21362D]'
+                        ? 'bg-[#6D4AFF] border-[#B9A7FF]/50 text-white'
+                        : 'bg-[#F1ECFF] dark:bg-[#242033] border-[#CEC9DE]/85 dark:border-[#322952] text-[#4930A8] dark:text-[#F1ECFF] hover:bg-[#E2DAF7] dark:hover:bg-[#2C2640]'
                     }`}
                   >
                     {tab.label} <span className="tabular-nums opacity-80">({tab.count})</span>
@@ -194,10 +194,10 @@ export function SearchModal({
             <div className="max-h-[55vh] overflow-y-auto p-4 space-y-5">
               {totalMatches === 0 ? (
                 <div className="py-12 text-center space-y-2">
-                  <p className="text-sm font-medium text-[#241C18] dark:text-[#F4F3F8]">
+                  <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8]">
                     {isEn ? `No results found for “${query}”` : `ไม่พบข้อมูลที่ตรงกับ “${query}”`}
                   </p>
-                  <p className="text-xs text-[#62544A] dark:text-[#BEB3A2]">
+                  <p className="text-xs text-[#5C586C] dark:text-[#A19DB2]">
                     {isEn
                       ? 'Try searching by song title, event venue, or a DICE member name.'
                       : 'ลองค้นหาด้วยชื่อเพลง สถานที่จัดงาน หรือชื่อสมาชิก DICE'}
@@ -208,7 +208,7 @@ export function SearchModal({
                   {(activeTab === 'all' || activeTab === 'schedules') &&
                     results.schedules.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] px-2">
+                        <p className="text-xs font-medium text-[#5C586C] dark:text-[#A19DB2] px-2">
                           {isEn ? 'Schedule' : 'ตารางงาน'}
                         </p>
                         {results.schedules.map((item) => (
@@ -219,14 +219,14 @@ export function SearchModal({
                               onClose();
                               onSelectSchedule(item);
                             }}
-                            className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FBF5EE] dark:hover:bg-[#1D2F27] text-left transition-colors cursor-pointer"
+                            className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F7F7FA] dark:hover:bg-[#262236] text-left transition-colors cursor-pointer"
                           >
-                            <Calendar className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0 mt-0.5" />
+                            <Calendar className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#241C18] dark:text-[#F4F3F8] line-clamp-1">
+                              <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                                 {item.title}
                               </p>
-                              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5 tabular-nums">
+                              <p className="text-xs text-[#5C586C] dark:text-[#A19DB2] mt-0.5 tabular-nums">
                                 {item.dayNumber} {item.monthShort} · {item.timeDisplay} · {item.relatedArtist}
                               </p>
                             </div>
@@ -237,7 +237,7 @@ export function SearchModal({
 
                   {(activeTab === 'all' || activeTab === 'works') && results.works.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] px-2">
+                      <p className="text-xs font-medium text-[#5C586C] dark:text-[#A19DB2] px-2">
                         {isEn ? 'Works & Media' : 'ผลงานและสื่อ'}
                       </p>
                       {results.works.map((item) => (
@@ -248,14 +248,14 @@ export function SearchModal({
                             onClose();
                             onSelectWork(item);
                           }}
-                          className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FBF5EE] dark:hover:bg-[#1D2F27] text-left transition-colors cursor-pointer"
+                          className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F7F7FA] dark:hover:bg-[#262236] text-left transition-colors cursor-pointer"
                         >
-                          <PlayCircle className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0 mt-0.5" />
+                          <PlayCircle className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-[#241C18] dark:text-[#F4F3F8] line-clamp-1">
+                            <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                               {item.title}
                             </p>
-                            <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5">
+                            <p className="text-xs text-[#5C586C] dark:text-[#A19DB2] mt-0.5">
                               {item.category} · {item.durationOrFormat}
                             </p>
                           </div>
@@ -267,7 +267,7 @@ export function SearchModal({
                   {(activeTab === 'all' || activeTab === 'artists') &&
                     results.artists.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] px-2">
+                        <p className="text-xs font-medium text-[#5C586C] dark:text-[#A19DB2] px-2">
                           {isEn ? 'Artist Members' : 'ข้อมูลศิลปิน'}
                         </p>
                         {results.artists.map((member) => (
@@ -278,14 +278,14 @@ export function SearchModal({
                               onClose();
                               onJumpToSection('/dice/members');
                             }}
-                            className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FBF5EE] dark:hover:bg-[#1D2F27] text-left transition-colors cursor-pointer"
+                            className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F7F7FA] dark:hover:bg-[#262236] text-left transition-colors cursor-pointer"
                           >
-                            <User className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0 mt-0.5" />
+                            <User className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#241C18] dark:text-[#F4F3F8]">
+                              <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8]">
                                 {member.stageName} ({member.thaiName})
                               </p>
-                              <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5">
+                              <p className="text-xs text-[#5C586C] dark:text-[#A19DB2] mt-0.5">
                                 {member.position} · {isEn ? 'Birthday' : 'วันเกิด'} {member.birthday}
                               </p>
                             </div>
@@ -296,7 +296,7 @@ export function SearchModal({
 
                   {(activeTab === 'all' || activeTab === 'faqs') && results.faqs.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#62544A] dark:text-[#BEB3A2] px-2">
+                      <p className="text-xs font-medium text-[#5C586C] dark:text-[#A19DB2] px-2">
                         {isEn ? 'Help & FAQ' : 'คำถามที่พบบ่อย (FAQ)'}
                       </p>
                       {results.faqs.map((faq) => (
@@ -307,14 +307,14 @@ export function SearchModal({
                             onClose();
                             onJumpToSection('/help');
                           }}
-                          className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FBF5EE] dark:hover:bg-[#1D2F27] text-left transition-colors cursor-pointer"
+                          className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F7F7FA] dark:hover:bg-[#262236] text-left transition-colors cursor-pointer"
                         >
-                          <HelpCircle className="w-4 h-4 text-[#A52B35] dark:text-[#DEC084] shrink-0 mt-0.5" />
+                          <HelpCircle className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-[#241C18] dark:text-[#F4F3F8] line-clamp-1">
+                            <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                               {isEn ? faq.questionEn?.trim() || faq.question : faq.question}
                             </p>
-                            <p className="text-xs text-[#62544A] dark:text-[#BEB3A2] mt-0.5 line-clamp-1">
+                            <p className="text-xs text-[#5C586C] dark:text-[#A19DB2] mt-0.5 line-clamp-1">
                               {isEn ? faq.answerEn?.trim() || faq.answer : faq.answer}
                             </p>
                           </div>
@@ -327,14 +327,14 @@ export function SearchModal({
             </div>
 
             <div className="px-5 py-3 bg-[#F7F7FA]/55 dark:bg-white/[0.04] border-t border-white/60 dark:border-white/10 flex items-center justify-between text-xs">
-              <span className="text-[#62544A] dark:text-[#BEB3A2]">
+              <span className="text-[#5C586C] dark:text-[#A19DB2]">
                 {isEn ? (
                   <>
-                    Press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#1B2C25] border border-[#E3D7C7] dark:border-[#263B32]">Esc</kbd> to close
+                    Press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#1B2C25] border border-[#E6E3EF] dark:border-[#282438]">Esc</kbd> to close
                   </>
                 ) : (
                   <>
-                    กด <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#1B2C25] border border-[#E3D7C7] dark:border-[#263B32]">Esc</kbd> เพื่อปิด
+                    กด <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#1B2C25] border border-[#E6E3EF] dark:border-[#282438]">Esc</kbd> เพื่อปิด
                   </>
                 )}
               </span>
@@ -344,7 +344,7 @@ export function SearchModal({
                   onClose();
                   onJumpToSection('/search');
                 }}
-                className="font-semibold text-[#A52B35] dark:text-[#DEC084] hover:underline cursor-pointer"
+                className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
               >
                 {isEn ? 'Open Full Search Page →' : 'เปิดหน้าค้นหาเต็มรูปแบบ →'}
               </button>
